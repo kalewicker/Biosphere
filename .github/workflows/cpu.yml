@@ -1,0 +1,29 @@
+name: CPU
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  headless:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev libsqlite3-dev ninja-build
+      - if: runner.os == 'macOS'
+        run: |
+          command -v ninja || brew install ninja
+          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+      - run: cmake --preset cpu-dev -DPython3_EXECUTABLE="$(command -v python3)"
+      - run: cmake --build --preset cpu-dev --parallel 3
+      - run: ctest --preset cpu-dev --output-on-failure
+      - run: ctest --preset cpu-dev -R '^contracts$' --no-tests=error -N | grep 'Test .*contracts'

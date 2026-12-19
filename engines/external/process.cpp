@@ -1,0 +1,90 @@
+#include "core/api.hpp"
+#include <chrono>
+#include <csignal>
+#include <fcntl.h>
+#include <sys/wait.h>
+#include <thread>
+#include <unistd.h>
+
+namespace biosphere {
+namespace {
+using namespace std::chrono;
+Json failure(const std::string &reason, int code) {
+    return {{"state", "failed"}, {"reason", reason}, {"code", code}};
+}
+Json collect(const fs::path &dir) {
+    auto file = dir / "output" / "result.json";
+    if (!fs::exists(file))
+        return failure("missing_output", 0);
+    try {
+        auto data = read(file, 65536);
+        auto value = parse_json(data);
+        auto input = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
+        if (!value.is_object() || value.size() != 4 || value.at("protocol") != 1 ||
+            !value.at("protocol").is_number_integer() || value.at("run_id") != input.at("run_id") ||
+            value.at("attempt_id") != input.at("attempt_id") ||
+            !value.at("value").is_number_integer() ||
+            (value.at("value").is_number_unsigned() &&
+             value.at("value").get<uint64_t>() > INT64_MAX))
+            return failure("invalid_output", 0);
+        return {{"state", "completed"},
+                {"reason", "normal_exit"},
+                {"code", 0},
+                {"value", value.at("value")},
+                {"result_sha256", digest(data)}};
+    } catch (const std::exception &) {
+        return failure("invalid_output", 0);
+    }
+}
+} // namespace
+Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit) {
+    auto input = dir / "input.json", output = dir / "output";
+    auto out = dir / "logs/stdout.log", err = dir / "logs/stderr.log";
+    fs::create_directories(output);
+    fs::create_directories(out.parent_path());
+    auto deadline = steady_clock::now() + seconds(seconds_limit);
+    auto pid = fork();
+    if (pid < 0)
+        return failure("fork_failed", errno);
+    if (pid == 0) {
+        if (setpgid(0, 0) != 0)
+            _exit(126);
+        int a = open(out.c_str(), O_CREAT | O_EXCL | O_WRONLY, 0600);
+        int b = open(err.c_str(), O_CREAT | O_EXCL | O_WRONLY, 0600);
+        int in = open("/dev/null", O_RDONLY);
+        if (a < 0 || b < 0 || in < 0 || dup2(a, STDOUT_FILENO) < 0 || dup2(b, STDERR_FILENO) < 0 ||
+            dup2(in, STDIN_FILENO) < 0)
+            _exit(126);
+        close(a);
+        close(b);
+        close(in);
+        execl(binary.c_str(), binary.c_str(), input.c_str(), output.c_str(),
+              static_cast<char *>(nullptr));
+        _exit(127);
+    }
+    int status = 0;
+    for (;;) {
+        auto done = waitpid(pid, &status, WNOHANG);
+        if (done == pid)
+            break;
+        if (done < 0) {
+            if (errno == EINTR)
+                continue;
+            throw std::system_error(errno, std::generic_category(), "waitpid");
+        }
+        if (steady_clock::now() >= deadline) {
+            if (kill(-pid, SIGKILL) != 0)
+                kill(pid, SIGKILL);
+            while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+            }
+            return failure("timeout", SIGKILL);
+        }
+        std::this_thread::sleep_for(milliseconds(5));
+    }
+    if (WIFSIGNALED(status))
+        return failure("worker_signal", WTERMSIG(status));
+    if (WEXITSTATUS(status) != 0)
+        return failure("nonzero_exit", WEXITSTATUS(status));
+    return collect(dir);
+}
+} // namespace biosphere

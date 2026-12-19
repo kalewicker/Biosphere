@@ -1,0 +1,24 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {"name":"cpu-dev","generator":"Ninja","binaryDir":"${sourceDir}/build/${presetName}","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug"}},
+    {"name":"cpu-release","inherits":"cpu-dev","cacheVariables":{"CMAKE_BUILD_TYPE":"Release"}},
+    {"name":"macos-metal","inherits":"cpu-release","cacheVariables":{"BIOSPHERE_PROBE":"metal"}},
+    {"name":"linux-cuda","inherits":"cpu-release","cacheVariables":{"BIOSPHERE_PROBE":"cuda"}},
+    {"name":"linux-rocm","inherits":"cpu-release","cacheVariables":{"BIOSPHERE_PROBE":"rocm"}}
+  ],
+  "buildPresets": [
+    {"name":"cpu-dev","configurePreset":"cpu-dev"},
+    {"name":"cpu-release","configurePreset":"cpu-release"},
+    {"name":"macos-metal","configurePreset":"macos-metal"},
+    {"name":"linux-cuda","configurePreset":"linux-cuda"},
+    {"name":"linux-rocm","configurePreset":"linux-rocm"}
+  ],
+  "testPresets": [
+    {"name":"cpu-dev","configurePreset":"cpu-dev"},
+    {"name":"cpu-release","configurePreset":"cpu-release"},
+    {"name":"macos-metal","configurePreset":"macos-metal"},
+    {"name":"linux-cuda","configurePreset":"linux-cuda"},
+    {"name":"linux-rocm","configurePreset":"linux-rocm"}
+  ]
+}

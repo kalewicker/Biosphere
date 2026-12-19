@@ -1,0 +1,48 @@
+#include "io/catalog/catalog.hpp"
+#include <memory>
+#include <sqlite3.h>
+
+namespace biosphere {
+void index(const fs::path &path, const Json &summary) {
+    sqlite3 *raw = nullptr;
+    int rc = sqlite3_open(path.c_str(), &raw);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto check = [&](int status) {
+        if (status != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(raw));
+    };
+    check(rc);
+    check(sqlite3_exec(raw, R"sql(
+        PRAGMA journal_mode=WAL;
+        PRAGMA foreign_keys=ON;
+        BEGIN IMMEDIATE;
+        DROP TABLE IF EXISTS attempts;
+        DROP TABLE IF EXISTS runs;
+        CREATE TABLE runs(run_id TEXT PRIMARY KEY, seed INTEGER NOT NULL, treatment TEXT NOT NULL,
+                          state TEXT NOT NULL, UNIQUE(seed,treatment));
+        CREATE TABLE attempts(attempt_id TEXT PRIMARY KEY,run_id TEXT NOT NULL REFERENCES runs,
+                              ordinal INTEGER NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
+                              selected INTEGER NOT NULL, value INTEGER, path TEXT NOT NULL,
+                              UNIQUE(run_id,ordinal));
+        CREATE UNIQUE INDEX one_result ON attempts(run_id) WHERE selected=1;
+    )sql",
+                       nullptr, nullptr, nullptr));
+    auto load = [&](const char *sql, const Json &rows) {
+        sqlite3_stmt *s = nullptr;
+        check(sqlite3_prepare_v2(raw, sql, -1, &s, nullptr));
+        std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> stmt(s, sqlite3_finalize);
+        auto data = rows.dump();
+        check(sqlite3_bind_text(s, 1, data.c_str(), -1, SQLITE_TRANSIENT));
+        if (sqlite3_step(s) != SQLITE_DONE)
+            throw std::runtime_error(sqlite3_errmsg(raw));
+    };
+    load(R"sql(INSERT INTO runs SELECT value->>'run_id',value->>'seed',value->>'treatment',
+            value->>'state' FROM json_each(?))sql",
+         summary.at("runs"));
+    load(R"sql(INSERT INTO attempts SELECT value->>'attempt_id',value->>'run_id',value->>'ordinal',
+            value->>'state',value->>'reason',value->>'selected',value->>'value',value->>'path'
+            FROM json_each(?))sql",
+         summary.at("attempts"));
+    check(sqlite3_exec(raw, "COMMIT", nullptr, nullptr, nullptr));
+}
+} // namespace biosphere

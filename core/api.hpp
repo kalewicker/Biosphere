@@ -1,0 +1,19 @@
+#pragma once
+#include <filesystem>
+#include <nlohmann/json.hpp>
+#include <string>
+
+namespace biosphere {
+namespace fs = std::filesystem;
+using Json = nlohmann::json;
+std::string read(const fs::path &path, size_t limit = 1024 * 1024);
+void publish(const fs::path &path, const std::string &data);
+std::string digest(const std::string &bytes);
+std::string file_digest(const fs::path &path);
+Json parse_json(const std::string &data);
+Json compile(const std::string &recipe);
+Json launch(const fs::path &binary, const fs::path &dir, int seconds);
+bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary);
+bool resume(const fs::path &root, const fs::path &binary);
+bool report(const fs::path &root);
+} // namespace biosphere

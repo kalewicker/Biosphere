@@ -1,0 +1,176 @@
+#include "core/api.hpp"
+#include "schema.hpp"
+#include <algorithm>
+#include <map>
+#include <regex>
+#include <set>
+#include <yaml-cpp/yaml.h>
+
+namespace biosphere {
+namespace {
+void require(bool ok, const std::string &error) {
+    if (!ok)
+        throw std::runtime_error(error);
+}
+Json convert(const YAML::Node &node, int &remaining, size_t &bytes, int depth = 0) {
+    require(--remaining >= 0 && depth < 40, "YAML expansion or nesting limit exceeded");
+    require(node.Tag() == "?" || node.Tag() == "!" || node.Tag().empty(),
+            "explicit YAML tags are unsupported");
+    if (node.IsNull())
+        return nullptr;
+    if (node.IsMap()) {
+        auto obj = Json::object();
+        for (auto p : node) {
+            require(p.first.IsScalar(), "expected string key");
+            auto name = convert(p.first, remaining, bytes, depth + 1);
+            require(name.is_string(), "expected string key");
+            auto key = name.get<std::string>();
+            require(!obj.contains(key), "duplicate key: " + key);
+            obj[key] = convert(p.second, remaining, bytes, depth + 1);
+        }
+        return obj;
+    }
+    if (node.IsSequence()) {
+        auto a = Json::array();
+        for (auto v : node)
+            a.push_back(convert(v, remaining, bytes, depth + 1));
+        return a;
+    }
+    const auto &text = node.Scalar();
+    require(text.size() <= bytes, "YAML scalar expansion limit exceeded");
+    bytes -= text.size();
+    if (node.Tag() == "?" &&
+        (text == "true" || text == "false" ||
+         (!text.empty() && (text[0] == '-' || (text[0] >= '0' && text[0] <= '9'))))) {
+        auto v = Json::parse(text, nullptr, false);
+        if (v.is_boolean() || v.is_number())
+            return v;
+    }
+    return text;
+}
+
+// Interpret only the vocabulary used by the bundled profiles. Engine selection
+// resolves the root oneOf before validation to give path-specific diagnostics.
+void check(const Json &v, const Json &rule, const Json &schema, const std::string &path) {
+    if (rule.contains("$ref")) {
+        auto ptr = Json::json_pointer(rule.at("$ref").get<std::string>().substr(1));
+        return check(v, schema.at(ptr), schema, path);
+    }
+    if (rule.contains("const")) {
+        require(v == rule.at("const") &&
+                    (!rule.at("const").is_number_integer() || v.is_number_integer()),
+                path + " expected " + rule.at("const").dump());
+        return;
+    }
+    if (rule.contains("enum")) {
+        auto &options = rule.at("enum");
+        require(std::find(options.begin(), options.end(), v) != options.end(),
+                path + " expected one of " + options.dump());
+        return;
+    }
+    auto type = rule.at("type").get<std::string>();
+    require(type == "integer" ? v.is_number_integer() : type == v.type_name(),
+            path + " expected " + type);
+    if (type == "object") {
+        if (rule.at("additionalProperties") == true)
+            return;
+        for (auto &k : rule.at("required"))
+            require(v.contains(k.get<std::string>()),
+                    path + "/" + k.get<std::string>() + " is required");
+        auto &props = rule.at("properties");
+        for (auto &[k, x] : v.items()) {
+            require(props.contains(k), path + "/" + k + " unknown property");
+            check(x, props.at(k), schema, path + "/" + k);
+        }
+    } else if (type == "array") {
+        require(v.size() >= rule.at("minItems").get<size_t>() &&
+                    v.size() <= rule.at("maxItems").get<size_t>(),
+                path + " invalid length");
+        for (size_t i = 0; i < v.size(); ++i)
+            check(v[i], rule.at("items"), schema, path + "/" + std::to_string(i));
+    } else if (type == "integer") {
+        require(v.get<double>() >= rule.at("minimum").get<double>() &&
+                    v.get<double>() <= rule.at("maximum").get<double>(),
+                path + " out of range");
+    } else if (type == "string") {
+        auto &s = v.get_ref<const std::string &>();
+        require(s.size() >= rule.value("minLength", 0u) &&
+                    s.size() <= rule.value("maxLength", 65536u),
+                path + " invalid string length");
+        if (rule.contains("pattern"))
+            require(std::regex_match(s, std::regex(rule.at("pattern").get<std::string>())),
+                    path + " invalid identifier");
+    }
+}
+void check_life(const Json &doc, const std::set<std::string> &ids) {
+    auto &model = doc.at("model");
+    auto &p = model.at("parameters");
+    std::set<Json> cells;
+    for (auto &xy : model.at("initial").at("cells")) {
+        require(xy[0] < p.at("width") && xy[1] < p.at("height"), "initial cell out of bounds");
+        require(cells.insert(xy).second, "duplicate initial cell");
+    }
+    std::map<std::string, int> series;
+    for (auto &o : doc.at("record").at("observations"))
+        require(series.emplace(o.at("id").get<std::string>(), o.at("every").get<int>()).second,
+                "duplicate observation id");
+    std::set<Json> endpoints;
+    for (auto &e : doc.at("analysis").at("endpoints")) {
+        require(endpoints.insert(e.at("id")).second, "duplicate endpoint");
+        auto key = e.at("series").get<std::string>();
+        require(series.contains(key), "unknown observation " + key);
+        int at = e.at("at");
+        require(at <= doc.at("execution").at("stop").at("at") && at % series.at(key) == 0,
+                "endpoint has no scheduled sample");
+    }
+    require(endpoints.contains(doc.at("study").at("primary_endpoint")), "missing primary endpoint");
+    for (auto &id : doc.at("analysis").at("compare"))
+        require(ids.contains(id.get<std::string>()), "unknown comparison treatment");
+}
+} // namespace
+Json compile(const std::string &recipe) {
+    auto docs = YAML::LoadAll(recipe);
+    require(docs.size() == 1, "expected one YAML document");
+    int remaining = 100000;
+    size_t bytes = 1024 * 1024;
+    Json doc = convert(docs.front(), remaining, bytes);
+    const auto &engine = doc.at("model").at("engine");
+    bool life = engine == "biosphere.lattice.life";
+    require(life || engine == "biosphere.external.batch", "unknown engine plugin " + engine.dump());
+    static const auto schema = Json::parse(study_schema);
+    check(doc, schema.at("$defs").at(life ? "life" : "external"), schema, "");
+    std::set<std::string> ids;
+    for (auto &t : doc.at("treatments"))
+        require(ids.insert(t.at("id").get<std::string>()).second, "duplicate treatment");
+    if (life)
+        check_life(doc, ids);
+    auto &seeds = doc.at("replication").at("seeds");
+    require(std::set<Json>(seeds.begin(), seeds.end()).size() == seeds.size(), "duplicate seed");
+    require(seeds.size() * ids.size() <= 4096, "job limit exceeded");
+    auto jobs = Json::array();
+    auto models = Json::object();
+    for (auto &t : doc.at("treatments")) {
+        auto model = doc.at("model");
+        for (auto &[pointer, value] : t.at("set").items()) {
+            constexpr std::string_view prefix = "/model";
+            require(pointer.starts_with("/model/"), "override must target the model");
+            auto &slot = model.at(Json::json_pointer(pointer.substr(prefix.size())));
+            require(slot.type() == value.type(), "override type change: " + pointer);
+            slot = value;
+        }
+        auto model_key = digest(model.dump());
+        models[model_key] = std::move(model);
+        for (auto &seed : seeds)
+            jobs.push_back(
+                {{"seed", seed}, {"treatment", t.at("id")}, {"model_sha256", model_key}});
+    }
+    Json lock = {
+        {"protocol", 1}, {"profile", life ? "life" : "external"}, {"recipe", doc}, {"jobs", jobs}};
+    lock["models"] = std::move(models);
+    auto id = digest(lock.dump());
+    lock["study_sha256"] = id;
+    for (auto &job : lock["jobs"])
+        job["run_id"] = digest(id + job.dump());
+    return lock;
+}
+} // namespace biosphere

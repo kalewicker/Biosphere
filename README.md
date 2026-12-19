@@ -1,0 +1,46 @@
+# Biosphere
+
+Biosphere is a local artificial life experiment runner in early development. Its first working study launches an external simulator for three seeds, survives a worker crash, and keeps the failed attempt alongside the accepted results. You can rebuild the report without the simulator or the original SQLite index.
+
+## Build and run
+
+Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.
+
+The first configure downloads hash-pinned yaml-cpp 0.8.0 and nlohmann/json 3.12.0. For offline builds with both packages installed, add `-DBIOSPHERE_SYSTEM_DEPS=ON` to the configure command. If Ninja is missing, a local option is `uv pip install --target build/tools ninja` followed by `export PATH="$PWD/build/tools/bin:$PATH"`.
+
+```sh
+cmake --preset cpu-dev
+cmake --build --preset cpu-dev
+ctest --preset cpu-dev --output-on-failure
+export PATH="$PWD/build/cpu-dev:$PATH"
+biosphere version
+biosphere run examples/acceptance/E01/study.yaml campaigns/e01 --engine "$PWD/build/cpu-dev/seed-square"
+cat campaigns/e01/reports/summary.md
+```
+
+Use a fresh directory for every campaign. [E01](examples/acceptance/E01/) should show three completed runs and four attempts. Look for signal 9 on seed 2 and one selected result per seed. Generated campaigns stay out of Git.
+
+```sh
+biosphere report campaigns/e01
+biosphere reindex campaigns/e01
+biosphere resume campaigns/e01 --engine "$PWD/build/cpu-dev/seed-square"
+```
+
+Both reporting commands rebuild the catalog and reports under an exclusive campaign lease. Resume checks the executable digest and uses the original attempt budget. Completed runs stay closed. Exit status 0 means success, 1 means the campaign has failed or pending runs, and 2 indicates a command, validation or evidence error.
+
+## Plan a boundary experiment
+
+```sh
+biosphere validate examples/life.yaml
+biosphere plan examples/life.yaml --dry-run
+```
+
+The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. This profile currently supports validation and planning only. The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. The production kernels are still pending.
+
+## Scope
+
+- [Study and external engine contract](protocols/README.md) covers the current serial, integer-result adapter and its recovery limits.
+- [Device inventory](docs/devices.md) records the Metal development probe and open CUDA and AMD hardware checks.
+- [Sprint status](docs/status.md) lists tested behavior and the remaining work before simulation and release qualification.
+
+Only run trusted executables and use trusted campaign directories. A child process runs with the user's permissions. Do not put private inputs or credentials in recipes or logs.

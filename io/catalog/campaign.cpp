@@ -1,0 +1,211 @@
+#include "io/catalog/catalog.hpp"
+#include <chrono>
+#include <fcntl.h>
+#include <iostream>
+#include <random>
+#include <sys/file.h>
+#include <sys/utsname.h>
+#include <unistd.h>
+
+namespace biosphere {
+namespace {
+using namespace std::chrono;
+struct Lease {
+    // Inherited by the worker so recovery waits for any orphan to exit.
+    int fd;
+    explicit Lease(const fs::path &root)
+        : fd(open((root / ".lease").c_str(), O_CREAT | O_RDWR, 0600)) {
+        if (fd < 0)
+            throw std::system_error(errno, std::generic_category(), "opening campaign lease");
+        if (flock(fd, LOCK_EX | LOCK_NB) != 0) {
+            close(fd);
+            throw std::runtime_error("campaign busy");
+        }
+    }
+    Lease(const Lease &) = delete;
+    ~Lease() { close(fd); }
+};
+auto now_ms() {
+    return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+}
+std::string binary_id(const fs::path &binary) {
+    if (!fs::is_regular_file(binary) || access(binary.c_str(), X_OK) != 0)
+        throw std::runtime_error("expected an executable file");
+    return file_digest(binary);
+}
+void save(const fs::path &file, const Json &record) {
+    if (fs::exists(file))
+        throw std::runtime_error("refusing to replace " + file.string());
+    publish(file, record.dump() + "\n");
+}
+Json open_lock(const fs::path &root) {
+    auto original = read(root / "study.yaml");
+    auto lock = parse_json(read(root / "study.lock.json", 64 * 1024 * 1024));
+    auto expected = compile(original);
+    for (auto field : {"binary_sha256", "campaign_id"})
+        expected[field] = lock.at(field);
+    expected["recipe_sha256"] = digest(original);
+    if (expected != lock || lock.at("profile") != "external")
+        throw std::runtime_error("recipe or execution lock mismatch");
+    return lock;
+}
+Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
+             int timeout) {
+    auto start = dir / "execution.json", end = dir / "outcome.json";
+    auto input = identity;
+    input["parameters"] = model.at("parameters");
+    if (!fs::exists(start)) {
+        if (fs::exists(end) || fs::exists(dir / "output") || fs::exists(dir / "logs"))
+            throw std::runtime_error("missing attempt start record");
+        if (binary.empty())
+            return nullptr;
+        auto execution = identity;
+        execution["started_ms"] = now_ms();
+        execution["wall_seconds"] = timeout;
+        struct utsname system{};
+        if (uname(&system) == 0)
+            execution["host"] =
+                std::string(system.sysname) + " " + system.release + " " + system.machine;
+        publish(dir / "input.json", input.dump() + "\n");
+        save(start, execution);
+        auto before = steady_clock::now();
+        auto outcome = launch(binary, dir, timeout);
+        outcome["elapsed_ms"] = duration_cast<milliseconds>(steady_clock::now() - before).count();
+        outcome["ended_ms"] = now_ms();
+        outcome.update(identity);
+        save(end, outcome);
+    }
+    auto execution = parse_json(read(start));
+    for (auto &[key, value] : identity.items())
+        if (execution.at(key) != value)
+            throw std::runtime_error("attempt start identity mismatch");
+    if (read(dir / "input.json", 8 * 1024 * 1024) != input.dump() + "\n")
+        throw std::runtime_error("attempt input mismatch");
+    if (!fs::exists(end)) {
+        auto lost = identity;
+        lost.update({{"state", "failed"},
+                     {"reason", "interrupted"},
+                     {"code", nullptr},
+                     {"elapsed_ms", nullptr}});
+        if (binary.empty())
+            lost["state"] = "pending";
+        else
+            save(end, lost);
+        return lost;
+    }
+    auto outcome = parse_json(read(end));
+    for (auto &[key, value] : identity.items())
+        if (outcome.at(key) != value)
+            throw std::runtime_error("attempt identity mismatch");
+    if (outcome.at("state") == "completed") {
+        auto result = read(dir / "output/result.json", 65536);
+        auto parsed = parse_json(result);
+        if (outcome.at("result_sha256").get<std::string>() != digest(result) ||
+            parsed.at("value") != outcome.at("value") ||
+            parsed.at("attempt_id") != identity.at("attempt_id") ||
+            parsed.at("run_id") != identity.at("run_id"))
+            throw std::runtime_error("corrupt accepted result at " + dir.string());
+    } else if (outcome.at("state") != "failed")
+        throw std::runtime_error("invalid terminal state");
+    return outcome;
+}
+bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
+    const auto &execution = lock.at("recipe").at("execution");
+    int limit = execution.at("max_attempts"),
+        timeout = execution.at("budget_per_run").at("wall_seconds");
+    int started = 0, completed = 0, retried = 0, failed = 0, errors = 0;
+    auto runs = Json::array(), attempts = Json::array();
+    std::cout << lock.at("jobs").size() << " planned jobs" << std::endl;
+    for (auto job : lock.at("jobs")) {
+        auto run = job.at("run_id").get<std::string>();
+        job["state"] = "pending";
+        for (int n = 1; n <= limit; ++n) {
+            auto id = digest(lock.at("campaign_id").get<std::string>() + run + std::to_string(n));
+            auto relative = fs::path("runs") / run / "attempts" / std::to_string(n);
+            Json identity = {{"protocol", 1},          {"run_id", run},
+                             {"attempt_id", id},       {"ordinal", n},
+                             {"seed", job.at("seed")}, {"binary_sha256", lock.at("binary_sha256")}};
+            if (n < limit && fs::exists(root / relative.parent_path() / std::to_string(n + 1)) &&
+                !fs::exists(root / relative / "outcome.json"))
+                throw std::runtime_error("gap in attempt journal");
+            auto a =
+                attempt(root / relative, binary, identity,
+                        lock.at("models").at(job.at("model_sha256").get<std::string>()), timeout);
+            if (a.is_null())
+                break;
+            started += (n == 1);
+            retried += (n == 2);
+            a["path"] = relative.string();
+            a["selected"] = a.at("state") == "completed";
+            attempts.push_back(a);
+            if (a.at("state") == "pending")
+                break;
+            if (a.at("selected") == true) {
+                job["state"] = "completed";
+                job["value"] = a.at("value");
+                job["source"] = relative.string();
+                ++completed;
+                break;
+            }
+            ++errors;
+            // Only a crashed child or interrupted coordinator is eligible to retry.
+            if (n == limit ||
+                (a.at("reason") != "worker_signal" && a.at("reason") != "interrupted")) {
+                job["state"] = "failed";
+                ++failed;
+                break;
+            }
+        }
+        runs.push_back(job);
+    }
+    auto pending = runs.size() - completed - failed;
+    Json summary = {{"protocol", 1},
+                    {"campaign_id", lock.at("campaign_id")},
+                    {"study_sha256", lock.at("study_sha256")},
+                    {"planned", runs.size()},
+                    {"started", started},
+                    {"completed", completed},
+                    {"failed", failed},
+                    {"pending", pending},
+                    {"retried", retried},
+                    {"failed_attempts", errors},
+                    {"runs", runs},
+                    {"attempts", attempts}};
+    index(root / "catalog.sqlite", summary);
+    render(root, lock, summary);
+    std::cout << completed << " completed, " << failed << " failed, " << pending << " pending, "
+              << attempts.size() << " attempts\n"
+              << (root / "reports/summary.md").string() << '\n';
+    return failed == 0 && pending == 0;
+}
+} // namespace
+
+bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary) {
+    auto source = read(recipe);
+    auto lock = compile(source);
+    if (lock.at("profile") != "external")
+        throw std::runtime_error("Life is currently plan-only");
+    lock["binary_sha256"] = binary_id(binary);
+    lock["recipe_sha256"] = digest(source);
+    std::random_device rd;
+    lock["campaign_id"] =
+        digest(std::to_string(now_ms()) + "-" + std::to_string(rd()) + "-" + std::to_string(rd()));
+    if (!fs::create_directories(root))
+        throw std::runtime_error("expected a new campaign directory");
+    Lease lease(root);
+    publish(root / "study.yaml", source);
+    save(root / "study.lock.json", lock);
+    return reconcile(fs::absolute(root), lock, fs::canonical(binary));
+}
+bool resume(const fs::path &root, const fs::path &binary) {
+    Lease lease(root);
+    auto lock = open_lock(root);
+    if (lock.at("binary_sha256").get<std::string>() != binary_id(binary))
+        throw std::runtime_error("engine binary changed");
+    return reconcile(fs::absolute(root), lock, fs::canonical(binary));
+}
+bool report(const fs::path &root) {
+    Lease lease(root);
+    return reconcile(fs::absolute(root), open_lock(root), {});
+}
+} // namespace biosphere

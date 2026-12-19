@@ -1,0 +1,512 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Biosphere study v1, initial profiles",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/life"
+    },
+    {
+      "$ref": "#/$defs/external"
+    }
+  ],
+  "$defs": {
+    "life": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "study",
+        "replication",
+        "model",
+        "treatments",
+        "execution",
+        "record",
+        "analysis"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "study": {
+          "$ref": "#/$defs/study"
+        },
+        "replication": {
+          "$ref": "#/$defs/replication"
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "version",
+            "parameters",
+            "initial"
+          ],
+          "properties": {
+            "engine": {
+              "const": "biosphere.lattice.life"
+            },
+            "version": {
+              "const": "0.1.0"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "width",
+                "height",
+                "boundary"
+              ],
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 2147483647
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 3,
+                  "maximum": 2147483647
+                },
+                "boundary": {
+                  "enum": [
+                    "periodic",
+                    "fixed_zero"
+                  ]
+                }
+              }
+            },
+            "initial": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "cells"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "live_cells_xy"
+                },
+                "cells": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 10000,
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "treatments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "set"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+              },
+              "set": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "/model/parameters/boundary"
+                ],
+                "properties": {
+                  "/model/parameters/boundary": {
+                    "enum": [
+                      "periodic",
+                      "fixed_zero"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "backend",
+            "placement",
+            "max_workers",
+            "numeric_mode",
+            "stop",
+            "budget_per_run"
+          ],
+          "properties": {
+            "backend": {
+              "const": "cpu"
+            },
+            "placement": {
+              "const": "require"
+            },
+            "max_workers": {
+              "const": 1
+            },
+            "numeric_mode": {
+              "const": "reference"
+            },
+            "stop": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "clock",
+                "at"
+              ],
+              "properties": {
+                "clock": {
+                  "const": "tick"
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                }
+              }
+            },
+            "budget_per_run": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wall_seconds",
+                "host_mib",
+                "device_mib"
+              ],
+              "properties": {
+                "wall_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400
+                },
+                "host_mib": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "device_mib": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                }
+              }
+            }
+          }
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "initial",
+            "checkpoint_every",
+            "keep",
+            "observations"
+          ],
+          "properties": {
+            "initial": {
+              "const": true
+            },
+            "checkpoint_every": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "keep": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "enum": [
+                  "initial",
+                  "latest",
+                  "pinned"
+                ]
+              }
+            },
+            "observations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "source",
+                  "every",
+                  "reducer"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+                  },
+                  "source": {
+                    "const": "observe.grid_u8"
+                  },
+                  "every": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "reducer": {
+                    "enum": [
+                      "sum_u32",
+                      "snapshot"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "analysis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "endpoints",
+            "compare",
+            "outputs"
+          ],
+          "properties": {
+            "endpoints": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "series",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+                  },
+                  "series": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  }
+                }
+              }
+            },
+            "compare": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "items": {
+                "enum": [
+                  "markdown",
+                  "parquet",
+                  "csv"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "external": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "study",
+        "replication",
+        "model",
+        "treatments",
+        "execution"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "study": {
+          "$ref": "#/$defs/study"
+        },
+        "replication": {
+          "$ref": "#/$defs/replication"
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "version",
+            "parameters"
+          ],
+          "properties": {
+            "engine": {
+              "const": "biosphere.external.batch"
+            },
+            "version": {
+              "const": "0.1.0"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "treatments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "set"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+              },
+              "set": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "backend",
+            "placement",
+            "max_workers",
+            "max_attempts",
+            "budget_per_run"
+          ],
+          "properties": {
+            "backend": {
+              "const": "cpu"
+            },
+            "placement": {
+              "const": "require"
+            },
+            "max_workers": {
+              "const": 1
+            },
+            "max_attempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "budget_per_run": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wall_seconds"
+              ],
+              "properties": {
+                "wall_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question",
+        "mode",
+        "primary_endpoint"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "mode": {
+          "enum": [
+            "diagnostic",
+            "exploratory",
+            "confirmatory"
+          ]
+        },
+        "primary_endpoint": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+        }
+      }
+    },
+    "replication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seeds",
+        "pairing"
+      ],
+      "properties": {
+        "seeds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "pairing": {
+          "const": "by_seed"
+        }
+      }
+    }
+  }
+}

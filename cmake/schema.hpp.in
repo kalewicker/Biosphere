@@ -1,0 +1,2 @@
+#pragma once
+constexpr auto study_schema = R"schema(@STUDY_SCHEMA@)schema";
