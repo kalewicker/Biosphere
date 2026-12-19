@@ -10,7 +10,7 @@ set(BIOSPHERE_PROBE "" CACHE STRING "Optional native device probe (metal, cuda, 
 include(CTest)
 include(cmake/Dependencies.cmake)
 
-add_library(biosphere_core compute/cpu/life.cpp engines/lattice/life.cpp io/checkpoint/life.cpp
+add_library(biosphere_core compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/placement.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
             engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})

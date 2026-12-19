@@ -1,4 +1,5 @@
 #include "core/api.hpp"
+#include "engines/lattice/life.hpp"
 #include <iostream>
 #include <string_view>
 
@@ -30,7 +31,10 @@ int main(int argc, char **argv) {
             std::cout << "valid: " << lock.at("jobs").size() << " jobs\n";
         } else if (command == "plan" &&
                    (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--dry-run"))) {
-            std::cout << compile(read(argv[2])).dump() << '\n';
+            auto plan = compile(read(argv[2]));
+            if (plan.at("profile") == "life")
+                life::select_worker(plan, worker_path());
+            std::cout << plan.dump() << '\n';
         } else if (command == "run" && argc == 4) {
             return run_life(argv[2], argv[3], worker_path()) ? 0 : 1;
         } else if (command == "restore" && argc == 5) {

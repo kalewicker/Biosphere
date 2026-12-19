@@ -1,0 +1,135 @@
+// Compiled separately by nvcc and AMD HIP. @api@ expands to the native runtime prefix.
+#if defined(__HIP__)
+#include <hip/hip_runtime.h>
+#ifndef __HIP_PLATFORM_AMD__
+#error "ROCm Life requires AMD HIP"
+#endif
+#else
+#include <cuda_runtime.h>
+#endif
+#include "compute/api/life.hpp"
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+namespace biosphere::life {
+namespace {
+__global__ void life_step(const uint8_t *src, uint8_t *dst, unsigned *live, int w, int h,
+                          bool periodic, bool advance) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= w * h)
+        return;
+    uint8_t value = src[i];
+    if (advance) {
+        const int x = i % w, y = i / w;
+        unsigned n = 0;
+        for (int dy = -1; dy <= 1; ++dy) {
+            for (int dx = -1; dx <= 1; ++dx) {
+                if (!dx && !dy)
+                    continue;
+                int a = x + dx, b = y + dy;
+                if (periodic) {
+                    a = (a + w) % w;
+                    b = (b + h) % h;
+                } else if (a < 0 || a >= w || b < 0 || b >= h) {
+                    continue;
+                }
+                n += src[b * w + a];
+            }
+        }
+        value = n == 3 || (n == 2 && value);
+        dst[i] = value;
+    }
+    if (value)
+        atomicAdd(live, 1u);
+}
+
+void check(@api@Error_t status) {
+    if (status != @api@Success)
+        throw std::runtime_error(@api@GetErrorString(status));
+}
+
+struct Resources {
+    @api@Stream_t stream{};
+    uint8_t *current = nullptr, *next = nullptr;
+    unsigned *total = nullptr;
+    Resources() = default;
+    Resources(const Resources &) = delete;
+    ~Resources() {
+        if (stream)
+            @api@StreamDestroy(stream);
+        if (current)
+            @api@Free(current);
+        if (next)
+            @api@Free(next);
+        if (total)
+            @api@Free(total);
+    }
+};
+
+class Device final : public Backend {
+    Grid grid;
+    Resources gpu;
+    Dispatch info;
+    unsigned live = 0;
+    mutable std::vector<uint8_t> staging;
+
+    void dispatch(bool advance) {
+        check(@api@MemsetAsync(gpu.total, 0, sizeof(live), gpu.stream));
+        life_step<<<info.groups, info.group_width, 0, gpu.stream>>>(
+            gpu.current, gpu.next, gpu.total, grid.width, grid.height,
+            grid.boundary == Boundary::periodic, advance);
+        check(@api@GetLastError());
+        check(@api@MemcpyAsync(&live, gpu.total, sizeof(live), @api@MemcpyDeviceToHost, gpu.stream));
+        check(@api@StreamSynchronize(gpu.stream));
+        if (advance) {
+            std::swap(gpu.current, gpu.next);
+            ++info.steps;
+        }
+    }
+
+  public:
+    Device(Grid g, std::span<const uint8_t> initial) : grid(g), staging(g.size()) {
+        check(@api@SetDevice(0));
+#if defined(__HIP__)
+        hipDeviceProp_t prop{};
+        check(hipGetDeviceProperties(&prop, 0));
+        info.architecture = prop.gcnArchName;
+#else
+        cudaDeviceProp prop{};
+        check(cudaGetDeviceProperties(&prop, 0));
+        info.architecture = std::to_string(prop.major) + "." + std::to_string(prop.minor);
+#endif
+        int driver = 0, runtime = 0;
+        check(@api@DriverGetVersion(&driver));
+        check(@api@RuntimeGetVersion(&runtime));
+        info.device = prop.name;
+        info.runtime = "driver " + std::to_string(driver) + " runtime " + std::to_string(runtime);
+        info.kernel = "life_step";
+        info.group_width = 128;
+        info.groups = (g.size() + info.group_width - 1) / info.group_width;
+        info.buffer_bytes = g.size() * 2 + sizeof(live);
+        check(@api@StreamCreateWithFlags(&gpu.stream, @api@StreamNonBlocking));
+        check(@api@Malloc(reinterpret_cast<void **>(&gpu.current), g.size()));
+        check(@api@Malloc(reinterpret_cast<void **>(&gpu.next), g.size()));
+        check(@api@Malloc(reinterpret_cast<void **>(&gpu.total), sizeof(live)));
+        check(@api@MemcpyAsync(gpu.current, initial.data(), g.size(), @api@MemcpyHostToDevice, gpu.stream));
+        dispatch(false);
+    }
+
+    std::string_view name() const override { return "@BIOSPHERE_PROBE@"; }
+    Dispatch receipt() const override { return info; }
+    void step() override { dispatch(true); }
+    uint32_t count() const override { return live; }
+    std::span<const uint8_t> cells() const override {
+        check(@api@MemcpyAsync(staging.data(), gpu.current, staging.size(), @api@MemcpyDeviceToHost, gpu.stream));
+        check(@api@StreamSynchronize(gpu.stream));
+        return staging;
+    }
+};
+} // namespace
+
+std::unique_ptr<Backend> accelerator(Grid grid, std::span<const uint8_t> initial) {
+    return std::make_unique<Device>(grid, initial);
+}
+} // namespace biosphere::life

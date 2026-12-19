@@ -20,8 +20,9 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
     }
     md << "\n\nCampaign `" << text(lock.at("campaign_id"))
        << "` · [recipe](../study.yaml) · [lock](../study.lock.json) · [data](summary.json)\n\n"
-       << (native ? "Conway Life on CPU with synchronous byte grids. Times are elapsed "
-                    "milliseconds per attempt.\n\n"
+       << (native ? "Conway Life with required backend `" + text(summary.at("backend")) +
+                        "` and synchronous byte grids. Times are elapsed "
+                        "milliseconds per attempt.\n\n"
                   : "Requested placement is CPU. The external process reports one integer per "
                     "completed run. "
                     "Its actual device use is unverified. Times are elapsed milliseconds "
@@ -54,9 +55,15 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                 if (row.at("run_id") != trace.at("run_id"))
                     continue;
                 auto prefix = "../" + text(row.at("source")) + "/output/";
-                md << "- " << text(row.at("treatment")) << " ran " << trace.at("dispatches")
-                   << " updates with " << trace.at("counts").size() << " counts and "
-                   << trace.at("frames").size() << " sampled grids. Checkpoints";
+                md << "- " << text(row.at("treatment"));
+                if (trace.contains("placement")) {
+                    auto &placement = trace.at("placement");
+                    md << " on " << text(placement.at("device")) << " via `"
+                       << text(placement.at("kernel")) << "`";
+                }
+                md << " ran " << trace.at("dispatches") << " updates with "
+                   << trace.at("counts").size() << " counts and " << trace.at("frames").size()
+                   << " sampled grids. Checkpoints";
                 for (auto &tick : trace.at("checkpoints"))
                     md << " [" << tick << "](" << prefix << tick << ".life)";
                 md << "\n";

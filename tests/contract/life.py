@@ -1,4 +1,4 @@
-"""BS-009. Independent snapshot reader and full-trajectory oracle comparison."""
+"""BS-009 and BS-010. Independent snapshot reader and full-trajectory oracle comparison."""
 import hashlib
 import json
 from pathlib import Path
@@ -7,14 +7,17 @@ import subprocess
 import sys
 import tempfile
 
-CLI, WORKER = map(Path, sys.argv[1:])
+CLI, WORKER = map(Path, sys.argv[1:3])
+BACKEND = sys.argv[3] if len(sys.argv) > 3 else "cpu"
+RECEIPT = {"backend": BACKEND, "worker_sha256": hashlib.sha256(WORKER.read_bytes()).hexdigest(),
+           "cases": []}
 ROOT = Path(__file__).resolve().parents[2]
 RECIPE = ROOT / "examples/life.yaml"
 ORACLE = json.loads((ROOT / "tests/fixtures/expected.json").read_bytes())
 
 
 def call(*args, error=None, executable=CLI):
-    proc = subprocess.run([executable, *args], capture_output=True, text=True, timeout=10)
+    proc = subprocess.run([executable, *args], capture_output=True, text=True, timeout=45)
     if error:
         assert proc.returncode != 0 and error in proc.stderr, proc
     else:
@@ -46,7 +49,15 @@ def trajectory(root, start, interval):
     for row, trace in zip(summary["runs"], summary["life"], strict=True):
         name = row["treatment"]
         reference = ORACLE[name]
-        assert trace["backend"] == "cpu" and trace["dispatches"] == 48 - start
+        assert trace["backend"] == BACKEND and trace["dispatches"] == 48 - start
+        info = trace["placement"]
+        assert info["policy"] == "require" and info["count_backend"] == BACKEND
+        assert info["completed_steps"] == 48 - start and info["count_samples"] == 49 - start
+        assert info["device"] and info["runtime"]
+        assert info["kernel"] == ("cpu_life" if BACKEND == "cpu" else "life_step")
+        if BACKEND != "cpu":
+            assert info["buffer_bytes"] == 202 and info["groups"] * info["group_width"] > 99
+        assert summary["attempts"][0]["binary_sha256"] == RECEIPT["worker_sha256"]
         assert trace["counts"] == list(map(len, reference[start:]))
         assert trace["frames"] == list(range(start, 49, interval))
         assert trace["checkpoints"] == list(range(start, 49, 12))
@@ -56,10 +67,19 @@ def trajectory(root, start, interval):
             assert hashlib.sha256(actual).hexdigest() == trace["sha256"][str(tick)]
 
 
+def record(root, interval):
+    for row, trace in zip(read(root)["runs"], read(root)["life"], strict=True):
+        RECEIPT["cases"].append(dict(treatment=row["treatment"], start=trace["start"],
+            interval=interval, grids_checked=len(trace["frames"]), placement=trace["placement"],
+            final_grid_sha256=trace["sha256"]["48"], final_count=row["value"]))
+
+
 def replay(tmp, interval):
     source, child = tmp / f"full{interval}", tmp / f"child{interval}"
     recipe = tmp / f"study{interval}.yaml"
-    recipe.write_text(RECIPE.read_text().replace("every: 4", f"every: {interval}"))
+    text = RECIPE.read_text().replace("every: 4", f"every: {interval}")
+    recipe.write_text(text.replace("backend: cpu", f"backend: {BACKEND}"))
+    call("plan", recipe, "--dry-run")
     call("run", recipe, source)
     trajectory(source, 0, interval)
     call("restore", source, "12", child)
@@ -68,6 +88,15 @@ def replay(tmp, interval):
     for before, after in zip(read(source)["runs"], read(child)["runs"], strict=True):
         for f in output(child, after).glob("*.life"):
             assert f.read_bytes() == (output(source, before) / f.name).read_bytes()
+    record(source, interval)
+    record(child, interval)
+    if BACKEND != "cpu":
+        cpu_recipe = tmp / f"cpu{interval}.yaml"
+        cpu_recipe.write_text(text)
+        cpu = tmp / f"reference{interval}"
+        call("run", cpu_recipe, cpu)
+        for host, device in zip(read(cpu)["life"], read(source)["life"], strict=True):
+            assert host["sha256"] == device["sha256"] and host["counts"] == device["counts"]
     call("restore", source, "4", tmp / "bad", error="no checkpoint")
     path = output(source, read(source)["runs"][0]) / "12.life"
     raw = path.read_bytes()
@@ -113,3 +142,24 @@ with tempfile.TemporaryDirectory() as directory:
     huge.write_text(RECIPE.read_text().replace("width: 11", "width: 2147483647"))
     call("run", huge, tmp / "oversize", error="budget exceeded")
     assert not (tmp / "oversize").exists()
+
+    if BACKEND == "cpu":
+        # Isolate a CLI with no accelerator binaries. A renamed CPU worker must also fail.
+        import shutil
+        isolated = tmp / "biosphere"
+        shutil.copy2(CLI, isolated)
+        request = tmp / "strict.yaml"
+        for backend in ("metal", "cuda", "rocm"):
+            text = RECIPE.read_text().replace("backend: cpu", f"backend: {backend}")
+            request.write_text(text)
+            call("plan", request, error="worker unavailable", executable=isolated)
+            call("run", request, tmp / "strict", error="worker unavailable", executable=isolated)
+            shutil.copy2(WORKER, tmp / f"biosphere-life-{backend}")
+            call("run", request, tmp / "strict", error="preflight failed", executable=isolated)
+            request.write_text(text.replace("width: 11", "width: 60000").replace("device_mib: 128", "device_mib: 1"))
+            call("plan", request, error="device buffer budget exceeded", executable=isolated)
+            assert not (tmp / "strict").exists()
+    else:
+        RECEIPT["status"] = "passed"
+        RECEIPT["oracle_sha256"] = hashlib.sha256((ROOT / "tests/fixtures/expected.json").read_bytes()).hexdigest()
+        Path(sys.argv[4]).write_text(json.dumps(RECEIPT, indent=2) + "\n")

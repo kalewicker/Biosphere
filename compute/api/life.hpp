@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <memory>
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace biosphere::life {
@@ -11,12 +12,21 @@ struct Grid {
     Boundary boundary;
     uint64_t size() const { return uint64_t(width) * height; }
 };
+struct Dispatch {
+    std::string device, architecture, runtime, kernel;
+    uint32_t group_width = 0, groups = 0, steps = 0;
+    uint64_t buffer_bytes = 0;
+};
 // Synchronous backend boundary. Returned bytes remain valid until the next dispatch.
 struct Backend {
     virtual ~Backend() = default;
     virtual std::string_view name() const = 0;
+    virtual Dispatch receipt() const = 0;
+    virtual uint32_t count() const = 0;
     virtual void step() = 0;
     virtual std::span<const uint8_t> cells() const = 0;
 };
+using Factory = std::unique_ptr<Backend>(Grid, std::span<const uint8_t>);
+Factory accelerator;
 std::unique_ptr<Backend> cpu(Grid grid, std::span<const uint8_t> initial);
 } // namespace biosphere::life

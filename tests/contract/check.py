@@ -46,7 +46,7 @@ def plans(tmp):
         ("width: 11", "width: 3\n    mystery: 4", "unknown property"),
         ("width: 11", "width: !custom 11", "tags"),
         ("[1, 0]", "[11, 0]", "out of bounds"),
-        ("backend: cpu", "backend: cuda", "backend"),
+        ("backend: cpu", "backend: bogus", "backend"),
     ]:
         assert old in life
         other.write_text(life.replace(old, new))

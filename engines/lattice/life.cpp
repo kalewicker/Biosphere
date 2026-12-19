@@ -1,5 +1,4 @@
 #include "engines/lattice/life.hpp"
-#include <numeric>
 
 namespace biosphere::life {
 Grid grid_of(const Json &model) {
@@ -35,7 +34,7 @@ void preflight(const Json &lock) {
         if (obs.at("reducer") == "sum_u32" && endpoints[0].at("series") != obs.at("id"))
             throw std::runtime_error("Life endpoint must use sum_u32");
 }
-void worker(const fs::path &input, const fs::path &output) {
+void worker(const fs::path &input, const fs::path &output, Factory &create) {
     auto job = parse_json(read(input, 8 * 1024 * 1024));
     const auto &model = job.at("model");
     const auto grid = grid_of(model);
@@ -57,14 +56,15 @@ void worker(const fs::path &input, const fs::path &output) {
         for (const auto &xy : model.at("initial").at("cells"))
             initial.at(xy[1].get<size_t>() * grid.width + xy[0].get<size_t>()) = 1;
     }
-    auto backend = cpu(grid, initial);
+    auto backend = create(grid, initial);
+    if (backend->name() != job.value("backend", "cpu"))
+        throw std::runtime_error("required backend mismatch");
     Json counts = Json::array(), frames = Json::array(), checkpoints = Json::array(),
          hashes = Json::object();
     for (int tick = start; tick <= stop; ++tick) {
         if (tick != start)
             backend->step();
-        auto cells = backend->cells();
-        counts.push_back(std::accumulate(cells.begin(), cells.end(), uint32_t{0}));
+        counts.push_back(backend->count());
         bool observe = tick % every == 0;
         bool save = tick == start || tick % period == 0 || tick == stop;
         if (observe)
@@ -72,7 +72,7 @@ void worker(const fs::path &input, const fs::path &output) {
         if (save)
             checkpoints.push_back(tick);
         if (observe || save) {
-            auto bytes = snapshot(grid, tick, cells);
+            auto bytes = snapshot(grid, tick, backend->cells());
             publish(output / filename(tick), bytes);
             hashes[std::to_string(tick)] = digest(bytes);
         }
@@ -81,6 +81,20 @@ void worker(const fs::path &input, const fs::path &output) {
         {"protocol", 1},    {"backend", backend->name()}, {"operation", "lattice.life.step.v1"},
         {"start", start},   {"dispatches", stop - start}, {"counts", counts},
         {"frames", frames}, {"checkpoints", checkpoints}, {"sha256", hashes}};
+    const auto receipt = backend->receipt();
+    if (receipt.steps != static_cast<uint32_t>(stop - start))
+        throw std::runtime_error("incomplete Life dispatch");
+    trace["placement"] = {{"policy", "require"},
+                          {"device", receipt.device},
+                          {"architecture", receipt.architecture},
+                          {"runtime", receipt.runtime},
+                          {"kernel", receipt.kernel},
+                          {"group_width", receipt.group_width},
+                          {"groups", receipt.groups},
+                          {"buffer_bytes", receipt.buffer_bytes},
+                          {"completed_steps", receipt.steps},
+                          {"count_samples", counts.size()},
+                          {"count_backend", backend->name()}};
     Json result = {{"protocol", 1},
                    {"run_id", job.at("run_id")},
                    {"attempt_id", job.at("attempt_id")},
@@ -101,6 +115,10 @@ void summarize(const fs::path &root, Json &summary) {
             continue;
         auto dir = root / a.at("path").get<std::string>();
         auto trace = evidence(dir, a);
+        if (trace.at("backend") != summary.at("backend") ||
+            (trace.at("backend") != "cpu" &&
+             trace.at("placement").at("completed_steps") != trace.at("dispatches")))
+            throw std::runtime_error("invalid placement evidence");
         for (auto &[key, hash] : trace.at("sha256").items()) {
             auto bytes = read(dir / "output" / filename(std::stoi(key)), 16 * 1024 * 1024 + 28);
             if (digest(bytes) != hash.get<std::string>())

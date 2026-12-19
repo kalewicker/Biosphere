@@ -58,6 +58,10 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
     auto start = dir / "execution.json", end = dir / "outcome.json";
     auto input = identity;
     if (lock.at("profile") == "life") {
+        auto backend = lock.at("recipe").at("execution").at("backend");
+        // Preserve the byte representation of existing CPU attempt inputs.
+        if (backend != "cpu")
+            input["backend"] = backend;
         input["model"] = model;
         input["record"] = lock.at("recipe").at("record");
         input["stop"] = lock.at("recipe").at("execution").at("stop").at("at");
@@ -197,6 +201,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
     if (lock.at("profile") == "life") {
         if (lock.contains("restore"))
             summary["restore"] = lock.at("restore");
+        summary["backend"] = execution.at("backend");
         life::summarize(root, summary);
     }
     index(root / "catalog.sqlite", summary);
@@ -247,9 +252,9 @@ bool run_life(const fs::path &recipe, const fs::path &root, const fs::path &work
     auto lock = compile(source);
     if (lock.at("profile") != "life")
         throw std::runtime_error("external study requires --engine");
-    life::preflight(lock);
+    auto selected = life::select_worker(lock, worker);
     if (parent.empty())
-        return create(source, lock, root, worker);
+        return create(source, lock, root, selected);
     Lease lease(parent);
     auto origin = open_lock(parent);
     if (origin.at("study_sha256") != lock.at("study_sha256"))
@@ -277,7 +282,7 @@ bool run_life(const fs::path &recipe, const fs::path &root, const fs::path &work
         hashes[run] = hash;
     }
     lock["restore"] = {{"parent", origin.at("campaign_id")}, {"tick", tick}, {"hashes", hashes}};
-    return create(source, lock, root, worker, parent);
+    return create(source, lock, root, selected, parent);
 }
 bool resume(const fs::path &root, const fs::path &binary) {
     Lease lease(root);

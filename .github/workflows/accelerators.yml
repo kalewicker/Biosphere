@@ -1,0 +1,43 @@
+name: Linux accelerator builds (compile only)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/accelerators.yml'
+      - 'cmake/Probe.cmake'
+      - 'compute/common/**'
+      - 'compute/api/**'
+      - 'compute/cuda/**'
+      - 'compute/rocm/**'
+permissions:
+  contents: read
+jobs:
+  compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: rocm
+            # rocm/dev-ubuntu-24.04:6.4.3
+            image: rocm/dev-ubuntu-24.04@sha256:bc369b7b4f9f369b9e6cd394b85d00f4b9cb435f5c346b9dc10b36184558fbe7
+            arch: -DCMAKE_HIP_ARCHITECTURES=gfx90a
+          - backend: cuda
+            # nvidia/cuda:12.8.1-devel-ubuntu24.04
+            image: nvidia/cuda@sha256:4b9ed5fa8361736996499f64ecebf25d4ec37ff56e4d11323ccde10aa36e0c43
+            arch: -DCMAKE_CUDA_ARCHITECTURES=80
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cmake ninja-build g++ libssl-dev libsqlite3-dev ca-certificates
+      - name: Compile native probe and Life worker without GPU access
+        run: |
+          export PATH="/opt/rocm/llvm/bin:/opt/rocm/bin:$PATH"
+          cmake --preset linux-${{ matrix.backend }} ${{ matrix.arch }} -DBUILD_TESTING=OFF
+          cmake --build --preset linux-${{ matrix.backend }} --parallel 3 --target biosphere biosphere-probe-${{ matrix.backend }}

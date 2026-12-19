@@ -1,10 +1,34 @@
 #include "engines/lattice/life.hpp"
 #include <iostream>
+
 int main(int argc, char **argv) {
-    if (argc != 3)
-        return 2;
+    using namespace biosphere::life;
+#ifdef BIOSPHERE_ACCELERATOR
+    auto &factory = accelerator;
+#else
+    auto &factory = cpu;
+#endif
     try {
-        biosphere::life::worker(argv[1], argv[2]);
+        if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
+            Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
+                      static_cast<uint32_t>(std::stoul(argv[4])), Boundary::fixed_zero};
+            if (grid.width < 3 || grid.height < 3 || grid.size() > 16 * 1024 * 1024)
+                return 2;
+            // Exercise the actual pipeline and allocation size before accepting a campaign.
+            std::vector<uint8_t> cells(grid.size());
+            cells[0] = cells[1] = cells[grid.width] = 1;
+            auto backend = factory(grid, cells);
+            if (backend->name() != argv[2] || backend->count() != 3)
+                return 1;
+            backend->step();
+            if (backend->count() != 4 || backend->cells()[grid.width + 1] != 1 ||
+                backend->receipt().steps != 1)
+                return 1;
+            return 0;
+        }
+        if (argc != 3)
+            return 2;
+        worker(argv[1], argv[2], factory);
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';
         return 1;

@@ -1,5 +1,6 @@
 #include "compute/api/life.hpp"
 #include <algorithm>
+#include <numeric>
 #include <stdexcept>
 #include <vector>
 
@@ -7,6 +8,7 @@ namespace biosphere::life {
 namespace {
 class Cpu final : public Backend {
     Grid grid;
+    uint32_t steps = 0;
     std::vector<uint8_t> current, next;
     unsigned sample(int64_t x, int64_t y) const {
         if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) {
@@ -28,6 +30,14 @@ class Cpu final : public Backend {
     }
     std::string_view name() const override { return "cpu"; }
     std::span<const uint8_t> cells() const override { return current; }
+    Dispatch receipt() const override {
+        return {
+            "host CPU", "scalar",       "C++20", "cpu_life", 1, static_cast<uint32_t>(grid.size()),
+            steps,      2 * grid.size()};
+    }
+    uint32_t count() const override {
+        return std::accumulate(current.begin(), current.end(), uint32_t{0});
+    }
     void step() override {
         for (int64_t y = 0; y < grid.height; ++y) {
             for (int64_t x = 0; x < grid.width; ++x) {
@@ -41,6 +51,7 @@ class Cpu final : public Backend {
             }
         }
         current.swap(next);
+        ++steps;
     }
 };
 } // namespace
