@@ -3,7 +3,8 @@
 
 namespace biosphere {
 void render(const fs::path &root, const Json &lock, const Json &summary) {
-    bool native = lock.at("profile") == "life";
+    bool native = lock.at("profile") != "external";
+    bool field = lock.at("profile") == "field";
     auto &study = lock.at("recipe").at("study");
     std::ostringstream md;
     auto text = [](const Json &v) { return v.get<std::string>(); };
@@ -20,8 +21,10 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
     }
     md << "\n\nCampaign `" << text(lock.at("campaign_id"))
        << "` · [recipe](../study.yaml) · [lock](../study.lock.json) · [data](summary.json)\n\n"
-       << (native ? "Conway Life with required backend `" + text(summary.at("backend")) +
-                        "` and synchronous byte grids. Times are elapsed "
+       << (native ? std::string(field ? "Gray–Scott FP32 with required backend `"
+                                      : "Conway Life with required backend `") +
+                        text(summary.at("backend")) +
+                        "` and synchronous updates. Times are elapsed "
                         "milliseconds per attempt.\n\n"
                   : "Requested placement is CPU. The external process reports one integer per "
                     "completed run. "
@@ -44,13 +47,14 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
         md << " |\n";
     }
     if (native) {
-        md << "\n## Life observations\n\n";
+        md << (field ? "\n## Field observations\n\n" : "\n## Life observations\n\n");
         if (summary.contains("restore")) {
             auto &restore = summary.at("restore");
-            md << "Restored tick " << restore.at("tick") << " from campaign `"
-               << text(restore.at("parent")) << "`. Samples begin at the restored tick.\n\n";
+            md << (field ? "Restored step " : "Restored tick ") << restore.at("tick")
+               << " from campaign `" << text(restore.at("parent"))
+               << "`. Samples begin at the restore point.\n\n";
         }
-        for (auto &trace : summary.at("life")) {
+        for (auto &trace : summary.at(field ? "field" : "life")) {
             for (auto &row : summary.at("runs")) {
                 if (row.at("run_id") != trace.at("run_id"))
                     continue;
@@ -61,11 +65,17 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                     md << " on " << text(placement.at("device")) << " via `"
                        << text(placement.at("kernel")) << "`";
                 }
-                md << " ran " << trace.at("dispatches") << " updates with "
-                   << trace.at("counts").size() << " counts and " << trace.at("frames").size()
-                   << " sampled grids. Checkpoints";
+                if (field) {
+                    auto &center = trace.at("centers").back();
+                    md << " ran " << trace.at("dispatches")
+                       << " updates. Final center u = " << center[0] << ", v = " << center[1]
+                       << ". Checkpoints";
+                } else
+                    md << " ran " << trace.at("dispatches") << " updates with "
+                       << trace.at("counts").size() << " counts and " << trace.at("frames").size()
+                       << " sampled grids. Checkpoints";
                 for (auto &tick : trace.at("checkpoints"))
-                    md << " [" << tick << "](" << prefix << tick << ".life)";
+                    md << " [" << tick << "](" << prefix << tick << (field ? ".field)" : ".life)");
                 md << "\n";
             }
         }

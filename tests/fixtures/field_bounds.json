@@ -1,0 +1,7 @@
+{
+  "fixture": "F1",
+  "steps": [1, 16],
+  "absolute": 0.000002,
+  "relative": 0.00002,
+  "values_per_step": 126
+}

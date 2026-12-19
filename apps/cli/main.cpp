@@ -1,5 +1,4 @@
 #include "core/api.hpp"
-#include "engines/lattice/life.hpp"
 #include <iostream>
 #include <string_view>
 
@@ -7,7 +6,7 @@
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
-static biosphere::fs::path worker_path() {
+static biosphere::fs::path worker_dir() {
     namespace fs = std::filesystem;
 #ifdef __APPLE__
     uint32_t size = 0;
@@ -15,9 +14,9 @@ static biosphere::fs::path worker_path() {
     std::string path(size, '\0');
     if (_NSGetExecutablePath(path.data(), &size))
         throw std::runtime_error("cannot locate worker");
-    return fs::canonical(path.c_str()).parent_path() / "biosphere-life";
+    return fs::canonical(path.c_str()).parent_path();
 #else
-    return fs::canonical("/proc/self/exe").parent_path() / "biosphere-life";
+    return fs::canonical("/proc/self/exe").parent_path();
 #endif
 }
 int main(int argc, char **argv) {
@@ -32,18 +31,19 @@ int main(int argc, char **argv) {
         } else if (command == "plan" &&
                    (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--dry-run"))) {
             auto plan = compile(read(argv[2]));
-            if (plan.at("profile") == "life")
-                life::select_worker(plan, worker_path());
+            if (plan.at("profile") != "external")
+                select_worker(plan, worker_dir());
             std::cout << plan.dump() << '\n';
         } else if (command == "run" && argc == 4) {
-            return run_life(argv[2], argv[3], worker_path()) ? 0 : 1;
+            return run_native(argv[2], argv[3], worker_dir()) ? 0 : 1;
         } else if (command == "restore" && argc == 5) {
             int tick = 0;
             std::string_view arg = argv[3];
             auto [end, error] = std::from_chars(arg.begin(), arg.end(), tick);
             if (error != std::errc{} || end != arg.end() || tick < 0)
                 throw std::runtime_error("invalid restore tick");
-            return run_life(fs::path(argv[2]) / "study.yaml", argv[4], worker_path(), argv[2], tick)
+            return run_native(fs::path(argv[2]) / "study.yaml", argv[4], worker_dir(), argv[2],
+                              tick)
                        ? 0
                        : 1;
         } else if (command == "run" && argc == 6 && std::string_view(argv[4]) == "--engine") {
@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
         } else {
             std::cerr << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
                       << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
-                      << "       biosphere restore LIFE_CAMPAIGN TICK NEW_CAMPAIGN\n"
+                      << "       biosphere restore NATIVE_CAMPAIGN STEP NEW_CAMPAIGN\n"
                       << "       biosphere resume CAMPAIGN --engine EXECUTABLE\n"
                       << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
             return command == "--help" ? 0 : 2;

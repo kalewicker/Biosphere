@@ -1,25 +1,33 @@
+#include "engines/field/field.hpp"
 #include "engines/lattice/life.hpp"
 #include <chrono>
 #include <csignal>
 #include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
-namespace biosphere::life {
-fs::path select_worker(const Json &lock, const fs::path &cpu_path) {
-    preflight(lock);
+namespace biosphere {
+fs::path select_worker(const Json &lock, const fs::path &directory) {
+    bool is_field = lock.at("profile") == "field";
+    if (is_field)
+        field::preflight(lock);
+    else
+        life::preflight(lock);
+    auto cpu_path = directory / (is_field ? "biosphere-field" : "biosphere-life");
     auto &exec = lock.at("recipe").at("execution");
     auto backend = exec.at("backend").get<std::string>();
     if (backend == "cpu")
         return cpu_path;
-    auto grid = grid_of(lock.at("recipe").at("model"));
+    auto &params = lock.at("recipe").at("model").at("parameters");
+    auto w = params.at("width").get<uint64_t>(), h = params.at("height").get<uint64_t>();
     auto budget = exec.at("budget_per_run").at("device_mib").get<uint64_t>() << 20;
-    if (2 * grid.size() + sizeof(uint32_t) > budget)
-        throw std::runtime_error("Life device buffer budget exceeded");
+    if ((is_field ? 16 * (w * h) : 2 * (w * h) + sizeof(uint32_t)) > budget)
+        throw std::runtime_error("device buffer budget exceeded");
     auto path = fs::path(cpu_path.string() + "-" + backend);
-    auto message = "required " + backend + " lattice.life.step.v1 ";
+    auto message = "required " + backend +
+                   (is_field ? " field.gray_scott.step.v1 " : " lattice.life.step.v1 ");
     if (!fs::is_regular_file(path) || access(path.c_str(), X_OK) != 0)
         throw std::runtime_error(message + "worker unavailable: " + path.string());
-    auto width = std::to_string(grid.width), height = std::to_string(grid.height);
+    auto width = std::to_string(w), height = std::to_string(h);
     auto pid = fork();
     if (pid < 0)
         throw std::runtime_error(message + "preflight fork failed");
@@ -49,4 +57,4 @@ fs::path select_worker(const Json &lock, const fs::path &cpu_path) {
         std::this_thread::sleep_for(milliseconds(5));
     }
 }
-} // namespace biosphere::life
+} // namespace biosphere

@@ -22,7 +22,7 @@ void index(const fs::path &path, const Json &summary) {
                           state TEXT NOT NULL, UNIQUE(seed,treatment));
         CREATE TABLE attempts(attempt_id TEXT PRIMARY KEY,run_id TEXT NOT NULL REFERENCES runs,
                               ordinal INTEGER NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
-                              selected INTEGER NOT NULL, value INTEGER, path TEXT NOT NULL,
+                              selected INTEGER NOT NULL, value NUMERIC, path TEXT NOT NULL,
                               UNIQUE(run_id,ordinal));
         CREATE UNIQUE INDEX one_result ON attempts(run_id) WHERE selected=1;
     )sql",

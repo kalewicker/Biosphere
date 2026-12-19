@@ -88,7 +88,7 @@ void check(const Json &v, const Json &rule, const Json &schema, const std::strin
                 path + " invalid length");
         for (size_t i = 0; i < v.size(); ++i)
             check(v[i], rule.at("items"), schema, path + "/" + std::to_string(i));
-    } else if (type == "integer") {
+    } else if (type == "integer" || type == "number") {
         require(v.get<double>() >= rule.at("minimum").get<double>() &&
                     v.get<double>() <= rule.at("maximum").get<double>(),
                 path + " out of range");
@@ -136,14 +136,30 @@ Json compile(const std::string &recipe) {
     Json doc = convert(docs.front(), remaining, bytes);
     const auto &engine = doc.at("model").at("engine");
     bool life = engine == "biosphere.lattice.life";
-    require(life || engine == "biosphere.external.batch", "unknown engine plugin " + engine.dump());
+    bool field = engine == "biosphere.field.gray_scott";
+    const auto profile = life ? "life" : field ? "field" : "external";
+    require(life || field || engine == "biosphere.external.batch",
+            "unknown engine plugin " + engine.dump());
     static const auto schema = Json::parse(study_schema);
-    check(doc, schema.at("$defs").at(life ? "life" : "external"), schema, "");
+    check(doc, schema.at("$defs").at(profile), schema, "");
     std::set<std::string> ids;
     for (auto &t : doc.at("treatments"))
         require(ids.insert(t.at("id").get<std::string>()).second, "duplicate treatment");
     if (life)
         check_life(doc, ids);
+    if (field) {
+        auto &p = doc.at("model").at("parameters");
+        std::set<std::pair<int, int>> points;
+        for (auto &cell : doc.at("model").at("initial").at("cells")) {
+            int x = cell.at("x"), y = cell.at("y");
+            require(x < p.at("width") && y < p.at("height"), "field cell out of bounds");
+            require(points.emplace(x, y).second, "duplicate field cell");
+        }
+        require(doc.at("study").at("primary_endpoint") == "final_center_v",
+                "field endpoint must be final_center_v");
+        require(doc.at("replication").at("seeds").size() == 1,
+                "deterministic field requires one seed");
+    }
     auto &seeds = doc.at("replication").at("seeds");
     require(std::set<Json>(seeds.begin(), seeds.end()).size() == seeds.size(), "duplicate seed");
     require(seeds.size() * ids.size() <= 4096, "job limit exceeded");
@@ -164,8 +180,7 @@ Json compile(const std::string &recipe) {
             jobs.push_back(
                 {{"seed", seed}, {"treatment", t.at("id")}, {"model_sha256", model_key}});
     }
-    Json lock = {
-        {"protocol", 1}, {"profile", life ? "life" : "external"}, {"recipe", doc}, {"jobs", jobs}};
+    Json lock = {{"protocol", 1}, {"profile", profile}, {"recipe", doc}, {"jobs", jobs}};
     lock["models"] = std::move(models);
     auto id = digest(lock.dump());
     lock["study_sha256"] = id;

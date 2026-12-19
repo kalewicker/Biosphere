@@ -102,12 +102,6 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
     publish(output / "evidence.json", trace.dump() + "\n");
     publish(output / "result.json", result.dump() + "\n");
 }
-Json evidence(const fs::path &dir, const Json &outcome) {
-    auto raw = read(dir / "output/evidence.json", 65536);
-    if (digest(raw) != outcome.at("evidence_sha256").get<std::string>())
-        throw std::runtime_error("Life evidence digest mismatch");
-    return parse_json(raw);
-}
 void summarize(const fs::path &root, Json &summary) {
     auto traces = Json::array();
     for (auto &a : summary.at("attempts")) {

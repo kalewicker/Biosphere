@@ -1,0 +1,86 @@
+#if defined(__HIP__)
+#include <hip/hip_runtime.h>
+#ifndef __HIP_PLATFORM_AMD__
+#error "ROCm field requires AMD HIP"
+#endif
+#else
+#include <cuda_runtime.h>
+#endif
+#include "compute/api/field.hpp"
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+namespace biosphere::field {
+namespace {
+#include "compute/common/gray_scott.h"
+
+__global__ void gray_scott(const Cell *src, Cell *dst, unsigned w, unsigned h, Rates rates) {
+    const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < w * h)
+        dst[i] = update_field(src, i, w, h, rates);
+}
+
+void check(@api@Error_t status) {
+    if (status != @api@Success)
+        throw std::runtime_error(@api@GetErrorString(status));
+}
+
+struct Resources {
+    @api@Stream_t stream{};
+    Cell *current = nullptr, *next = nullptr;
+    Resources() = default;
+    Resources(const Resources &) = delete;
+    ~Resources() {
+        if (stream)
+            @api@StreamDestroy(stream);
+        if (current)
+            @api@Free(current);
+        if (next)
+            @api@Free(next);
+    }
+};
+
+class Device final : public Backend {
+    Grid grid;
+    Resources gpu;
+    std::vector<Cell> staging;
+  public:
+    Device(Grid g, std::span<const Cell> initial) : grid(g), staging(g.size()) {
+        check(@api@SetDevice(0));
+#if defined(__HIP__)
+        hipDeviceProp_t prop{};
+#else
+        cudaDeviceProp prop{};
+#endif
+        check(@api@GetDeviceProperties(&prop, 0));
+        int version = 0;
+        check(@api@RuntimeGetVersion(&version));
+        name = "@BIOSPHERE_PROBE@";
+        device = prop.name;
+        runtime = std::to_string(version);
+        group_width = 128;
+        check(@api@StreamCreateWithFlags(&gpu.stream, @api@StreamNonBlocking));
+        check(@api@Malloc(reinterpret_cast<void **>(&gpu.current), initial.size_bytes()));
+        check(@api@Malloc(reinterpret_cast<void **>(&gpu.next), initial.size_bytes()));
+        check(@api@MemcpyAsync(gpu.current, initial.data(), initial.size_bytes(), @api@MemcpyHostToDevice, gpu.stream));
+        check(@api@StreamSynchronize(gpu.stream));
+    }
+
+    std::span<const Cell> step() override {
+        const unsigned groups = (grid.size() + group_width - 1) / group_width;
+        gray_scott<<<groups, group_width, 0, gpu.stream>>>(gpu.current, gpu.next, grid.width, grid.height, grid.rates);
+        check(@api@GetLastError());
+        check(@api@MemcpyAsync(staging.data(), gpu.next, grid.size() * sizeof(Cell), @api@MemcpyDeviceToHost, gpu.stream));
+        check(@api@StreamSynchronize(gpu.stream));
+        std::swap(gpu.current, gpu.next);
+        ++completed;
+        return staging;
+    }
+};
+} // namespace
+
+std::unique_ptr<Backend> accelerator(Grid grid, std::span<const Cell> initial) {
+    return std::make_unique<Device>(grid, initial);
+}
+} // namespace biosphere::field

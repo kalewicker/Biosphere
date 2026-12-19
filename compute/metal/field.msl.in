@@ -1,0 +1,13 @@
+#pragma once
+constexpr auto field_source=R"msl(
+#include <metal_stdlib>
+using namespace metal;
+@FIELD_MATH@
+kernel void gray_scott(device const Cell *src [[buffer(0)]],
+                       device Cell *dst [[buffer(1)]],
+                       constant uint2 &shape [[buffer(2)]],
+                       constant Rates &rates [[buffer(3)]],
+                       uint i [[thread_position_in_grid]]) {
+    if (i < shape.x * shape.y) dst[i] = update_field(src,i,shape.x,shape.y,rates);
+}
+)msl";

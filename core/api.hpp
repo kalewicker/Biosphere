@@ -11,11 +11,13 @@ void publish(const fs::path &path, const std::string &data);
 std::string digest(const std::string &bytes);
 std::string file_digest(const fs::path &path);
 Json parse_json(const std::string &data);
+Json evidence(const fs::path &dir, const Json &outcome);
 Json compile(const std::string &recipe);
-Json launch(const fs::path &binary, const fs::path &dir, int seconds);
+Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false);
 bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary);
-bool run_life(const fs::path &recipe, const fs::path &root, const fs::path &worker,
-              const fs::path &parent = {}, int tick = 0);
+fs::path select_worker(const Json &lock, const fs::path &directory);
+bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
+                const fs::path &parent = {}, int tick = 0);
 bool resume(const fs::path &root, const fs::path &binary);
 bool report(const fs::path &root);
 } // namespace biosphere

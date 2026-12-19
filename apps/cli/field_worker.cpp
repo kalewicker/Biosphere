@@ -1,0 +1,36 @@
+#include "engines/field/field.hpp"
+#include <cmath>
+#include <iostream>
+int main(int argc, char **argv) {
+    using namespace biosphere::field;
+#ifdef BIOSPHERE_ACCELERATOR
+    auto &factory = accelerator;
+#else
+    auto &factory = cpu;
+#endif
+    try {
+        if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
+            Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
+                      static_cast<uint32_t>(std::stoul(argv[4]))};
+            if (grid.width < 3 || grid.height < 3 || grid.size() > 1024 * 1024)
+                return 2;
+            std::vector<Cell> initial(grid.size());
+            initial[0] = {0.5f, 0.25f};
+            auto backend = factory(grid, initial);
+            if (backend->name != argv[2])
+                return 1;
+            auto cells = backend->step();
+            return std::abs(cells[0].u - 0.80625f) < 2e-6f &&
+                           std::abs(cells[grid.width - 1].v - 0.02f) < 2e-6f &&
+                           backend->completed == 1
+                       ? 0
+                       : 1;
+        }
+        if (argc != 3)
+            return 2;
+        return worker(argv[1], argv[2], factory);
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

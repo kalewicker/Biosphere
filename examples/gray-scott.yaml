@@ -1,0 +1,37 @@
+schema_version: 1
+study:
+  id: gray_scott_f1
+  question: "How does a central perturbation diffuse over 16 steps?"
+  mode: diagnostic
+  primary_endpoint: final_center_v
+model:
+  engine: biosphere.field.gray_scott
+  version: "0.1.0"
+  parameters:
+    width: 9
+    height: 7
+    boundary: periodic
+    diffusion_u: 0.16
+    diffusion_v: 0.08
+    feed: 0.035
+    kill: 0.065
+    dt: 1
+    dx: 1
+  initial:
+    cells:
+      - {x: 4, y: 3, u: 0.5, v: 0.25}
+treatments:
+  - {id: periodic, set: {}}
+replication:
+  seeds: [17]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  numeric_mode: reference
+  stop: {clock: step, at: 16}
+  max_workers: 1
+  budget_per_run: {wall_seconds: 30, host_mib: 64, device_mib: 64}
+record:
+  checkpoint_every: 4
+  snapshot_every: 1

@@ -1,3 +1,4 @@
+#include "engines/field/field.hpp"
 #include "engines/lattice/life.hpp"
 #include "io/catalog/catalog.hpp"
 #include <algorithm>
@@ -12,6 +13,9 @@
 namespace biosphere {
 namespace {
 using namespace std::chrono;
+std::string extension(const Json &lock) {
+    return lock.at("profile") == "field" ? ".field" : ".life";
+}
 struct Lease {
     // Inherited by the worker so recovery waits for any orphan to exit.
     int fd;
@@ -47,7 +51,7 @@ Json open_lock(const fs::path &root) {
     for (auto field : {"binary_sha256", "campaign_id"})
         expected[field] = lock.at(field);
     expected["recipe_sha256"] = digest(original);
-    if (expected.at("profile") == "life" && lock.contains("restore"))
+    if (expected.at("profile") != "external" && lock.contains("restore"))
         expected["restore"] = lock.at("restore");
     if (expected != lock)
         throw std::runtime_error("recipe or execution lock mismatch");
@@ -57,10 +61,10 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
              int timeout, const Json &lock) {
     auto start = dir / "execution.json", end = dir / "outcome.json";
     auto input = identity;
-    if (lock.at("profile") == "life") {
+    if (lock.at("profile") != "external") {
         auto backend = lock.at("recipe").at("execution").at("backend");
         // Preserve the byte representation of existing CPU attempt inputs.
-        if (backend != "cpu")
+        if (lock.at("profile") == "field" || backend != "cpu")
             input["backend"] = backend;
         input["model"] = model;
         input["record"] = lock.at("recipe").at("record");
@@ -74,8 +78,9 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         }
     } else
         input["parameters"] = model.at("parameters");
-    if (input.contains("restore") && digest(read(dir / "restore.life", 16 * 1024 * 1024 + 28)) !=
-                                         input.at("restore").at("sha256").get<std::string>())
+    if (input.contains("restore") &&
+        digest(read(dir / ("restore" + extension(lock)), 16 * 1024 * 1024 + 28)) !=
+            input.at("restore").at("sha256").get<std::string>())
         throw std::runtime_error("restore input digest mismatch");
     if (!fs::exists(start)) {
         if (fs::exists(end) || fs::exists(dir / "output") || fs::exists(dir / "logs"))
@@ -92,7 +97,7 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         publish(dir / "input.json", input.dump() + "\n");
         save(start, execution);
         auto before = steady_clock::now();
-        auto outcome = launch(binary, dir, timeout);
+        auto outcome = launch(binary, dir, timeout, lock.at("profile") == "field");
         outcome["elapsed_ms"] = duration_cast<milliseconds>(steady_clock::now() - before).count();
         outcome["ended_ms"] = now_ms();
         outcome.update(identity);
@@ -198,11 +203,14 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
                     {"failed_attempts", errors},
                     {"runs", runs},
                     {"attempts", attempts}};
-    if (lock.at("profile") == "life") {
+    if (lock.at("profile") != "external") {
         if (lock.contains("restore"))
             summary["restore"] = lock.at("restore");
         summary["backend"] = execution.at("backend");
-        life::summarize(root, summary);
+        if (lock.at("profile") == "field")
+            field::summarize(root, summary);
+        else
+            life::summarize(root, summary);
     }
     index(root / "catalog.sqlite", summary);
     render(root, lock, summary);
@@ -229,11 +237,12 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         auto &restore = lock.at("restore");
         for (auto &[run, hash] : restore.at("hashes").items()) {
             auto rel = fs::path("runs") / run / "attempts/1";
-            auto bytes = read(parent / rel / "output" / (restore.at("tick").dump() + ".life"),
-                              16 * 1024 * 1024 + 28);
+            auto bytes =
+                read(parent / rel / "output" / (restore.at("tick").dump() + extension(lock)),
+                     16 * 1024 * 1024 + 28);
             if (digest(bytes) != hash.get<std::string>())
                 throw std::runtime_error("snapshot changed during restore");
-            publish(root / rel / "restore.life", bytes);
+            publish(root / rel / ("restore" + extension(lock)), bytes);
         }
     }
     save(root / "study.lock.json", lock);
@@ -243,16 +252,16 @@ bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary) {
     auto source = read(recipe);
     auto lock = compile(source);
     if (lock.at("profile") != "external")
-        throw std::runtime_error("Life runs use the built-in worker, omit --engine");
+        throw std::runtime_error("Native runs use the built-in worker, omit --engine");
     return create(source, lock, root, binary);
 }
-bool run_life(const fs::path &recipe, const fs::path &root, const fs::path &worker,
-              const fs::path &parent, int tick) {
+bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
+                const fs::path &parent, int tick) {
     auto source = read(recipe);
     auto lock = compile(source);
-    if (lock.at("profile") != "life")
+    if (lock.at("profile") == "external")
         throw std::runtime_error("external study requires --engine");
-    auto selected = life::select_worker(lock, worker);
+    auto selected = select_worker(lock, worker);
     if (parent.empty())
         return create(source, lock, root, selected);
     Lease lease(parent);
@@ -269,16 +278,20 @@ bool run_life(const fs::path &recipe, const fs::path &root, const fs::path &work
             outcome.at("attempt_id").get<std::string>() != id ||
             outcome.at("run_id") != job.at("run_id"))
             throw std::runtime_error("invalid parent attempt");
-        auto trace = life::evidence(dir, outcome);
+        auto trace = evidence(dir, outcome);
         auto &checkpoints = trace.at("checkpoints");
         if (std::find(checkpoints.begin(), checkpoints.end(), tick) == checkpoints.end())
             throw std::runtime_error("no checkpoint at tick " + std::to_string(tick));
         auto hash = trace.at("sha256").at(std::to_string(tick)).get<std::string>();
-        auto grid = life::grid_of(lock.at("models").at(job.at("model_sha256").get<std::string>()));
-        auto bytes = read(dir / "output" / (std::to_string(tick) + ".life"), grid.size() + 28);
+        auto &model = lock.at("models").at(job.at("model_sha256").get<std::string>());
+        auto bytes =
+            read(dir / "output" / (std::to_string(tick) + extension(lock)), 16 * 1024 * 1024 + 28);
         if (digest(bytes) != hash)
             throw std::runtime_error("checkpoint digest mismatch");
-        life::decode(grid, tick, bytes);
+        if (lock.at("profile") == "field")
+            field::decode(field::grid_of(model), tick, bytes);
+        else
+            life::decode(life::grid_of(model), tick, bytes);
         hashes[run] = hash;
     }
     lock["restore"] = {{"parent", origin.at("campaign_id")}, {"tick", tick}, {"hashes", hashes}};
@@ -287,8 +300,8 @@ bool run_life(const fs::path &recipe, const fs::path &root, const fs::path &work
 bool resume(const fs::path &root, const fs::path &binary) {
     Lease lease(root);
     auto lock = open_lock(root);
-    if (lock.at("profile") == "life")
-        throw std::runtime_error("use restore for Life campaigns");
+    if (lock.at("profile") != "external")
+        throw std::runtime_error("use restore for native campaigns");
     if (lock.at("binary_sha256").get<std::string>() != binary_id(binary))
         throw std::runtime_error("engine binary changed");
     return reconcile(fs::absolute(root), lock, fs::canonical(binary));

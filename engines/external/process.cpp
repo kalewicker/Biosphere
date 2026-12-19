@@ -12,7 +12,7 @@ using namespace std::chrono;
 Json failure(const std::string &reason, int code) {
     return {{"state", "failed"}, {"reason", reason}, {"code", code}};
 }
-Json collect(const fs::path &dir) {
+Json collect(const fs::path &dir, bool field) {
     auto file = dir / "output" / "result.json";
     if (!fs::exists(file))
         return failure("missing_output", 0);
@@ -23,7 +23,7 @@ Json collect(const fs::path &dir) {
         if (!value.is_object() || value.size() != 4 || value.at("protocol") != 1 ||
             !value.at("protocol").is_number_integer() || value.at("run_id") != input.at("run_id") ||
             value.at("attempt_id") != input.at("attempt_id") ||
-            !value.at("value").is_number_integer() ||
+            (field ? !value.at("value").is_number() : !value.at("value").is_number_integer()) ||
             (value.at("value").is_number_unsigned() &&
              value.at("value").get<uint64_t>() > INT64_MAX))
             return failure("invalid_output", 0);
@@ -44,7 +44,7 @@ Json collect(const fs::path &dir) {
     }
 }
 } // namespace
-Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit) {
+Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool field) {
     auto input = dir / "input.json", output = dir / "output";
     auto out = dir / "logs/stdout.log", err = dir / "logs/stderr.log";
     fs::create_directories(output);
@@ -90,8 +90,10 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit) {
     }
     if (WIFSIGNALED(status))
         return failure("worker_signal", WTERMSIG(status));
+    if (field && WEXITSTATUS(status) == 65)
+        return failure("numerical_failure", 65);
     if (WEXITSTATUS(status) != 0)
         return failure("nonzero_exit", WEXITSTATUS(status));
-    return collect(dir);
+    return collect(dir, field);
 }
 } // namespace biosphere

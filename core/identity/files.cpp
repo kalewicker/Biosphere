@@ -72,4 +72,10 @@ Json parse_json(const std::string &data) {
         return true;
     });
 }
+Json evidence(const fs::path &dir, const Json &outcome) {
+    auto raw = read(dir / "output/evidence.json", 65536);
+    if (digest(raw) != outcome.at("evidence_sha256").get<std::string>())
+        throw std::runtime_error("attempt evidence digest mismatch");
+    return parse_json(raw);
+}
 } // namespace biosphere

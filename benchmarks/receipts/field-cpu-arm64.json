@@ -1,0 +1,59 @@
+{
+  "backend": "cpu",
+  "placement": {
+    "buffer_bytes": 1008,
+    "completed_steps": 16,
+    "device": "host CPU",
+    "group_width": 1,
+    "host": "initialization, finite checks, sampling and snapshots",
+    "kernel": "gray_scott",
+    "policy": "require",
+    "runtime": "C++20"
+  },
+  "measurements": [
+    {
+      "step": 1,
+      "values": 126,
+      "max_abs": 2.384185793236071e-08,
+      "max_abs_site": [
+        4,
+        3,
+        "u"
+      ],
+      "max_relative_nonzero": 6.087282876347416e-08,
+      "max_bound_fraction": 0.0019418707818212341,
+      "nonfinite": 0,
+      "first_violation": null
+    },
+    {
+      "step": 16,
+      "values": 126,
+      "max_abs": 1.3581679458862794e-07,
+      "max_abs_site": [
+        1,
+        0,
+        "u"
+      ],
+      "max_relative_nonzero": 3.9102861300074954e-07,
+      "max_bound_fraction": 0.006190154756484116,
+      "nonfinite": 0,
+      "first_violation": null
+    }
+  ],
+  "worker_sha256": "a7950446a3d68340b757e1c59856a778d78f237eff1744d463150095fa3e627c",
+  "bounds": {
+    "fixture": "F1",
+    "steps": [
+      1,
+      16
+    ],
+    "absolute": 2e-06,
+    "relative": 2e-05,
+    "values_per_step": 126
+  },
+  "oracle_sha256": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
+  "final_sha256": "6a715be2e8b149c9ef83c5aba3a4596f1ba9b7b1a5d64363c9fe6fe48d4f2542",
+  "restored_frames_exact": 13,
+  "f1": "passed",
+  "f2": "passed"
+}
