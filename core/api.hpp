@@ -14,6 +14,8 @@ Json parse_json(const std::string &data);
 Json compile(const std::string &recipe);
 Json launch(const fs::path &binary, const fs::path &dir, int seconds);
 bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary);
+bool run_life(const fs::path &recipe, const fs::path &root, const fs::path &worker,
+              const fs::path &parent = {}, int tick = 0);
 bool resume(const fs::path &root, const fs::path &binary);
 bool report(const fs::path &root);
 } // namespace biosphere

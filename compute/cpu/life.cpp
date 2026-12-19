@@ -1,0 +1,50 @@
+#include "compute/api/life.hpp"
+#include <algorithm>
+#include <stdexcept>
+#include <vector>
+
+namespace biosphere::life {
+namespace {
+class Cpu final : public Backend {
+    Grid grid;
+    std::vector<uint8_t> current, next;
+    unsigned sample(int64_t x, int64_t y) const {
+        if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) {
+            if (grid.boundary == Boundary::fixed_zero)
+                return 0;
+            x = (x + grid.width) % grid.width;
+            y = (y + grid.height) % grid.height;
+        }
+        return current[y * grid.width + x];
+    }
+
+  public:
+    Cpu(Grid g, std::span<const uint8_t> initial) : grid(g) {
+        if (g.width < 3 || g.height < 3 || g.size() != initial.size() ||
+            std::any_of(initial.begin(), initial.end(), [](auto b) { return b > 1; }))
+            throw std::invalid_argument("invalid Life grid");
+        current.assign(initial.begin(), initial.end());
+        next.resize(initial.size());
+    }
+    std::string_view name() const override { return "cpu"; }
+    std::span<const uint8_t> cells() const override { return current; }
+    void step() override {
+        for (int64_t y = 0; y < grid.height; ++y) {
+            for (int64_t x = 0; x < grid.width; ++x) {
+                unsigned neighbors = 0;
+                for (int dy = -1; dy <= 1; ++dy)
+                    for (int dx = -1; dx <= 1; ++dx)
+                        if (dx || dy)
+                            neighbors += sample(x + dx, y + dy);
+                auto i = y * grid.width + x;
+                next[i] = neighbors == 3 || (neighbors == 2 && current[i]);
+            }
+        }
+        current.swap(next);
+    }
+};
+} // namespace
+std::unique_ptr<Backend> cpu(Grid grid, std::span<const uint8_t> initial) {
+    return std::make_unique<Cpu>(grid, initial);
+}
+} // namespace biosphere::life

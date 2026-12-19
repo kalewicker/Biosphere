@@ -32,14 +32,17 @@ Both reporting commands rebuild the catalog and reports under an exclusive campa
 
 [BS-008](examples/acceptance/BS008/) runs an unmodified Minimal Universe graph kernel through a Python adapter. It checks the whole rewrite history against an archived trial and links the simulator's raw JSON from the campaign report.
 
-## Plan a boundary experiment
+## Run and restore a Life experiment
 
 ```sh
 biosphere validate examples/life.yaml
 biosphere plan examples/life.yaml --dry-run
+biosphere run examples/life.yaml campaigns/life
+biosphere restore campaigns/life 12 campaigns/life-from-12
+cat campaigns/life-from-12/reports/summary.md
 ```
 
-The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. This profile currently supports validation and planning only. The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. The production kernels are still pending.
+The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. Field, rewrite and GPU kernels remain pending.
 
 ## Scope
 

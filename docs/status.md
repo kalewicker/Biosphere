@@ -10,5 +10,6 @@
 | BS-006 | Crash, bounded retry, accepted selection and coordinator interruption tests | More extensive lease and storage fault injection |
 | BS-007 | Offline Markdown and JSON reconstruction for successful and partially failed runs | Broader endpoint types and reporting |
 | BS-008 | [Minimal Universe feedback](../examples/acceptance/BS008/) matched the archived R01 graph in full | One fixed case, no live event or checkpoint interface |
+| BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Synchronous CPU reference only, restore from completed campaigns |
 
-The existing runner handled the Minimal Universe trial without another scheduler, retry script or manual results table. The next software milestone is BS-009, the CPU Life worker with canonical snapshots and a tick-12 restore compared at tick 48. Accelerator parity and release qualification remain open.
+BS-010 is the next lattice milestone. Each native GPU requires strict placement, device dispatch evidence and exact cell comparisons against the CPU oracle. Hardware probe success alone cannot qualify a Life kernel.

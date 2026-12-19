@@ -10,7 +10,8 @@ set(BIOSPHERE_PROBE "" CACHE STRING "Optional native device probe (metal, cuda, 
 include(CTest)
 include(cmake/Dependencies.cmake)
 
-add_library(biosphere_core core/recipe/compile.cpp core/identity/files.cpp
+add_library(biosphere_core compute/cpu/life.cpp engines/lattice/life.cpp io/checkpoint/life.cpp
+            core/recipe/compile.cpp core/identity/files.cpp
             engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})
 target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
@@ -18,12 +19,15 @@ target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS protocols/study-v1.schema.json)
 file(READ protocols/study-v1.schema.json STUDY_SCHEMA)
 configure_file(cmake/schema.hpp.in schema.hpp @ONLY)
+add_executable(biosphere-life apps/cli/life_worker.cpp)
+target_link_libraries(biosphere-life PRIVATE biosphere_core)
 add_executable(biosphere apps/cli/main.cpp)
+add_dependencies(biosphere biosphere-life)
 target_compile_definitions(biosphere PRIVATE BIOSPHERE_VERSION="${PROJECT_VERSION}-dev")
 target_link_libraries(biosphere PRIVATE biosphere_core)
 add_executable(seed-square tests/fixtures/seed_square.cpp)
 target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
-foreach(target IN ITEMS biosphere biosphere_core seed-square)
+foreach(target IN ITEMS biosphere biosphere-life biosphere_core seed-square)
   target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endforeach()
 if(BUILD_TESTING)
@@ -36,6 +40,8 @@ if(BUILD_TESTING)
     add_test(NAME lint COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/lint.py)
     add_test(NAME bs008_recorded COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/bs008.py $<TARGET_FILE:biosphere>)
+    add_test(NAME life_restore COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/life.py $<TARGET_FILE:biosphere> $<TARGET_FILE:biosphere-life>)
     add_test(NAME contracts COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/check.py
              $<TARGET_FILE:biosphere> $<TARGET_FILE:seed-square>)
     set_tests_properties(contracts PROPERTIES TIMEOUT 45)

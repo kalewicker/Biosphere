@@ -52,7 +52,7 @@ def plans(tmp):
         other.write_text(life.replace(old, new))
         assert error in call("validate", other, status=2), new
     refused = tmp / "unsupported"
-    assert "plan-only" in call("run", LIFE, refused, "--engine", ENGINE, status=2)
+    assert "omit --engine" in call("run", LIFE, refused, "--engine", ENGINE, status=2)
     assert not refused.exists()
 
 

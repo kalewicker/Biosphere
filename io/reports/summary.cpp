@@ -3,6 +3,7 @@
 
 namespace biosphere {
 void render(const fs::path &root, const Json &lock, const Json &summary) {
+    bool native = lock.at("profile") == "life";
     auto &study = lock.at("recipe").at("study");
     std::ostringstream md;
     auto text = [](const Json &v) { return v.get<std::string>(); };
@@ -19,8 +20,12 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
     }
     md << "\n\nCampaign `" << text(lock.at("campaign_id"))
        << "` · [recipe](../study.yaml) · [lock](../study.lock.json) · [data](summary.json)\n\n"
-       << "Requested placement is CPU. The external process reports one integer per completed run. "
-       << "Its actual device use is unverified. Times are elapsed milliseconds per attempt.\n\n"
+       << (native ? "Conway Life on CPU with synchronous byte grids. Times are elapsed "
+                    "milliseconds per attempt.\n\n"
+                  : "Requested placement is CPU. The external process reports one integer per "
+                    "completed run. "
+                    "Its actual device use is unverified. Times are elapsed milliseconds "
+                    "per attempt.\n\n")
        << "## Logical runs\n\n"
        << "Planned " << summary.at("planned") << ", started " << summary.at("started")
        << ", completed " << summary.at("completed") << ", retried " << summary.at("retried")
@@ -36,6 +41,38 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
         else
             md << "missing | —";
         md << " |\n";
+    }
+    if (native) {
+        md << "\n## Life observations\n\n";
+        if (summary.contains("restore")) {
+            auto &restore = summary.at("restore");
+            md << "Restored tick " << restore.at("tick") << " from campaign `"
+               << text(restore.at("parent")) << "`. Samples begin at the restored tick.\n\n";
+        }
+        for (auto &trace : summary.at("life")) {
+            for (auto &row : summary.at("runs")) {
+                if (row.at("run_id") != trace.at("run_id"))
+                    continue;
+                auto prefix = "../" + text(row.at("source")) + "/output/";
+                md << "- " << text(row.at("treatment")) << " ran " << trace.at("dispatches")
+                   << " updates with " << trace.at("counts").size() << " counts and "
+                   << trace.at("frames").size() << " sampled grids. Checkpoints";
+                for (auto &tick : trace.at("checkpoints"))
+                    md << " [" << tick << "](" << prefix << tick << ".life)";
+                md << "\n";
+            }
+        }
+        if (summary.contains("comparison")) {
+            auto &stats = summary.at("comparison");
+            auto describe = [](const Json &v) {
+                return v.is_null() ? " was absent" : " appeared at tick " + v.dump();
+            };
+            md << "\nThe first count difference" << describe(stats.at("first_count_difference"))
+               << ". The first sampled grid difference"
+               << describe(stats.at("first_frame_difference")) << ".\n";
+        }
+        md << "\nThis reference worker writes JSON and Markdown only. It retains every scheduled "
+              "checkpoint.\n";
     }
     md << "\n## Attempt history\n\n"
        << summary.at("attempts").size() << " attempts, " << summary.at("failed_attempts")
@@ -56,9 +93,13 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                 md << " [" << name << "](" << dir << name << ")";
         md << " |\n";
     }
-    md << "\nRun again from the campaign directory with the same executable (SHA-256 `"
-       << text(lock.at("binary_sha256")) << "`).\n\n"
-       << "```sh\nbiosphere run study.yaml ../new-campaign --engine \"$ENGINE\"\n```\n";
+    if (native) {
+        md << "\nRun the full study again from the campaign directory.\n\n```sh\nbiosphere run "
+              "study.yaml ../new-campaign\n```\n";
+    } else
+        md << "\nRun again from the campaign directory with the same executable (SHA-256 `"
+           << text(lock.at("binary_sha256")) << "`).\n\n"
+           << "```sh\nbiosphere run study.yaml ../new-campaign --engine \"$ENGINE\"\n```\n";
     publish(root / "reports/summary.json", summary.dump(2) + "\n");
     publish(root / "reports/summary.md", md.str());
 }
