@@ -12,5 +12,6 @@
 | BS-008 | [Minimal Universe feedback](../examples/acceptance/BS008/) matched the archived R01 graph in full | One fixed case, no live event or checkpoint interface |
 | BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Synchronous CPU reference only, restore from completed campaigns |
 | BS-010 | Strict Life placement and device counts. [Metal parity receipt](../benchmarks/receipts/life-metal-m1-pro.json) covers the M1 Pro | Open until both CUDA and AMD HIP pass the same hardware suite |
+| Gray–Scott F1/F2 | [CPU and Metal](../protocols/gray-scott-v1.md) passed FP64 bounds, edge cases and restore tests | Real-device CUDA and AMD HIP evidence pending |
 
-The next hardware checks are listed in the [device inventory](devices.md). The field, rewrite and cross-device checkpoint matrix remain outside this Life test.
+The next reference world is the ordered hypergraph with competing rewrites. E02 remains open. The [device inventory](devices.md) lists the outstanding hardware checks.

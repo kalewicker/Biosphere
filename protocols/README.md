@@ -2,9 +2,9 @@
 
 ## Study
 
-The embedded [study schema](study-v1.schema.json) accepts one YAML document up to 1 MiB. Use JSON-compatible values, unique string keys, plain lowercase booleans and decimal numbers. Quote strings that resemble numbers. Avoid tags and YAML-specific coercions. Expansion has depth, scalar byte, node and job limits. The compiler implements the schema vocabulary used by these two profiles plus semantic checks for references, sampling and duplicates.
+The embedded [study schema](study-v1.schema.json) accepts one YAML document up to 1 MiB. Use JSON-compatible values, unique string keys, plain lowercase booleans and decimal numbers. Quote strings that resemble numbers. Avoid tags and YAML-specific coercions. Expansion has depth, scalar byte, node and job limits. The compiler implements the schema vocabulary used by these three profiles plus semantic checks for references, sampling and duplicates.
 
-The Life profile accepts a boundary override at `/model/parameters/boundary`. The external profile accepts one treatment, unique nonnegative 31-bit seeds, plugin-defined JSON parameters, one CPU process at a time, a per-attempt wall timeout in seconds and a maximum of 1–8 attempts. Only the explicit CLI argument chooses the executable.
+The [Gray–Scott profile](gray-scott-v1.md) accepts a deterministic periodic field and returns a fractional endpoint. The Life profile accepts a boundary override at `/model/parameters/boundary`. The external profile accepts one treatment, unique nonnegative 31-bit seeds, plugin-defined JSON parameters, one CPU process at a time, a per-attempt wall timeout in seconds and a maximum of 1–8 attempts. Only the explicit CLI argument chooses the executable.
 
 For protocol 1 the study digest covers compact sorted-key JSON of the parsed recipe, profile, version, resolved models and ordered jobs before assigning IDs. Run IDs hash the study digest and each job. They are scoped by campaign. Comments and file locations leave the logical study unchanged. Each campaign adds a fresh ID, original byte digest and executable digest to its execution lock. Each attempt ID hashes the campaign ID, run ID and decimal ordinal. Digests use SHA-256. This initial format has no previous version to migrate.
 

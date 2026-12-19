@@ -67,6 +67,34 @@ def compare(path, step):
                 max_bound_fraction=max(e[2] for e in errors), nonfinite=0, first_violation=None)
 
 
+def cross_check(tmp, gpu):
+    """Compare trajectories and import a foreign checkpoint in each worker directly."""
+    cpu = output(run(tmp, "cpu", RECIPE.replace(f"backend: {BACKEND}", "backend: cpu")))
+    differences = []
+    for step in range(17):
+        pairs = zip(frame(cpu, step), frame(gpu, step), strict=True)
+        errors = [abs(a-b) for left, right in pairs for a, b in zip(left, right)]
+        differences.append(dict(step=step, differing_values=sum(e != 0 for e in errors),
+                                max_absolute=max(errors)))
+    imports = []
+    for source, destination, worker, backend in [
+            (cpu, gpu, WORKER, BACKEND), (gpu, cpu, CLI.with_name("biosphere-field"), "cpu")]:
+        folder = tmp / f"import-{backend}"
+        folder.mkdir()
+        snapshot = (source / "4.field").read_bytes()
+        (folder / "restore.field").write_bytes(snapshot)
+        job = json.loads((destination.parent / "input.json").read_bytes())
+        job["restore"] = dict(tick=4, sha256=hashlib.sha256(snapshot).hexdigest())
+        (folder / "input.json").write_text(json.dumps(job))
+        call(folder / "input.json", folder / "out", exe=worker)
+        assert (folder / "out/4.field").read_bytes() == snapshot
+        trace = json.loads((folder / "out/evidence.json").read_bytes())
+        assert trace["backend"] == backend and trace["dispatches"] == 12
+        imports.append(dict(destination=backend, step_4_exact=True,
+                            final=compare(folder / "out", 16)))
+    return dict(cpu_differences=differences, worker_imports=imports)
+
+
 def f1(tmp):
     full = run(tmp, "full")
     state = summary(full)
@@ -95,6 +123,7 @@ def f1(tmp):
         file = f"{step}.field"
         assert (path / file).read_bytes() == (after / file).read_bytes()
     call("restore", full, 1, tmp / "not-checkpoint", code=2)
+    cross = cross_check(tmp, path) if BACKEND != "cpu" else {}
     bad = path / "4.field"
     original = bad.read_bytes()
     bad.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
@@ -110,7 +139,7 @@ def f1(tmp):
     return dict(backend=BACKEND, placement=trace["placement"], measurements=measurements,
                 worker_sha256=state["attempts"][0]["binary_sha256"], bounds=BOUNDS,
                 oracle_sha256=hashlib.sha256((FIXTURES / "expected.json").read_bytes()).hexdigest(),
-                final_sha256=trace["sha256"]["16"], restored_frames_exact=13)
+                final_sha256=trace["sha256"]["16"], restored_frames_exact=13, **cross)
 
 
 def f2(tmp):

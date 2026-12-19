@@ -54,6 +54,131 @@
   "oracle_sha256": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
   "final_sha256": "ac2814f5a21fbd63b00405fb70ddbdb80d08251997562701fb24e018a8878d69",
   "restored_frames_exact": 13,
+  "cpu_differences": [
+    {
+      "step": 0,
+      "differing_values": 0,
+      "max_absolute": 0.0
+    },
+    {
+      "step": 1,
+      "differing_values": 0,
+      "max_absolute": 0.0
+    },
+    {
+      "step": 2,
+      "differing_values": 1,
+      "max_absolute": 1.4901161193847656e-08
+    },
+    {
+      "step": 3,
+      "differing_values": 3,
+      "max_absolute": 7.450580596923828e-09
+    },
+    {
+      "step": 4,
+      "differing_values": 3,
+      "max_absolute": 7.450580596923828e-09
+    },
+    {
+      "step": 5,
+      "differing_values": 13,
+      "max_absolute": 7.450580596923828e-09
+    },
+    {
+      "step": 6,
+      "differing_values": 18,
+      "max_absolute": 3.725290298461914e-09
+    },
+    {
+      "step": 7,
+      "differing_values": 29,
+      "max_absolute": 5.960464477539063e-08
+    },
+    {
+      "step": 8,
+      "differing_values": 19,
+      "max_absolute": 1.862645149230957e-09
+    },
+    {
+      "step": 9,
+      "differing_values": 32,
+      "max_absolute": 1.862645149230957e-09
+    },
+    {
+      "step": 10,
+      "differing_values": 38,
+      "max_absolute": 1.862645149230957e-09
+    },
+    {
+      "step": 11,
+      "differing_values": 32,
+      "max_absolute": 9.313225746154785e-10
+    },
+    {
+      "step": 12,
+      "differing_values": 32,
+      "max_absolute": 9.313225746154785e-10
+    },
+    {
+      "step": 13,
+      "differing_values": 29,
+      "max_absolute": 5.960464477539063e-08
+    },
+    {
+      "step": 14,
+      "differing_values": 23,
+      "max_absolute": 5.960464477539063e-08
+    },
+    {
+      "step": 15,
+      "differing_values": 27,
+      "max_absolute": 9.313225746154785e-10
+    },
+    {
+      "step": 16,
+      "differing_values": 28,
+      "max_absolute": 9.313225746154785e-10
+    }
+  ],
+  "worker_imports": [
+    {
+      "destination": "metal",
+      "step_4_exact": true,
+      "final": {
+        "step": 16,
+        "values": 126,
+        "max_abs": 1.3581679458862794e-07,
+        "max_abs_site": [
+          1,
+          0,
+          "u"
+        ],
+        "max_relative_nonzero": 2.1282106252896944e-07,
+        "max_bound_fraction": 0.006190154756484116,
+        "nonfinite": 0,
+        "first_violation": null
+      }
+    },
+    {
+      "destination": "cpu",
+      "step_4_exact": true,
+      "final": {
+        "step": 16,
+        "values": 126,
+        "max_abs": 1.3581679458862794e-07,
+        "max_abs_site": [
+          1,
+          0,
+          "u"
+        ],
+        "max_relative_nonzero": 3.9102861300074954e-07,
+        "max_bound_fraction": 0.006190154756484116,
+        "nonfinite": 0,
+        "first_violation": null
+      }
+    }
+  ],
   "f1": "passed",
   "f2": "passed"
 }
