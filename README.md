@@ -42,12 +42,12 @@ biosphere restore campaigns/life 12 campaigns/life-from-12
 cat campaigns/life-from-12/reports/summary.md
 ```
 
-The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. Field, rewrite and GPU kernels remain pending.
+The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. Field and rewrite engines remain pending. [Native Life workers](docs/devices.md) support strict backend selection. Metal has passed the development fixture on an M1 Pro. NVIDIA and AMD execution still need hardware checks.
 
 ## Scope
 
 - [Study and external engine contract](protocols/README.md) covers the current serial, integer-result adapter and its recovery limits.
-- [Device inventory](docs/devices.md) records the Metal development probe and open CUDA and AMD hardware checks.
+- [Device inventory](docs/devices.md) records the Metal probe and Life results and open CUDA and AMD hardware checks.
 - [Sprint status](docs/status.md) lists tested behavior and the remaining work before simulation and release qualification.
 
 Only run trusted executables and use trusted campaign directories. A child process runs with the user's permissions. Do not put private inputs or credentials in recipes or logs.

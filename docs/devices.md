@@ -2,10 +2,10 @@
 
 | Backend | Runner | Evidence |
 |---|---|---|
-| CPU | macOS arm64, Apple Clang 17 | CLI and external batch tests |
-| Metal | Apple M1 Pro, macOS 15.8.3 | [Readback passed](../benchmarks/receipts/metal-m1-pro.json) |
-| CUDA | NVIDIA Linux host needed | Source present, compile and execution untested |
-| ROCm | AMD Linux host needed | Native HIP source present, compile and execution untested |
+| CPU | macOS arm64, Apple Clang 17 | CPU Life, recovery and external batch tests |
+| Metal | Apple M1 Pro, macOS 15.8.3 | [Probe](../benchmarks/receipts/metal-m1-pro.json) and [Life parity](../benchmarks/receipts/life-metal-m1-pro.json) passed |
+| CUDA | NVIDIA Linux host needed | [NVIDIA 12.8.93 build passed](https://github.com/kalewicker/Biosphere/actions/runs/50549703615/job/155975804500) for SM 80. Execution untested |
+| ROCm | AMD Linux host needed | [HIP Clang 19 build passed](https://github.com/kalewicker/Biosphere/actions/runs/50549703615/job/155975804157) for gfx90a. Execution untested |
 
 The three optional probes have the same v1 contract. Dispatch five groups of 64 lanes, update the first 257 unsigned words in place from index i to 3i + 7, and leave 63 padded sentinel words untouched. The host checks every word after synchronization. Standard output carries a JSON receipt with the backend, operation, shape, status, detected device details and successful output or an error. Missing hardware and failures return nonzero. The check covers this operation only. No backend has release qualification.
 
@@ -28,3 +28,19 @@ build/linux-rocm/biosphere-probe-rocm
 ```
 
 Each preset includes a CTest test labeled `hardware`. CPU CI runs without these tests. The lint check only verifies the contents of the stored receipt.
+
+## BS-010 · Native Life
+
+Use one of the configure commands above, then build the entire preset. The following example targets Metal. On Linux substitute `linux-cuda` or `linux-rocm` and set the recipe backend accordingly. The test suite requires Python 3.10+ and real hardware. Confirm both the probe and the named Life test run.
+
+```sh
+cmake --build --preset macos-metal
+ctest --preset macos-metal -L hardware --output-on-failure
+sed 's/backend: cpu/backend: metal/' examples/life.yaml > build/life-metal.yaml
+build/macos-metal/biosphere run build/life-metal.yaml campaigns/life-metal
+build/macos-metal/biosphere restore campaigns/life-metal 12 campaigns/life-metal-from-12
+```
+
+The Life test writes `build/<preset>/life-<backend>.json` on success. It runs periodic and fixed-zero grids at the normal and dense recording intervals. It compares each sampled grid against the frozen oracle, compares the uninterrupted CPU and GPU snapshot digests, and checks every saved grid from the restored suffix against the original run. It also tests empty, oscillator and corner-block inputs, including the last byte of the partial workgroup. The dense tests cover 98 uninterrupted and 74 restored grids across both boundaries. The normal cadence checks overlapping states and does not add independent trials.
+
+The Metal development worker uses runtime-compiled MSL, shared buffers and the pipeline's execution width. CMake generates separate CUDA and HIP translation units from the [common kernel source](../compute/common/life_gpu.cpp.in). These select device zero, use a non-default stream and synchronize each count. HIP requires the AMD toolchain. The [Linux workflow](../.github/workflows/accelerators.yml) checks compilation only. Use an architecture matching the actual GPU for execution.

@@ -11,5 +11,6 @@
 | BS-007 | Offline Markdown and JSON reconstruction for successful and partially failed runs | Broader endpoint types and reporting |
 | BS-008 | [Minimal Universe feedback](../examples/acceptance/BS008/) matched the archived R01 graph in full | One fixed case, no live event or checkpoint interface |
 | BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Synchronous CPU reference only, restore from completed campaigns |
+| BS-010 | Strict Life placement and device counts. [Metal parity receipt](../benchmarks/receipts/life-metal-m1-pro.json) covers the M1 Pro | Open until both CUDA and AMD HIP pass the same hardware suite |
 
-BS-010 is the next lattice milestone. Each native GPU requires strict placement, device dispatch evidence and exact cell comparisons against the CPU oracle. Hardware probe success alone cannot qualify a Life kernel.
+The next hardware checks are listed in the [device inventory](devices.md). The field, rewrite and cross-device checkpoint matrix remain outside this Life test.
