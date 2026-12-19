@@ -98,6 +98,10 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         if (outcome.at(key) != value)
             throw std::runtime_error("attempt identity mismatch");
     if (outcome.at("state") == "completed") {
+        if (outcome.contains("evidence_sha256") &&
+            outcome.at("evidence_sha256").get<std::string>() !=
+                digest(read(dir / "output/evidence.json", 65536)))
+            throw std::runtime_error("corrupt attempt evidence at " + dir.string());
         auto result = read(dir / "output/result.json", 65536);
         auto parsed = parse_json(result);
         if (outcome.at("result_sha256").get<std::string>() != digest(result) ||

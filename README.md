@@ -28,6 +28,10 @@ biosphere resume campaigns/e01 --engine "$PWD/build/cpu-dev/seed-square"
 
 Both reporting commands rebuild the catalog and reports under an exclusive campaign lease. Resume checks the executable digest and uses the original attempt budget. Completed runs stay closed. Exit status 0 means success, 1 means the campaign has failed or pending runs, and 2 indicates a command, validation or evidence error.
 
+## Reproduce an existing simulator result
+
+[BS-008](examples/acceptance/BS008/) runs an unmodified Minimal Universe graph kernel through a Python adapter. It checks the whole rewrite history against an archived trial and links the simulator's raw JSON from the campaign report.
+
 ## Plan a boundary experiment
 
 ```sh

@@ -27,11 +27,18 @@ Json collect(const fs::path &dir) {
             (value.at("value").is_number_unsigned() &&
              value.at("value").get<uint64_t>() > INT64_MAX))
             return failure("invalid_output", 0);
-        return {{"state", "completed"},
-                {"reason", "normal_exit"},
-                {"code", 0},
-                {"value", value.at("value")},
-                {"result_sha256", digest(data)}};
+        Json outcome = {{"state", "completed"},
+                        {"reason", "normal_exit"},
+                        {"code", 0},
+                        {"value", value.at("value")},
+                        {"result_sha256", digest(data)}};
+        auto evidence = dir / "output/evidence.json";
+        if (fs::exists(evidence)) {
+            auto raw = read(evidence, 65536);
+            parse_json(raw);
+            outcome["evidence_sha256"] = digest(raw);
+        }
+        return outcome;
     } catch (const std::exception &) {
         return failure("invalid_output", 0);
     }

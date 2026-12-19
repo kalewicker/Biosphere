@@ -8,6 +8,7 @@
 | BS-004 | Campaign-local SQLite index rebuilt from immutable attempt records | Project-wide catalog, durable recovery beyond process crashes |
 | BS-005 | External integer fixture, timeout, exit, duplicate, malformed, stale and missing output tests | Additional endpoint types and resource controls |
 | BS-006 | Crash, bounded retry, accepted selection and coordinator interruption tests | More extensive lease and storage fault injection |
-| BS-007 | Offline Markdown and JSON reconstruction for successful and partially failed runs | Evaluate the workflow against an existing simulator |
+| BS-007 | Offline Markdown and JSON reconstruction for successful and partially failed runs | Broader endpoint types and reporting |
+| BS-008 | [Minimal Universe feedback](../examples/acceptance/BS008/) matched the archived R01 graph in full | One fixed case, no live event or checkpoint interface |
 
-The next review should check whether an existing simulator can use this contract without a separate scheduler, retry script or hand-edited table. Choose a known output and record gaps before broadening the adapter. The Life worker, checkpoints, accelerator parity, Studio and v0.1 release gates remain open.
+The existing runner handled the Minimal Universe trial without another scheduler, retry script or manual results table. The next software milestone is BS-009, the CPU Life worker with canonical snapshots and a tick-12 restore compared at tick 48. Accelerator parity and release qualification remain open.

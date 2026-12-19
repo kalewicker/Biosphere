@@ -34,6 +34,8 @@ if(BUILD_TESTING)
   find_package(Python3 3.10 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME lint COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/lint.py)
+    add_test(NAME bs008_recorded COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/bs008.py $<TARGET_FILE:biosphere>)
     add_test(NAME contracts COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/check.py
              $<TARGET_FILE:biosphere> $<TARGET_FILE:seed-square>)
     set_tests_properties(contracts PROPERTIES TIMEOUT 45)

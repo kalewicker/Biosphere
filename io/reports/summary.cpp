@@ -49,6 +49,8 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
            << " | " << a.at("code") << " | " << a.at("elapsed_ms") << " | "
            << (a.at("selected") == true ? "yes" : "no") << " | [start](" << dir
            << "execution.json)";
+        if (a.contains("evidence_sha256"))
+            md << " [evidence](" << dir << "output/evidence.json)";
         for (auto name : {"outcome.json", "logs/stdout.log", "logs/stderr.log"})
             if (fs::is_regular_file(root / text(a.at("path")) / name))
                 md << " [" << name << "](" << dir << name << ")";

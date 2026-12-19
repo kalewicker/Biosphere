@@ -27,3 +27,15 @@ jobs:
       - run: cmake --build --preset cpu-dev --parallel 3
       - run: ctest --preset cpu-dev --output-on-failure
       - run: ctest --preset cpu-dev -R '^contracts$' --no-tests=error -N | grep 'Test .*contracts'
+      - name: Check out the BS-008 reference simulator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kalewicker/minimal-universe
+          ref: fc3798d755bec7ec82263303106d474784f7200c
+          path: build/minimal-universe
+          persist-credentials: false
+      - name: Run the live Minimal Universe regression
+        run: |
+          cmake -S build/minimal-universe -B build/mu -G Ninja
+          cmake --build build/mu --target msru
+          python3 tests/contract/bs008.py build/cpu-dev/biosphere build/mu/msru

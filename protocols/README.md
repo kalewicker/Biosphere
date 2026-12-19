@@ -25,3 +25,7 @@ Success requires exit zero and a valid result. A signal or an interrupted coordi
 The append-only journal consists of one start and one terminal file per attempt, under `runs/<run_id>/attempts/<ordinal>/`. Each file is published by same-directory rename. The start is `execution.json`. The commit point is `outcome.json`. A result file alone cannot establish success. On resume a started attempt without a commit becomes an interrupted failure, even if it wrote output. The lease prevents a second local writer. A surviving child can keep the lease until it exits.
 
 The SQLite index and both summaries are derived at reconciliation time. A partial report leaves an uncommitted attempt pending. Selected results must match recorded hashes and identities. The index has a unique constraint on selected results per run. This covers process interruption after the study lock has been published. Power failure, deleted evidence, network filesystems, unbounded simulator logs, hostile engines and remote workers are outside the current recovery contract.
+
+## Optional batch evidence
+
+A successful engine may also write `output/evidence.json`, a regular JSON file of at most 64 KiB with unique keys. The runner checks the file, records its byte digest in the terminal outcome, verifies it on subsequent reconciliation and links it from the attempt table. The engine owns the scientific interpretation. Existing outcomes without an evidence digest retain their original behavior and need no migration.

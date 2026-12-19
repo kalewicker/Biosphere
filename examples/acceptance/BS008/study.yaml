@@ -1,0 +1,23 @@
+schema_version: 1
+study:
+  id: minimal_universe_feedback
+  question: "Does Minimal Universe reproduce R01 case 147 with the uniform scheduler?"
+  mode: diagnostic
+  primary_endpoint: active_edges
+model:
+  engine: biosphere.external.batch
+  version: "0.1.0"
+  parameters:
+    fixture: r01_feedback
+    simulator_sha256: d07d23afaeef06d3653c23a1d12c25e5c3cbc069c676d50f93df9bab39b36d29
+treatments:
+  - {id: uniform, set: {}}
+replication:
+  seeds: [20261024]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  max_workers: 1
+  max_attempts: 1
+  budget_per_run: {wall_seconds: 5}
