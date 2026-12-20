@@ -8,6 +8,7 @@ namespace biosphere::life {
 namespace {
 class Cpu final : public Backend {
     Grid grid;
+    uint16_t birth, survival;
     uint32_t steps = 0;
     std::vector<uint8_t> current, next;
     unsigned sample(int64_t x, int64_t y) const {
@@ -21,7 +22,10 @@ class Cpu final : public Backend {
     }
 
   public:
-    Cpu(Grid g, std::span<const uint8_t> initial) : grid(g) {
+    Cpu(Grid g, std::span<const uint8_t> initial, uint16_t b, uint16_t s)
+        : grid(g), birth(b), survival(s) {
+        if (b > 511 || s > 511)
+            throw std::invalid_argument("invalid outer-totalistic masks");
         if (g.width < 3 || g.height < 3 || g.size() != initial.size() ||
             std::any_of(initial.begin(), initial.end(), [](auto b) { return b > 1; }))
             throw std::invalid_argument("invalid Life grid");
@@ -47,7 +51,7 @@ class Cpu final : public Backend {
                         if (dx || dy)
                             neighbors += sample(x + dx, y + dy);
                 auto i = y * grid.width + x;
-                next[i] = neighbors == 3 || (neighbors == 2 && current[i]);
+                next[i] = ((current[i] ? survival : birth) >> neighbors) & 1u;
             }
         }
         current.swap(next);
@@ -56,6 +60,10 @@ class Cpu final : public Backend {
 };
 } // namespace
 std::unique_ptr<Backend> cpu(Grid grid, std::span<const uint8_t> initial) {
-    return std::make_unique<Cpu>(grid, initial);
+    return cpu_rule(grid, initial, 1u << 3, (1u << 2) | (1u << 3));
+}
+std::unique_ptr<Backend> cpu_rule(Grid grid, std::span<const uint8_t> initial, uint16_t birth,
+                                  uint16_t survival) {
+    return std::make_unique<Cpu>(grid, initial, birth, survival);
 }
 } // namespace biosphere::life

@@ -90,6 +90,22 @@ python3 -m science.measurements verify build/branch-observations
 
 The [measurement guide](protocols/measurements-v1.md) explains the structural censuses, diversity metrics, survival windows and evidence behind each regime label. Each export contains long-form data and JSON and Markdown reports. The evaluator runs offline and leaves campaign files untouched.
 
+## Select and validate rules
+
+The [E07 design](protocols/discovery-e07.md) fixes the CPU study at 64 Life-like rules, 432 logical trials and 6,016 grid updates. Run these commands from the repository root after the CPU build.
+
+```sh
+python3 -m discovery.e07 plan
+python3 -m discovery.e07 run campaigns/selection
+python3 -m discovery.e07 verify campaigns/selection
+```
+
+Use `python3 -m discovery.e07 resume campaigns/selection` after interruption with the same worker binary. The runner checks the committed prefix before continuing. A worker start without a result consumes its attempt. Exit codes 0, 1 and 2 indicate complete trials, incomplete trials and command or evidence errors respectively.
+
+The local `archive.sqlite` stores ordered events including the worker digest, raw frames, fork edits and selection draws. Read `policy.json` for all scores and exclusions and `report.json` for outcomes by rule and policy. Offline verification recomputes the grid updates in Python and checks both exports without launching the worker. The chain detects inconsistent records within a trusted archive. It does not authenticate authorship.
+
+The [selection receipt](benchmarks/receipts/e07-policy.json) and [CPU restart comparison](benchmarks/receipts/e07-cpu-arm64.json) cover this fixed fixture. Each policy had 40 surviving parents out of 40 at tick 24. The diversity group recorded two retained local pattern discoveries across its parents and the random remainder sample recorded one. Both perturbation groups recorded three. Paired deltas sum perturbation minus control across complete pairs. The short horizon, shared seeds and sparse events leave policy superiority unresolved. Reproduce the interruption test with `ctest --preset cpu-dev -R discovery_e07 --output-on-failure`.
+
 ## Exchange checkpoints across devices
 
 ```sh

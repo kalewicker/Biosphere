@@ -1,0 +1,241 @@
+{
+  "archive_sha256": "cff78f3d94dcad1d19e79d0c21aa96b5bd3819189a1b1bc2d331b4c23d1a1807",
+  "budget": {
+    "cell_updates": 1540096,
+    "descendants": 160,
+    "discovery": 192,
+    "parents": 80,
+    "trials": 432,
+    "updates": 6016
+  },
+  "by_policy": {
+    "diversity": {
+      "control": {
+        "available": 40,
+        "missing": 0,
+        "pending": 0,
+        "retained": 2,
+        "survived": 40
+      },
+      "paired": {
+        "available": 40,
+        "missing": 0,
+        "retained_delta": 1,
+        "survival_delta": 0
+      },
+      "parent": {
+        "available": 40,
+        "missing": 0,
+        "pending": 0,
+        "retained": 2,
+        "survived": 40
+      },
+      "perturbation": {
+        "available": 40,
+        "missing": 0,
+        "pending": 0,
+        "retained": 3,
+        "survived": 40
+      }
+    },
+    "random": {
+      "control": {
+        "available": 40,
+        "missing": 0,
+        "pending": 0,
+        "retained": 1,
+        "survived": 40
+      },
+      "paired": {
+        "available": 40,
+        "missing": 0,
+        "retained_delta": 2,
+        "survival_delta": 0
+      },
+      "parent": {
+        "available": 40,
+        "missing": 0,
+        "pending": 0,
+        "retained": 1,
+        "survived": 40
+      },
+      "perturbation": {
+        "available": 40,
+        "missing": 0,
+        "pending": 1,
+        "retained": 3,
+        "survived": 40
+      }
+    }
+  },
+  "completed_updates": 6016,
+  "counts": {
+    "blocked": 0,
+    "complete": 432,
+    "failed": 0,
+    "unstarted": 0
+  },
+  "exceptions": [],
+  "identical_archive_chain": true,
+  "identical_policy": true,
+  "interruption": "SIGKILL after pick 12",
+  "picks": [
+    {
+      "policy": "diversity",
+      "rank": 1,
+      "rule": 46500,
+      "score": 126069884
+    },
+    {
+      "policy": "diversity",
+      "rank": 2,
+      "rule": 53708,
+      "score": 125998194
+    },
+    {
+      "policy": "diversity",
+      "rank": 3,
+      "rule": 119397,
+      "score": 125794806
+    },
+    {
+      "policy": "diversity",
+      "rank": 4,
+      "rule": 10906,
+      "score": 125758937
+    },
+    {
+      "policy": "diversity",
+      "rank": 5,
+      "rule": 71346,
+      "score": 125502089
+    },
+    {
+      "policy": "diversity",
+      "rank": 6,
+      "rule": 69045,
+      "score": 125136964
+    },
+    {
+      "policy": "diversity",
+      "rank": 7,
+      "rule": 101234,
+      "score": 125048983
+    },
+    {
+      "policy": "diversity",
+      "rank": 8,
+      "rule": 128272,
+      "score": 124973104
+    },
+    {
+      "draw": {
+        "counter": 0,
+        "index": 26,
+        "item": 37658,
+        "pool": 56,
+        "words": [
+          "a11a97984189ad8a"
+        ]
+      },
+      "policy": "random",
+      "rule": 37658
+    },
+    {
+      "draw": {
+        "counter": 1,
+        "index": 47,
+        "item": 43323,
+        "pool": 55,
+        "words": [
+          "311f74909d17a9c1"
+        ]
+      },
+      "policy": "random",
+      "rule": 43323
+    },
+    {
+      "draw": {
+        "counter": 2,
+        "index": 12,
+        "item": 57750,
+        "pool": 54,
+        "words": [
+          "93fe457837d88130"
+        ]
+      },
+      "policy": "random",
+      "rule": 57750
+    },
+    {
+      "draw": {
+        "counter": 3,
+        "index": 45,
+        "item": 42208,
+        "pool": 53,
+        "words": [
+          "3345497f439184ff"
+        ]
+      },
+      "policy": "random",
+      "rule": 42208
+    },
+    {
+      "draw": {
+        "counter": 4,
+        "index": 28,
+        "item": 27516,
+        "pool": 52,
+        "words": [
+          "5c149c3192ca84f4"
+        ]
+      },
+      "policy": "random",
+      "rule": 27516
+    },
+    {
+      "draw": {
+        "counter": 5,
+        "index": 10,
+        "item": 47575,
+        "pool": 51,
+        "words": [
+          "c08c721a12730c9e"
+        ]
+      },
+      "policy": "random",
+      "rule": 47575
+    },
+    {
+      "draw": {
+        "counter": 6,
+        "index": 2,
+        "item": 33778,
+        "pool": 50,
+        "words": [
+          "4b2b1b8dd75ec212"
+        ]
+      },
+      "policy": "random",
+      "rule": 33778
+    },
+    {
+      "draw": {
+        "counter": 7,
+        "index": 38,
+        "item": 124282,
+        "pool": 49,
+        "words": [
+          "fd3ad0fc654f1e38"
+        ]
+      },
+      "policy": "random",
+      "rule": 124282
+    }
+  ],
+  "policy_sha256": "8e8bc9121b9955c0164b8038afe01d1677529a2f99d47ffbcadb402252664ead",
+  "protocol": "E07-v1",
+  "resumed_launches": 240,
+  "unstarted_reason": null,
+  "worker": "642f072b3f5af04063a9f9b15fd5f93316948fa68217f950fbfae61518d5f1aa"
+}

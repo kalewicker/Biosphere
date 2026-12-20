@@ -18,6 +18,7 @@
 | E03 | [Writer interruption](../protocols/hypergraph-v1.md#e03--recover-after-writer-interruption) passed on CPU. SIGKILL before and after manifest publication recovered batches 4 and 5 respectively | Local hypergraph worker crashes only |
 | E04 | [Boundary comparison](viewer.md) matched the frozen oracle headless and with a reader attached. Invalid wall override rejected before launch | Small CPU fixture. Viewer performance targets unmeasured |
 | E05 | [Matched Life branches](../protocols/life-fork-v1.md) passed on CPU and Metal with exact sham, journal and detached replay checks | One cell at a committed checkpoint. CUDA and ROCm execution outstanding |
-| E06 | [Observe-only measurements](../protocols/measurements-v1.md) passed seven histogram fixtures and 32 controlled cases on CPU and Metal recordings | Exploratory detectors. Independent cohort and E07 discovery pending |
+| E06 | [Observe-only measurements](../protocols/measurements-v1.md) passed seven histogram fixtures and 32 controlled cases on CPU and Metal recordings | Exploratory detectors. Independent detector qualification pending |
+| E07 | [Fixed selection study](../protocols/discovery-e07.md) completed 432 CPU trials. All 80 controls matched their parent suffixes. [Restart after pick 12](../benchmarks/receipts/e07-cpu-arm64.json) reproduced the policy and event chain | Five fresh validation seeds per rule. Independent confirmation of any scientific claim remains open |
 
 E02 remains open until the full matrix passes. The [device inventory](devices.md) lists the outstanding hardware checks.

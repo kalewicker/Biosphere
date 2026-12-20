@@ -29,4 +29,7 @@ struct Backend {
 using Factory = std::unique_ptr<Backend>(Grid, std::span<const uint8_t>);
 Factory accelerator;
 std::unique_ptr<Backend> cpu(Grid grid, std::span<const uint8_t> initial);
+// CPU-only outer-totalistic rule table used by the discovery worker.
+std::unique_ptr<Backend> cpu_rule(Grid grid, std::span<const uint8_t> initial, uint16_t birth,
+                                  uint16_t survival);
 } // namespace biosphere::life
