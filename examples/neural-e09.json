@@ -1,0 +1,12 @@
+{
+  "schema": "E09-v1",
+  "founders": [901, 902, 903, 904, 905, 906, 907, 908],
+  "arms": ["developmental", "random_prune", "static6", "static4", "frozen6"],
+  "sensors": 12,
+  "tasks": {"A": [0, 1, 2], "B": [2, 3, 4]},
+  "blocks": {"train_A": 2, "train_B": 2, "repair_B": 1, "test_A": 8, "test_B": 8},
+  "checkpoint": 40,
+  "grow_after": [16, 32],
+  "prune_after": 48,
+  "weight_bound": 16
+}
