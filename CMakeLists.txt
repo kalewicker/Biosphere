@@ -70,6 +70,9 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    add_test(NAME specimens_e10 COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e10.py $<TARGET_FILE_DIR:biosphere>)
+    set_tests_properties(specimens_e10 PROPERTIES TIMEOUT 60)
     add_test(NAME neural_e09 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e09.py $<TARGET_FILE:biosphere-neural>)
     set_tests_properties(neural_e09 PROPERTIES TIMEOUT 120)

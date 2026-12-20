@@ -1,0 +1,338 @@
+{
+  "cards": {
+    "beacon": {
+      "branch": "intact",
+      "checkpoint": "01010000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000101",
+      "context": "blank periodic torus, B3/S23",
+      "format": "binary-u8-row-major",
+      "interval": [
+        12,
+        24
+      ],
+      "mapping": "row-major positions, no simulation IDs",
+      "rationale": "test persistence of exact phase occurrences",
+      "restoration": "cpu-exact-v1",
+      "scene": "beacon",
+      "selector": "template-v1",
+      "sites": [
+        [
+          0,
+          1,
+          16,
+          17,
+          238,
+          239,
+          254,
+          255
+        ]
+      ],
+      "source_sha256": [
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c",
+        "51ffe33c58b2cc7b29233c4151c087fec1faf8c74c8207b6a67fd95c16b33d21",
+        "46e1d362b0b460ca4ce7b714d147bc05c459d365fdcd17fb4e9f952b2205ee5c"
+      ]
+    },
+    "field": {
+      "branch": "intact",
+      "checkpoint": "42534752415930310900000007000000040000000ad7233e0ad7a33d295c0f3db81e853d0000803f000000000000803f000000000000803f000000001aaa7f3f77cc2b3803337f3f9bccaa391aaa7f3f77cc2b380000803f000000000000803f000000000000803f000000000000803f000000000000803f00000000267f7f3f59d9803865d97d3f4d46783ac52d7c3fabfc823b65d97d3f4d46783a267f7f3f59d980380000803f000000000000803f000000000000803f000000001aaa7f3f77cc2b3865d97d3f4d46783a1606793f8afa013cd6ca743fb4add23c1606793f8afa013c65d97d3f4d46783a1aaa7f3f77cc2b380000803f0000000086ea7f3f77cc2b377c487f3f376ea539c52d7c3fabfc823bd6ca743fb3add23ca50b6d3f54fa9c3dd6ca743fb3add23cc52d7c3fabfc823b7c487f3f376ea53986ea7f3f77cc2b370000803f000000001aaa7f3f77cc2b3865d97d3f4d46783a1606793f8afa013cd6ca743fb4add23c1606793f8afa013c65d97d3f4d46783a1aaa7f3f77cc2b380000803f000000000000803f000000000000803f00000000267f7f3f59d9803865d97d3f4d46783ac52d7c3fabfc823b65d97d3f4d46783a267f7f3f59d980380000803f000000000000803f000000000000803f000000000000803f000000000000803f000000001aaa7f3f77cc2b3803337f3f9bccaa391aaa7f3f77cc2b380000803f000000000000803f000000000000803f00000000",
+      "context": "two channels, periodic stencil, intact and halo assays",
+      "format": "BSGRAY01",
+      "interval": [
+        4,
+        16
+      ],
+      "mapping": "row-major positions, no simulation IDs",
+      "rationale": "peak isolation against random center",
+      "restoration": "cpu-exact-v1",
+      "scene": "field",
+      "selector": "maximum-v-v1",
+      "sites": [
+        [
+          31
+        ]
+      ],
+      "source_sha256": [
+        "53dc45fb85024f2cffb0ff6d5fe6478e9159edf0686b8558f2fd7d4605475325",
+        "f38bbc65405cc97324c0ce2e3d58501d16d358f7f2193a3c8c7f3d4802744354",
+        "0f6968e18250060c53d50f9fb4e949cb1b3714b8ee670747b7fb7a91986841c4",
+        "113c91e69d53643dba37243522663922764f5f1ac5bc485c6baa213854f026b6",
+        "f561a41c427dee73cd3cc04195b288cc83ec9a3b233a9ef3c5867405f8998c20",
+        "07601854bcc9b12c68d3f41fd5c3a96815771b089cf87e73b0dcf693a5250161",
+        "699e71a814a14d074b4a47a8813ecc545086f977b391cddfb4c6546244cacb10",
+        "7e0ae31419972b98c04588092919fa8bf099e5727aa8c378f94adfcb19fd8727",
+        "40b28054cb37952ade3d3ddcf05f3d83ce727e9335a86c2ba1fdd758d08bcfbb",
+        "4317cab9024ab2cea2c811ca232348ee63c33b77e748349112bb4213576535be",
+        "ff0e48ebaa226fdd235e3334c5c227fb7d767d460330c5b12425e00ff7f853d3",
+        "331666728240b904e3413d4984c771c6d9bad35357cdfc859495a10cfb8b9b43",
+        "d458c662aa9a1ddc0fbb3db509dc8022bd550585f8c0fc0d479846455bd1bca6",
+        "ecebe1fc17d949df0cebe65741d00ba04860c67ad29ac9045945083d4722503c",
+        "23078a1b6ea198246ca9841605a569d07da4a1f92f6158ff65c7c824c71bb40d",
+        "faed3348efe82c77226947ca826782039d215833c011252017d17b8fdb0d7916",
+        "6a715be2e8b149c9ef83c5aba3a4596f1ba9b7b1a5d64363c9fe6fe48d4f2542"
+      ]
+    },
+    "glider": {
+      "branch": "intact",
+      "checkpoint": "00010000000000000000000000000000010100000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "context": "blank periodic torus, B3/S23",
+      "format": "binary-u8-row-major",
+      "interval": [
+        12,
+        24
+      ],
+      "mapping": "row-major positions, no simulation IDs",
+      "rationale": "test persistence of exact phase occurrences",
+      "restoration": "cpu-exact-v1",
+      "scene": "glider",
+      "selector": "template-v1",
+      "sites": [
+        [
+          1,
+          16,
+          17,
+          31,
+          240
+        ]
+      ],
+      "source_sha256": [
+        "2106840cef5c3378df9a05dfb08c6e7eda4b83e6b2ff7fe6531db7e3c56c862a",
+        "f1d31182644ed2bfc68b0d98ef70696aa11993bf8625eb7eb2631e19e8baf24a",
+        "9a3a696b7f6b7f372b57ee214b3945591d7650ed510c89058244b565361c8b97",
+        "d69a9eaab9fc88ccce529ed3107e211a2b8817b735389f951687215e0280f09d",
+        "787838228e3922e2c34d112baefb82688aa19d378c4e5e586a7cbe372952f514",
+        "eb409a10b1603b1bc0cc8b338e0c302567dde477cc015d90791f41a29c895c5c",
+        "b0a299200c99280f5d4012ab9038dcf8ef62c11388b58333a0edb665b2f86ae8",
+        "15a2fb2a401f41d367904c7537421c06f9343a428bc25e322a841bd3a633f0fc",
+        "059ce4a1c867518e50dce25e9b9ce16f0fc2d0b38896dc9bd894281b7e233585",
+        "3e7a1efb79bab8b14b8873d86b803588002d94a158803c821cabd02b1ef5089e",
+        "9f310eda4870b2053d0c2719cef71644827511d25d109baa731c648436e654fc",
+        "7d40eca6605c4b061613b88fa55f707f5ecae59f732656683e2dfdcea7f3bd0c",
+        "4e4aa4906fd496fc8c538fb6e6b7cdd9eed2c64a7b9aa4ff1c9d8826db8b1afb",
+        "d3345e399bd4b1055f537fb306f834d0a76b8cb821270ae58b8d4bf37f60e737",
+        "92c2ea4a13b551bbbe17a6baa5ed50da55fa89aafe949c878b334b6cbd50bbfc",
+        "34e6df26926030cace7a831732e23ce02e1ed642275d9192b9cf243adc33cee7",
+        "cc4bb104f194857186508d258e6b40a45605add9e03d535e74beb4eb4dc7254b",
+        "88dab82776a8dbf4515f30a9284ef9873216cb2af4b712b379d15c2329956d4d",
+        "9e4cada497c5662f69e8ca9ea5a4930a6703c31e6c39c5f0b95e1de9beb1af59",
+        "d8db8cf3e35adb5e7296f8dc394e07462f75ef6570f8e5c04313419d725987f4",
+        "f02a33bea4851a9ce118cbfcdba7f7831c4c04d39cda7ada6cb63048048a9517",
+        "fd582e32d5bc79a63d8e957aa4c9a84cd7782c7bf41ef74a199912e57f957b14",
+        "ea206ed87cfff4165ae5d27d7b83f99bcf68dc624d59dce92754c994e1037c3f",
+        "1751586dd4be52afc900284a8b3a9f06afe1d3efae55168906b7e8b879c4016f",
+        "ba5728f702f777be05e91cf8dd9e68f849d405d4716c4a169641807502a7a4fa"
+      ]
+    },
+    "twins": {
+      "branch": "intact",
+      "checkpoint": "00010000000000000000000000000000010100000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000100000000000000000000000000010101000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "context": "blank periodic torus, B3/S23",
+      "format": "binary-u8-row-major",
+      "interval": [
+        12,
+        24
+      ],
+      "mapping": "row-major positions, no simulation IDs",
+      "rationale": "test persistence of exact phase occurrences",
+      "restoration": "cpu-exact-v1",
+      "scene": "twins",
+      "selector": "template-v1",
+      "sites": [
+        [
+          1,
+          16,
+          17,
+          31,
+          240
+        ],
+        [
+          120,
+          137,
+          151,
+          152,
+          153
+        ]
+      ],
+      "source_sha256": [
+        "3db3e091b0fbb86b4c064ad9977407fd348208428d1122480363ea96b6ff578d",
+        "373b4ebfe7b3d152503ae227c4dbde7c36373170df5bafe85d682cf612f955d7",
+        "57e732c5a0139483db20ef12d4a070aa03ab027aaa8c4e6b8dadd8714a2c9d1d",
+        "5db54ad825ee09d6e1d4196645f31815e8c6410a92c004419fb3828dc5731ae7",
+        "ce82aef36b2435c8e6bf599150e68355a8995bf3c12a0b62a93c3c48bf7769a7",
+        "005c67e36269d02a0e20186e592fde4c6a8efe16ad91bbee7dbf38ef47a2d921",
+        "5b55afb19a253ace4cc9596c6160c4fbeb9c7fc79b1faac92773b958d4265257",
+        "9e9f86d9b98667ab0e4b1a5f89b7ca50570745fbbbfc5b2057c614c9a08a51c7",
+        "ff38aebd9de9933a27a2e86bfa9acba3b885f485472ed9b502826c793bd6a929",
+        "ce95435066b7a920709b68f3697f48d2eb9f226c1ed6cb7902d28915f7f08197",
+        "66e0ee65641a6ba9312bd448ca30a3cba2b5319ed149734fcb66c2670187391a",
+        "9a01016df6a8500899282b87cd7221cf882ce27af71625b9c0c49a9d440a0b8c",
+        "50750860053c3ecdf94cf59ac3fda8bc777b1948a53849a45d85377cc91b54f8",
+        "ffa31db990199f015823faf5b8c4a3cad26ca03dd2c8c62bc61fbc2c0b2acbcf",
+        "06a23020004eb2971e51a0b0d9dbfb818f9e7cd92ba48fd8a0471491e7e944fb",
+        "210e8eb3bf172f15ccec49da4e2ffff8246446c40e27aa6dd4e0a310fb99b806",
+        "3a8b98911e3fa46f67f9d50d70785d41f442d5401a70ab7beaf5ccc850aed8e3",
+        "db62616b004afbf4d7da41a79dd778cdf3010b1cfc5b9c3467059499ee0095d1",
+        "b2b0106bff4564783fcf396335b2f143f302abe8897af0404410d77087590657",
+        "9ed0adcd46c4e51509d71ce9fa7fea69999dab52817a7e4d520202a560f60f8b",
+        "39aecef80b4c7e35961b10ee3e0c274ed6c2c7d66460dfb2918b84513c17bf12",
+        "e4c0c0c4ba1e2f6a85613f230f0767f58f7de640389af4f11c83065cffc5194c",
+        "c33e372f5573cce04c298308e62b932aa888f12e9a7e80332ed1b589ca9091af",
+        "892de76da29df9c4b8cef2691afae4ece8c19891375cc69697cb88b50ce322ee",
+        "9827f7b4ef5037bd6edaa16ea9a294c98172a7c94da8159a1ed084e0b8455393"
+      ]
+    }
+  },
+  "design": {
+    "field": {
+      "absolute_v": 0.01,
+      "assay": 12,
+      "capture": 4,
+      "engine": "biosphere.field.gray_scott",
+      "halos": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "initial": {
+        "cells": [
+          {
+            "u": 0.5,
+            "v": 0.25,
+            "x": 4,
+            "y": 3
+          }
+        ]
+      },
+      "parameters": {
+        "boundary": "periodic",
+        "diffusion_u": 0.16,
+        "diffusion_v": 0.08,
+        "dt": 1,
+        "dx": 1,
+        "feed": 0.035,
+        "height": 7,
+        "kill": 0.065,
+        "width": 9
+      },
+      "random_seed": 10017,
+      "relative_v": 0.5,
+      "stop": 16
+    },
+    "life": {
+      "beacon": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "boundary": "periodic",
+      "capture": 12,
+      "glider": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "max_period": 4,
+      "offsets": {
+        "beacon": [
+          [
+            14,
+            14
+          ]
+        ],
+        "glider": [
+          [
+            12,
+            12
+          ]
+        ],
+        "twins": [
+          [
+            12,
+            12
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "restore_shift": [
+        5,
+        4
+      ],
+      "rule": "B3/S23",
+      "side": 16,
+      "stop": 24
+    },
+    "schema": "E10-v1"
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "detectors": {
+    "beacon/components-v1": {
+      "detections": 37,
+      "first_disjoint_mask": null,
+      "gaps": [],
+      "held_out": {
+        "available": 12,
+        "exact": 6,
+        "mean_iou": 0.875,
+        "missing": 0
+      },
+      "merges": 12,
+      "splits": 12
+    },
+    "beacon/template-v1": {
+      "detections": 25,
+      "first_disjoint_mask": null,
+      "gaps": [],
+      "held_out": {
+        "available": 12,
+        "exact": 12,
+        "mean_iou": 1.0,
+        "missing": 0
+      },
+      "merges": 0,
+      "splits": 0
+    },
+    "field/absolute-v1": {
+      "detections": 13,
+      "gaps": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "merges": 0,
+      "splits": 0
+    },
+    "field/relative-v1": {
+      "detections": 17,
+      "gaps": [],
+      "merges": 0,
+      "splits": 0
+    },
+    "glider/components-v1": {
+      "detections": 25,
+      "first_disjoint_mask": 6,
+      "gaps": [],
+      "held_out": {
+        "available": 12,
+        "exact": 0,
+        "mean_iou": 0.10846560846560845,
+        "missing": 0
+      },
+      "merges": 0,
+      "splits": 0
+    },
+    "glider/template-v1": {
+      "detections": 25,
+      "first_disjoint_mask": 6,
+      "gaps": [],
+      "held_out": {
+        "available": 12,
+        "exact": 12,
+        "mean_iou": 1.0,
+        "missing": 0
+      },
+      "merges": 0,
+      "splits": 0
+    },
+    "twins/components-v1": {
+      "detections": 50,
+      "first_disjoint_mask": 6,
+      "gaps": [],
+      "held_out": {
+        "available": 12,
+        "exact": 0,
+        "mean_iou": 0.10846560846560845,
+        "missing": 0
+      },
+      "merges": 0,
+      "splits": 0
+    },
+    "twins/template-v1": {
+      "detections": 50,
+      "first_disjoint_mask": 6,
+      "gaps": [],
+      "held_out": {
+        "available": 12,
+        "exact": 12,
+        "mean_iou": 1.0,
+        "missing": 0
+      },
+      "merges": 0,
+      "splits": 0
+    }
+  },
+  "digests": {
+    "claims": "0493b9cd7831de953b0cb8c44071c43ecb3de3234edf60eb14d659f0848b2536",
+    "recordings": "bc72dc01b233139cec2fc3d51cdab33fc2a314ca653f53e7bd8daeca1535a55d",
+    "specimens": "b7561f68685a03de0149f633fef3a97dccc2a7a33598384825ec8b447425b5c3",
+    "translated": "65d2ea755d48809361054da427cc4b867052d2504a3eec3c67ad5ffc4caaf29f",
+    "transplants": "dab058a6749f37040328bb3403c985ab65a436ce3f61ee0769ddedba671c4c6e"
+  },
+  "exact_frames": {
+    "beacon": 13,
+    "field": 13,
+    "glider": 13,
+    "twins": 13
+  },
+  "field": [
+    {
+      "center": 31,
+      "center_exact": false,
+      "halo": 0,
+      "intact": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "max_error": 0.01130250096321106,
+      "observed": {
+        "at_assay": false,
+        "first_loss": 10,
+        "initial": "present"
+      },
+      "outcome": "lost at assay",
+      "selector": "peak",
+      "world_exact": false
+    },
+    {
+      "center": 31,
+      "center_exact": false,
+      "halo": 1,
+      "intact": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "max_error": 0.00032631494104862213,
+      "observed": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "outcome": "different trajectory",
+      "selector": "peak",
+      "world_exact": false
+    },
+    {
+      "center": 31,
+      "center_exact": false,
+      "halo": 2,
+      "intact": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "max_error": 5.382578819990158e-06,
+      "observed": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "outcome": "different trajectory",
+      "selector": "peak",
+      "world_exact": false
+    },
+    {
+      "center": 31,
+      "center_exact": false,
+      "halo": 3,
+      "intact": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "max_error": 1.7695128917694092e-08,
+      "observed": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "outcome": "different trajectory",
+      "selector": "peak",
+      "world_exact": false
+    },
+    {
+      "center": 31,
+      "center_exact": true,
+      "halo": 4,
+      "intact": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "max_error": 0.0,
+      "observed": {
+        "at_assay": true,
+        "first_loss": 13,
+        "initial": "present"
+      },
+      "outcome": "exact",
+      "selector": "peak",
+      "world_exact": true
+    },
+    {
+      "center": 40,
+      "center_exact": false,
+      "halo": 0,
+      "intact": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "max_error": 0.011052034329622984,
+      "observed": {
+        "at_assay": false,
+        "first_loss": 6,
+        "initial": "present"
+      },
+      "outcome": "different trajectory",
+      "selector": "random",
+      "world_exact": false
+    },
+    {
+      "center": 40,
+      "center_exact": false,
+      "halo": 1,
+      "intact": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "max_error": 0.000711529515683651,
+      "observed": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "outcome": "different trajectory",
+      "selector": "random",
+      "world_exact": false
+    },
+    {
+      "center": 40,
+      "center_exact": false,
+      "halo": 2,
+      "intact": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "max_error": 2.5309156626462936e-05,
+      "observed": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "outcome": "different trajectory",
+      "selector": "random",
+      "world_exact": false
+    },
+    {
+      "center": 40,
+      "center_exact": false,
+      "halo": 3,
+      "intact": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "max_error": 1.1641532182693481e-08,
+      "observed": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "outcome": "different trajectory",
+      "selector": "random",
+      "world_exact": false
+    },
+    {
+      "center": 40,
+      "center_exact": true,
+      "halo": 4,
+      "intact": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "max_error": 0.0,
+      "observed": {
+        "at_assay": false,
+        "first_loss": 11,
+        "initial": "present"
+      },
+      "outcome": "exact",
+      "selector": "random",
+      "world_exact": true
+    }
+  ],
+  "schema": "E10-v1",
+  "translated_glider_exact": 13
+}

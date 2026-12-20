@@ -126,6 +126,16 @@ python3 -m engines.neural replay campaigns/neural/checkpoint.json
 python3 -m engines.neural verify campaigns/neural
 ```
 
+## Track and restore emergent patterns
+
+The [E10 specimen guide](docs/specimens-e10.md) compares connected components with moving templates and tests field isolation at five halo sizes. Open the generated HTML to inspect both interpretations of a frame and compare the intact and extracted field traces.
+
+```sh
+python3 -m science.specimens run campaigns/specimens
+python3 -m science.specimens verify campaigns/specimens --html campaigns/specimens/inspector.html
+python3 -m science.specimens replay tests/fixtures/e10-specimens.json
+```
+
 ## Exchange checkpoints across devices
 
 ```sh

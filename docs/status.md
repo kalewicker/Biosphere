@@ -22,5 +22,6 @@
 | E07 | [Fixed selection study](../protocols/discovery-e07.md) completed 432 CPU trials. All 80 controls matched their parent suffixes. [Restart after pick 12](../benchmarks/receipts/e07-cpu-arm64.json) reproduced the policy and event chain | Five fresh validation seeds per rule. Independent confirmation of any scientific claim remains open |
 | E08 | [Coupled CPU reference](../protocols/coupled-e08.md) balanced 144 exchanges and 1,536 unique transfers across six arms. [Tick 12 checkpoints](../tests/fixtures/e08-checkpoints.json) replay through tick 24 | Fixed particle boundaries with two radii. No arm fully recovered within the horizon. Accelerator coverage pending |
 | E09 | [Developmental neural comparison](neural-e09.md) scored five arms on eight founders with frozen test passes. All 40 episode-40 checkpoints continued exactly through episode 128 | Fixed CPU assay. Generalization to other task families and accelerator coverage remain open |
+| E10 | [Competing detectors](specimens-e10.md) tracked two gliders and a split/rejoin oscillator. Four CPU specimens replayed exactly. Ten field transplants include the failed isolated peak | Finite fixtures and fixed detectors. General recording import and heterogeneous replay remain open |
 
 E02 remains open until the full matrix passes. The [device inventory](devices.md) lists the outstanding hardware checks.

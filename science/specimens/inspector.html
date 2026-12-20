@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biosphere · E10 specimen inspector</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10191e;color:#ecf3f3;font:16px/1.5 system-ui;margin:0 auto;padding:4vh 5vw;max-width:1060px}
+h1,h2,p{margin:.4rem 0}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em}h2{font-size:19px}
+header,section,footer{margin:20px 0}header,.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between}small,output{color:#7ee6c2;font:600 14px monospace;letter-spacing:.08em}
+select{background:#22333d;border:1px solid #52636a;color:inherit;padding:.55em .8em;border-radius:7px;font:inherit}
+input{flex:1;accent-color:#7ee6c2;min-width:120px}p,footer{color:#b1c3cd}
+section{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+article{border:1px solid #36464d;border-radius:12px;background:#19262e;padding:18px}
+canvas{width:100%;display:block;margin:14px 0}#curve{margin:12px 0}
+@media(max-width:620px){section{grid-template-columns:1fr}body{padding:12px}}
+</style>
+<small>BIOSPHERE &nbsp; / &nbsp; E10 &nbsp; / &nbsp; VERIFIED RECORDING</small>
+<header><h1>What persists?</h1><select id="scene" aria-label="Scene">
+<option value="beacon">Beacon</option><option value="glider">Glider</option>
+<option value="twins">Two gliders</option><option value="field">Gray–Scott field</option></select></header>
+<div class="bar"><output id="clock"></output><input id="time" type="range" max="24" value="1" aria-label="Frame"></div>
+<section>
+<article><h2 id="title0"></h2><canvas id="grid0" width="512" height="512"></canvas><small id="count0"></small><p id="detail0"></p></article>
+<article><h2 id="title1"></h2><canvas id="grid1" width="512" height="512"></canvas><small id="count1"></small><p id="detail1"></p></article>
+</section>
+<p id="legend"></p>
+<article id="assay" hidden>
+<div class="bar"><h2>Field isolation</h2><select id="center" aria-label="Extraction center"><option value="peak">Peak</option><option value="random">Random control</option></select>
+<label>Halo <select id="halo"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+<canvas id="curve" width="960" height="180"></canvas>
+<p>Steps 4–16 &nbsp; · &nbsp; <span style="color:#7ee6c2">Intact V</span> &nbsp; · &nbsp; <span style="color:#ffba75">Extract V</span> &nbsp; · &nbsp; Dashed threshold 0.01</p>
+<p id="outcome"></p></article>
+<footer>Each panel reads the same frames. Colors distinguish detections within one frame. Links use shared sites across consecutive frames.</footer>
+<script type="application/json" id="records">__DATA__</script>
+<script>
+const el=id=>document.getElementById(id);
+const data=JSON.parse(el("records").textContent);
+const colors=["#7ee6c2","#ffba75"];
+function assay(){
+  const r=data.transplants.find(x=>x.selector===el("center").value && x.halo===+el("halo").value);
+  const ctx=el("curve").getContext("2d");
+  ctx.clearRect(0,0,960,180);
+  const y=v=>170-2000*v;
+  ctx.setLineDash([6,6]);ctx.strokeStyle="#adbec5";ctx.beginPath();
+  ctx.moveTo(0,y(.01));ctx.lineTo(960,y(.01));ctx.stroke();ctx.setLineDash([]);
+  [r.intact_v,r.observed_v].forEach((series,i)=>{
+    ctx.beginPath();ctx.lineWidth=5-i*2;ctx.strokeStyle=colors[i];
+    series.forEach((v,j)=>ctx.lineTo(5+j*950/12,y(v)));ctx.stroke();
+  });
+  el("outcome").textContent=r.sites.length+" sites · "+r.outcome+" · First loss at step "+r.observed.first_loss+
+     " (intact "+r.intact.first_loss+") · Maximum V error "+r.max_error.toPrecision(3);
+}
+function render(){
+  const scene=el("scene").value, field=scene==="field";
+  el("time").max=field?16:24;
+  const t=+el("time").value, w=field?9:16, h=field?7:16;
+  el("clock").textContent=(field?"STEP ":"TICK ")+t+" / "+el("time").max;
+  el("assay").hidden=!field;
+  if(field)assay();
+  el("legend").textContent=field?"Both detectors follow V. A relative contour can remain visible as the whole field decays.":
+    "The periodic grid is shifted eight sites in each direction to center the seam. Forecasts use ticks 0–12 and score exact occupancy on ticks 13–24.";
+  const detectors=field?["absolute","relative"]:["components","template"];
+  detectors.forEach((name,i)=>{
+    const c=data.claims[scene+"/"+name+"-v1"], f=c.history[t];
+    el("title"+i).textContent=(field?["V ≥ 0.01","V ≥ half of peak"]:["Connected components","Phase templates"])[i];
+    const ctx=el("grid"+i).getContext("2d"), size=512/w;
+    ctx.clearRect(0,0,512,512);
+    for(let j=0;j<w*h;j++){
+      const k=f.nodes.findIndex(n=>n.sites.includes(j));
+      const x=field?j%w:(j%w+8)%w, y=field?Math.floor(j/w)+1:(Math.floor(j/w)+8)%h;
+      ctx.fillStyle=k<0?"#293943":colors[k%2];ctx.fillRect(x*size+1,y*size+1,size-2,size-2);
+    }
+    el("count"+i).textContent=f.gap?"DETECTION GAP":f.nodes.length+" DETECTION"+(f.nodes.length===1?"":"S");
+    el("detail"+i).textContent=f.nodes.map(n=>n.sites.length+" sites · "+n.parents.length+" in / "+n.children.length+" out").join("  |  ")+
+      (field?"":" · "+c.score.exact+"/12 exact forecasts");
+  });
+}
+el("scene").onchange=()=>{el("time").value=el("scene").value==="field"?13:1;render()};
+el("time").oninput=render;el("center").onchange=assay;el("halo").onchange=assay;render();
+</script></html>
