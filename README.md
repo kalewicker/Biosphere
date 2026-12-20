@@ -42,7 +42,7 @@ biosphere restore campaigns/life 12 campaigns/life-from-12
 cat campaigns/life-from-12/reports/summary.md
 ```
 
-The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. The rewrite engine remains pending. [Native Life workers](docs/devices.md) support strict backend selection. Metal has passed the development fixture on an M1 Pro. NVIDIA and AMD execution still need hardware checks.
+The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. [Native Life workers](docs/devices.md) support strict backend selection. Metal has passed the development fixture on an M1 Pro. NVIDIA and AMD execution still need hardware checks.
 
 ## Run a Gray–Scott field
 
@@ -52,6 +52,15 @@ biosphere restore campaigns/field 4 campaigns/field-from-4
 ```
 
 The [field example](examples/gray-scott.yaml) evolves two FP32 channels over 16 steps. Inspect the center values, full grids and restore history in the campaign reports. The [field guide](protocols/gray-scott-v1.md) explains parameter ranges, numerical failures, device selection and the short-horizon error test.
+
+## Run competing hypergraph rewrites
+
+```sh
+biosphere run examples/hypergraph.yaml campaigns/hypergraph
+cat campaigns/hypergraph/reports/summary.md
+```
+
+The [ordered triple example](examples/hypergraph.yaml) accepts (10,20) and (40,50) in one batch. The pair (10,30) loses its claim on edge 10. Follow the report links to inspect every decision and checkpoint. The [hypergraph guide](protocols/hypergraph-v1.md) also shows how to recover a growth run from a capacity stop.
 
 ## Scope
 

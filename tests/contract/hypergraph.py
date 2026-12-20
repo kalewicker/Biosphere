@@ -88,6 +88,27 @@ def check(name, edges, horizon=1):
     return log
 
 
+def cross_restore(source, destination, binary, expected):
+    # Exercise the worker interchange format without changing campaign placement.
+    folder = tmp / ("import-" + destination)
+    folder.mkdir()
+    output = folder / "output"
+    output.mkdir()
+    data = (source / "1.hg").read_bytes()
+    (folder / "restore.hg").write_bytes(data)
+    job = json.loads((source.parent / "input.json").read_text())
+    job.update(backend=destination, binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+               restore=dict(tick=1, sha256=hashlib.sha256(data).hexdigest()))
+    request = folder / "input.json"
+    request.write_text(json.dumps(job))
+    subprocess.run([binary, request, output], check=True, timeout=45)
+    imported = json.loads((output / "evidence.json").read_text())
+    assert imported["backend"] == destination and imported["start"] == 1
+    assert imported["stop_reason"] == "quiescence" and imported["end"] == 2
+    for batch in ("1.hg", "2.hg"):
+        assert (output / batch).read_bytes() == (expected / batch).read_bytes()
+
+
 with tempfile.TemporaryDirectory() as directory:
     tmp = Path(directory)
     initial = {int(i): v for i, v in FIXTURE["input"].items()}
@@ -100,6 +121,19 @@ with tempfile.TemporaryDirectory() as directory:
     assert multi["end"] == 2 and multi["attempted_batches"] == 3
     call("restore", tmp / "multi", 1, tmp / "replay")
     assert trace(tmp / "replay")["sha256"]["2"] == multi["sha256"]["2"]
+    imports = []
+    if BACKEND != "cpu":
+        cpu = recipe("hypergraph")
+        cpu["execution"]["backend"] = "cpu"
+        cpu["execution"]["stop"]["at"] = 6
+        source = tmp / "cpu.yaml"
+        source.write_text(json.dumps(cpu))
+        call("run", source, tmp / "cpu")
+        host = tmp / "cpu" / trace(tmp / "cpu")["path"] / "output"
+        device = tmp / "multi" / multi["path"] / "output"
+        cross_restore(host, BACKEND, Path(WORKER), device)
+        cross_restore(device, "cpu", Path(WORKER).with_name("biosphere-hypergraph"), host)
+        imports = [["cpu", BACKEND], [BACKEND, "cpu"]]
     chain = check("chain", {i+1: [2*i, 2*i+1, 2*i+2] for i in range(4)})
     assert chain["accepted"] == 2
     check("duplicates", {**initial, 11: initial[10], 21: initial[20]})
@@ -143,7 +177,7 @@ with tempfile.TemporaryDirectory() as directory:
     (tmp / "frozen" / h1["path"] / "output/0.matches.json").write_text("{}")
     call("report", tmp / "frozen", code=2)
 
-    receipt = dict(backend=BACKEND, worker_sha256=hashlib.sha256(Path(WORKER).read_bytes()).hexdigest(),
+    receipt = dict(backend=BACKEND, worker_imports=imports, worker_sha256=hashlib.sha256(Path(WORKER).read_bytes()).hexdigest(),
                    placement=h1["placement"], h1=h1["sha256"], accepted=wins, rejected=losses,
                    chain_rounds=chain["decisions"][0]["rounds"], growth=capped["live_counts"],
                    restored_sha256=child["sha256"]["5"])

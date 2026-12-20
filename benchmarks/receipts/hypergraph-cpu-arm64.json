@@ -37,5 +37,6 @@
     ]
   ],
   "restored_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+  "worker_imports": [],
   "worker_sha256": "383b1ee04898379ac8e800a9e934265e07b90375cfe09c7dcd66553a0db1e1f6"
 }

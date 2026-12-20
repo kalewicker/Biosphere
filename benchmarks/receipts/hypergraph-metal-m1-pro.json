@@ -37,5 +37,15 @@
     ]
   ],
   "restored_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+  "worker_imports": [
+    [
+      "cpu",
+      "metal"
+    ],
+    [
+      "metal",
+      "cpu"
+    ]
+  ],
   "worker_sha256": "01614b4671a16538bf7e004be79f25576ab8cdfe486e722e8cd1153f7ee5e575"
 }

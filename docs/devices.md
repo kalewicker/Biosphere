@@ -2,8 +2,8 @@
 
 | Backend | Runner | Evidence |
 |---|---|---|
-| CPU | macOS arm64, Apple Clang 17 | CPU Life, Gray–Scott, recovery and external batch tests |
-| Metal | Apple M1 Pro, macOS 15.8.3 | [Probe](../benchmarks/receipts/metal-m1-pro.json), [Life parity](../benchmarks/receipts/life-metal-m1-pro.json) and [Gray–Scott](../benchmarks/receipts/field-metal-m1-pro.json) passed |
+| CPU | macOS arm64, Apple Clang 17 | CPU Life, Gray–Scott, hypergraph, recovery and external batch tests |
+| Metal | Apple M1 Pro, macOS 15.8.3 | [Probe](../benchmarks/receipts/metal-m1-pro.json), [Life parity](../benchmarks/receipts/life-metal-m1-pro.json), [Gray–Scott](../benchmarks/receipts/field-metal-m1-pro.json) and [hypergraph](../benchmarks/receipts/hypergraph-metal-m1-pro.json) passed |
 | CUDA | NVIDIA Linux host needed | [NVIDIA 12.8.93 build passed](https://github.com/kalewicker/Biosphere/actions/runs/50554533976/job/155990846917) for SM 80. Execution untested |
 | ROCm | AMD Linux host needed | [HIP Clang 19 build passed](https://github.com/kalewicker/Biosphere/actions/runs/50554533976/job/155990846676) for gfx90a. Execution untested |
 
@@ -31,7 +31,7 @@ Each preset includes a CTest test labeled `hardware`. CPU CI runs without these 
 
 ## BS-010 · Native Life
 
-Use one of the configure commands above, then build the entire preset. The following example targets Metal. On Linux substitute `linux-cuda` or `linux-rocm` and set the recipe backend accordingly. The test suite requires Python 3.10+ and real hardware. Confirm the probe and both the Life and field tests run.
+Use one of the configure commands above, then build the entire preset. The following example targets Metal. On Linux substitute `linux-cuda` or `linux-rocm` and set the recipe backend accordingly. The test suite requires Python 3.10+ and real hardware. Confirm the probe and the Life, field and hypergraph tests run.
 
 ```sh
 cmake --build --preset macos-metal
@@ -48,3 +48,7 @@ The Metal development worker uses runtime-compiled MSL, shared buffers and the p
 ## Gray–Scott F1/F2
 
 The same presets build the field worker. The hardware test writes `build/<preset>/field-<backend>.json`. See the [field guide](../protocols/gray-scott-v1.md) for the per-value bounds, replay scope and CPU comparison. The Linux compile jobs cannot qualify either GPU.
+
+## Ordered hypergraph
+
+The [Linux compile checks](https://github.com/kalewicker/Biosphere/actions/runs/50558520081) build the CUDA and HIP workers. The hardware suite exercises the [shared integer kernel](../compute/common/ordered.h) through each native worker. It writes `build/<preset>/hypergraph-<backend>.json` after checking matches, multi-round claims, canonical checkpoints, growth and recovery. The [protocol](../protocols/hypergraph-v1.md) describes the fixtures and limits.

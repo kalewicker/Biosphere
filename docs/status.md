@@ -13,5 +13,6 @@
 | BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Synchronous CPU reference only, restore from completed campaigns |
 | BS-010 | Strict Life placement and device counts. [Metal parity receipt](../benchmarks/receipts/life-metal-m1-pro.json) covers the M1 Pro | Open until both CUDA and AMD HIP pass the same hardware suite |
 | Gray–Scott F1/F2 | [CPU and Metal](../protocols/gray-scott-v1.md) passed FP64 bounds, edge cases and restore tests | Real-device CUDA and AMD HIP evidence pending |
+| Ordered hypergraph H1/H2 | [CPU and Metal](../protocols/hypergraph-v1.md) matched the greedy oracle and recovered 16 → 32 edges in a child | CUDA and AMD execution pending |
 
-The next reference world is the ordered hypergraph with competing rewrites. E02 remains open. The [device inventory](devices.md) lists the outstanding hardware checks.
+E02 still needs cross-device restores for all three worlds. E03 still needs a writer interruption during publication and recovery of the last valid checkpoint. The [device inventory](devices.md) lists the outstanding hardware checks.
