@@ -1,0 +1,34 @@
+{
+  "backend": "cpu",
+  "cases": [
+    {
+      "indexed": [
+        4
+      ],
+      "kill": "SIGKILL",
+      "phase": "before",
+      "selected": 4
+    },
+    {
+      "indexed": [
+        4,
+        5
+      ],
+      "kill": "SIGKILL",
+      "phase": "after",
+      "selected": 5
+    }
+  ],
+  "child_cap": 40,
+  "child_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+  "parent_cap": 20,
+  "parent_counts": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "test": "E03",
+  "writer_sha256": "efb96cdeb35bd8b7c25a94d388ea7d0cf7bfdf7b5723e01a4b367c242e218951"
+}

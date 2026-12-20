@@ -56,10 +56,19 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
             auto &r = summary.at("restore");
             md << "Restored batch " << r.at("tick") << " from campaign `" << text(r.at("parent"))
                << "`.";
+            if (r.contains("manifest_sha256"))
+                md << " Selected the latest valid checkpoint from manifest `"
+                   << text(r.at("manifest_sha256")) << "`.";
             if (r.contains("previous_cap"))
                 md << " Edge capacity increased from " << r.at("previous_cap") << " to "
                    << lock.at("recipe").at("model").at("parameters").at("edge_cap") << ".";
             md << "\n\n";
+        }
+        if (!summary.at("checkpoints").empty()) {
+            auto &latest = summary.at("checkpoints").back();
+            md << "Latest valid checkpoint at batch " << latest.at("batch") << ". "
+               << "[Manifest](../runs/" << text(latest.at("run_id")) << "/attempts/1/output/"
+               << latest.at("batch") << ".manifest.json)\n\n";
         }
         for (auto &t : summary.at("hypergraph")) {
             auto dir = "../" + text(t.at("path")) + "/output/";

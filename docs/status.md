@@ -14,5 +14,6 @@
 | BS-010 | Strict Life placement and device counts. [Metal parity receipt](../benchmarks/receipts/life-metal-m1-pro.json) covers the M1 Pro | Open until both CUDA and AMD HIP pass the same hardware suite |
 | Gray–Scott F1/F2 | [CPU and Metal](../protocols/gray-scott-v1.md) passed FP64 bounds, edge cases and restore tests | Real-device CUDA and AMD HIP evidence pending |
 | Ordered hypergraph H1/H2 | [CPU and Metal](../protocols/hypergraph-v1.md) matched the greedy oracle and recovered 16 → 32 edges in a child | CUDA and AMD execution pending |
+| E03 | [Writer interruption](../protocols/hypergraph-v1.md#e03--recover-after-writer-interruption) passed on CPU. SIGKILL before and after manifest publication recovered batches 4 and 5 respectively | Local hypergraph worker crashes only |
 
-E02 still needs cross-device restores for all three worlds. E03 still needs a writer interruption during publication and recovery of the last valid checkpoint. The [device inventory](devices.md) lists the outstanding hardware checks.
+E02 still needs the full cross-device restore matrix for all three worlds. The [device inventory](devices.md) lists the outstanding hardware checks.

@@ -23,7 +23,7 @@ Json decisions(const Edges &old, const Batch &batch) {
             {"rounds", batch.rounds}};
 }
 } // namespace
-void worker(const fs::path &input, const fs::path &output, Factory &factory) {
+void worker(const fs::path &input, const fs::path &output, Factory &factory, PublicationHook hook) {
     auto job = parse_json(read(input, 8 * 1024 * 1024));
     auto &model = job.at("model");
     auto cap = model.at("parameters").at("edge_cap").get<uint32_t>();
@@ -51,9 +51,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory) {
         auto key = std::to_string(s.batch);
         if (hashes.contains(key))
             return;
-        auto bytes = snapshot(s);
-        publish(output / (key + ".hg"), bytes);
-        hashes[key] = digest(bytes);
+        hashes[key] = commit_checkpoint(output, job, s, hook);
         checkpoints.push_back(s.batch);
     };
     save();
@@ -111,6 +109,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory) {
     }
     save();
     Json trace = {{"protocol", 1},
+                  {"manifest_version", 1},
                   {"rule", model.at("parameters").at("rule")},
                   {"backend", backend->name},
                   {"start", start},
@@ -143,11 +142,16 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory) {
 }
 void summarize(const fs::path &root, Json &summary) {
     auto traces = Json::array();
+    summary["checkpoints"] = Json::array();
     for (auto &a : summary.at("attempts")) {
+        auto dir = root / a.at("path").get<std::string>();
+        auto job = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
+        auto valid = checkpoints(dir / "output", job);
+        for (auto &entry : valid)
+            summary["checkpoints"].push_back(entry);
         if (a.at("state") != "completed" && a.at("state") != "stopped")
             continue;
-        auto dir = root / a.at("path").get<std::string>();
-        auto model = parse_json(read(dir / "input.json", 8 * 1024 * 1024)).at("model");
+        auto &model = job.at("model");
         auto trace = evidence(dir, a);
         if (trace.at("backend") != summary.at("backend") ||
             trace.at("stop_reason") != a.at("reason"))
@@ -156,6 +160,13 @@ void summarize(const fs::path &root, Json &summary) {
             auto path = dir / "output" / (entry.at("batch").dump() + ".matches.json");
             if (file_digest(path) != entry.at("sha256").get<std::string>())
                 throw std::runtime_error("corrupt rewrite decisions");
+        }
+        if (trace.contains("manifest_version")) {
+            Json batches = Json::array();
+            for (auto &entry : valid)
+                batches.push_back(entry.at("batch"));
+            if (batches != trace.at("checkpoints"))
+                throw std::runtime_error("invalid checkpoint manifest");
         }
         for (auto &t : trace.at("checkpoints")) {
             auto raw = read(dir / "output" / (t.dump() + ".hg"));

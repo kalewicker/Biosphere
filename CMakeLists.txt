@@ -11,6 +11,7 @@ include(CTest)
 include(cmake/Dependencies.cmake)
 
 add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
+            io/checkpoint/publication.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
@@ -52,6 +53,11 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/bs008.py $<TARGET_FILE:biosphere>)
     add_test(NAME field_calibration COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/fixtures/field_calibration.py)
+    add_executable(e03-writer tests/contract/e03_writer.cpp)
+    target_link_libraries(e03-writer PRIVATE biosphere_core)
+    add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
     add_test(NAME hypergraph_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/hypergraph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)

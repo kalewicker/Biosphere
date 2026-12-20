@@ -16,6 +16,7 @@ void index(const fs::path &path, const Json &summary) {
         PRAGMA journal_mode=WAL;
         PRAGMA foreign_keys=ON;
         BEGIN IMMEDIATE;
+        DROP TABLE IF EXISTS checkpoints;
         DROP TABLE IF EXISTS attempts;
         DROP TABLE IF EXISTS runs;
         CREATE TABLE runs(run_id TEXT PRIMARY KEY, seed INTEGER NOT NULL, treatment TEXT NOT NULL,
@@ -24,6 +25,9 @@ void index(const fs::path &path, const Json &summary) {
                               ordinal INTEGER NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
                               selected INTEGER NOT NULL, value NUMERIC, path TEXT NOT NULL,
                               UNIQUE(run_id,ordinal));
+        CREATE TABLE checkpoints(attempt_id TEXT NOT NULL REFERENCES attempts, batch INTEGER NOT NULL,
+                                 manifest_sha256 TEXT NOT NULL, sha256 TEXT NOT NULL,
+                                 PRIMARY KEY(attempt_id,batch));
         CREATE UNIQUE INDEX one_result ON attempts(run_id) WHERE selected=1;
     )sql",
                        nullptr, nullptr, nullptr));
@@ -43,6 +47,10 @@ void index(const fs::path &path, const Json &summary) {
             value->>'state',value->>'reason',value->>'selected',value->>'value',value->>'path'
             FROM json_each(?))sql",
          summary.at("attempts"));
+    if (summary.contains("checkpoints"))
+        load(R"sql(INSERT INTO checkpoints SELECT value->>'attempt_id',value->>'batch',
+            value->>'manifest_sha256',value->>'sha256' FROM json_each(?))sql",
+             summary.at("checkpoints"));
     check(sqlite3_exec(raw, "COMMIT", nullptr, nullptr, nullptr));
 }
 } // namespace biosphere

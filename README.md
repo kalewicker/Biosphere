@@ -60,7 +60,7 @@ biosphere run examples/hypergraph.yaml campaigns/hypergraph
 cat campaigns/hypergraph/reports/summary.md
 ```
 
-The [ordered triple example](examples/hypergraph.yaml) accepts (10,20) and (40,50) in one batch. The pair (10,30) loses its claim on edge 10. Follow the report links to inspect every decision and checkpoint. The [hypergraph guide](protocols/hypergraph-v1.md) also shows how to recover a growth run from a capacity stop.
+The [ordered triple example](examples/hypergraph.yaml) accepts (10,20) and (40,50) in one batch. The pair (10,30) loses its claim on edge 10. Follow the report links to inspect every decision and checkpoint. The [hypergraph guide](protocols/hypergraph-v1.md) also shows how to recover a growth run from a capacity stop. For an interrupted hypergraph run, use `biosphere restore CAMPAIGN latest NEW_CAMPAIGN` to start a child from the newest verified manifest.
 
 ## Scope
 

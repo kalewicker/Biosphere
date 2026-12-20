@@ -41,7 +41,9 @@ int main(int argc, char **argv) {
             int tick = 0;
             std::string_view arg = argv[3];
             auto [end, error] = std::from_chars(arg.begin(), arg.end(), tick);
-            if (error != std::errc{} || end != arg.end() || tick < 0)
+            if (arg == "latest")
+                tick = -1;
+            else if (error != std::errc{} || end != arg.end() || tick < 0)
                 throw std::runtime_error("invalid restore tick");
             int cap = 0;
             if (argc == 7) {
@@ -61,12 +63,12 @@ int main(int argc, char **argv) {
         } else if ((command == "report" || command == "reindex") && argc == 3) {
             return report(argv[2]) ? 0 : 1;
         } else {
-            std::cerr
-                << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
-                << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
-                << "       biosphere restore NATIVE_CAMPAIGN STEP NEW_CAMPAIGN [--edge-cap N]\n"
-                << "       biosphere resume CAMPAIGN --engine EXECUTABLE\n"
-                << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
+            std::cerr << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
+                      << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
+                      << "       biosphere restore NATIVE_CAMPAIGN STEP|latest NEW_CAMPAIGN "
+                         "[--edge-cap N]\n"
+                      << "       biosphere resume CAMPAIGN --engine EXECUTABLE\n"
+                      << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
             return command == "--help" ? 0 : 2;
         }
         return 0;

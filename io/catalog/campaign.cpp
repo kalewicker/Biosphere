@@ -60,6 +60,12 @@ Json open_lock(const fs::path &root) {
         throw std::runtime_error("recipe or execution lock mismatch");
     return lock;
 }
+Json attempt_identity(const Json &lock, const Json &job, int n) {
+    auto run = job.at("run_id").get<std::string>();
+    auto id = digest(lock.at("campaign_id").get<std::string>() + run + std::to_string(n));
+    return {{"protocol", 1}, {"run_id", run},          {"attempt_id", id},
+            {"ordinal", n},  {"seed", job.at("seed")}, {"binary_sha256", lock.at("binary_sha256")}};
+}
 Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
              int timeout, const Json &lock) {
     auto start = dir / "execution.json", end = dir / "outcome.json";
@@ -165,11 +171,8 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
         auto run = job.at("run_id").get<std::string>();
         job["state"] = "pending";
         for (int n = 1; n <= limit; ++n) {
-            auto id = digest(lock.at("campaign_id").get<std::string>() + run + std::to_string(n));
             auto relative = fs::path("runs") / run / "attempts" / std::to_string(n);
-            Json identity = {{"protocol", 1},          {"run_id", run},
-                             {"attempt_id", id},       {"ordinal", n},
-                             {"seed", job.at("seed")}, {"binary_sha256", lock.at("binary_sha256")}};
+            auto identity = attempt_identity(lock, job, n);
             if (n < limit && fs::exists(root / relative.parent_path() / std::to_string(n + 1)) &&
                 !fs::exists(root / relative / "outcome.json"))
                 throw std::runtime_error("gap in attempt journal");
@@ -305,9 +308,32 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
         lock = compile(source);
     }
     auto hashes = Json::object();
+    const bool latest = tick == -1;
+    if (latest && origin.at("profile") != "hypergraph")
+        throw std::runtime_error("latest requires hypergraph checkpoint manifests");
     for (auto &job : origin.at("jobs")) {
         auto run = job.at("run_id").get<std::string>();
         auto dir = parent / "runs" / run / "attempts/1";
+        auto &model = origin.at("models").at(job.at("model_sha256").get<std::string>());
+        auto target = edge_cap ? lock.at("jobs")[0].at("run_id").get<std::string>() : run;
+        if (latest) {
+            // Validate the locked attempt and its input even if the worker never emitted evidence.
+            auto parent_attempt =
+                attempt(dir, {}, attempt_identity(origin, job, 1), model, 0, origin);
+            if (parent_attempt.is_null())
+                throw std::runtime_error("parent attempt never started");
+            auto input = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
+            auto valid = hypergraph::checkpoints(dir / "output", input);
+            if (valid.empty())
+                throw std::runtime_error("no valid committed hypergraph checkpoint");
+            auto &entry = valid.back();
+            tick = entry.at("batch");
+            hashes[target] = entry.at("sha256");
+            extra["manifest_sha256"] = entry.at("manifest_sha256");
+            extra["selection"] = "latest";
+            extra["parent_attempt"] = entry.at("attempt_id");
+            continue;
+        }
         auto outcome = parse_json(read(dir / "outcome.json"));
         auto id = digest(origin.at("campaign_id").get<std::string>() + run + "1");
         if ((outcome.at("state") != "completed" &&
@@ -320,7 +346,14 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
         if (std::find(checkpoints.begin(), checkpoints.end(), tick) == checkpoints.end())
             throw std::runtime_error("no checkpoint at tick " + std::to_string(tick));
         auto hash = trace.at("sha256").at(std::to_string(tick)).get<std::string>();
-        auto &model = origin.at("models").at(job.at("model_sha256").get<std::string>());
+        if (origin.at("profile") == "hypergraph" && trace.contains("manifest_version")) {
+            auto valid = hypergraph::checkpoints(
+                dir / "output", parse_json(read(dir / "input.json", 8 * 1024 * 1024)));
+            if (std::none_of(valid.begin(), valid.end(), [&](auto &e) {
+                    return e.at("batch") == tick && e.at("sha256") == hash;
+                }))
+                throw std::runtime_error("invalid requested checkpoint manifest");
+        }
         auto bytes =
             read(dir / "output" / (std::to_string(tick) + extension(lock)), 16 * 1024 * 1024 + 28);
         if (digest(bytes) != hash)
@@ -331,7 +364,6 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
             field::decode(field::grid_of(model), tick, bytes);
         else
             life::decode(life::grid_of(model), tick, bytes);
-        auto target = edge_cap ? lock.at("jobs")[0].at("run_id").get<std::string>() : run;
         hashes[target] = hash;
     }
     lock["restore"] = {{"parent", origin.at("campaign_id")}, {"tick", tick}, {"hashes", hashes}};

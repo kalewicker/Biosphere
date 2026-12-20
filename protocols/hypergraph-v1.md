@@ -28,7 +28,34 @@ biosphere run examples/growth.yaml campaigns/growth
 biosphere restore campaigns/growth 4 campaigns/growth-child --edge-cap 40
 ```
 
-The child records the parent campaign, original run, old cap, batch and checkpoint digest. Increasing the cap changes the study and run IDs. The parent stays intact. The child commits one batch and returns `live_edges` of 32. This fixture tests allocation and recovery only. The separate writer interruption test in E03 remains open.
+The child records the parent campaign, original run, old cap, batch and checkpoint digest. Increasing the cap changes the study and run IDs. The parent stays intact. The child commits one batch and returns `live_edges` of 32. This fixture tests allocation and recovery only.
+
+## E03 · Recover after writer interruption
+
+Each new hypergraph checkpoint has a data file `B.hg` and a commit record `B.manifest.json` in the attempt output. The worker writes each file to an exclusive temporary path in the same directory, calls `fsync`, verifies the bytes by reading them back, renames the file and syncs the directory. It finishes the data file first. **The manifest rename commits the checkpoint.** Each manifest binds the run, attempt, model digest, batch, binary schema, byte length and SHA-256 digest.
+
+```sh
+biosphere restore campaigns/interrupted latest campaigns/recovered
+```
+
+Under the campaign lease, `latest` checks the locked attempt input and scans final manifest names within the attempt horizon. It chooses the highest batch whose canonical manifest matches the attempt and data and whose state decodes successfully. A loose data file or temporary manifest has no authority. If no generation validates, the command exits with status 2 before creating a child. A numeric restore still requires a completed or stopped parent and the exact requested checkpoint. Use numeric restore for older campaigns that predate manifests.
+
+Recovery copies the verified checkpoint into a new campaign and records the parent attempt and manifest digest in the lock. The original failure remains unselected. Neither a terminal result nor a SQLite row is needed to recover an interrupted attempt. Reindexing rebuilds the checkpoint table transactionally from verified generations. For completed and stopped attempts, reporting also requires the full set promised by the terminal evidence.
+
+### Reproduce the interruption test
+
+```sh
+ctest --preset cpu-dev -R '^checkpoint_e03$' --no-tests=error --output-on-failure
+```
+
+The [contract](../tests/contract/e03.py) runs the 20-edge parent and a 40-edge control child. Two additional children use a [test-only worker](../tests/contract/e03_writer.cpp) that executes the production writer and raises SIGKILL at batch 5. Both die after writing all 32 edges and before publishing terminal evidence. The [CPU receipt](../benchmarks/receipts/checkpoint-e03-cpu-arm64.json) records the outcomes.
+
+| Interruption | Valid batches on reindex | Recovery starts at | Batches replayed |
+|---|---|---|---|
+| Temporary manifest flushed, before rename | 4 | 16 edges | 1 |
+| Manifest renamed and directory synced | 4, 5 | 32 edges | 0 |
+
+Both recovered checkpoints match the control byte for byte. The contract also covers a missing coordinator outcome, a truncated manifest, a manifest copied from another attempt, damaged state bytes and loss of all valid checkpoints. E03 tests worker process death on a local filesystem. Power loss, device cache behavior, disk exhaustion and network filesystems remain untested.
 
 ## Bounds and artifacts
 
