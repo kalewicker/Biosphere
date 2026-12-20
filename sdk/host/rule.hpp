@@ -56,7 +56,7 @@ inline Json portable(const fs::path &path, std::string_view target, life::Factor
     auto spec = parse_json(read(path, 16384));
     auto r = lower(spec);
     life::Grid grid{16, 16, life::Boundary::periodic, r.birth, r.survival};
-    auto worker = factory(grid, r.initial);
+    auto worker = factory(grid, std::span<const uint8_t>(r.initial, sizeof(r.initial)));
     check(worker->name() == target, "required backend mismatch");
     Json frames = Json::array();
     for (unsigned t = 0; t <= r.stop; ++t) {

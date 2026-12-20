@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/accelerators.yml'
       - 'cmake/Probe.cmake'
+      - 'apps/cli/life_worker.cpp'
+      - 'sdk/host/rule.hpp'
+      - 'sdk/include/biosphere.h'
       - 'compute/common/**'
       - 'compute/api/**'
       - 'compute/cuda/**'
