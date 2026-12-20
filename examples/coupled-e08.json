@@ -1,0 +1,12 @@
+{
+  "schema": "E08-v1",
+  "side": 9,
+  "stop": 24,
+  "periods": {"field": 1, "tokens": 2, "regulator": 3, "particles": 4},
+  "centers": [[3,4], [5,4]],
+  "capacity": 12,
+  "source_per_cell": "1/16",
+  "shock_tick": 12,
+  "shock_fraction": "1/2",
+  "arms": ["reference", "constant", "shuffled", "no_transport", "frozen", "empty"]
+}

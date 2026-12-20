@@ -20,5 +20,6 @@
 | E05 | [Matched Life branches](../protocols/life-fork-v1.md) passed on CPU and Metal with exact sham, journal and detached replay checks | One cell at a committed checkpoint. CUDA and ROCm execution outstanding |
 | E06 | [Observe-only measurements](../protocols/measurements-v1.md) passed seven histogram fixtures and 32 controlled cases on CPU and Metal recordings | Exploratory detectors. Independent detector qualification pending |
 | E07 | [Fixed selection study](../protocols/discovery-e07.md) completed 432 CPU trials. All 80 controls matched their parent suffixes. [Restart after pick 12](../benchmarks/receipts/e07-cpu-arm64.json) reproduced the policy and event chain | Five fresh validation seeds per rule. Independent confirmation of any scientific claim remains open |
+| E08 | [Coupled CPU reference](../protocols/coupled-e08.md) balanced 144 exchanges and 1,536 unique transfers across six arms. [Tick 12 checkpoints](../tests/fixtures/e08-checkpoints.json) replay through tick 24 | Fixed particle boundaries with two radii. No arm fully recovered within the horizon. Accelerator coverage pending |
 
 E02 remains open until the full matrix passes. The [device inventory](devices.md) lists the outstanding hardware checks.

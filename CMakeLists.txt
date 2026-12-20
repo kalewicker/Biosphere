@@ -68,6 +68,9 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    add_test(NAME coupled_e08 COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e08.py)
+    set_tests_properties(coupled_e08 PROPERTIES TIMEOUT 60)
     add_test(NAME discovery_e07 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e07.py $<TARGET_FILE:biosphere-rules>)
     set_tests_properties(discovery_e07 PROPERTIES TIMEOUT 180)
