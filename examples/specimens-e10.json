@@ -1,0 +1,27 @@
+{
+  "schema": "E10-v1",
+  "life": {
+    "rule": "B3/S23",
+    "boundary": "periodic",
+    "side": 16,
+    "stop": 24,
+    "capture": 12,
+    "offsets": {"glider": [[12,12]], "twins": [[12,12],[4,4]], "beacon": [[14,14]]},
+    "glider": [[1,0],[2,1],[0,2],[1,2],[2,2]],
+    "beacon": [[0,0],[0,1],[1,0],[1,1],[2,2],[2,3],[3,2],[3,3]],
+    "max_period": 4,
+    "restore_shift": [5,4]
+  },
+  "field": {
+    "engine": "biosphere.field.gray_scott",
+    "parameters": {"width":9,"height":7,"diffusion_u":0.16,"diffusion_v":0.08,"feed":0.035,"kill":0.065,"boundary":"periodic","dt":1,"dx":1},
+    "initial": {"cells":[{"x":4,"y":3,"u":0.5,"v":0.25}]},
+    "capture": 4,
+    "stop": 16,
+    "assay": 12,
+    "absolute_v": 0.01,
+    "relative_v": 0.5,
+    "halos": [0,1,2,3,4],
+    "random_seed": 10017
+  }
+}
