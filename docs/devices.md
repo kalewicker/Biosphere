@@ -52,3 +52,7 @@ The same presets build the field worker. The hardware test writes `build/<preset
 ## Ordered hypergraph
 
 The [Linux compile checks](https://github.com/kalewicker/Biosphere/actions/runs/50558520081) build the CUDA and HIP workers. The hardware suite exercises the [shared integer kernel](../compute/common/ordered.h) through each native worker. It writes `build/<preset>/hypergraph-<backend>.json` after checking matches, multi-round claims, canonical checkpoints, growth and recovery. The [protocol](../protocols/hypergraph-v1.md) describes the fixtures and limits.
+
+## Checkpoint interoperability
+
+The [E02 harness](../protocols/e02.md) runs as part of the hardware suite for each configured backend. The M1 Pro passed all 12 CPU and Metal combinations. Each Linux GPU still needs its native worker runs and artifact exchanges with the other hosts.

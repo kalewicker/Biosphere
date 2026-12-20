@@ -53,6 +53,14 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/bs008.py $<TARGET_FILE:biosphere>)
     add_test(NAME field_calibration COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/fixtures/field_calibration.py)
+    add_test(NAME exchange_e02_cpu COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e02.py $<TARGET_FILE_DIR:biosphere> cpu)
+    set_tests_properties(exchange_e02_cpu PROPERTIES TIMEOUT 180)
+    if(BIOSPHERE_PROBE)
+      add_test(NAME exchange_e02_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+               ${PROJECT_SOURCE_DIR}/tests/contract/e02.py $<TARGET_FILE_DIR:biosphere> cpu ${BIOSPHERE_PROBE})
+      set_tests_properties(exchange_e02_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 300 LABELS hardware)
+    endif()
     add_executable(e03-writer tests/contract/e03_writer.cpp)
     target_link_libraries(e03-writer PRIVATE biosphere_core)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}

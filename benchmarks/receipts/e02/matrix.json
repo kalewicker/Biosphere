@@ -1,0 +1,327 @@
+{
+  "payload": {
+    "bounds": {
+      "absolute": 2e-06,
+      "fixture": "F1",
+      "relative": 2e-05,
+      "steps": [
+        1,
+        16
+      ],
+      "values_per_step": 126
+    },
+    "cases": {
+      "cpu/cpu/F1": {
+        "field_error": {
+          "max_abs": 1.3581679458862794e-07,
+          "max_bound_fraction": 0.006190154756484116,
+          "values": 126
+        },
+        "final_sha256": "6a715be2e8b149c9ef83c5aba3a4596f1ba9b7b1a5d64363c9fe6fe48d4f2542",
+        "frames": 16,
+        "restored_sha256": "f38bbc65405cc97324c0ce2e3d58501d16d358f7f2193a3c8c7f3d4802744354",
+        "status": "passed",
+        "trajectory_sha256": "b7a06fa5e76c55dbe57203ec4f5698fdda9ca0ef7881aebb5a332099a1811aa0"
+      },
+      "cpu/cpu/H1": {
+        "field_error": null,
+        "final_sha256": "91acbe20f4f7f670af246877e0ed698bec8912caf8f82fc1911678f1914eeb31",
+        "frames": 2,
+        "restored_sha256": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915",
+        "status": "passed",
+        "trajectory_sha256": "327467a754f9c0d022d02a13bb68637b81f49c4383e1649bbddf9085282d6b08"
+      },
+      "cpu/cpu/L1": {
+        "field_error": null,
+        "final_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+        "frames": 45,
+        "restored_sha256": "c51121e1494e3de360810673d97f73a0b56ac9f63a2e6e2d6963fc8dd26d613a",
+        "status": "passed",
+        "trajectory_sha256": "3f5cb7de923d0ea9077669e39ec9ee2dd5087ab9a870274360abad438c5e7112"
+      },
+      "cpu/cuda/F1": {
+        "status": "unstarted"
+      },
+      "cpu/cuda/H1": {
+        "status": "unstarted"
+      },
+      "cpu/cuda/L1": {
+        "status": "unstarted"
+      },
+      "cpu/metal/F1": {
+        "field_error": {
+          "max_abs": 1.3581679458862794e-07,
+          "max_bound_fraction": 0.006190154756484116,
+          "values": 126
+        },
+        "final_sha256": "ac2814f5a21fbd63b00405fb70ddbdb80d08251997562701fb24e018a8878d69",
+        "frames": 16,
+        "restored_sha256": "f38bbc65405cc97324c0ce2e3d58501d16d358f7f2193a3c8c7f3d4802744354",
+        "status": "passed",
+        "trajectory_sha256": "6452a199fa7da3533a3c4de6ba21fda654e701771a155311ff9eb0b661782178"
+      },
+      "cpu/metal/H1": {
+        "field_error": null,
+        "final_sha256": "91acbe20f4f7f670af246877e0ed698bec8912caf8f82fc1911678f1914eeb31",
+        "frames": 2,
+        "restored_sha256": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915",
+        "status": "passed",
+        "trajectory_sha256": "327467a754f9c0d022d02a13bb68637b81f49c4383e1649bbddf9085282d6b08"
+      },
+      "cpu/metal/L1": {
+        "field_error": null,
+        "final_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+        "frames": 45,
+        "restored_sha256": "c51121e1494e3de360810673d97f73a0b56ac9f63a2e6e2d6963fc8dd26d613a",
+        "status": "passed",
+        "trajectory_sha256": "3f5cb7de923d0ea9077669e39ec9ee2dd5087ab9a870274360abad438c5e7112"
+      },
+      "cpu/rocm/F1": {
+        "status": "unstarted"
+      },
+      "cpu/rocm/H1": {
+        "status": "unstarted"
+      },
+      "cpu/rocm/L1": {
+        "status": "unstarted"
+      },
+      "cuda/cpu/F1": {
+        "status": "unstarted"
+      },
+      "cuda/cpu/H1": {
+        "status": "unstarted"
+      },
+      "cuda/cpu/L1": {
+        "status": "unstarted"
+      },
+      "cuda/cuda/F1": {
+        "status": "unstarted"
+      },
+      "cuda/cuda/H1": {
+        "status": "unstarted"
+      },
+      "cuda/cuda/L1": {
+        "status": "unstarted"
+      },
+      "cuda/metal/F1": {
+        "status": "unstarted"
+      },
+      "cuda/metal/H1": {
+        "status": "unstarted"
+      },
+      "cuda/metal/L1": {
+        "status": "unstarted"
+      },
+      "cuda/rocm/F1": {
+        "status": "unstarted"
+      },
+      "cuda/rocm/H1": {
+        "status": "unstarted"
+      },
+      "cuda/rocm/L1": {
+        "status": "unstarted"
+      },
+      "metal/cpu/F1": {
+        "field_error": {
+          "max_abs": 1.3581679458862794e-07,
+          "max_bound_fraction": 0.006190154756484116,
+          "values": 126
+        },
+        "final_sha256": "6a715be2e8b149c9ef83c5aba3a4596f1ba9b7b1a5d64363c9fe6fe48d4f2542",
+        "frames": 16,
+        "restored_sha256": "f38bbc65405cc97324c0ce2e3d58501d16d358f7f2193a3c8c7f3d4802744354",
+        "status": "passed",
+        "trajectory_sha256": "b7a06fa5e76c55dbe57203ec4f5698fdda9ca0ef7881aebb5a332099a1811aa0"
+      },
+      "metal/cpu/H1": {
+        "field_error": null,
+        "final_sha256": "91acbe20f4f7f670af246877e0ed698bec8912caf8f82fc1911678f1914eeb31",
+        "frames": 2,
+        "restored_sha256": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915",
+        "status": "passed",
+        "trajectory_sha256": "327467a754f9c0d022d02a13bb68637b81f49c4383e1649bbddf9085282d6b08"
+      },
+      "metal/cpu/L1": {
+        "field_error": null,
+        "final_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+        "frames": 45,
+        "restored_sha256": "c51121e1494e3de360810673d97f73a0b56ac9f63a2e6e2d6963fc8dd26d613a",
+        "status": "passed",
+        "trajectory_sha256": "3f5cb7de923d0ea9077669e39ec9ee2dd5087ab9a870274360abad438c5e7112"
+      },
+      "metal/cuda/F1": {
+        "status": "unstarted"
+      },
+      "metal/cuda/H1": {
+        "status": "unstarted"
+      },
+      "metal/cuda/L1": {
+        "status": "unstarted"
+      },
+      "metal/metal/F1": {
+        "field_error": {
+          "max_abs": 1.3581679458862794e-07,
+          "max_bound_fraction": 0.006190154756484116,
+          "values": 126
+        },
+        "final_sha256": "ac2814f5a21fbd63b00405fb70ddbdb80d08251997562701fb24e018a8878d69",
+        "frames": 16,
+        "restored_sha256": "f38bbc65405cc97324c0ce2e3d58501d16d358f7f2193a3c8c7f3d4802744354",
+        "status": "passed",
+        "trajectory_sha256": "6452a199fa7da3533a3c4de6ba21fda654e701771a155311ff9eb0b661782178"
+      },
+      "metal/metal/H1": {
+        "field_error": null,
+        "final_sha256": "91acbe20f4f7f670af246877e0ed698bec8912caf8f82fc1911678f1914eeb31",
+        "frames": 2,
+        "restored_sha256": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915",
+        "status": "passed",
+        "trajectory_sha256": "327467a754f9c0d022d02a13bb68637b81f49c4383e1649bbddf9085282d6b08"
+      },
+      "metal/metal/L1": {
+        "field_error": null,
+        "final_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+        "frames": 45,
+        "restored_sha256": "c51121e1494e3de360810673d97f73a0b56ac9f63a2e6e2d6963fc8dd26d613a",
+        "status": "passed",
+        "trajectory_sha256": "3f5cb7de923d0ea9077669e39ec9ee2dd5087ab9a870274360abad438c5e7112"
+      },
+      "metal/rocm/F1": {
+        "status": "unstarted"
+      },
+      "metal/rocm/H1": {
+        "status": "unstarted"
+      },
+      "metal/rocm/L1": {
+        "status": "unstarted"
+      },
+      "rocm/cpu/F1": {
+        "status": "unstarted"
+      },
+      "rocm/cpu/H1": {
+        "status": "unstarted"
+      },
+      "rocm/cpu/L1": {
+        "status": "unstarted"
+      },
+      "rocm/cuda/F1": {
+        "status": "unstarted"
+      },
+      "rocm/cuda/H1": {
+        "status": "unstarted"
+      },
+      "rocm/cuda/L1": {
+        "status": "unstarted"
+      },
+      "rocm/metal/F1": {
+        "status": "unstarted"
+      },
+      "rocm/metal/H1": {
+        "status": "unstarted"
+      },
+      "rocm/metal/L1": {
+        "status": "unstarted"
+      },
+      "rocm/rocm/F1": {
+        "status": "unstarted"
+      },
+      "rocm/rocm/H1": {
+        "status": "unstarted"
+      },
+      "rocm/rocm/L1": {
+        "status": "unstarted"
+      }
+    },
+    "exports": {
+      "cpu": "85a7b1d91e867d10523e1f4ba7694ff4819b15241febf13823e189c1a8235ac9",
+      "metal": "c36bcf8016970a619c4406a23994c5bd68def3a11eca3497654a8e2d96aa0d08"
+    },
+    "field_vs_same_backend": {
+      "cpu/metal": {
+        "differing_steps": 15,
+        "first_step": 2,
+        "max_abs": 5.960464477539063e-08
+      },
+      "metal/cpu": {
+        "differing_steps": 15,
+        "first_step": 2,
+        "max_abs": 5.960464477539063e-08
+      }
+    },
+    "format": "E02-matrix-v1",
+    "points": {
+      "F1": 1,
+      "H1": 1,
+      "L1": 4
+    },
+    "profile": "854e7fd569d3972ec9379aff656f904c604b412aad68fba7e471fddee77b287f",
+    "totals": {
+      "failed": 0,
+      "passed": 12,
+      "unstarted": 36
+    },
+    "workers": {
+      "cpu/F1": {
+        "device": "host CPU",
+        "host": {
+          "machine": "arm64",
+          "release": "24.6.0",
+          "system": "Darwin"
+        },
+        "runtime": "C++20",
+        "worker_sha256": "0f5e3a21e2df12aec866c067e96a1ff2d5094a1203c24c1067b252d1c23b1d37"
+      },
+      "cpu/H1": {
+        "device": "host CPU",
+        "host": {
+          "machine": "arm64",
+          "release": "24.6.0",
+          "system": "Darwin"
+        },
+        "runtime": "C++20",
+        "worker_sha256": "f041229b208b777e7cfe4faa6b35d5d906f9963386999f5687d6fa83ee1ecdb2"
+      },
+      "cpu/L1": {
+        "device": "host CPU",
+        "host": {
+          "machine": "arm64",
+          "release": "24.6.0",
+          "system": "Darwin"
+        },
+        "runtime": "C++20",
+        "worker_sha256": "f12dbd3dbdce0ca12b36190fd091059e3afb464d1254500403ec4c8d34e3dbaa"
+      },
+      "metal/F1": {
+        "device": "Apple M1 Pro",
+        "host": {
+          "machine": "arm64",
+          "release": "24.6.0",
+          "system": "Darwin"
+        },
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "worker_sha256": "5669c5cc5cdeaa37305c3cd769510d8a0e226cab0f8d38e4e7c89f4456a022ed"
+      },
+      "metal/H1": {
+        "device": "Apple M1 Pro",
+        "host": {
+          "machine": "arm64",
+          "release": "24.6.0",
+          "system": "Darwin"
+        },
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "worker_sha256": "87ec1659b261f964a7895d39023584dfdfe6157a096d933335dbe5a9f42d6fd6"
+      },
+      "metal/L1": {
+        "device": "Apple M1 Pro",
+        "host": {
+          "machine": "arm64",
+          "release": "24.6.0",
+          "system": "Darwin"
+        },
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "worker_sha256": "77ce9e27d732d4f0abc8cb821f25bd079cf68c47e690140723e9519a38c49f52"
+      }
+    }
+  },
+  "sha256": "e3e7dbc0420f37d1143695b363ae7f1dc87b164538dbcf7a32195dffc3b8df9a"
+}

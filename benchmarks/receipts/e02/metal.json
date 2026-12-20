@@ -1,0 +1,86 @@
+{
+  "payload": {
+    "exports": {
+      "F1": {
+        "data": "QlNHUkFZMDEJAAAABwAAAAEAAAAK1yM+CtejPSlcDz24HoU9AACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAfhWs/CtejPAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAH4VrPwrXozxmZk4/4no0Ph+Faz8K16M8AACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAfhWs/CtejPAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAPwAAAAAAAIA/AAAAAAAAgD8AAAAA",
+        "point": 1,
+        "run": {
+          "backend": "metal",
+          "field_error": {
+            "max_abs": 2.384185793236071e-08,
+            "max_bound_fraction": 0.0019418707818212341,
+            "values": 126
+          },
+          "frames": 2,
+          "placement": {
+            "buffer_bytes": 1008,
+            "completed_steps": 1,
+            "device": "Apple M1 Pro",
+            "group_width": 32,
+            "host": "initialization, finite checks, sampling and snapshots",
+            "kernel": "gray_scott",
+            "policy": "require",
+            "runtime": "Version 15.8.3 (Build 24H241)"
+          },
+          "sha256": "f38bbc65405cc97324c0ce2e3d58501d16d358f7f2193a3c8c7f3d4802744354",
+          "trajectory_sha256": "d5c5efa924381249fc4df0a9d15e702881aa924ffadc556de05f60b506fe9a53",
+          "worker_sha256": "5669c5cc5cdeaa37305c3cd769510d8a0e226cab0f8d38e4e7c89f4456a022ed"
+        }
+      },
+      "H1": {
+        "data": "QlNIR1JGMDEAAAAAAQAAADMAAAACAAAABQAAAAoAAAAAAAAAAwAAAAIAAAAUAAAAAgAAAAEAAAAEAAAAHgAAAAIAAAAFAAAABgAAACgAAAAHAAAACgAAAAkAAAAyAAAACQAAAAgAAAALAAAA",
+        "point": 1,
+        "run": {
+          "backend": "metal",
+          "field_error": null,
+          "frames": 2,
+          "placement": {
+            "device": "Apple M1 Pro",
+            "dispatches": 4,
+            "group_width": 32,
+            "kernel": "swap_middle",
+            "policy": "require",
+            "runtime": "Version 15.8.3 (Build 24H241)"
+          },
+          "sha256": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915",
+          "trajectory_sha256": "78d7b6608d1da66e810c3a0c3b80218b84e4e06ab1580d8d7faa3c68de320f25",
+          "worker_sha256": "87ec1659b261f964a7895d39023584dfdfe6157a096d933335dbe5a9f42d6fd6"
+        }
+      },
+      "L1": {
+        "data": "QlNMSUZFMDELAAAACQAAAAEAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAAAAAAAAAABAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "point": 4,
+        "run": {
+          "backend": "metal",
+          "field_error": null,
+          "frames": 5,
+          "placement": {
+            "architecture": "registry 4294969831",
+            "buffer_bytes": 202,
+            "completed_steps": 4,
+            "count_backend": "metal",
+            "count_samples": 5,
+            "device": "Apple M1 Pro",
+            "group_width": 32,
+            "groups": 4,
+            "kernel": "life_step",
+            "policy": "require",
+            "runtime": "Version 15.8.3 (Build 24H241)"
+          },
+          "sha256": "c51121e1494e3de360810673d97f73a0b56ac9f63a2e6e2d6963fc8dd26d613a",
+          "trajectory_sha256": "682408b0d910b629ee071a3dd92808fdbce8a5e58e76c48e1653be0ed479df9e",
+          "worker_sha256": "77ce9e27d732d4f0abc8cb821f25bd079cf68c47e690140723e9519a38c49f52"
+        }
+      }
+    },
+    "format": "E02-export-v1",
+    "host": {
+      "machine": "arm64",
+      "release": "24.6.0",
+      "system": "Darwin"
+    },
+    "profile": "854e7fd569d3972ec9379aff656f904c604b412aad68fba7e471fddee77b287f",
+    "source": "metal"
+  },
+  "sha256": "c36bcf8016970a619c4406a23994c5bd68def3a11eca3497654a8e2d96aa0d08"
+}
