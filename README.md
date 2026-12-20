@@ -116,6 +116,16 @@ python3 -m engines.coupled verify campaigns/coupled
 python3 -m engines.coupled replay tests/fixtures/e08-checkpoints.json --width 2
 ```
 
+## Compare developmental and fixed networks
+
+The [E09 guide](docs/neural-e09.md) covers delayed cues, growth and pruning, matched learning controls and held-out testing. Run the native CPU worker, restore all 40 models from episode 40 and check the results offline with Python.
+
+```sh
+python3 -m engines.neural run campaigns/neural
+python3 -m engines.neural replay campaigns/neural/checkpoint.json
+python3 -m engines.neural verify campaigns/neural
+```
+
 ## Exchange checkpoints across devices
 
 ```sh

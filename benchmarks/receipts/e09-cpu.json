@@ -1,0 +1,236 @@
+{
+  "arms": {
+    "developmental": {
+      "B_by_founder": [
+        122,
+        186,
+        192,
+        249,
+        132,
+        187,
+        192,
+        195
+      ],
+      "forgetting": 490,
+      "recovery": 36,
+      "scores": {
+        "after_A": {
+          "A": 1457,
+          "B": 1107
+        },
+        "after_B": {
+          "A": 967,
+          "B": 1455
+        },
+        "initial": {
+          "A": 1071,
+          "B": 911
+        },
+        "lesion": {
+          "A": 998,
+          "B": 1268
+        },
+        "repaired": {
+          "A": 1097,
+          "B": 1304
+        },
+        "sham_repaired": {
+          "A": 1092,
+          "B": 1473
+        }
+      },
+      "sham_change": 18,
+      "transfer": 196,
+      "work_per_founder": 768
+    },
+    "frozen6": {
+      "B_by_founder": [
+        103,
+        88,
+        105,
+        113,
+        128,
+        86,
+        128,
+        127
+      ],
+      "forgetting": 0,
+      "recovery": 0,
+      "scores": {
+        "after_A": {
+          "A": 1098,
+          "B": 878
+        },
+        "after_B": {
+          "A": 1098,
+          "B": 878
+        },
+        "initial": {
+          "A": 1098,
+          "B": 878
+        },
+        "lesion": {
+          "A": 1083,
+          "B": 910
+        },
+        "repaired": {
+          "A": 1083,
+          "B": 910
+        },
+        "sham_repaired": {
+          "A": 1098,
+          "B": 878
+        }
+      },
+      "sham_change": 0,
+      "transfer": 0,
+      "work_per_founder": 768
+    },
+    "random_prune": {
+      "B_by_founder": [
+        122,
+        144,
+        124,
+        193,
+        147,
+        143,
+        189,
+        148
+      ],
+      "forgetting": 459,
+      "recovery": 46,
+      "scores": {
+        "after_A": {
+          "A": 1375,
+          "B": 1151
+        },
+        "after_B": {
+          "A": 916,
+          "B": 1210
+        },
+        "initial": {
+          "A": 1071,
+          "B": 911
+        },
+        "lesion": {
+          "A": 932,
+          "B": 1249
+        },
+        "repaired": {
+          "A": 1029,
+          "B": 1295
+        },
+        "sham_repaired": {
+          "A": 1004,
+          "B": 1295
+        }
+      },
+      "sham_change": 85,
+      "transfer": 240,
+      "work_per_founder": 768
+    },
+    "static4": {
+      "B_by_founder": [
+        166,
+        149,
+        148,
+        149,
+        127,
+        192,
+        132,
+        199
+      ],
+      "forgetting": 378,
+      "recovery": 74,
+      "scores": {
+        "after_A": {
+          "A": 1355,
+          "B": 1120
+        },
+        "after_B": {
+          "A": 977,
+          "B": 1262
+        },
+        "initial": {
+          "A": 1071,
+          "B": 911
+        },
+        "lesion": {
+          "A": 1053,
+          "B": 1251
+        },
+        "repaired": {
+          "A": 1094,
+          "B": 1325
+        },
+        "sham_repaired": {
+          "A": 1030,
+          "B": 1301
+        }
+      },
+      "sham_change": 39,
+      "transfer": 209,
+      "work_per_founder": 512
+    },
+    "static6": {
+      "B_by_founder": [
+        144,
+        192,
+        144,
+        256,
+        134,
+        187,
+        182,
+        181
+      ],
+      "forgetting": 304,
+      "recovery": 3,
+      "scores": {
+        "after_A": {
+          "A": 1399,
+          "B": 1172
+        },
+        "after_B": {
+          "A": 1095,
+          "B": 1420
+        },
+        "initial": {
+          "A": 1098,
+          "B": 878
+        },
+        "lesion": {
+          "A": 983,
+          "B": 1282
+        },
+        "repaired": {
+          "A": 1076,
+          "B": 1285
+        },
+        "sham_repaired": {
+          "A": 1167,
+          "B": 1454
+        }
+      },
+      "sham_change": 34,
+      "transfer": 294,
+      "work_per_founder": 768
+    }
+  },
+  "checkpoint_sha256": "1a68e12115078b589d921575235b18b5b0c2f45508d8163df8d467e65c11e179",
+  "founders": [
+    901,
+    902,
+    903,
+    904,
+    905,
+    906,
+    907,
+    908
+  ],
+  "per_task_per_arm": 2048,
+  "per_task_per_founder": 256,
+  "predictions_sha256": "41093485b7b672ddf9f39cc1dc33ef2395798239089bf3fa0976e09a51291ecb",
+  "rows_sha256": "b63d12444f5627df1bd4dfcbe09781ab9ae1aa88413087689da770a2ba210790",
+  "schema": "E09-v1",
+  "split_sha256": "266f3589507ffdfcfb281f243fffa5d961da258cb315fa0e97d9964dd4556915"
+}
