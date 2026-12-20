@@ -36,7 +36,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cmake ninja-build g++ libssl-dev libsqlite3-dev ca-certificates
-      - name: Compile native probe, Life and field workers without GPU access
+      - name: Compile native probe, Life, field and hypergraph workers without GPU access
         run: |
           export PATH="/opt/rocm/llvm/bin:/opt/rocm/bin:$PATH"
           cmake --preset linux-${{ matrix.backend }} ${{ matrix.arch }} -DBUILD_TESTING=OFF

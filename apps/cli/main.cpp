@@ -36,14 +36,22 @@ int main(int argc, char **argv) {
             std::cout << plan.dump() << '\n';
         } else if (command == "run" && argc == 4) {
             return run_native(argv[2], argv[3], worker_dir()) ? 0 : 1;
-        } else if (command == "restore" && argc == 5) {
+        } else if (command == "restore" &&
+                   (argc == 5 || (argc == 7 && std::string_view(argv[5]) == "--edge-cap"))) {
             int tick = 0;
             std::string_view arg = argv[3];
             auto [end, error] = std::from_chars(arg.begin(), arg.end(), tick);
             if (error != std::errc{} || end != arg.end() || tick < 0)
                 throw std::runtime_error("invalid restore tick");
+            int cap = 0;
+            if (argc == 7) {
+                std::string_view value = argv[6];
+                auto [last, err] = std::from_chars(value.begin(), value.end(), cap);
+                if (err != std::errc{} || last != value.end() || cap <= 0)
+                    throw std::runtime_error("invalid edge cap");
+            }
             return run_native(fs::path(argv[2]) / "study.yaml", argv[4], worker_dir(), argv[2],
-                              tick)
+                              tick, cap)
                        ? 0
                        : 1;
         } else if (command == "run" && argc == 6 && std::string_view(argv[4]) == "--engine") {
@@ -53,11 +61,12 @@ int main(int argc, char **argv) {
         } else if ((command == "report" || command == "reindex") && argc == 3) {
             return report(argv[2]) ? 0 : 1;
         } else {
-            std::cerr << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
-                      << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
-                      << "       biosphere restore NATIVE_CAMPAIGN STEP NEW_CAMPAIGN\n"
-                      << "       biosphere resume CAMPAIGN --engine EXECUTABLE\n"
-                      << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
+            std::cerr
+                << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
+                << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
+                << "       biosphere restore NATIVE_CAMPAIGN STEP NEW_CAMPAIGN [--edge-cap N]\n"
+                << "       biosphere resume CAMPAIGN --engine EXECUTABLE\n"
+                << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
             return command == "--help" ? 0 : 2;
         }
         return 0;

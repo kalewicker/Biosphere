@@ -4,6 +4,7 @@
 namespace biosphere {
 void render(const fs::path &root, const Json &lock, const Json &summary) {
     bool native = lock.at("profile") != "external";
+    bool graph = lock.at("profile") == "hypergraph";
     bool field = lock.at("profile") == "field";
     auto &study = lock.at("recipe").at("study");
     std::ostringstream md;
@@ -21,8 +22,9 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
     }
     md << "\n\nCampaign `" << text(lock.at("campaign_id"))
        << "` · [recipe](../study.yaml) · [lock](../study.lock.json) · [data](summary.json)\n\n"
-       << (native ? std::string(field ? "Gray–Scott FP32 with required backend `"
-                                      : "Conway Life with required backend `") +
+       << (native ? std::string(graph   ? "Ordered hypergraph with required backend `"
+                                : field ? "Gray–Scott FP32 with required backend `"
+                                        : "Conway Life with required backend `") +
                         text(summary.at("backend")) +
                         "` and synchronous updates. Times are elapsed "
                         "milliseconds per attempt.\n\n"
@@ -33,7 +35,9 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
        << "## Logical runs\n\n"
        << "Planned " << summary.at("planned") << ", started " << summary.at("started")
        << ", completed " << summary.at("completed") << ", retried " << summary.at("retried")
-       << ", failed " << summary.at("failed") << ", pending " << summary.at("pending") << ".\n\n"
+       << ", failed " << summary.at("failed")
+       << (graph ? ", stopped " + summary.at("stopped").dump() : "") << ", pending "
+       << summary.at("pending") << ".\n\n"
        << "| Treatment | Seed | State | " << text(study.at("primary_endpoint")) << " | Source |\n"
        << "|---|---:|---|---:|---|\n";
     for (auto &row : summary.at("runs")) {
@@ -46,7 +50,38 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
             md << "missing | —";
         md << " |\n";
     }
-    if (native) {
+    if (graph) {
+        md << "\n## Ordered rewrite history\n\n";
+        if (summary.contains("restore")) {
+            auto &r = summary.at("restore");
+            md << "Restored batch " << r.at("tick") << " from campaign `" << text(r.at("parent"))
+               << "`.";
+            if (r.contains("previous_cap"))
+                md << " Edge capacity increased from " << r.at("previous_cap") << " to "
+                   << lock.at("recipe").at("model").at("parameters").at("edge_cap") << ".";
+            md << "\n\n";
+        }
+        for (auto &t : summary.at("hypergraph")) {
+            auto dir = "../" + text(t.at("path")) + "/output/";
+            md << "The " << text(t.at("rule")) << " rule ran on "
+               << text(t.at("placement").at("device")) << ". "
+               << "The worker attempted " << t.at("attempted_batches") << " batches and committed "
+               << t.at("committed_batches") << ". It accepted " << t.at("accepted") << " of "
+               << t.at("candidates") << " candidates. "
+               << "Stop reason `" << text(t.at("stop_reason")) << "` at batch " << t.at("end")
+               << ".\n\nLive edges";
+            for (auto &count : t.at("live_counts"))
+                md << " → " << count;
+            md << ".\n\nCheckpoints";
+            for (auto &batch : t.at("checkpoints"))
+                md << " [" << batch << "](" << dir << batch << ".hg)";
+            md << "\n\n";
+            for (auto &log : t.at("decisions"))
+                md << "- [Matches from batch " << log.at("batch") << "](" << dir << log.at("batch")
+                   << ".matches.json) · " << log.at("accepted") << " accepted of "
+                   << log.at("candidates") << " candidates\n";
+        }
+    } else if (native) {
         md << (field ? "\n## Field observations\n\n" : "\n## Life observations\n\n");
         if (summary.contains("restore")) {
             auto &restore = summary.at("restore");

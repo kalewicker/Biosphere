@@ -137,8 +137,9 @@ Json compile(const std::string &recipe) {
     const auto &engine = doc.at("model").at("engine");
     bool life = engine == "biosphere.lattice.life";
     bool field = engine == "biosphere.field.gray_scott";
-    const auto profile = life ? "life" : field ? "field" : "external";
-    require(life || field || engine == "biosphere.external.batch",
+    bool graph = engine == "biosphere.hypergraph.ordered";
+    const auto profile = graph ? "hypergraph" : life ? "life" : field ? "field" : "external";
+    require(graph || life || field || engine == "biosphere.external.batch",
             "unknown engine plugin " + engine.dump());
     static const auto schema = Json::parse(study_schema);
     check(doc, schema.at("$defs").at(profile), schema, "");
@@ -159,6 +160,21 @@ Json compile(const std::string &recipe) {
                 "field endpoint must be final_center_v");
         require(doc.at("replication").at("seeds").size() == 1,
                 "deterministic field requires one seed");
+    }
+    if (graph) {
+        const auto &p = doc.at("model").at("parameters");
+        const auto &edges = doc.at("model").at("initial").at("edges");
+        std::set<uint32_t> unique;
+        for (const auto &e : edges)
+            require(unique.insert(e.at("id").get<uint32_t>()).second, "duplicate edge ID");
+        require(edges.size() <= p.at("edge_cap").get<size_t>(), "initial edges exceed capacity");
+        bool grow = p.at("rule") == "double_live";
+        require(!grow || edges.size() == 1, "growth requires one live edge");
+        require(doc.at("study").at("primary_endpoint") ==
+                    (grow ? "live_edges" : "accepted_rewrites"),
+                "incorrect hypergraph endpoint");
+        require(doc.at("replication").at("seeds").size() == 1,
+                "deterministic hypergraph requires one seed");
     }
     auto &seeds = doc.at("replication").at("seeds");
     require(std::set<Json>(seeds.begin(), seeds.end()).size() == seeds.size(), "duplicate seed");

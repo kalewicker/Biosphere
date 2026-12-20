@@ -1,0 +1,150 @@
+"""Independent serial oracle and canonical H1/H2 checkpoint checks."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+
+CLI, WORKER, BACKEND, RECEIPT = sys.argv[1:]
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = json.loads((ROOT / "tests/fixtures/expected.json").read_text())["graph"]
+
+
+def call(*args, code=0):
+    p = subprocess.run([CLI, *map(str, args)], capture_output=True, text=True, timeout=45)
+    assert p.returncode == code, (args, p.returncode, p.stdout, p.stderr)
+    return p.stdout
+
+
+def recipe(name):
+    doc = json.loads(call("plan", ROOT / f"examples/{name}.yaml"))["recipe"]
+    doc["execution"]["backend"] = BACKEND
+    return doc
+
+
+def trace(root):
+    return json.loads((root / "reports/summary.json").read_text())["hypergraph"][0]
+
+
+def run(name, doc, code=0):
+    source = tmp / (name + ".yaml")
+    source.write_text(json.dumps(doc))
+    dest = tmp / name
+    call("run", source, dest, code=code)
+    log = trace(dest)
+    assert log["backend"] == BACKEND
+    return log, dest / log["path"] / "output"
+
+
+def oracle(edges):
+    candidates = sorted([i, j] for i, (a, b, c) in edges.items()
+                        for j, (x, d, e) in edges.items()
+                        if c == x and b < d and len({a, b, c, d, e}) == 5)
+    used, wins, losses = set(), [], []
+    result = copy.deepcopy(edges)
+    for i, j in candidates:
+        if used.intersection((i, j)):
+            losses.append([i, j])
+        else:
+            used.update((i, j))
+            wins.append([i, j])
+            result[i][1], result[j][1] = edges[j][1], edges[i][1]
+    return result, candidates, wins, losses
+
+
+def snapshot(edges, batch, rewrites, growth=False):
+    header = struct.pack("<8sIIIII", b"BSHGRF01", growth, batch, max(edges, default=-1)+1,
+                         rewrites, len(edges))
+    return header + b"".join(struct.pack("<4I", i, *edges[i]) for i in sorted(edges))
+
+
+def check(name, edges, horizon=1):
+    doc = recipe("hypergraph")
+    doc["execution"]["stop"]["at"] = horizon
+    doc["model"]["initial"]["edges"] = [dict(id=i, nodes=v) for i, v in edges.items()]
+    log, out = run(name, doc)
+    rewrites = 0
+    for step in range(horizon+1):
+        assert (out / f"{step}.hg").read_bytes() == snapshot(edges, step, rewrites)
+        if step == horizon:
+            assert log["stop_reason"] == "horizon"
+            break
+        edges, pairs, wins, losses = oracle(edges)
+        if edges:
+            detail = json.loads((out / f"{step}.matches.json").read_text())
+            assert (detail["candidates"], detail["accepted"], detail["rejected"]) == (pairs, wins, losses)
+            if name == "chain" and BACKEND != "cpu":
+                assert detail["rounds"] == 2
+        if not wins:
+            assert log["stop_reason"] == "quiescence"
+            break
+        rewrites += len(wins)
+    assert log["total_rewrites"] == rewrites and log["end"] == step
+    if edges:
+        assert log["placement"]["dispatches"] > 0
+    return log
+
+
+with tempfile.TemporaryDirectory() as directory:
+    tmp = Path(directory)
+    initial = {int(i): v for i, v in FIXTURE["input"].items()}
+    expected, pairs, wins, losses = oracle(initial)
+    assert {str(i): v for i, v in expected.items()} == FIXTURE["output"]
+    assert wins == FIXTURE["accepted"] and losses == [[10, 30]]
+    h1 = check("frozen", initial)
+    assert check("permuted", dict(reversed(initial.items())))["sha256"] == h1["sha256"]
+    multi = check("multi", initial, 6)
+    assert multi["end"] == 2 and multi["attempted_batches"] == 3
+    call("restore", tmp / "multi", 1, tmp / "replay")
+    assert trace(tmp / "replay")["sha256"]["2"] == multi["sha256"]["2"]
+    chain = check("chain", {i+1: [2*i, 2*i+1, 2*i+2] for i in range(4)})
+    assert chain["accepted"] == 2
+    check("duplicates", {**initial, 11: initial[10], 21: initial[20]})
+    check("hub", {0: [0, 1, 2], **{i: [2, i+2, i+200] for i in range(1, 128)}})
+    check("shared", {8: [0, 1, 2], 3: [2, 3, 4], 7: [0, 5, 6], 2: [6, 7, 8]})
+    check("none", {5: [0, 1, 2], 6: [2, 1, 3], 7: [2, 3, 0], 8: [2, 0, 4]})
+    check("empty", {})
+    for bad in ([dict(id=1, nodes=[0, 1])], [dict(id=1, nodes=[0, 1, 2])]*2,
+                [dict(id=2**32-1, nodes=[0, 1, 2])]):
+        doc = recipe("hypergraph")
+        doc["model"]["initial"]["edges"] = bad
+        invalid = tmp / "invalid.yaml"
+        invalid.write_text(json.dumps(doc))
+        call("validate", invalid, code=2)
+
+    growth = recipe("growth")
+    parent = tmp / "parent"
+    capped, out = run("parent", growth, 1)
+    assert capped["live_counts"] == [1, 2, 4, 8, 16] and capped["stop_reason"] == "edge_capacity"
+    assert capped["attempted_batches"] == 5 and not (out / "5.hg").exists()
+    call("reindex", parent, code=1)
+    summary = json.loads((parent / "reports/summary.json").read_text())
+    assert summary["stopped"] == 1 and not summary["attempts"][0]["selected"]
+    call("restore", parent, 4, tmp / "invalid", "--edge-cap", 20, code=2)
+    call("restore", parent, 4, tmp / "child", "--edge-cap", 40)
+    child = trace(tmp / "child")
+    assert child["live_counts"] == [16, 32] and trace(parent) == capped
+    growth["model"]["parameters"]["edge_cap"] = 40
+    fresh, full = run("fresh", growth)
+    assert fresh["sha256"]["5"] == child["sha256"]["5"]
+    for t in range(6):
+        n = 2**t
+        assert (full / f"{t}.hg").read_bytes() == snapshot(
+            {i: [0, 1, 2] for i in range(n, 2*n)}, t, n-1, True)
+    growth["model"]["initial"]["edges"][0]["id"] = 2**32-3
+    overflow, _ = run("overflow", growth, 1)
+    assert overflow["stop_reason"] == "id_exhaustion" and overflow["end"] == 0
+    (out / "4.hg").write_bytes(b"corrupt")
+    call("restore", parent, 4, tmp / "broken", code=2)
+    call("reindex", parent, code=2)
+    (tmp / "frozen" / h1["path"] / "output/0.matches.json").write_text("{}")
+    call("report", tmp / "frozen", code=2)
+
+    receipt = dict(backend=BACKEND, worker_sha256=hashlib.sha256(Path(WORKER).read_bytes()).hexdigest(),
+                   placement=h1["placement"], h1=h1["sha256"], accepted=wins, rejected=losses,
+                   chain_rounds=chain["decisions"][0]["rounds"], growth=capped["live_counts"],
+                   restored_sha256=child["sha256"]["5"])
+    Path(RECEIPT).write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n")

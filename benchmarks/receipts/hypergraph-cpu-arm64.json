@@ -1,0 +1,41 @@
+{
+  "accepted": [
+    [
+      10,
+      20
+    ],
+    [
+      40,
+      50
+    ]
+  ],
+  "backend": "cpu",
+  "chain_rounds": 0,
+  "growth": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "h1": {
+    "0": "6951cf3e9160b2f4a90ad336c75e47a585483967ce4a55e909f3fa02dcac1c6f",
+    "1": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915"
+  },
+  "placement": {
+    "device": "host CPU",
+    "dispatches": 1,
+    "group_width": 1,
+    "kernel": "swap_middle",
+    "policy": "require",
+    "runtime": "C++20"
+  },
+  "rejected": [
+    [
+      10,
+      30
+    ]
+  ],
+  "restored_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+  "worker_sha256": "383b1ee04898379ac8e800a9e934265e07b90375cfe09c7dcd66553a0db1e1f6"
+}

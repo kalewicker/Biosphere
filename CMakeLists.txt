@@ -10,7 +10,8 @@ set(BIOSPHERE_PROBE "" CACHE STRING "Optional native device probe (metal, cuda, 
 include(CTest)
 include(cmake/Dependencies.cmake)
 
-add_library(biosphere_core compute/cpu/life.cpp engines/lattice/life.cpp core/placement.cpp
+add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
+            compute/cpu/life.cpp engines/lattice/life.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
             engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp)
@@ -25,16 +26,21 @@ target_link_libraries(biosphere-life PRIVATE biosphere_core)
 set_source_files_properties(compute/cpu/field.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 add_executable(biosphere-field apps/cli/field_worker.cpp)
 target_link_libraries(biosphere-field PRIVATE biosphere_core)
+add_executable(biosphere-hypergraph apps/cli/hypergraph_worker.cpp)
+target_link_libraries(biosphere-hypergraph PRIVATE biosphere_core)
 add_executable(biosphere apps/cli/main.cpp)
-add_dependencies(biosphere biosphere-life biosphere-field)
+add_dependencies(biosphere biosphere-hypergraph biosphere-life biosphere-field)
 target_compile_definitions(biosphere PRIVATE BIOSPHERE_VERSION="${PROJECT_VERSION}-dev")
 target_link_libraries(biosphere PRIVATE biosphere_core)
 add_executable(seed-square tests/fixtures/seed_square.cpp)
 target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
-foreach(target IN ITEMS biosphere biosphere-field biosphere-life biosphere_core seed-square)
+foreach(target IN ITEMS biosphere biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square)
   target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endforeach()
 if(BUILD_TESTING)
+  add_executable(graph-view-test tests/contract/graph_view.cpp)
+  target_link_libraries(graph-view-test PRIVATE biosphere_core)
+  add_test(NAME graph_view COMMAND graph-view-test)
   add_test(NAME version COMMAND biosphere version)
   set_tests_properties(version PROPERTIES PASS_REGULAR_EXPRESSION "Biosphere ${PROJECT_VERSION}-dev")
   add_test(NAME unknown_command COMMAND biosphere unknown)
@@ -46,6 +52,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/bs008.py $<TARGET_FILE:biosphere>)
     add_test(NAME field_calibration COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/fixtures/field_calibration.py)
+    add_test(NAME hypergraph_cpu COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/hypergraph.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)
     add_test(NAME field_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/field.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-field> cpu ${PROJECT_BINARY_DIR}/field-cpu.json)

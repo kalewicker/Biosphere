@@ -1,0 +1,70 @@
+#if defined(__HIP__)
+#include <hip/hip_runtime.h>
+#ifndef __HIP_PLATFORM_AMD__
+#error "ROCm hypergraph requires AMD HIP"
+#endif
+#else
+#include <cuda_runtime.h>
+#endif
+#include "compute/common/hypergraph_dispatch.hpp"
+#include <stdexcept>
+
+namespace biosphere::hypergraph {
+namespace {
+#include "compute/common/ordered.h"
+
+__global__ void rewrite(unsigned *data, unsigned n, unsigned phase, unsigned nextId,
+                        unsigned count) {
+    unsigned k = blockIdx.x * blockDim.x + threadIdx.x;
+    if (k < count)
+        ordered_step(data, n, phase, nextId, k);
+}
+void check(@api@Error_t status) {
+    if (status != @api@Success)
+        throw std::runtime_error(@api@GetErrorString(status));
+}
+
+struct Scratch {
+    unsigned *data = nullptr;
+    ~Scratch() {
+        if (data)
+            @api@Free(data);
+    }
+};
+class Device final : public Backend {
+  public:
+    Device() {
+        check(@api@SetDevice(0));
+#if defined(__HIP__)
+        hipDeviceProp_t prop{};
+#else
+        cudaDeviceProp prop{};
+#endif
+        check(@api@GetDeviceProperties(&prop, 0));
+        int version = 0;
+        check(@api@RuntimeGetVersion(&version));
+        name = "@BIOSPHERE_PROBE@";
+        device = prop.name;
+        runtime = std::to_string(version);
+        group_width = 128;
+    }
+    Batch apply(std::span<const Edge> input, bool grow, uint32_t nextId) override {
+        unsigned n = input.size();
+        Scratch tmp;
+        check(@api@Malloc(reinterpret_cast<void **>(&tmp.data), scratch_bytes(n, grow)));
+        check(@api@Memcpy(tmp.data, input.data(), input.size_bytes(), @api@MemcpyHostToDevice));
+        return dispatch(
+            n, grow, [&](unsigned phase, unsigned count, unsigned offset, void *dst, size_t bytes) {
+                rewrite<<<(count + group_width - 1) / group_width, group_width>>>(
+                    tmp.data, n, phase, nextId, count);
+                check(@api@GetLastError());
+                check(@api@DeviceSynchronize());
+                ++dispatches;
+                if (dst)
+                    check(@api@Memcpy(dst, tmp.data + offset, bytes, @api@MemcpyDeviceToHost));
+            });
+    }
+};
+} // namespace
+std::unique_ptr<Backend> accelerator() { return std::make_unique<Device>(); }
+} // namespace biosphere::hypergraph

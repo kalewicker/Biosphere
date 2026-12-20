@@ -10,6 +10,9 @@
     },
     {
       "$ref": "#/$defs/field"
+    },
+    {
+      "$ref": "#/$defs/hypergraph"
     }
   ],
   "$defs": {
@@ -775,6 +778,222 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 256
+            }
+          }
+        }
+      }
+    },
+    "hypergraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "study",
+        "replication",
+        "model",
+        "treatments",
+        "execution",
+        "record"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        },
+        "study": {
+          "$ref": "#/$defs/study"
+        },
+        "replication": {
+          "$ref": "#/$defs/replication"
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engine",
+            "version",
+            "parameters",
+            "initial"
+          ],
+          "properties": {
+            "engine": {
+              "const": "biosphere.hypergraph.ordered"
+            },
+            "version": {
+              "const": "0.1.0"
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule",
+                "edge_cap"
+              ],
+              "properties": {
+                "rule": {
+                  "enum": [
+                    "swap_middle",
+                    "double_live"
+                  ]
+                },
+                "edge_cap": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4096
+                }
+              }
+            },
+            "initial": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "edges"
+              ],
+              "properties": {
+                "edges": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 128,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "nodes"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967294
+                      },
+                      "nodes": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 4294967295
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "treatments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "set"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+              },
+              "set": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "execution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "backend",
+            "placement",
+            "max_workers",
+            "numeric_mode",
+            "stop",
+            "budget_per_run"
+          ],
+          "properties": {
+            "backend": {
+              "enum": [
+                "cpu",
+                "metal",
+                "cuda",
+                "rocm"
+              ]
+            },
+            "placement": {
+              "const": "require"
+            },
+            "max_workers": {
+              "const": 1
+            },
+            "numeric_mode": {
+              "const": "reference"
+            },
+            "stop": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "clock",
+                "at"
+              ],
+              "properties": {
+                "clock": {
+                  "const": "batch"
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 128
+                }
+              }
+            },
+            "budget_per_run": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wall_seconds",
+                "host_mib",
+                "device_mib"
+              ],
+              "properties": {
+                "wall_seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400
+                },
+                "host_mib": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "device_mib": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                }
+              }
+            }
+          }
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkpoint_every"
+          ],
+          "properties": {
+            "checkpoint_every": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
             }
           }
         }

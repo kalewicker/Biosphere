@@ -1,4 +1,5 @@
 #include "engines/field/field.hpp"
+#include "engines/hypergraph/hypergraph.hpp"
 #include "engines/lattice/life.hpp"
 #include "io/catalog/catalog.hpp"
 #include <algorithm>
@@ -14,7 +15,9 @@ namespace biosphere {
 namespace {
 using namespace std::chrono;
 std::string extension(const Json &lock) {
-    return lock.at("profile") == "field" ? ".field" : ".life";
+    return lock.at("profile") == "hypergraph" ? ".hg"
+           : lock.at("profile") == "field"    ? ".field"
+                                              : ".life";
 }
 struct Lease {
     // Inherited by the worker so recovery waits for any orphan to exit.
@@ -64,7 +67,7 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
     if (lock.at("profile") != "external") {
         auto backend = lock.at("recipe").at("execution").at("backend");
         // Preserve the byte representation of existing CPU attempt inputs.
-        if (lock.at("profile") == "field" || backend != "cpu")
+        if (lock.at("profile") != "life" || backend != "cpu")
             input["backend"] = backend;
         input["model"] = model;
         input["record"] = lock.at("recipe").at("record");
@@ -98,6 +101,15 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         save(start, execution);
         auto before = steady_clock::now();
         auto outcome = launch(binary, dir, timeout, lock.at("profile") == "field");
+        if (lock.at("profile") == "hypergraph" && outcome.at("state") == "completed") {
+            auto trace = evidence(dir, outcome);
+            auto reason = trace.at("stop_reason");
+            outcome["reason"] = reason;
+            if (reason == "edge_capacity" || reason == "id_exhaustion")
+                outcome["state"] = "stopped";
+            else if (reason != "quiescence" && reason != "horizon")
+                throw std::runtime_error("unknown hypergraph stop");
+        }
         outcome["elapsed_ms"] = duration_cast<milliseconds>(steady_clock::now() - before).count();
         outcome["ended_ms"] = now_ms();
         outcome.update(identity);
@@ -125,7 +137,8 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
     for (auto &[key, value] : identity.items())
         if (outcome.at(key) != value)
             throw std::runtime_error("attempt identity mismatch");
-    if (outcome.at("state") == "completed") {
+    if (outcome.at("state") == "completed" ||
+        (lock.at("profile") == "hypergraph" && outcome.at("state") == "stopped")) {
         if (outcome.contains("evidence_sha256") &&
             outcome.at("evidence_sha256").get<std::string>() !=
                 digest(read(dir / "output/evidence.json", 65536)))
@@ -145,7 +158,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
     const auto &execution = lock.at("recipe").at("execution");
     int limit = execution.value("max_attempts", 1),
         timeout = execution.at("budget_per_run").at("wall_seconds");
-    int started = 0, completed = 0, retried = 0, failed = 0, errors = 0;
+    int started = 0, completed = 0, retried = 0, failed = 0, errors = 0, stopped = 0;
     auto runs = Json::array(), attempts = Json::array();
     std::cout << lock.at("jobs").size() << " planned jobs" << std::endl;
     for (auto job : lock.at("jobs")) {
@@ -179,6 +192,11 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
                 ++completed;
                 break;
             }
+            if (a.at("state") == "stopped") {
+                job["state"] = "stopped";
+                ++stopped;
+                break;
+            }
             ++errors;
             // Only a crashed child or interrupted coordinator is eligible to retry.
             if (n == limit ||
@@ -190,7 +208,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
         }
         runs.push_back(job);
     }
-    auto pending = runs.size() - completed - failed;
+    auto pending = runs.size() - completed - failed - stopped;
     Json summary = {{"protocol", 1},
                     {"campaign_id", lock.at("campaign_id")},
                     {"study_sha256", lock.at("study_sha256")},
@@ -207,7 +225,10 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
         if (lock.contains("restore"))
             summary["restore"] = lock.at("restore");
         summary["backend"] = execution.at("backend");
-        if (lock.at("profile") == "field")
+        if (lock.at("profile") == "hypergraph") {
+            summary["stopped"] = stopped;
+            hypergraph::summarize(root, summary);
+        } else if (lock.at("profile") == "field")
             field::summarize(root, summary);
         else
             life::summarize(root, summary);
@@ -215,9 +236,9 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
     index(root / "catalog.sqlite", summary);
     render(root, lock, summary);
     std::cout << completed << " completed, " << failed << " failed, " << pending << " pending, "
-              << attempts.size() << " attempts\n"
+              << stopped << " stopped, " << attempts.size() << " attempts\n"
               << (root / "reports/summary.md").string() << '\n';
-    return failed == 0 && pending == 0;
+    return failed == 0 && pending == 0 && stopped == 0;
 }
 } // namespace
 
@@ -237,8 +258,9 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         auto &restore = lock.at("restore");
         for (auto &[run, hash] : restore.at("hashes").items()) {
             auto rel = fs::path("runs") / run / "attempts/1";
+            auto parent_rel = fs::path("runs") / restore.value("parent_run", run) / "attempts/1";
             auto bytes =
-                read(parent / rel / "output" / (restore.at("tick").dump() + extension(lock)),
+                read(parent / parent_rel / "output" / (restore.at("tick").dump() + extension(lock)),
                      16 * 1024 * 1024 + 28);
             if (digest(bytes) != hash.get<std::string>())
                 throw std::runtime_error("snapshot changed during restore");
@@ -256,7 +278,7 @@ bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary) {
     return create(source, lock, root, binary);
 }
 bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
-                const fs::path &parent, int tick) {
+                const fs::path &parent, int tick, int edge_cap) {
     auto source = read(recipe);
     auto lock = compile(source);
     if (lock.at("profile") == "external")
@@ -268,13 +290,28 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
     auto origin = open_lock(parent);
     if (origin.at("study_sha256") != lock.at("study_sha256"))
         throw std::runtime_error("parent study mismatch");
+    Json extra = Json::object();
+    if (edge_cap) {
+        if (lock.at("profile") != "hypergraph" ||
+            lock.at("recipe").at("model").at("parameters").at("rule") != "double_live")
+            throw std::runtime_error("--edge-cap requires double_live");
+        auto child = lock.at("recipe");
+        auto &cap = child["model"]["parameters"]["edge_cap"];
+        if (edge_cap <= cap)
+            throw std::runtime_error("child edge cap must increase");
+        extra = {{"parent_run", lock.at("jobs")[0].at("run_id")}, {"previous_cap", cap}};
+        cap = edge_cap;
+        source = child.dump(2) + "\n";
+        lock = compile(source);
+    }
     auto hashes = Json::object();
-    for (auto &job : lock.at("jobs")) {
+    for (auto &job : origin.at("jobs")) {
         auto run = job.at("run_id").get<std::string>();
         auto dir = parent / "runs" / run / "attempts/1";
         auto outcome = parse_json(read(dir / "outcome.json"));
         auto id = digest(origin.at("campaign_id").get<std::string>() + run + "1");
-        if (outcome.at("state") != "completed" ||
+        if ((outcome.at("state") != "completed" &&
+             !(lock.at("profile") == "hypergraph" && outcome.at("state") == "stopped")) ||
             outcome.at("attempt_id").get<std::string>() != id ||
             outcome.at("run_id") != job.at("run_id"))
             throw std::runtime_error("invalid parent attempt");
@@ -283,18 +320,22 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
         if (std::find(checkpoints.begin(), checkpoints.end(), tick) == checkpoints.end())
             throw std::runtime_error("no checkpoint at tick " + std::to_string(tick));
         auto hash = trace.at("sha256").at(std::to_string(tick)).get<std::string>();
-        auto &model = lock.at("models").at(job.at("model_sha256").get<std::string>());
+        auto &model = origin.at("models").at(job.at("model_sha256").get<std::string>());
         auto bytes =
             read(dir / "output" / (std::to_string(tick) + extension(lock)), 16 * 1024 * 1024 + 28);
         if (digest(bytes) != hash)
             throw std::runtime_error("checkpoint digest mismatch");
-        if (lock.at("profile") == "field")
+        if (lock.at("profile") == "hypergraph")
+            hypergraph::decode(model, tick, bytes);
+        else if (lock.at("profile") == "field")
             field::decode(field::grid_of(model), tick, bytes);
         else
             life::decode(life::grid_of(model), tick, bytes);
-        hashes[run] = hash;
+        auto target = edge_cap ? lock.at("jobs")[0].at("run_id").get<std::string>() : run;
+        hashes[target] = hash;
     }
     lock["restore"] = {{"parent", origin.at("campaign_id")}, {"tick", tick}, {"hashes", hashes}};
+    lock["restore"].update(extra);
     return create(source, lock, root, selected, parent);
 }
 bool resume(const fs::path &root, const fs::path &binary) {

@@ -1,0 +1,27 @@
+schema_version: 1
+study:
+  id: growth_cap
+  question: "Does the live edge capacity prevent a partial doubling?"
+  mode: diagnostic
+  primary_endpoint: live_edges
+model:
+  engine: biosphere.hypergraph.ordered
+  version: "0.1.0"
+  parameters: {rule: double_live, edge_cap: 20}
+  initial:
+    edges:
+      - {id: 1, nodes: [0, 1, 2]}
+treatments:
+  - {id: ordered, set: {}}
+replication:
+  seeds: [17]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  numeric_mode: reference
+  stop: {clock: batch, at: 5}
+  max_workers: 1
+  budget_per_run: {wall_seconds: 30, host_mib: 64, device_mib: 64}
+record:
+  checkpoint_every: 1

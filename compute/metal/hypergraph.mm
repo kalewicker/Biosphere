@@ -1,0 +1,85 @@
+#include "compute/common/hypergraph_dispatch.hpp"
+#include "hypergraph_msl.hpp"
+#import <Foundation/Foundation.h>
+#import <Metal/Metal.h>
+#include <stdexcept>
+
+namespace biosphere::hypergraph {
+namespace {
+class Metal final : public Backend {
+
+    id<MTLDevice> gpu;
+    id<MTLCommandQueue> queue;
+    id<MTLComputePipelineState> pipeline;
+
+  public:
+    Metal() {
+        @autoreleasepool {
+            gpu = MTLCreateSystemDefaultDevice();
+            if (!gpu)
+                throw std::runtime_error("no Metal device");
+            NSError *error = nil;
+            auto lib = [gpu newLibraryWithSource:[NSString stringWithUTF8String:hypergraph_source]
+                                         options:nil
+                                           error:&error];
+            if (!lib)
+                throw std::runtime_error(error.localizedDescription.UTF8String);
+            auto kernel = [lib newFunctionWithName:@"rewrite"];
+            if (!kernel)
+                throw std::runtime_error("missing Metal rewrite");
+            pipeline = [gpu newComputePipelineStateWithFunction:kernel error:&error];
+            if (!pipeline)
+                throw std::runtime_error(error.localizedDescription.UTF8String);
+            queue = [gpu newCommandQueue];
+
+            if (!queue)
+                throw std::runtime_error("Metal queue allocation failed");
+            group_width = pipeline.threadExecutionWidth;
+            if (!group_width || group_width > pipeline.maxTotalThreadsPerThreadgroup)
+                throw std::runtime_error("invalid Metal group width");
+            name = "metal";
+            device = gpu.name.UTF8String;
+            runtime = [NSProcessInfo processInfo].operatingSystemVersionString.UTF8String;
+        }
+    }
+
+    Batch apply(std::span<const Edge> input, bool grow, uint32_t nextId) override {
+        @autoreleasepool {
+            const unsigned n = input.size();
+            auto storage = [gpu newBufferWithLength:scratch_bytes(n, grow)
+                                            options:MTLResourceStorageModeShared];
+            if (!storage)
+                throw std::runtime_error("Metal scratch allocation failed");
+            memcpy(storage.contents, input.data(), input.size_bytes());
+            return dispatch(
+                n, grow,
+                [&](unsigned phase, unsigned count, unsigned offset, void *dst, size_t bytes) {
+                    auto command = [queue commandBuffer];
+                    auto encoder = [command computeCommandEncoder];
+                    if (!encoder)
+                        throw std::runtime_error("Metal command allocation failed");
+
+                    const uint32_t args[] = {n, phase, nextId, count};
+                    [encoder setComputePipelineState:pipeline];
+                    [encoder setBuffer:storage offset:0 atIndex:0];
+                    [encoder setBytes:args length:sizeof(args) atIndex:1];
+                    [encoder dispatchThreadgroups:MTLSizeMake(
+                                                      (count + group_width - 1) / group_width, 1, 1)
+                            threadsPerThreadgroup:MTLSizeMake(group_width, 1, 1)];
+                    [encoder endEncoding];
+                    [command commit];
+                    [command waitUntilCompleted];
+                    if (command.status != MTLCommandBufferStatusCompleted)
+                        throw std::runtime_error("Metal rewrite failed");
+
+                    ++dispatches;
+                    if (dst)
+                        memcpy(dst, static_cast<const unsigned *>(storage.contents) + offset,
+                               bytes);
+                });
+        }
+    }
+};
+} // namespace
+std::unique_ptr<Backend> accelerator() { return std::make_unique<Metal>(); }
+} // namespace biosphere::hypergraph

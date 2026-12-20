@@ -1,0 +1,9 @@
+constexpr auto hypergraph_source=R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+@HG_MATH@
+kernel void rewrite(device uint *data [[buffer(0)]],constant uint4 &args [[buffer(1)]],
+                    uint k [[thread_position_in_grid]]){
+    if(k<args.w) ordered_step(data,args.x,args.y,args.z,k);
+}
+)MSL";

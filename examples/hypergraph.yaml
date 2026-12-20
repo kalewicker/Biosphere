@@ -1,0 +1,31 @@
+schema_version: 1
+study:
+  id: competing_rewrites
+  question: "Which ordered pairs can rewrite together without claiming an edge twice?"
+  mode: diagnostic
+  primary_endpoint: accepted_rewrites
+model:
+  engine: biosphere.hypergraph.ordered
+  version: "0.1.0"
+  parameters: {rule: swap_middle, edge_cap: 128}
+  initial:
+    edges:
+      - {id: 10, nodes: [0, 1, 2]}
+      - {id: 20, nodes: [2, 3, 4]}
+      - {id: 30, nodes: [2, 5, 6]}
+      - {id: 40, nodes: [7, 8, 9]}
+      - {id: 50, nodes: [9, 10, 11]}
+treatments:
+  - {id: ordered, set: {}}
+replication:
+  seeds: [17]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  numeric_mode: reference
+  stop: {clock: batch, at: 1}
+  max_workers: 1
+  budget_per_run: {wall_seconds: 30, host_mib: 64, device_mib: 64}
+record:
+  checkpoint_every: 1
