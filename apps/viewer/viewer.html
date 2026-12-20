@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Biosphere · Recording</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #183635;
+      --muted: #526965;
+      --rule: #cad5cf;
+      --paper: #fafbf6;
+      --sea: #007565;
+      --rust: #bf5316;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #123735;
+      color: #fff;
+    }
+    nav,
+    main {
+      max-width: 1060px;
+      margin: auto;
+      padding: 0 4%;
+    }
+    nav,
+    .row,
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    nav {
+      height: 64px;
+    }
+    b {
+      font-size: 20px;
+      letter-spacing: -0.6px;
+    }
+    small,
+    .mono,
+    button,
+    output {
+      font:
+        600 13px/1.5 ui-monospace,
+        monospace;
+      letter-spacing: 0.04em;
+    }
+    small {
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    nav small {
+      color: #bce9d7;
+      margin-left: auto;
+    }
+    main {
+      padding-block: 28px;
+    }
+    h1 {
+      font:
+        500 clamp(24px, 3.3vw, 38px) / 1.15 Georgia,
+        serif;
+      letter-spacing: -0.025em;
+      margin: 8px 0 24px;
+    }
+    #panels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 24px;
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 2px solid;
+      padding: 10px 0;
+      font-size: 18px;
+      font-weight: 650;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: clamp(236px, 33vh, 396px);
+      background: #eaf0ea;
+      border-radius: 4px;
+    }
+    .controls {
+      border-block: 1px solid var(--rule);
+      padding: 14px 0;
+      margin-top: 22px;
+    }
+    button {
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 5px;
+      background: transparent;
+      border: 1px solid #9caea6;
+      color: inherit;
+    }
+    button:hover {
+      background: #deebe2;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    #play {
+      background: var(--ink);
+      color: white;
+      min-width: 78px;
+    }
+    input {
+      flex: 1;
+      min-width: 36px;
+      accent-color: var(--sea);
+      cursor: pointer;
+    }
+    output {
+      min-width: 80px;
+      text-align: right;
+    }
+    #notes {
+      margin: 14px 0;
+      color: var(--muted);
+    }
+    #notes button {
+      margin: 4px 10px 4px 0;
+    }
+    #series {
+      height: 100px;
+      background: transparent;
+    }
+    #legend {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    #ramp {
+      display: inline-block;
+      width: 130px;
+      height: 11px;
+      background: linear-gradient(90deg, #172551, #008575, #ffdb63);
+      margin: 0 8px;
+    }
+    @media (max-width: 550px) {
+      .controls {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      button {
+        padding: 6px 9px;
+      }
+      output {
+        min-width: 60px;
+      }
+      nav small {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="#9ce2bc" aria-hidden="true">
+        <circle cx="16" cy="5" r="4" />
+        <circle cx="27" cy="16" r="4" />
+        <circle cx="5" cy="27" r="4" />
+        <circle cx="16" cy="27" r="4" />
+        <circle cx="27" cy="27" r="4" />
+      </svg>
+      <b>Biosphere</b><small id="mode">Waiting for frames</small>
+    </nav>
+  </header>
+  <main>
+    <small id="study">Read-only viewer</small>
+    <h1 id="question">Waiting for campaign…</h1>
+    <div id="panels"></div>
+    <div id="legend"></div>
+    <div class="controls" hidden id="controls" style="display: none">
+      <button id="play">Play</button>
+      <button id="prev" aria-label="Previous frame">←</button>
+      <button id="next" aria-label="Next frame">→</button>
+      <input type="range" min="0" id="slider" aria-label="Recorded frame" />
+      <output id="clock" for="slider"></output>
+    </div>
+    <div id="notes"></div>
+    <section id="history" hidden>
+      <small>Live cells · every tick</small
+      ><canvas id="series" aria-label="Live cell count history"></canvas>
+    </section>
+  </main>
+  <script id="recording" type="application/json">
+    __DATA__
+  </script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const data = JSON.parse($("recording").textContent);
+    if (!data.recorded) setTimeout(() => location.reload(), 1000);
+    const colors = ["#007565", "#bf5316", "#535594", "#933869"];
+    const { runs, kind } = data;
+    const ticks = [...new Set(runs.flatMap((r) => Object.keys(r.frames).map(Number)))].sort(
+      (a, b) => a - b,
+    );
+    const slider = $("slider");
+    let timer;
+    function context(canvas) {
+      const { width: w, height: h } = canvas.getBoundingClientRect(),
+        d = devicePixelRatio;
+      canvas.width = w * d;
+      canvas.height = h * d;
+      const c = canvas.getContext("2d");
+      c.scale(d, d);
+      return [c, w, h];
+    }
+    function heat(x) {
+      const palette = [
+        [23, 37, 81],
+        [0, 133, 117],
+        [255, 219, 99],
+      ];
+      const v = Math.max(0, Math.min(1, x)) * 2,
+        k = Math.min(1, Math.floor(v));
+      return (
+        "rgb(" +
+        palette[k].map((a, i) => Math.round(a + (palette[k + 1][i] - a) * (v - k))).join(",") +
+        ")"
+      );
+    }
+    function incidence(c, w, h, edges) {
+      const nodes = [...new Set(edges.flatMap((e) => e.slice(1)))].sort((a, b) => a - b);
+      const y = (i, n) => 12 + ((i + 0.5) * (h - 24)) / n;
+      c.font = "12px monospace";
+      c.textBaseline = "middle";
+      edges.forEach(([id, ...ends], i) => {
+        const cy = y(i, edges.length);
+        ends.forEach((node, j) => {
+          c.beginPath();
+          c.moveTo(w * 0.3, cy + 5 * (j - 1));
+          c.lineTo(w * 0.7, y(nodes.indexOf(node), nodes.length));
+          c.strokeStyle = colors[j];
+          c.lineWidth = 1.7;
+          c.stroke();
+        });
+        c.fillStyle = "#163937";
+        c.fillRect(w * 0.3 - 14, cy - 7, 14, 14);
+        c.textAlign = "right";
+        c.fillText("e" + id, w * 0.3 - 20, cy);
+      });
+      nodes.forEach((id, i) => {
+        const cy = y(i, nodes.length);
+        c.fillStyle = "#163937";
+        c.beginPath();
+        c.arc(w * 0.7, cy, 4, 0, Math.PI * 2);
+        c.fill();
+        c.textAlign = "left";
+        c.fillText(id, w * 0.7 + 10, cy);
+      });
+    }
+    function chart(t) {
+      const [c, w, h] = context($("series"));
+      let low = Infinity,
+        high = -Infinity,
+        end = 0;
+      runs.forEach((r) =>
+        r.counts.forEach((n, i) => {
+          low = Math.min(n, low);
+          high = Math.max(n, high);
+          end = Math.max(end, r.start + i);
+        }),
+      );
+      const x = (i) => 42 + (i * (w - 54)) / Math.max(end, 1),
+        y = (n) => 12 + ((high - n) * (h - 40)) / Math.max(high - low, 1);
+      c.font = "12px monospace";
+      c.fillStyle = "#526965";
+      for (const n of new Set([low, high])) c.fillText(n, 2, y(n) + 4);
+      for (const i of new Set([0, Math.floor(end / 2), end])) c.fillText(i, x(i) - 6, h - 5);
+      runs.forEach((r, i) => {
+        c.strokeStyle = colors[i % 4];
+        c.lineWidth = 2.5;
+        c.setLineDash(i % 2 ? [6, 4] : []);
+        c.beginPath();
+        r.counts.forEach((n, k) => c.lineTo(x(k + r.start), y(n)));
+        c.stroke();
+      });
+      c.setLineDash([]);
+      c.lineWidth = 1;
+      c.strokeStyle = "#183635";
+      c.beginPath();
+      c.moveTo(x(t), 0);
+      c.lineTo(x(t), h - 18);
+      c.stroke();
+    }
+    function draw() {
+      const idx = +slider.value,
+        t = ticks[idx];
+      $("clock").textContent = { life: "Tick", field: "Step", hypergraph: "Batch" }[kind] + " " + t;
+      slider.setAttribute("aria-valuetext", $("clock").textContent);
+      $("prev").disabled = !idx;
+      $("next").disabled = idx === ticks.length - 1;
+      runs.forEach((r, i) => {
+        const frame = r.frames[t],
+          label = $("value" + i),
+          color = colors[i % 4];
+        const [c, w, h] = context($("grid" + i));
+        if (!frame) {
+          label.textContent = "No saved frame";
+          return;
+        }
+        if (kind === "hypergraph") {
+          label.textContent = frame.total + " edges" + (r.reason ? " · " + r.reason : "");
+          incidence(c, w, h, frame.edges);
+          return;
+        }
+        const { width: n, height: m, values } = frame;
+        const size = Math.min((w - 24) / n, (h - 24) / m),
+          gap = size > 6 ? 1 : 0;
+        const field = kind === "field";
+        label.textContent = field
+          ? "Center V " + values[Math.floor(m / 2) * n + Math.floor(n / 2)].toPrecision(5)
+          : values.reduce((a, b) => a + b, 0) + " live cells";
+        values.forEach((v, j) => {
+          c.fillStyle = field ? heat(v) : v ? color : "#fffefa";
+          c.fillRect(
+            (w - size * n) / 2 + (j % n) * size,
+            (h - size * m) / 2 + Math.floor(j / n) * size,
+            size - gap,
+            size - gap,
+          );
+        });
+      });
+      if (!$("history").hidden) chart(t);
+    }
+    function pauseReplay() {
+      clearInterval(timer);
+      timer = null;
+      $("play").textContent = "Play";
+    }
+    function seek(i) {
+      slider.value = i;
+      draw();
+    }
+    function setup() {
+      $("mode").textContent = (data.recorded ? "Recorded" : "Live preview") + " · " + data.backend;
+      $("study").textContent =
+        data.study.id.replaceAll("_", " ") + "   /   " + ticks.length + " frame times";
+      $("question").textContent = data.study.question;
+      runs.forEach((r, i) => {
+        const fig = document.createElement("figure");
+        fig.innerHTML =
+          '<figcaption><span></span><span class="mono" id="value' +
+          i +
+          '"></span></figcaption><canvas id="grid' +
+          i +
+          '"></canvas>';
+        fig.querySelector("span").textContent = r.name;
+        fig.querySelector("canvas").setAttribute("aria-label", r.name + " " + kind);
+        fig.style.color = colors[i % 4];
+        $("panels").append(fig);
+      });
+      if (kind === "field")
+        $("legend").innerHTML =
+          'V concentration · 0<span id="ramp"></span>1 · display clipped to this range';
+      if (kind === "hypergraph")
+        $("legend").innerHTML =
+          'Up to 12 edges in ID order · squares are edges, circles are nodes · positions <b style="color:#007565">1</b> / <b style="color:#bf5316">2</b> / <b style="color:#535594">3</b>';
+      if (kind === "life") $("legend").textContent = "Colored cells are alive · white cells are empty";
+      $("controls").hidden = false;
+      $("controls").style.display = "flex";
+      slider.max = ticks.length - 1;
+      slider.value = slider.max;
+      slider.oninput = () => {
+        pauseReplay();
+        draw();
+      };
+      $("prev").onclick = () => {
+        pauseReplay();
+        seek(+slider.value - 1);
+      };
+      $("next").onclick = () => {
+        pauseReplay();
+        seek(+slider.value + 1);
+      };
+      $("play").disabled = ticks.length < 2;
+      $("play").onclick = () => {
+        if (timer) {
+          pauseReplay();
+          return;
+        }
+        if (+slider.value === ticks.length - 1) seek(0);
+        $("play").textContent = "Pause";
+        timer = setInterval(() => {
+          seek(+slider.value + 1);
+          if (+slider.value === ticks.length - 1) pauseReplay();
+        }, 450);
+      };
+      if (data.comparison) {
+        const { first_count_difference: a, first_frame_difference: b } = data.comparison;
+        if (b != null && ticks.includes(b)) {
+          const jump = document.createElement("button");
+          jump.textContent = "First grid difference · tick " + b + " →";
+          jump.onclick = () => {
+            pauseReplay();
+            seek(ticks.indexOf(b));
+          };
+          $("notes").append(jump);
+        }
+        if (a != null) $("notes").append("Live counts first differ at tick " + a + ".");
+      }
+      $("history").hidden = kind !== "life" || !data.recorded;
+      window.addEventListener("resize", draw);
+      document.addEventListener("keydown", (event) => {
+        if (event.target === slider || event.altKey || event.metaKey || event.ctrlKey) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          $(event.key === "ArrowLeft" ? "prev" : "next").click();
+        }
+      });
+      draw();
+    }
+    if (ticks.length) setup();
+  </script>
+</html>

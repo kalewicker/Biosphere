@@ -58,6 +58,10 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    add_test(NAME viewer_e04 COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e04.py $<TARGET_FILE:biosphere>
+             ${PROJECT_BINARY_DIR}/viewer-e04.json)
+    set_tests_properties(viewer_e04 PROPERTIES TIMEOUT 90)
     add_test(NAME hypergraph_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/hypergraph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)

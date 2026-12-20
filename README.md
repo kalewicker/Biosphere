@@ -44,6 +44,14 @@ cat campaigns/life-from-12/reports/summary.md
 
 The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. [Native Life workers](docs/devices.md) support strict backend selection. Metal has passed the development fixture on an M1 Pro. NVIDIA and AMD execution still need hardware checks.
 
+## View a recording
+
+```sh
+python3 apps/viewer/view.py campaigns/life build/life.html
+```
+
+Open `build/life.html` in a browser to compare the two gliders and jump to their first recorded grid difference. The [viewer guide](docs/viewer.md) covers attaching before launch with `--follow`, field heatmaps and sampled hypergraphs.
+
 ## Run a Gray–Scott field
 
 ```sh

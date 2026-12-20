@@ -1,0 +1,49 @@
+# Read-only campaign viewer
+
+The [viewer](../apps/viewer/view.py) writes a standalone HTML page using Python 3.10+ and the standard library. Open it in a browser. The recorded page contains the sampled data and works offline. Choose a new filename outside the campaign. Like any export, the page may contain private study details.
+
+## Open a recording
+
+From the project root, after running the corresponding examples in the [README](../README.md), run any of these commands.
+
+```sh
+python3 apps/viewer/view.py campaigns/life build/life.html
+python3 apps/viewer/view.py campaigns/field build/field.html
+python3 apps/viewer/view.py campaigns/hypergraph build/hypergraph.html
+```
+
+Use **Play**, the arrow keys or the slider to move between saved times. Playback advances by one frame every 450 ms. Simulation time appears beside the slider.
+
+- **Life** uses one color per treatment. Empty cells are white. The chart shows every observed count. The first grid difference button jumps directly to the earliest differing recorded pair.
+- **Gray–Scott** shows the V concentration and center value. The color scale clips to [0, 1]. The stored values retain their FP32 precision.
+- **Ordered hypergraph** shows up to the first 12 edges by ID at each checkpoint. Squares are edges, circles are nodes and line colors encode the three tuple positions. The browser computes layout coordinates independently of the model.
+
+## Attach before launch
+
+Start the reader in one terminal and open `build/boundary.html` when the waiting message appears.
+
+```sh
+python3 apps/viewer/view.py campaigns/boundary build/boundary.html --follow
+```
+
+In another terminal, launch the study.
+
+```sh
+build/cpu-dev/biosphere run examples/life.yaml campaigns/boundary
+```
+
+The reader follows published files without taking the campaign lease or opening SQLite. It replaces the separate HTML file atomically. The browser refreshes once a second during preview, so a short run can finish between refreshes. Preview frames may include checkpoint-only times. Once the report arrives, the reader verifies the terminal evidence and frame digests, writes the recorded page and exits. The recorded timeline uses the declared observations for grids and the checkpoint list for hypergraphs. Closing the browser or interrupting the reader leaves the runner independent. If a campaign never publishes a report, stop the waiting reader with Ctrl+C.
+
+This initial viewer supports small native recordings with completed or stopped attempts. It limits the combined source frame bytes to 2,000,000. It requires a trusted campaign directory and a modern JavaScript-enabled browser. High-throughput streaming and the 1024 × 1024 performance target remain untested.
+
+## E04 boundary check
+
+```sh
+ctest --preset cpu-dev -R '^viewer_e04$' --no-tests=error --output-on-failure
+```
+
+The [contract](../tests/contract/e04.py) starts an independent reader before launching the attached run and requires a preview before the final page. It compares that page byte for byte with an offline export of the headless run, and checks the counts and every displayed grid against the frozen trajectory. The contract runs without a browser. The [CPU receipt](../benchmarks/receipts/viewer-e04-cpu-arm64.json) includes observed attempt times for that run only.
+
+Both treatments advance 48 ticks. Each produces 49 counts and 13 grids. The torus ends with five live cells and the wall with four. Counts first differ at tick 25. The next saved grids show the difference at tick 28. To inspect the changed sites at tick 25, record a denser trajectory.
+
+The invalid treatment replaces the wall boundary with `wrap`. Validation identifies the treatment, override path, supplied value and supported choices before creating the campaign directory.

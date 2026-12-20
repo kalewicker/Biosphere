@@ -65,7 +65,7 @@ void check(const Json &v, const Json &rule, const Json &schema, const std::strin
     if (rule.contains("enum")) {
         auto &options = rule.at("enum");
         require(std::find(options.begin(), options.end(), v) != options.end(),
-                path + " expected one of " + options.dump());
+                path + " received " + v.dump() + ", expected one of " + options.dump());
         return;
     }
     auto type = rule.at("type").get<std::string>();
@@ -80,7 +80,11 @@ void check(const Json &v, const Json &rule, const Json &schema, const std::strin
         auto &props = rule.at("properties");
         for (auto &[k, x] : v.items()) {
             require(props.contains(k), path + "/" + k + " unknown property");
-            check(x, props.at(k), schema, path + "/" + k);
+            // Override keys are themselves JSON Pointers. Keep them distinct from schema paths.
+            auto location = k.starts_with("/") ? path + " override " + k : path + "/" + k;
+            if (k == "set" && v.contains("id"))
+                location += " (treatment " + v.at("id").dump() + ")";
+            check(x, props.at(k), schema, location);
         }
     } else if (type == "array") {
         require(v.size() >= rule.at("minItems").get<size_t>() &&
