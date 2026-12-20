@@ -1,3 +1,4 @@
+#include "endurance.hpp"
 #include "engines/lattice/life.hpp"
 #include "sdk/host/rule.hpp"
 #include <iostream>
@@ -10,6 +11,10 @@ int main(int argc, char **argv) {
     auto &factory = cpu;
 #endif
     try {
+        if (argc == 4 && std::string_view(argv[1]) == "--endurance") {
+            std::cout << endurance(factory, argv[2], argv[3]).dump() << '\n';
+            return 0;
+        }
         if (argc == 4 && std::string_view(argv[1]) == "--rule") {
             std::cout << biosphere::sdk::portable(argv[2], argv[3], factory).dump() << '\n';
             return 0;

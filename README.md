@@ -163,6 +163,16 @@ ctest --preset cpu-dev -R '^exchange_e02_cpu$' --no-tests=error --output-on-fail
 
 The [E02 exchange guide](protocols/e02.md) covers exporting all three reference worlds, verifying imports on another host and assembling the 48-case matrix. The CPU test replays both archived M1 Pro exports using the local CPU workers.
 
+## Package and test a development build
+
+The [E13 release guide](docs/release.md) covers archive installation, recovery under file-size limits, endurance metrics and outstanding qualification gates.
+
+```sh
+cmake --preset cpu-release
+cmake --build --preset cpu-release --target package
+ctest --preset cpu-release -R release_e13 --no-tests=error --output-on-failure
+```
+
 ## Scope
 
 - [Study and external engine contract](protocols/README.md) covers the current serial, integer-result adapter and its recovery limits.

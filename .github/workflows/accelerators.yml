@@ -6,6 +6,7 @@ on:
       - '.github/workflows/accelerators.yml'
       - 'cmake/Probe.cmake'
       - 'apps/cli/life_worker.cpp'
+      - 'apps/cli/endurance.hpp'
       - 'sdk/host/rule.hpp'
       - 'sdk/include/biosphere.h'
       - 'compute/common/**'

@@ -40,12 +40,15 @@ foreach(asset IN ITEMS CMakeLists.txt rule.json engine/manifest.json engine/plug
 endforeach()
 install(TARGETS biosphere biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
         RUNTIME DESTINATION bin)
+install(FILES examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
+              examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
 install(FILES sdk/include/biosphere.h DESTINATION include)
 install(DIRECTORY sdk/templates/ DESTINATION share/biosphere/sdk-templates)
 add_dependencies(biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-life biosphere-field)
 target_compile_definitions(biosphere PRIVATE BIOSPHERE_VERSION="${PROJECT_VERSION}-dev")
 target_link_libraries(biosphere PRIVATE biosphere_core ${CMAKE_DL_LIBS})
 add_executable(seed-square tests/fixtures/seed_square.cpp)
+install(TARGETS seed-square RUNTIME DESTINATION libexec/biosphere)
 target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
 foreach(target IN ITEMS biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square)
   target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -78,6 +81,15 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    foreach(backend IN ITEMS cpu ${BIOSPHERE_PROBE})
+      add_test(NAME release_e13_${backend} COMMAND ${Python3_EXECUTABLE}
+               ${PROJECT_SOURCE_DIR}/benchmarks/e13.py ${PROJECT_BINARY_DIR} ${backend}
+               ${PROJECT_BINARY_DIR}/e13-${backend} --seconds 3)
+      set_tests_properties(release_e13_${backend} PROPERTIES TIMEOUT 180)
+      if(NOT backend STREQUAL "cpu")
+        set_tests_properties(release_e13_${backend} PROPERTIES LABELS hardware)
+      endif()
+    endforeach()
     add_test(NAME sdk_e12_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e12.py $<TARGET_FILE:biosphere> cpu
              ${PROJECT_BINARY_DIR}/e12-cpu.json)
@@ -145,3 +157,13 @@ endif()
 if(BIOSPHERE_PROBE)
   include(cmake/Probe.cmake)
 endif()
+
+set(CPACK_GENERATOR TGZ)
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}-dev")
+set(CPACK_PACKAGE_FILE_NAME "Biosphere-${CPACK_PACKAGE_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+if(BIOSPHERE_PROBE)
+  string(APPEND CPACK_PACKAGE_FILE_NAME "-${BIOSPHERE_PROBE}")
+else()
+  string(APPEND CPACK_PACKAGE_FILE_NAME "-cpu")
+endif()
+include(CPack)

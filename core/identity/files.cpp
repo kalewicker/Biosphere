@@ -1,5 +1,8 @@
 #include "core/api.hpp"
 #include <array>
+#include <cerrno>
+#include <cstdlib>
+#include <unistd.h>
 #include <fstream>
 #include <memory>
 #include <openssl/evp.h>
@@ -20,13 +23,33 @@ std::string read(const fs::path &path, size_t limit) {
 }
 void publish(const fs::path &path, const std::string &data) {
     fs::create_directories(path.parent_path());
-    fs::path tmp = path.string() + ".tmp";
-    std::ofstream f;
-    f.exceptions(std::ios::failbit | std::ios::badbit);
-    f.open(tmp, std::ios::binary);
-    f.write(data.data(), data.size());
-    f.close();
-    fs::rename(tmp, path);
+    auto tmp = path.string() + ".tmp.XXXXXX";
+    auto fail = [&](int error) {
+        throw std::system_error(error, std::generic_category(), "cannot publish " + path.string());
+    };
+    int fd = mkstemp(tmp.data());
+    if (fd < 0)
+        fail(errno);
+    size_t offset = 0;
+    int error = 0;
+    while (offset < data.size()) {
+        auto n = ::write(fd, data.data() + offset, data.size() - offset);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0) {
+            error = n < 0 ? errno : EIO;
+            break;
+        }
+        offset += static_cast<size_t>(n);
+    }
+    if (::close(fd) && !error)
+        error = errno;
+    if (!error && ::rename(tmp.c_str(), path.c_str()))
+        error = errno;
+    if (error) {
+        ::unlink(tmp.c_str());
+        fail(error);
+    }
 }
 static std::string hash_stream(std::istream &stream) {
     std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);

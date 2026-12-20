@@ -1,0 +1,40 @@
+{
+  "archive_sha256": "22918f1cb7d1df66dff75c23357e753bff0cf1ddf09eefaec225b6c7fb6b1884",
+  "backend": "cpu",
+  "endurance": {
+    "backend": "cpu",
+    "baseline_bytes": 1654784,
+    "buffer_bytes": 8192,
+    "device": "host CPU",
+    "final_bytes": 884736,
+    "kernel": "cpu_life",
+    "measured_steps": 3021184,
+    "peak_sample_bytes": 1654784,
+    "rss_samples": 61,
+    "runtime": "C++20",
+    "seconds": 60.0005785,
+    "warmup_steps": 256
+  },
+  "file_limit_bytes": 128,
+  "history_sha256": "c1fe60a17be202c06f3144dab6708102c17452808a341c4e91d07637290b4a85",
+  "machine": "arm64",
+  "mixed": {
+    "backends": [
+      "cpu"
+    ],
+    "campaigns": 1392,
+    "cycles": 464,
+    "requested_seconds": 60,
+    "seconds": 60.05487420898862
+  },
+  "protocol": "E13-v1",
+  "reconciled_attempts": 4,
+  "release_qualified": false,
+  "requested_seconds": 60,
+  "restored_frames": 20,
+  "stage": "complete",
+  "status": "passed",
+  "system": "Darwin",
+  "version": "Biosphere 0.1.0-dev",
+  "worker_sha256": "8622c0a42c3382d5b6b1532c058acd173c2e087f0fb50af760533080d1129678"
+}

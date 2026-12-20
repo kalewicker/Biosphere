@@ -1,0 +1,41 @@
+{
+  "archive_sha256": "ea0966913ee22a00063efb7d0e92757387e35d3ff4a9f938bbcddc5f88190f4c",
+  "backend": "metal",
+  "endurance": {
+    "backend": "metal",
+    "baseline_bytes": 12976128,
+    "buffer_bytes": 8196,
+    "device": "Apple M1 Pro",
+    "final_bytes": 10797056,
+    "kernel": "life_step",
+    "measured_steps": 326272,
+    "peak_sample_bytes": 13467648,
+    "rss_samples": 61,
+    "runtime": "Version 15.8.3 (Build 24H241)",
+    "seconds": 60.007351958,
+    "warmup_steps": 256
+  },
+  "file_limit_bytes": 128,
+  "history_sha256": "c1fe60a17be202c06f3144dab6708102c17452808a341c4e91d07637290b4a85",
+  "machine": "arm64",
+  "mixed": {
+    "backends": [
+      "cpu",
+      "metal"
+    ],
+    "campaigns": 522,
+    "cycles": 87,
+    "requested_seconds": 60,
+    "seconds": 60.13478516694158
+  },
+  "protocol": "E13-v1",
+  "reconciled_attempts": 4,
+  "release_qualified": false,
+  "requested_seconds": 60,
+  "restored_frames": 20,
+  "stage": "complete",
+  "status": "passed",
+  "system": "Darwin",
+  "version": "Biosphere 0.1.0-dev",
+  "worker_sha256": "0e8683bcea2348d21117d6587056e1099785e325c2737703dfc61c917e46896c"
+}
