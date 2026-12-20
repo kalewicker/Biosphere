@@ -98,12 +98,36 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                << " from campaign `" << text(restore.at("parent"))
                << "`. Samples begin at the restore point.\n\n";
         }
+        if (summary.contains("fork")) {
+            auto &p = summary.at("fork").at("plan");
+            md << "## Matched branches\n\nThe branches share one history from `"
+               << text(p.at("treatment")) << "`"
+               << " with seed " << p.at("seed") << ". At tick " << p.at("tick")
+               << " the control makes no write. "
+               << "The sham writes " << p.at("expected") << " back to (" << p.at("x") << ", "
+               << p.at("y") << ") and the intervention writes " << p.at("value") << " there. "
+               << "The first sample follows the edit, before the next Life update.\n\n";
+            if (summary.contains("comparison")) {
+                auto &stats = summary.at("comparison");
+                md << "Control matched every parent count and " << stats.at("parent_grids_checked")
+                   << " stored parent grids. Sham matched control at every tick. "
+                   << "Intervention differed from control at " << stats.at("changed_sites").back()
+                   << " sites in the final grid. These branches are paired observations of one "
+                      "deterministic world.\n\n";
+            }
+            if (summary.value("replay_verified", false))
+                md << "All three trajectories matched campaign `"
+                   << text(summary.at("restore").at("replay_of")) << "`.\n\n";
+        }
         for (auto &trace : summary.at(field ? "field" : "life")) {
             for (auto &row : summary.at("runs")) {
                 if (row.at("run_id") != trace.at("run_id"))
                     continue;
                 auto prefix = "../" + text(row.at("source")) + "/output/";
                 md << "- " << text(row.at("treatment"));
+                if (trace.contains("journal"))
+                    md << " · [pre-edit grid](" << prefix << "../restore.life) · [journal]("
+                       << prefix << "journal.json)";
                 if (trace.contains("placement")) {
                     auto &placement = trace.at("placement");
                     md << " on " << text(placement.at("device")) << " via `"
@@ -154,7 +178,10 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                 md << " [" << name << "](" << dir << name << ")";
         md << " |\n";
     }
-    if (native) {
+    if (summary.contains("fork")) {
+        md << "\nReplay the pinned branches from this campaign directory.\n\n```sh\nbiosphere "
+              "replay . ../new-replay\n```\n";
+    } else if (native) {
         md << "\nRun the full study again from the campaign directory.\n\n```sh\nbiosphere run "
               "study.yaml ../new-campaign\n```\n";
     } else

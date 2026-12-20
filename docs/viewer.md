@@ -18,6 +18,10 @@ Use **Play**, the arrow keys or the slider to move between saved times. Playback
 - **Gray–Scott** shows the V concentration and center value. The color scale clips to [0, 1]. The stored values retain their FP32 precision.
 - **Ordered hypergraph** shows up to the first 12 edges by ID at each checkpoint. Squares are edges, circles are nodes and line colors encode the three tuple positions. The browser computes layout coordinates independently of the model.
 
+## Select a Life intervention
+
+On a recorded Life parent, choose a checkpoint button and click a cell to inspect its coordinates and proposed binary change. **Save fork plan** downloads a JSON command. The [branching guide](../protocols/life-fork-v1.md) shows how to launch the matched branches and open their synchronized comparison. Changing the displayed tick or exporting a plan leaves the original recording intact.
+
 ## Attach before launch
 
 Start the reader in one terminal and open `build/boundary.html` when the waiting message appears.

@@ -52,6 +52,16 @@ python3 apps/viewer/view.py campaigns/life build/life.html
 
 Open `build/life.html` in a browser to compare the two gliders and jump to their first recorded grid difference. The [viewer guide](docs/viewer.md) covers attaching before launch with `--follow`, field heatmaps and sampled hypergraphs.
 
+## Fork a Life checkpoint
+
+```sh
+biosphere fork campaigns/life examples/life-fork.json campaigns/branches
+python3 apps/viewer/view.py campaigns/branches build/comparison.html
+biosphere replay campaigns/branches campaigns/replay
+```
+
+Compare an unchanged glider, a sham write and a single-cell removal from the same tick-12 checkpoint. The [branching guide](protocols/life-fork-v1.md) covers choosing a cell in the viewer, checking the journal and replaying a fork with the original parent offline.
+
 ## Run a Gray–Scott field
 
 ```sh

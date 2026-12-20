@@ -82,9 +82,25 @@ def collect(root, lock, summary, cache=None):
             frames[t] = decode(raw, kind, t)
             if cache is not None:
                 cache[path] = frames[t]
-        runs.append(dict(name=job["treatment"], frames=frames, start=trace.get("start", 0),
+        forkable = []
+        pre = None
+        if complete and kind == "life":
+            if "fork" in lock:
+                journal = trace["journal"]
+                if json.loads((folder / "journal.json").read_bytes()) != journal:
+                    raise ValueError("branch journal mismatch")
+                original = (attempt / "restore.life").read_bytes()
+                if hashlib.sha256(original).hexdigest() != journal["pre_intervention"]["sha256"]:
+                    raise ValueError("pre-intervention digest mismatch")
+                pre = decode(original, kind, trace["start"])
+            else:
+                stop = lock["recipe"]["execution"]["stop"]["at"]
+                forkable = [t for t in ticks if t < stop and t in trace["checkpoints"]]
+        runs.append(dict(name=job["treatment"], seed=job["seed"], forkable=forkable, pre=pre,
+                         frames=frames, start=trace.get("start", 0),
                          counts=trace.get("counts", []), reason=trace.get("stop_reason")))
     return dict(kind=kind, study=lock["recipe"]["study"], backend=lock["recipe"]["execution"]["backend"],
+                fork=lock.get("fork", {}).get("plan") if complete else None,
                 runs=runs, comparison=(summary or {}).get("comparison"), recorded=complete)
 
 

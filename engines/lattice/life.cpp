@@ -1,4 +1,5 @@
 #include "engines/lattice/life.hpp"
+#include "engines/lattice/fork.hpp"
 
 namespace biosphere::life {
 Grid grid_of(const Json &model) {
@@ -56,6 +57,11 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
         for (const auto &xy : model.at("initial").at("cells"))
             initial.at(xy[1].get<size_t>() * grid.width + xy[0].get<size_t>()) = 1;
     }
+    Json journal;
+    if (job.contains("branch")) {
+        journal = apply_branch(job, grid, initial);
+        publish(output / "journal.json", journal.dump() + "\n");
+    }
     auto backend = create(grid, initial);
     if (backend->name() != job.value("backend", "cpu"))
         throw std::runtime_error("required backend mismatch");
@@ -81,6 +87,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
         {"protocol", 1},    {"backend", backend->name()}, {"operation", "lattice.life.step.v1"},
         {"start", start},   {"dispatches", stop - start}, {"counts", counts},
         {"frames", frames}, {"checkpoints", checkpoints}, {"sha256", hashes}};
+    if (!journal.is_null())
+        trace["journal"] = journal;
     const auto receipt = backend->receipt();
     if (receipt.steps != static_cast<uint32_t>(stop - start))
         throw std::runtime_error("incomplete Life dispatch");

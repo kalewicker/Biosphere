@@ -16,6 +16,7 @@ void index(const fs::path &path, const Json &summary) {
         PRAGMA journal_mode=WAL;
         PRAGMA foreign_keys=ON;
         BEGIN IMMEDIATE;
+        DROP TABLE IF EXISTS branches;
         DROP TABLE IF EXISTS checkpoints;
         DROP TABLE IF EXISTS attempts;
         DROP TABLE IF EXISTS runs;
@@ -28,6 +29,10 @@ void index(const fs::path &path, const Json &summary) {
         CREATE TABLE checkpoints(attempt_id TEXT NOT NULL REFERENCES attempts, batch INTEGER NOT NULL,
                                  manifest_sha256 TEXT NOT NULL, sha256 TEXT NOT NULL,
                                  PRIMARY KEY(attempt_id,batch));
+        CREATE TABLE branches(run_id TEXT PRIMARY KEY REFERENCES runs, parent_campaign TEXT NOT NULL,
+                              parent_run TEXT NOT NULL, parent_attempt TEXT NOT NULL, tick INTEGER NOT NULL,
+                              role TEXT NOT NULL, commands TEXT NOT NULL, pre_sha256 TEXT NOT NULL,
+                              post_sha256 TEXT NOT NULL);
         CREATE UNIQUE INDEX one_result ON attempts(run_id) WHERE selected=1;
     )sql",
                        nullptr, nullptr, nullptr));
@@ -47,6 +52,12 @@ void index(const fs::path &path, const Json &summary) {
             value->>'state',value->>'reason',value->>'selected',value->>'value',value->>'path'
             FROM json_each(?))sql",
          summary.at("attempts"));
+    if (summary.contains("fork"))
+        load(R"sql(INSERT INTO branches SELECT value->>'run_id',value->>'$.journal.parent_campaign',
+            value->>'$.journal.parent_run',value->>'$.journal.parent_attempt',value->>'$.journal.tick',
+            value->>'$.journal.role',value->'$.journal.commands',value->>'$.journal.pre_intervention.sha256',
+            value->>'$.journal.post_intervention.sha256' FROM json_each(?))sql",
+             summary.at("life"));
     if (summary.contains("checkpoints"))
         load(R"sql(INSERT INTO checkpoints SELECT value->>'attempt_id',value->>'batch',
             value->>'manifest_sha256',value->>'sha256' FROM json_each(?))sql",

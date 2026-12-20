@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "treatment": "torus",
+  "seed": 17,
+  "tick": 12,
+  "operation": "set_cell",
+  "x": 4,
+  "y": 3,
+  "expected": 1,
+  "value": 0
+}

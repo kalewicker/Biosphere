@@ -18,6 +18,9 @@ bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary);
 fs::path select_worker(const Json &lock, const fs::path &directory);
 bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
                 const fs::path &parent = {}, int tick = 0, int edge_cap = 0);
+bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path &root,
+               const fs::path &worker);
+bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &worker);
 bool resume(const fs::path &root, const fs::path &binary);
 bool report(const fs::path &root);
 } // namespace biosphere

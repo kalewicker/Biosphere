@@ -36,6 +36,10 @@ int main(int argc, char **argv) {
             std::cout << plan.dump() << '\n';
         } else if (command == "run" && argc == 4) {
             return run_native(argv[2], argv[3], worker_dir()) ? 0 : 1;
+        } else if (command == "fork" && argc == 5) {
+            return fork_life(argv[2], argv[3], argv[4], worker_dir()) ? 0 : 1;
+        } else if (command == "replay" && argc == 4) {
+            return replay_fork(argv[2], argv[3], worker_dir()) ? 0 : 1;
         } else if (command == "restore" &&
                    (argc == 5 || (argc == 7 && std::string_view(argv[5]) == "--edge-cap"))) {
             int tick = 0;
@@ -65,6 +69,8 @@ int main(int argc, char **argv) {
         } else {
             std::cerr << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
                       << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
+                      << "       biosphere fork LIFE_CAMPAIGN PLAN.json NEW_CAMPAIGN\n"
+                      << "       biosphere replay FORK_CAMPAIGN NEW_CAMPAIGN\n"
                       << "       biosphere restore NATIVE_CAMPAIGN STEP|latest NEW_CAMPAIGN "
                          "[--edge-cap N]\n"
                       << "       biosphere resume CAMPAIGN --engine EXECUTABLE\n"

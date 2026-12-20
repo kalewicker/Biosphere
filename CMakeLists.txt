@@ -12,7 +12,7 @@ include(cmake/Dependencies.cmake)
 
 add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp
-            compute/cpu/life.cpp engines/lattice/life.cpp core/placement.cpp
+            compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
             engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp)
@@ -66,6 +66,13 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    add_test(NAME fork_e05_cpu COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e05.py $<TARGET_FILE:biosphere> cpu)
+    if(BIOSPHERE_PROBE)
+      add_test(NAME fork_e05_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+               ${PROJECT_SOURCE_DIR}/tests/contract/e05.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
+      set_tests_properties(fork_e05_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)
+    endif()
     add_test(NAME viewer_e04 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e04.py $<TARGET_FILE:biosphere>
              ${PROJECT_BINARY_DIR}/viewer-e04.json)

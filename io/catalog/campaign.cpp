@@ -1,5 +1,6 @@
 #include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
+#include "engines/lattice/fork.hpp"
 #include "engines/lattice/life.hpp"
 #include "io/catalog/catalog.hpp"
 #include <algorithm>
@@ -48,13 +49,14 @@ void save(const fs::path &file, const Json &record) {
     publish(file, record.dump() + "\n");
 }
 Json open_lock(const fs::path &root) {
-    auto original = read(root / "study.yaml");
+    auto original = read(root / "study.yaml", 8 * 1024 * 1024);
     auto lock = parse_json(read(root / "study.lock.json", 64 * 1024 * 1024));
-    auto expected = compile(original);
+    auto expected =
+        lock.contains("fork") ? life::fork_lock(parse_json(original)) : compile(original);
     for (auto field : {"binary_sha256", "campaign_id"})
         expected[field] = lock.at(field);
     expected["recipe_sha256"] = digest(original);
-    if (expected.at("profile") != "external" && lock.contains("restore"))
+    if (!lock.contains("fork") && expected.at("profile") != "external" && lock.contains("restore"))
         expected["restore"] = lock.at("restore");
     if (expected != lock)
         throw std::runtime_error("recipe or execution lock mismatch");
@@ -75,6 +77,11 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         // Preserve the byte representation of existing CPU attempt inputs.
         if (lock.at("profile") != "life" || backend != "cpu")
             input["backend"] = backend;
+        if (lock.contains("fork")) {
+            for (auto &job : lock.at("jobs"))
+                if (job.at("run_id") == identity.at("run_id"))
+                    input["branch"] = job.at("branch");
+        }
         input["model"] = model;
         input["record"] = lock.at("recipe").at("record");
         input["stop"] = lock.at("recipe").at("execution").at("stop").at("at");
@@ -160,13 +167,15 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         throw std::runtime_error("invalid terminal state");
     return outcome;
 }
-bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
+bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
+               Json *inspection = nullptr) {
     const auto &execution = lock.at("recipe").at("execution");
     int limit = execution.value("max_attempts", 1),
         timeout = execution.at("budget_per_run").at("wall_seconds");
     int started = 0, completed = 0, retried = 0, failed = 0, errors = 0, stopped = 0;
     auto runs = Json::array(), attempts = Json::array();
-    std::cout << lock.at("jobs").size() << " planned jobs" << std::endl;
+    if (!inspection)
+        std::cout << lock.at("jobs").size() << " planned jobs" << std::endl;
     for (auto job : lock.at("jobs")) {
         auto run = job.at("run_id").get<std::string>();
         job["state"] = "pending";
@@ -233,8 +242,17 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
             hypergraph::summarize(root, summary);
         } else if (lock.at("profile") == "field")
             field::summarize(root, summary);
-        else
+        else {
+            if (lock.contains("fork"))
+                summary["fork"] = lock.at("fork");
             life::summarize(root, summary);
+            if (lock.contains("fork"))
+                life::compare_branches(root, summary);
+        }
+    }
+    if (inspection) {
+        *inspection = std::move(summary);
+        return !failed && !pending && !stopped;
     }
     index(root / "catalog.sqlite", summary);
     render(root, lock, summary);
@@ -246,7 +264,8 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary) {
 } // namespace
 
 static bool create(const std::string &source, Json lock, const fs::path &root,
-                   const fs::path &binary, const fs::path &parent = {}) {
+                   const fs::path &binary, const fs::path &parent = {},
+                   const std::string *pinned = nullptr) {
 
     lock["binary_sha256"] = binary_id(binary);
     lock["recipe_sha256"] = digest(source);
@@ -262,9 +281,10 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         for (auto &[run, hash] : restore.at("hashes").items()) {
             auto rel = fs::path("runs") / run / "attempts/1";
             auto parent_rel = fs::path("runs") / restore.value("parent_run", run) / "attempts/1";
-            auto bytes =
-                read(parent / parent_rel / "output" / (restore.at("tick").dump() + extension(lock)),
-                     16 * 1024 * 1024 + 28);
+            auto bytes = pinned ? *pinned
+                                : read(parent / parent_rel / "output" /
+                                           (restore.at("tick").dump() + extension(lock)),
+                                       16 * 1024 * 1024 + 28);
             if (digest(bytes) != hash.get<std::string>())
                 throw std::runtime_error("snapshot changed during restore");
             publish(root / rel / ("restore" + extension(lock)), bytes);
@@ -273,6 +293,101 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
     save(root / "study.lock.json", lock);
     return reconcile(fs::absolute(root), lock, fs::canonical(binary));
 }
+bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path &root,
+               const fs::path &worker) {
+    Lease lease(parent);
+    auto origin = open_lock(parent);
+    if (origin.at("profile") != "life" || origin.contains("fork"))
+        throw std::runtime_error("choose a Life campaign before intervention");
+    auto plan = parse_json(read(plan_file, 4096));
+    auto recipe = origin.at("recipe");
+    int stop = recipe.at("execution").at("stop").at("at");
+    life::validate_plan(plan, life::grid_of(recipe.at("model")), stop);
+    auto &jobs = origin.at("jobs");
+    auto selected = std::find_if(jobs.begin(), jobs.end(), [&](auto &j) {
+        return j.at("treatment") == plan.at("treatment") && j.at("seed") == plan.at("seed");
+    });
+    if (selected == jobs.end())
+        throw std::runtime_error("unknown parent treatment or seed");
+    auto run = selected->at("run_id").get<std::string>();
+    auto dir = parent / "runs" / run / "attempts/1";
+    auto &model = origin.at("models").at(selected->at("model_sha256").get<std::string>());
+    auto outcome = attempt(dir, {}, attempt_identity(origin, *selected, 1), model, 0, origin);
+    if (outcome.is_null() || outcome.at("state") != "completed")
+        throw std::runtime_error("fork requires a completed parent run");
+    auto trace = evidence(dir, outcome);
+    int tick = plan.at("tick");
+    auto &saved = trace.at("checkpoints");
+    if (std::find(saved.begin(), saved.end(), tick) == saved.end())
+        throw std::runtime_error("no committed checkpoint at tick " + std::to_string(tick));
+    auto grid = life::grid_of(model);
+    auto hashes = Json::object();
+    for (auto &[key, hash] : trace.at("sha256").items()) {
+        int t = std::stoi(key);
+        if (t < tick)
+            continue;
+        auto raw = read(dir / "output" / (key + ".life"), grid.size() + 28);
+        if (digest(raw) != hash.get<std::string>())
+            throw std::runtime_error("corrupt parent frame at " + key);
+        hashes[key] = hash;
+        if (t == tick) {
+            auto cells = life::decode(grid, tick, raw);
+            auto offset = plan.at("y").get<size_t>() * grid.width + plan.at("x").get<size_t>();
+            if (cells.at(offset) != plan.at("expected"))
+                throw std::runtime_error("cell precondition failed at fork checkpoint");
+        }
+    }
+    Json counts = Json::array();
+    for (int t = tick; t <= stop; ++t)
+        counts.push_back(trace.at("counts").at(t - trace.at("start").get<int>()));
+    Json reference = {{"campaign", origin.at("campaign_id")},
+                      {"run", run},
+                      {"attempt", outcome.at("attempt_id")},
+                      {"checkpoint_sha256", hashes.at(std::to_string(tick))},
+                      {"counts", counts},
+                      {"sha256", hashes},
+                      {"evidence_sha256", outcome.at("evidence_sha256")},
+                      {"binary_sha256", origin.at("binary_sha256")}};
+    recipe["model"] = model;
+    recipe["replication"]["seeds"] = Json::array({plan.at("seed")});
+    recipe["study"]["id"] = "life_cell_fork";
+    recipe["study"]["mode"] = "diagnostic";
+    recipe["study"]["question"] = "How does one cell edit change the Life trajectory?";
+    recipe["treatments"] = Json::array();
+    for (auto role : {"control", "sham", "intervention"})
+        recipe["treatments"].push_back(
+            {{"id", role},
+             {"set", {{"/model/parameters/boundary", model.at("parameters").at("boundary")}}}});
+    recipe["analysis"]["compare"] = {"control", "sham", "intervention"};
+    for (auto &obs : recipe["record"]["observations"])
+        obs["every"] = 1;
+    Json source = {{"life_fork_v1", plan}, {"study", recipe}, {"reference", reference}};
+    auto lock = life::fork_lock(source);
+    return create(source.dump() + "\n", lock, root, select_worker(lock, worker), parent);
+}
+
+bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &worker) {
+    Lease lease(parent);
+    auto origin = open_lock(parent);
+    if (!origin.contains("fork"))
+        throw std::runtime_error("replay requires a Life fork campaign");
+    auto source = parse_json(read(parent / "study.yaml", 8 * 1024 * 1024));
+    Json previous;
+    if (!reconcile(parent, origin, {}, &previous))
+        throw std::runtime_error("replay requires three complete branches");
+    source["replay_of"] = origin.at("campaign_id");
+    for (auto &trace : previous.at("life"))
+        source["replay_digests"][trace.at("run_id").get<std::string>()] =
+            life::trajectory_digest(trace);
+    auto lock = life::fork_lock(source);
+    auto pinned = parent / "runs" / origin.at("jobs")[0].at("run_id").get<std::string>() /
+                  "attempts/1/restore.life";
+    auto raw = read(pinned, 16 * 1024 * 1024 + 28);
+    if (digest(raw) != source.at("reference").at("checkpoint_sha256").get<std::string>())
+        throw std::runtime_error("corrupt pinned fork checkpoint");
+    return create(source.dump() + "\n", lock, root, select_worker(lock, worker), parent, &raw);
+}
+
 bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary) {
     auto source = read(recipe);
     auto lock = compile(source);

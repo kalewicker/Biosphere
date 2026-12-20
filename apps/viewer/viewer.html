@@ -79,6 +79,32 @@
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
       gap: 24px;
     }
+    #checkpoints {
+      margin-bottom: 12px;
+      line-height: 2.6;
+    }
+    #checkpoints button {
+      margin: 3px;
+    }
+    #inspect {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    #inspect a {
+      color: var(--sea);
+      font-weight: bold;
+    }
+    @media (min-width: 900px) {
+      #panels.branches {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .branches figcaption {
+        flex-wrap: wrap;
+        gap: 4px;
+        font-size: 16px;
+      }
+    }
     figure {
       margin: 0;
     }
@@ -187,7 +213,9 @@
   <main>
     <small id="study">Read-only viewer</small>
     <h1 id="question">Waiting for campaign…</h1>
+    <div id="checkpoints"></div>
     <div id="panels"></div>
+    <div id="inspect" aria-live="polite"></div>
     <div id="legend"></div>
     <div class="controls" hidden id="controls" style="display: none">
       <button id="play">Play</button>
@@ -282,12 +310,14 @@
           end = Math.max(end, r.start + i);
         }),
       );
-      const x = (i) => 42 + (i * (w - 54)) / Math.max(end, 1),
+      const start = Math.min(...runs.map((r) => r.start));
+      const x = (i) => 42 + ((i - start) * (w - 54)) / Math.max(end - start, 1),
         y = (n) => 12 + ((high - n) * (h - 40)) / Math.max(high - low, 1);
       c.font = "12px monospace";
       c.fillStyle = "#526965";
       for (const n of new Set([low, high])) c.fillText(n, 2, y(n) + 4);
-      for (const i of new Set([0, Math.floor(end / 2), end])) c.fillText(i, x(i) - 6, h - 5);
+      for (const i of new Set([start, Math.floor((start + end) / 2), end]))
+        c.fillText(i, x(i) - 6, h - 5);
       runs.forEach((r, i) => {
         c.strokeStyle = colors[i % 4];
         c.lineWidth = 2.5;
@@ -304,15 +334,122 @@
       c.lineTo(x(t), h - 18);
       c.stroke();
     }
-    function draw() {
+    function inspectCell(event, r, t, n, m, size, w, h) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = Math.floor((event.clientX - rect.left - (w - size * n) / 2) / size);
+      const y = Math.floor((event.clientY - rect.top - (h - size * m) / 2) / size);
+      if (x < 0 || x >= n || y < 0 || y >= m) return;
+      pauseReplay();
+      const expected = r.frames[t].values[y * n + x];
+      const plan = {
+        version: 1,
+        treatment: r.name,
+        seed: r.seed,
+        tick: t,
+        operation: "set_cell",
+        x,
+        y,
+        expected,
+        value: 1 - expected,
+      };
+      $("inspect").textContent =
+        r.name +
+        " · seed " +
+        r.seed +
+        " · tick " +
+        t +
+        " · (" +
+        x +
+        ", " +
+        y +
+        ") · " +
+        expected +
+        " → " +
+        plan.value +
+        " ";
+      const link = document.createElement("a");
+      link.href =
+        "data:application/json;charset=utf-8," +
+        encodeURIComponent(JSON.stringify(plan, null, 2) + "\n");
+      link.download = "life-fork.json";
+      link.textContent = "Save fork plan";
+      $("inspect").append(link);
+    }
+    function forkControls() {
+      const p = data.fork;
+      if (!p) {
+        if (kind === "life" && data.recorded && runs.some((r) => r.forkable.length)) {
+          $("checkpoints").append("Fork at a checkpoint ");
+          for (const t of ticks.filter((t) => runs.some((r) => r.forkable.includes(t)))) {
+            const jump = document.createElement("button");
+            jump.textContent = "Tick " + t;
+            jump.onclick = () => {
+              pauseReplay();
+              seek(ticks.indexOf(t));
+            };
+            $("checkpoints").append(jump);
+          }
+        }
+        return;
+      }
+      $("panels").classList.add("branches");
+      $("checkpoints").textContent =
+        "At tick " +
+        p.tick +
+        " · Control makes no edit. Sham rewrites " +
+        p.expected +
+        ". Intervention changes (" +
+        p.x +
+        ", " +
+        p.y +
+        ") from " +
+        p.expected +
+        " to " +
+        p.value +
+        ". ";
+      const before = document.createElement("button");
+      before.textContent = "Before edit";
+      before.onclick = () => {
+        pauseReplay();
+        slider.value = 0;
+        draw(true);
+      };
+      const after = document.createElement("button");
+      after.textContent = "After edit";
+      after.onclick = () => {
+        pauseReplay();
+        seek(0);
+      };
+      $("checkpoints").append(before, after);
+    }
+    let showingBefore = false;
+    function draw(before = false) {
+      showingBefore = before === true && !!data.fork;
+      before = showingBefore;
       const idx = +slider.value,
         t = ticks[idx];
       $("clock").textContent = { life: "Tick", field: "Step", hypergraph: "Batch" }[kind] + " " + t;
       slider.setAttribute("aria-valuetext", $("clock").textContent);
       $("prev").disabled = !idx;
       $("next").disabled = idx === ticks.length - 1;
+      if (data.fork) {
+        const diff = before ? 0 : data.comparison.changed_sites[idx];
+        $("inspect").textContent =
+          (before ? "Pre-intervention" : idx === 0 ? "Post-intervention" : "Recorded") +
+          " · " +
+          diff +
+          " site" +
+          (diff === 1 ? "" : "s") +
+          " differ" +
+          (diff === 1 ? "s" : "") +
+          " from control. Outlines mark differences.";
+      } else if (kind === "life" && data.recorded && runs.some((r) => r.forkable.length)) {
+        $("inspect").textContent = runs.some((r) => r.forkable.includes(t))
+          ? "Select a cell on a grid to prepare a fork plan."
+          : "Choose a checkpoint above to prepare an edit.";
+      }
       runs.forEach((r, i) => {
-        const frame = r.frames[t],
+        const frame = before ? r.pre : r.frames[t],
           label = $("value" + i),
           color = colors[i % 4];
         const [c, w, h] = context($("grid" + i));
@@ -332,6 +469,10 @@
         label.textContent = field
           ? "Center V " + values[Math.floor(m / 2) * n + Math.floor(n / 2)].toPrecision(5)
           : values.reduce((a, b) => a + b, 0) + " live cells";
+        const canvas = $("grid" + i);
+        const selectable = kind === "life" && r.forkable.includes(t);
+        canvas.style.cursor = selectable ? "crosshair" : "default";
+        canvas.onclick = selectable ? (event) => inspectCell(event, r, t, n, m, size, w, h) : null;
         values.forEach((v, j) => {
           c.fillStyle = field ? heat(v) : v ? color : "#fffefa";
           c.fillRect(
@@ -340,6 +481,16 @@
             size - gap,
             size - gap,
           );
+          if (data.fork && !before && v !== runs[0].frames[t].values[j]) {
+            c.strokeStyle = "#bb4811";
+            c.lineWidth = Math.min(3, size / 4);
+            c.strokeRect(
+              (w - size * n) / 2 + (j % n) * size + 1,
+              (h - size * m) / 2 + Math.floor(j / n) * size + 1,
+              size - gap - 2,
+              size - gap - 2,
+            );
+          }
         });
       });
       if (!$("history").hidden) chart(t);
@@ -381,7 +532,8 @@
       $("controls").hidden = false;
       $("controls").style.display = "flex";
       slider.max = ticks.length - 1;
-      slider.value = slider.max;
+      slider.value = data.fork ? 0 : slider.max;
+      forkControls();
       slider.oninput = () => {
         pauseReplay();
         draw();
@@ -407,7 +559,10 @@
           if (+slider.value === ticks.length - 1) pauseReplay();
         }, 450);
       };
-      if (data.comparison) {
+      if (data.fork) {
+        $("notes").textContent =
+          "Sham and control match at every tick. The chart starts after the edit.";
+      } else if (data.comparison) {
         const { first_count_difference: a, first_frame_difference: b } = data.comparison;
         if (b != null && ticks.includes(b)) {
           const jump = document.createElement("button");
@@ -421,7 +576,7 @@
         if (a != null) $("notes").append("Live counts first differ at tick " + a + ".");
       }
       $("history").hidden = kind !== "life" || !data.recorded;
-      window.addEventListener("resize", draw);
+      window.addEventListener("resize", () => draw(showingBefore));
       document.addEventListener("keydown", (event) => {
         if (event.target === slider || event.altKey || event.metaKey || event.ctrlKey) return;
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {

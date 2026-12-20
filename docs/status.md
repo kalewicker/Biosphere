@@ -17,5 +17,6 @@
 | E02 | [Portable checkpoint exchange](../protocols/e02.md) passed all 12 CPU and Metal cases | 36 cases involving CUDA or ROCm unstarted |
 | E03 | [Writer interruption](../protocols/hypergraph-v1.md#e03--recover-after-writer-interruption) passed on CPU. SIGKILL before and after manifest publication recovered batches 4 and 5 respectively | Local hypergraph worker crashes only |
 | E04 | [Boundary comparison](viewer.md) matched the frozen oracle headless and with a reader attached. Invalid wall override rejected before launch | Small CPU fixture. Viewer performance targets unmeasured |
+| E05 | [Matched Life branches](../protocols/life-fork-v1.md) passed on CPU and Metal with exact sham, journal and detached replay checks | One cell at a committed checkpoint. CUDA and ROCm execution outstanding |
 
 E02 remains open until the full matrix passes. The [device inventory](devices.md) lists the outstanding hardware checks.
