@@ -1,0 +1,23 @@
+{
+  "protocol": "E07-v1",
+  "backend": "cpu",
+  "master_seed": 70017,
+  "rules": 64,
+  "discovery_seeds": [101, 102, 103],
+  "validation_seeds": [201, 202, 203, 204, 205],
+  "side": 16,
+  "initial_live": 64,
+  "short_stop": 8,
+  "long_stop": 24,
+  "fork_tick": 8,
+  "flip_xy": [8, 8],
+  "score_ticks": [5, 6, 7, 8],
+  "sample_size": 12,
+  "retention": 2,
+  "per_policy": 8,
+  "interrupt_after_random": 4,
+  "max_trials": 432,
+  "max_updates": 6016,
+  "worker_timeout_seconds": 5,
+  "retries": 0
+}
