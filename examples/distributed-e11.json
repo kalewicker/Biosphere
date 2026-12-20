@@ -1,0 +1,101 @@
+{
+  "models": {
+    "torus": {
+      "engine": "biosphere.lattice.life",
+      "initial": {
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "kind": "live_cells_xy"
+      },
+      "parameters": {
+        "boundary": "periodic",
+        "height": 9,
+        "width": 11
+      },
+      "version": "0.1.0"
+    },
+    "wall": {
+      "engine": "biosphere.lattice.life",
+      "initial": {
+        "cells": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "kind": "live_cells_xy"
+      },
+      "parameters": {
+        "boundary": "fixed_zero",
+        "height": 9,
+        "width": 11
+      },
+      "version": "0.1.0"
+    }
+  },
+  "record": {
+    "checkpoint_every": 12,
+    "initial": true,
+    "keep": [
+      "initial",
+      "latest",
+      "pinned"
+    ],
+    "observations": [
+      {
+        "every": 1,
+        "id": "live_count",
+        "reducer": "sum_u32",
+        "source": "observe.grid_u8"
+      },
+      {
+        "every": 4,
+        "id": "state",
+        "reducer": "snapshot",
+        "source": "observe.grid_u8"
+      }
+    ]
+  },
+  "stop": 48,
+  "seed": 17,
+  "max_attempts": 2,
+  "memory_mib": 64,
+  "timeout_seconds": 30,
+  "schema": "E11-v1"
+}

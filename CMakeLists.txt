@@ -70,6 +70,14 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    add_test(NAME distributed_e11_cpu COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e11.py $<TARGET_FILE_DIR:biosphere> cpu)
+    set_tests_properties(distributed_e11_cpu PROPERTIES TIMEOUT 120)
+    if(BIOSPHERE_PROBE)
+      add_test(NAME distributed_e11_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+               ${PROJECT_SOURCE_DIR}/tests/contract/e11.py $<TARGET_FILE_DIR:biosphere> ${BIOSPHERE_PROBE})
+      set_tests_properties(distributed_e11_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 120 LABELS hardware)
+    endif()
     add_test(NAME specimens_e10 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e10.py $<TARGET_FILE_DIR:biosphere>)
     set_tests_properties(specimens_e10 PROPERTIES TIMEOUT 60)

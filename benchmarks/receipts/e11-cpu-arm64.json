@@ -1,0 +1,107 @@
+{
+  "accepted": 2,
+  "attempts": [
+    {
+      "attempt": "a0c27346e103592e6dcaec58c86df40899064fe5ff6458efbf2bc1e19922ac81",
+      "deadline": 1797758376675,
+      "device": "host CPU",
+      "elapsed_ms": 20,
+      "error": null,
+      "generation": 1,
+      "issued": 1797758372626,
+      "receipt": "02aeeb4438b05db5da6d4f4625d219fb4407663157d64903cee18b16860070d2",
+      "received": 1797758377130,
+      "run": "4626e57060ffa6df8233517f595617f8d76cc882b144ae21b8e1749311f3f6f2",
+      "state": "late",
+      "steps": 48,
+      "worker": "first"
+    },
+    {
+      "attempt": "0ee79748cb83386085890a1c19e44da6042a897e684d4f99f741d2f356b40fb1",
+      "deadline": 1797758380932,
+      "device": "host CPU",
+      "elapsed_ms": 20,
+      "error": null,
+      "generation": 2,
+      "issued": 1797758376885,
+      "receipt": "6d77dc6785691142158aa44bbd9c3a0437849a2c57f1e243f70eba6ea4b43f94",
+      "received": 1797758376998,
+      "run": "4626e57060ffa6df8233517f595617f8d76cc882b144ae21b8e1749311f3f6f2",
+      "state": "accepted",
+      "steps": 48,
+      "worker": "replacement"
+    },
+    {
+      "attempt": "a7e3b72afd2a15f9225e1bc90a8d0b3568c4ca53a3c5610843aa136185eb9724",
+      "deadline": 1797758381360,
+      "device": "host CPU",
+      "elapsed_ms": 19,
+      "error": null,
+      "generation": 1,
+      "issued": 1797758377308,
+      "receipt": "49793639b70a5f941bfe6c01219b567c5b5ce5fd4a9f4d2591452909036bfb5c",
+      "received": 1797758377431,
+      "run": "c52cf1e0a9bae9b0174ed4e2ef106fb7a1cfa99cbcd63dbe338c4426660162c9",
+      "state": "accepted",
+      "steps": 48,
+      "worker": "replacement"
+    }
+  ],
+  "chain": "aeceb2df31996359820b4819160c5773307b3b57828da6238a118ddd9a8d8fe5",
+  "chunks": 26,
+  "complete": true,
+  "config": {
+    "campaign": "1b3ad2894c1e82ba079fe390dc384517",
+    "profile": "cpu",
+    "profile_sha256": "8fd53abcef13bd23ece2da7a6bb03cb624d32fff941688a9520c40f07eaeec26",
+    "ttl_ms": 4000
+  },
+  "duplicates": 1,
+  "events": 13,
+  "mixed_evidence": false,
+  "recovery_exercised": true,
+  "reported_ms": 59,
+  "reported_steps": 144,
+  "trials": [
+    {
+      "accepted": "0ee79748cb83386085890a1c19e44da6042a897e684d4f99f741d2f356b40fb1",
+      "attempts": [
+        "a0c27346e103592e6dcaec58c86df40899064fe5ff6458efbf2bc1e19922ac81",
+        "0ee79748cb83386085890a1c19e44da6042a897e684d4f99f741d2f356b40fb1"
+      ],
+      "backend": "cpu",
+      "scene": "torus",
+      "state": "accepted"
+    },
+    {
+      "accepted": "a7e3b72afd2a15f9225e1bc90a8d0b3568c4ca53a3c5610843aa136185eb9724",
+      "attempts": [
+        "a7e3b72afd2a15f9225e1bc90a8d0b3568c4ca53a3c5610843aa136185eb9724"
+      ],
+      "backend": "cpu",
+      "scene": "wall",
+      "state": "accepted"
+    }
+  ],
+  "unreconciled": [],
+  "workers": {
+    "first": {
+      "arch": "arm64",
+      "backend": "cpu",
+      "binary": "7bfc9f10f45ef673b31f937ed3a65df79abd29cb4a66281d93c0ac207df1e4c7",
+      "memory_mib": 64,
+      "profile": "8fd53abcef13bd23ece2da7a6bb03cb624d32fff941688a9520c40f07eaeec26",
+      "slots": 1,
+      "system": "Darwin"
+    },
+    "replacement": {
+      "arch": "arm64",
+      "backend": "cpu",
+      "binary": "7bfc9f10f45ef673b31f937ed3a65df79abd29cb4a66281d93c0ac207df1e4c7",
+      "memory_mib": 64,
+      "profile": "8fd53abcef13bd23ece2da7a6bb03cb624d32fff941688a9520c40f07eaeec26",
+      "slots": 1,
+      "system": "Darwin"
+    }
+  }
+}

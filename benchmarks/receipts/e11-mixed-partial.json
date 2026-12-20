@@ -1,0 +1,144 @@
+{
+  "accepted": 2,
+  "attempts": [
+    {
+      "attempt": "27610ecb435cb9b4750df56fa1b22793019703c60dff531be8942910f9f34066",
+      "deadline": 1797762853319,
+      "device": "Apple M1 Pro",
+      "elapsed_ms": 77,
+      "error": null,
+      "generation": 1,
+      "issued": 1797762793274,
+      "receipt": "724b8f8f88f3a41144a7a62bec01e76dbe67b013697135d657946e279b1c9ea9",
+      "received": 1797762906547,
+      "run": "daca692e440dee943e578e789aa74460460109206a78e7a36d1c0c0ecbae2c81",
+      "state": "late",
+      "steps": 48,
+      "worker": "first"
+    },
+    {
+      "attempt": "eb6721894dd343b23f625ff296b642e02baa18a2e8b790025ebd86f20d123e3c",
+      "deadline": 1797762952778,
+      "device": "Apple M1 Pro",
+      "elapsed_ms": 124,
+      "error": null,
+      "generation": 2,
+      "issued": 1797762892727,
+      "receipt": "eb21b851e5ad251e63c66be3035d6d3a9396e2bd8bd161a366afa98ae5f775f0",
+      "received": 1797762892953,
+      "run": "daca692e440dee943e578e789aa74460460109206a78e7a36d1c0c0ecbae2c81",
+      "state": "accepted",
+      "steps": 48,
+      "worker": "apple-replacement"
+    },
+    {
+      "attempt": "597fb84fe68c4204b100a0f29a3c09f407a5b008410b2cadf7a3fb75e4694737",
+      "deadline": 1797762966305,
+      "device": "Apple M1 Pro",
+      "elapsed_ms": 75,
+      "error": null,
+      "generation": 1,
+      "issued": 1797762906256,
+      "receipt": "73a10e9e6dabefb323bef664cd7569894893b53c4f60f2cf6e7057ef9f8a9d4d",
+      "received": 1797762906431,
+      "run": "e528ff878d1f5db40f87d9a9b7ec19b3de6fa9e599d82ca60e29d71526b98368",
+      "state": "accepted",
+      "steps": 48,
+      "worker": "apple-replacement"
+    }
+  ],
+  "chain": "650fa0960fe5e8d69a9e52cdfc2cc17579c4a1776d22db77f8d73ea85e0f9d85",
+  "chunks": 26,
+  "complete": false,
+  "config": {
+    "campaign": "5e02b008fa284de691453c2112844929",
+    "profile": "mixed",
+    "profile_sha256": "8fd53abcef13bd23ece2da7a6bb03cb624d32fff941688a9520c40f07eaeec26",
+    "ttl_ms": 60000
+  },
+  "duplicates": 1,
+  "events": 13,
+  "mixed_evidence": false,
+  "recovery_exercised": true,
+  "reported_ms": 276,
+  "reported_steps": 144,
+  "trials": [
+    {
+      "accepted": "eb6721894dd343b23f625ff296b642e02baa18a2e8b790025ebd86f20d123e3c",
+      "attempts": [
+        "27610ecb435cb9b4750df56fa1b22793019703c60dff531be8942910f9f34066",
+        "eb6721894dd343b23f625ff296b642e02baa18a2e8b790025ebd86f20d123e3c"
+      ],
+      "backend": "metal",
+      "scene": "torus",
+      "state": "accepted"
+    },
+    {
+      "accepted": "597fb84fe68c4204b100a0f29a3c09f407a5b008410b2cadf7a3fb75e4694737",
+      "attempts": [
+        "597fb84fe68c4204b100a0f29a3c09f407a5b008410b2cadf7a3fb75e4694737"
+      ],
+      "backend": "metal",
+      "scene": "wall",
+      "state": "accepted"
+    },
+    {
+      "accepted": null,
+      "attempts": [],
+      "backend": "cuda",
+      "scene": "torus",
+      "state": "unstarted"
+    },
+    {
+      "accepted": null,
+      "attempts": [],
+      "backend": "cuda",
+      "scene": "wall",
+      "state": "unstarted"
+    },
+    {
+      "accepted": null,
+      "attempts": [],
+      "backend": "rocm",
+      "scene": "torus",
+      "state": "unstarted"
+    },
+    {
+      "accepted": null,
+      "attempts": [],
+      "backend": "rocm",
+      "scene": "wall",
+      "state": "unstarted"
+    }
+  ],
+  "unreconciled": [],
+  "workers": {
+    "apple": {
+      "arch": "arm64",
+      "backend": "metal",
+      "binary": "5719253aa59a24a04712dfc2613aa6d432e853bb3a456fa36965618192cc60c1",
+      "memory_mib": 64,
+      "profile": "8fd53abcef13bd23ece2da7a6bb03cb624d32fff941688a9520c40f07eaeec26",
+      "slots": 1,
+      "system": "Darwin"
+    },
+    "apple-replacement": {
+      "arch": "arm64",
+      "backend": "metal",
+      "binary": "5719253aa59a24a04712dfc2613aa6d432e853bb3a456fa36965618192cc60c1",
+      "memory_mib": 64,
+      "profile": "8fd53abcef13bd23ece2da7a6bb03cb624d32fff941688a9520c40f07eaeec26",
+      "slots": 1,
+      "system": "Darwin"
+    },
+    "first": {
+      "arch": "arm64",
+      "backend": "metal",
+      "binary": "5719253aa59a24a04712dfc2613aa6d432e853bb3a456fa36965618192cc60c1",
+      "memory_mib": 64,
+      "profile": "8fd53abcef13bd23ece2da7a6bb03cb624d32fff941688a9520c40f07eaeec26",
+      "slots": 1,
+      "system": "Darwin"
+    }
+  }
+}

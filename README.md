@@ -136,6 +136,16 @@ python3 -m science.specimens verify campaigns/specimens --html campaigns/specime
 python3 -m science.specimens replay tests/fixtures/e10-specimens.json
 ```
 
+## Coordinate independent workers
+
+The [E11 guide](protocols/distributed-e11.md) covers enrollment, local and SSH workers, lease recovery and usage accounting. Run the CPU disconnect test after building the CPU preset.
+
+```sh
+ctest --preset cpu-dev -R distributed_e11_cpu --output-on-failure
+```
+
+CPU and Metal recovery passed on the M1 Pro. The [mixed queue receipt](benchmarks/receipts/e11-mixed-partial.json) has two accepted Metal trials and four unstarted Linux GPU trials.
+
 ## Exchange checkpoints across devices
 
 ```sh
