@@ -1,4 +1,5 @@
 #include "engines/lattice/life.hpp"
+#include "sdk/host/rule.hpp"
 #include <iostream>
 
 int main(int argc, char **argv) {
@@ -9,6 +10,10 @@ int main(int argc, char **argv) {
     auto &factory = cpu;
 #endif
     try {
+        if (argc == 4 && std::string_view(argv[1]) == "--rule") {
+            std::cout << biosphere::sdk::portable(argv[2], argv[3], factory).dump() << '\n';
+            return 0;
+        }
         if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
             Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
                       static_cast<uint32_t>(std::stoul(argv[4])), Boundary::fixed_zero};

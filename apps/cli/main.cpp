@@ -1,4 +1,5 @@
 #include "core/api.hpp"
+#include "sdk/host/cli.hpp"
 #include <iostream>
 #include <string_view>
 
@@ -23,6 +24,8 @@ int main(int argc, char **argv) {
     using namespace biosphere;
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
+        if (command == "sdk")
+            return sdk::command(argc, argv, worker_dir());
         if (command == "version" && argc == 2)
             std::cout << "Biosphere " << BIOSPHERE_VERSION << '\n';
         else if (command == "validate" && argc == 3) {
@@ -68,6 +71,7 @@ int main(int argc, char **argv) {
             return report(argv[2]) ? 0 : 1;
         } else {
             std::cerr << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
+                      << "       biosphere sdk new|check|bench|run|rule|migrate|inspect ...\n"
                       << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere fork LIFE_CAMPAIGN PLAN.json NEW_CAMPAIGN\n"
                       << "       biosphere replay FORK_CAMPAIGN NEW_CAMPAIGN\n"

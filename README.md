@@ -146,6 +146,15 @@ ctest --preset cpu-dev -R distributed_e11_cpu --output-on-failure
 
 CPU and Metal recovery passed on the M1 Pro. The [mixed queue receipt](benchmarks/receipts/e11-mixed-partial.json) has two accepted Metal trials and four unstarted Linux GPU trials.
 
+## Build an external plugin or migrate a Life study
+
+The [developer SDK guide](docs/sdk.md) covers installation, C engine and observer scaffolds, compatibility checks, portable rule placement and read-only migration of the BS-009 campaign. Native plugins execute with the host's permissions. Load only trusted code.
+
+```sh
+cmake --install build/cpu-dev --prefix "$PWD/build/installed"
+build/installed/bin/biosphere sdk rule sdk/templates/rule.json cpu
+```
+
 ## Exchange checkpoints across devices
 
 ```sh

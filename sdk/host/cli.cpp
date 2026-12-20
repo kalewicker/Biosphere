@@ -1,0 +1,218 @@
+#include "sdk/host/cli.hpp"
+#include "sdk/host/rule.hpp"
+#include <chrono>
+#include <cstddef>
+#include <cstdlib>
+#include <dlfcn.h>
+#include <memory>
+#include <unistd.h>
+
+namespace biosphere::sdk {
+namespace {
+const BioHost host = {
+    sizeof(BioHost),
+    BIO_MAJOR,
+    BIO_MINOR,
+    [](uint64_t n) -> void * { return n <= 65536 ? std::calloc(1, n) : nullptr; },
+    std::free,
+    [](const char *msg, uint32_t size) { std::cerr.write(msg, std::min(size, 4096u)) << '\n'; }};
+
+struct Plugin {
+    Json manifest;
+    std::unique_ptr<void, int (*)(void *)> handle{nullptr, dlclose};
+    const BioPlugin *p = nullptr;
+    bool checkpoint = false;
+
+    explicit Plugin(const fs::path &dir, uint32_t expected = 0) {
+        manifest = parse_json(read(dir / "manifest.json", 8192));
+        auto &m = manifest;
+        check(m.at("manifest_version") == 1 && m.at("abi_major") == BIO_MAJOR &&
+                  bounded(m.at("abi_minor"), BIO_MINOR, "ABI minor") <= BIO_MINOR,
+              "incompatible plugin ABI");
+        const unsigned kind = m.at("kind") == "engine" ? BIO_ENGINE : BIO_OBSERVER;
+        check((!expected || expected == kind) &&
+                  (kind == BIO_ENGINE || m.at("kind") == "observer") &&
+                  m.at("state_schema") == "torus-u8.v1" && m.at("target") == "cpu" &&
+                  m.at("id").is_string() && !m.at("id").get<std::string>().empty() &&
+                  m.at("version").is_string() && m.at("operation").is_string() &&
+                  (kind != BIO_ENGINE || m.at("operation") == "outer-totalistic.v1"),
+              "incompatible plugin manifest");
+        checkpoint = m.at("checkpoint").get<bool>();
+        handle.reset(dlopen(fs::absolute(dir / "plugin.so").c_str(), RTLD_LOCAL | RTLD_NOW));
+        if (!handle)
+            throw std::runtime_error(dlerror());
+        auto query = reinterpret_cast<BioQuery>(dlsym(handle.get(), "bio_plugin_query"));
+        check(query && query(&host, &p) == BIO_OK && p && p->size >= offsetof(BioPlugin, save) &&
+                  p->major == BIO_MAJOR && p->minor == m.at("abi_minor") && p->kind == kind &&
+                  p->id && p->id_length <= 128 && m.at("id") == std::string(p->id, p->id_length),
+              "invalid plugin descriptor");
+        if (kind == BIO_ENGINE)
+            check(p->validate && p->create && p->advance_until && p->acquire_view &&
+                      p->release_view && p->destroy,
+                  "missing engine operation");
+        else
+            check(p->observe, "missing observer operation");
+        if (checkpoint)
+            check(kind == BIO_ENGINE && p->minor >= 1 && p->size >= sizeof(BioPlugin) && p->save &&
+                      p->restore,
+                  "checkpoint extension unsupported");
+        manifest["binary_sha256"] = file_digest(dir / "plugin.so");
+    }
+};
+
+struct World {
+    const BioPlugin *p;
+    void *ptr = nullptr;
+    World(const Plugin &engine, const BioRule &rule) : p(engine.p) {
+        check(p->validate(&rule) == BIO_OK, "invalid plugin parameters");
+        check(p->create(&host, &rule, &ptr) == BIO_OK && ptr, "plugin create failed");
+    }
+    World(const World &) = delete;
+    ~World() { p->destroy(&host, ptr); }
+    Json sample(unsigned tick, const BioPlugin *observer) {
+        BioView view{};
+        view.size = sizeof(view);
+        check(p->acquire_view(ptr, &view) == BIO_OK, "view failed");
+        struct Release {
+            World &world;
+            ~Release() { world.p->release_view(world.ptr); }
+        } release{*this};
+        check(view.size >= sizeof(view) && view.tick == tick && view.width == 16 &&
+                  view.height == 16 && view.stride == 16 && view.cells,
+              "invalid leased view");
+        auto row = frame(tick, view.cells);
+        if (observer) {
+            // Give even a misbehaving observer no writable alias to simulation storage.
+            uint8_t copy[256];
+            std::copy_n(view.cells, 256, copy);
+            const auto *original = view.cells;
+            view.cells = copy;
+            uint64_t value = 0;
+            check(observer->observe(&view, &value) == BIO_OK &&
+                      std::equal(copy, copy + 256, original),
+                  "observer failed or modified its view");
+            row["value"] = value;
+        }
+        return row;
+    }
+    void advance(unsigned tick) {
+        check(p->advance_until(ptr, tick, 1) == BIO_OK, "advance failed");
+    }
+};
+
+Json execute(const Plugin &engine, const Plugin *observer, const BioRule &rule) {
+    World world(engine, rule);
+    Json frames = Json::array();
+    BioSnapshot snapshot{};
+    snapshot.size = sizeof(snapshot);
+    for (unsigned t = 0; t <= rule.stop; ++t) {
+        if (t)
+            world.advance(t);
+        frames.push_back(world.sample(t, observer ? observer->p : nullptr));
+        if (engine.checkpoint && t == rule.stop / 2)
+            check(engine.p->save(world.ptr, &snapshot) == BIO_OK && snapshot.tick == t,
+                  "save failed");
+    }
+    if (engine.checkpoint) {
+        World child(engine, rule);
+        check(engine.p->restore(child.ptr, &snapshot) == BIO_OK, "restore failed");
+        for (unsigned t = snapshot.tick; t <= rule.stop; ++t) {
+            if (t != snapshot.tick)
+                child.advance(t);
+            check(child.sample(t, observer ? observer->p : nullptr) == frames[t],
+                  "restored trajectory differs");
+        }
+    }
+    return frames;
+}
+
+Json exercise(const Plugin &plugin, bool benchmark) {
+    BioRule rule{sizeof(BioRule), 8, 12, 2, {}};
+    rule.initial[15] = rule.initial[0] = rule.initial[1] = 1;
+    unsigned repeats = benchmark ? 256 : 1;
+    auto start = std::chrono::steady_clock::now();
+    for (unsigned i = 0; i < repeats; ++i) {
+        if (plugin.p->kind == BIO_ENGINE) {
+            World world(plugin, rule);
+            check(plugin.p->advance_until(world.ptr, 1, 0) == BIO_BUDGET, "budget contract");
+            BioView view{};
+            view.size = sizeof(view);
+            check(plugin.p->acquire_view(world.ptr, &view) == BIO_OK, "acquire contract");
+            check(plugin.p->advance_until(world.ptr, 1, 1) == BIO_BUSY, "view lease contract");
+            check(plugin.p->release_view(world.ptr) == BIO_OK, "release contract");
+            auto frames = execute(plugin, nullptr, rule);
+            uint8_t vertical[256] = {};
+            vertical[240] = vertical[0] = vertical[16] = 1;
+            check(frames == Json::array({frame(0, rule.initial), frame(1, vertical),
+                                         frame(2, rule.initial)}),
+                  "blinker contract");
+        } else {
+            BioView view{sizeof(BioView), 16, 16, 16, 0, rule.initial};
+            uint64_t a = 0, b = 0;
+            auto original = frame(0, view.cells);
+            check(plugin.p->observe(&view, &a) == BIO_OK &&
+                      plugin.p->observe(&view, &b) == BIO_OK && a == b &&
+                      frame(0, view.cells) == original,
+                  "observer purity contract");
+        }
+    }
+    auto duration = std::chrono::steady_clock::now() - start;
+    return {{"plugin", plugin.manifest},
+            {"passed", true},
+            {"iterations", repeats},
+            {"elapsed_ns", std::chrono::duration_cast<std::chrono::nanoseconds>(duration).count()}};
+}
+} // namespace
+
+int command(int argc, char **argv, const fs::path &bin) {
+    const std::string op = argc > 2 ? argv[2] : "";
+    Json result;
+    if (op == "new" && argc == 5) {
+        const std::string kind = argv[3];
+        check(kind == "engine" || kind == "observer", "expected engine or observer");
+        auto templates = bin / "sdk-templates";
+        if (!fs::is_directory(templates))
+            templates = bin.parent_path() / "share/biosphere/sdk-templates";
+        fs::path dest = argv[4];
+        check(fs::create_directories(dest), "destination already exists");
+        for (auto name : {"CMakeLists.txt", "rule.json"})
+            fs::copy_file(templates / name, dest / name);
+        for (auto name : {"manifest.json", "plugin.c"})
+            fs::copy_file(templates / kind / name, dest / name);
+        if (kind == "engine")
+            fs::copy_file(templates / kind / "step.h", dest / "step.h");
+        result = {{"kind", kind}, {"created", dest.string()}};
+    } else if ((op == "check" || op == "bench") && argc == 4) {
+        result = exercise(Plugin(argv[3]), op == "bench");
+    } else if (op == "run" && argc == 7) {
+        check(std::string_view(argv[6]) == "cpu",
+              "native plugin operation requires cpu; use sdk rule for portable placement");
+        auto spec = parse_json(read(argv[5], 16384));
+        auto rule = lower(spec);
+        Plugin engine(argv[3], BIO_ENGINE), observer(argv[4], BIO_OBSERVER);
+        result = {{"schema", "sdk-run.v1"},
+                  {"backend", "cpu"},
+                  {"engine", engine.manifest},
+                  {"observer", observer.manifest},
+                  {"rule_sha256", digest(spec.dump())},
+                  {"frames", execute(engine, &observer, rule)}};
+    } else if (op == "rule" && argc == 5) {
+        const std::string backend = argv[4];
+        check(backend == "cpu" || backend == "metal" || backend == "cuda" || backend == "rocm",
+              "invalid rule target");
+        lower(parse_json(read(argv[3], 16384)));
+        auto exe = bin / (backend == "cpu" ? "biosphere-life" : "biosphere-life-" + backend);
+        execl(exe.c_str(), exe.c_str(), "--rule", argv[3], argv[4], static_cast<char *>(nullptr));
+        throw std::runtime_error("outer-totalistic.v1 unavailable on required backend " + backend);
+    } else if (op == "migrate" && argc == 5)
+        result = migrate(argv[3], argv[4]);
+    else if (op == "inspect" && argc == 4)
+        result = inspect(argv[3]);
+    else
+        throw std::runtime_error(
+            "sdk new engine|observer DIR | check|bench PLUGIN | run ENGINE OBSERVER RULE cpu | "
+            "rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
+    std::cout << result.dump() << '\n';
+    return 0;
+}
+} // namespace biosphere::sdk

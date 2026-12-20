@@ -12,6 +12,7 @@ kernel void life_step(device const uchar *src [[buffer(0)]],
                       device uchar *dst [[buffer(1)]],
                       device atomic_uint *live [[buffer(2)]],
                       constant uint4 &args [[buffer(3)]],
+                      constant uint2 &rule [[buffer(4)]],
                       uint i [[thread_position_in_grid]]) {
     if (i >= args.x * args.y) return;
     uchar value = src[i];
@@ -30,7 +31,7 @@ kernel void life_step(device const uchar *src [[buffer(0)]],
                 n += src[b*w+a];
             }
         }
-        value = uchar(n == 3 || (n == 2 && value));
+        value = uchar(((value ? rule.y : rule.x) >> n) & 1u);
         dst[i] = value;
     }
     if (value) atomic_fetch_add_explicit(live, 1u, memory_order_relaxed);
@@ -57,6 +58,8 @@ class Metal final : public Backend {
             [encoder setBuffer:next offset:0 atIndex:1];
             [encoder setBuffer:total offset:0 atIndex:2];
             [encoder setBytes:args length:sizeof(args) atIndex:3];
+            const uint32_t rule[] = {grid.birth, grid.survival};
+            [encoder setBytes:rule length:sizeof(rule) atIndex:4];
             [encoder dispatchThreadgroups:MTLSizeMake(info.groups, 1, 1)
                     threadsPerThreadgroup:MTLSizeMake(info.group_width, 1, 1)];
             [encoder endEncoding];

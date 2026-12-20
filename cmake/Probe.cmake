@@ -65,6 +65,7 @@ foreach(engine IN ITEMS life field hypergraph)
     configure_file(compute/common/${engine}_gpu.cpp.in ${engine}_gpu.${ext} @ONLY)
     target_sources(${worker} PRIVATE "${PROJECT_BINARY_DIR}/${engine}_gpu.${ext}")
   endif()
+  install(TARGETS ${worker} RUNTIME DESTINATION bin)
   add_dependencies(biosphere ${worker})
   if(BUILD_TESTING AND Python3_Interpreter_FOUND)
     add_test(NAME ${engine}_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}

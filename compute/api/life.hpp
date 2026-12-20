@@ -10,6 +10,7 @@ enum class Boundary : uint32_t { fixed_zero = 0, periodic = 1 };
 struct Grid {
     uint32_t width, height;
     Boundary boundary;
+    uint32_t birth = 8, survival = 12;
     uint64_t size() const { return uint64_t(width) * height; }
 };
 struct Dispatch {

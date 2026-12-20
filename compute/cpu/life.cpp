@@ -60,7 +60,7 @@ class Cpu final : public Backend {
 };
 } // namespace
 std::unique_ptr<Backend> cpu(Grid grid, std::span<const uint8_t> initial) {
-    return cpu_rule(grid, initial, 1u << 3, (1u << 2) | (1u << 3));
+    return cpu_rule(grid, initial, grid.birth, grid.survival);
 }
 std::unique_ptr<Backend> cpu_rule(Grid grid, std::span<const uint8_t> initial, uint16_t birth,
                                   uint16_t survival) {

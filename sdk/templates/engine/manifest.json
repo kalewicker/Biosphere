@@ -1,0 +1,1 @@
+{"manifest_version":1,"id":"example.torus","version":"1.0.0","abi_major":1,"abi_minor":1,"kind":"engine","operation":"outer-totalistic.v1","state_schema":"torus-u8.v1","target":"cpu","checkpoint":true}

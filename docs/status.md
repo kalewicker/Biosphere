@@ -24,5 +24,6 @@
 | E09 | [Developmental neural comparison](neural-e09.md) scored five arms on eight founders with frozen test passes. All 40 episode-40 checkpoints continued exactly through episode 128 | Fixed CPU assay. Generalization to other task families and accelerator coverage remain open |
 | E10 | [Competing detectors](specimens-e10.md) tracked two gliders and a split/rejoin oscillator. Four CPU specimens replayed exactly. Ten field transplants include the failed isolated peak | Finite fixtures and fixed detectors. General recording import and heterogeneous replay remain open |
 | E11 | [Lease recovery](../protocols/distributed-e11.md) passed CPU and Metal disconnect and duplicate tests. OpenSSH loopback passed. Mixed queue accepted 2/6 trials | Open until both NVIDIA CUDA and AMD ROCm workers execute the other four trials on real Linux hosts |
+| E12 | [Installed SDK](sdk.md) built external C engine and observer fixtures. Two rule tables matched on CPU and Metal. Historical and current BS-009 exports matched | Narrow periodic grid ABI and one migration profile. CUDA and ROCm rule execution and broader compatibility pending |
 
 E02 remains open until the full matrix passes. The [device inventory](devices.md) lists the outstanding hardware checks.

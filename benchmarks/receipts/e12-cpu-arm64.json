@@ -1,0 +1,51 @@
+{
+  "backend": "cpu",
+  "birth_mask": 72,
+  "device": "host CPU",
+  "engine": {
+    "elapsed_ns": 25843958,
+    "iterations": 256,
+    "passed": true,
+    "plugin": {
+      "abi_major": 1,
+      "abi_minor": 1,
+      "binary_sha256": "8b7de9d76989477f4b18a16418d0e5c84fadcbf130d31660f0b58efcb0bc1cd2",
+      "checkpoint": true,
+      "id": "independent.torus",
+      "kind": "engine",
+      "manifest_version": 1,
+      "operation": "outer-totalistic.v1",
+      "state_schema": "torus-u8.v1",
+      "target": "cpu",
+      "version": "1.0.0"
+    }
+  },
+  "history_sha256": "c1fe60a17be202c06f3144dab6708102c17452808a341c4e91d07637290b4a85",
+  "kernel": "cpu_life",
+  "matched_frames": 17,
+  "observer": {
+    "elapsed_ns": 6474000,
+    "iterations": 256,
+    "passed": true,
+    "plugin": {
+      "abi_major": 1,
+      "abi_minor": 0,
+      "binary_sha256": "15f865d01c2b5cc4581144ff95fa692d4c04ed5d8ef0ed253dce5ba6ebe812d9",
+      "checkpoint": false,
+      "id": "independent.perimeter",
+      "kind": "observer",
+      "manifest_version": 1,
+      "operation": "perimeter.v1",
+      "state_schema": "torus-u8.v1",
+      "target": "cpu",
+      "version": "1.0.0"
+    }
+  },
+  "operation": "outer-totalistic.v1",
+  "rule_sha256": "d77ff5862532f477aeafcc65030a5ed31193c7b1ddcc424e8c29cfd9a13ae37f",
+  "schema": "sdk-run.v1",
+  "second_rule_frames": 17,
+  "steps": 16,
+  "survival_mask": 12,
+  "trajectory_sha256": "3d1f100c9d832b163f64955a5fb1b7c344bd35a621dbc32206447262c1bcb0ff"
+}

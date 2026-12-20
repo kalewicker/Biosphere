@@ -33,10 +33,18 @@ add_executable(biosphere-neural engines/neural/worker.cpp)
 target_link_libraries(biosphere-neural PRIVATE nlohmann_json::nlohmann_json)
 add_executable(biosphere-rules apps/cli/rule_worker.cpp)
 target_link_libraries(biosphere-rules PRIVATE biosphere_core)
-add_executable(biosphere apps/cli/main.cpp)
+add_executable(biosphere apps/cli/main.cpp sdk/host/cli.cpp sdk/host/migrate.cpp)
+foreach(asset IN ITEMS CMakeLists.txt rule.json engine/manifest.json engine/plugin.c engine/step.h
+                       observer/manifest.json observer/plugin.c)
+  configure_file(sdk/templates/${asset} sdk-templates/${asset} COPYONLY)
+endforeach()
+install(TARGETS biosphere biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
+        RUNTIME DESTINATION bin)
+install(FILES sdk/include/biosphere.h DESTINATION include)
+install(DIRECTORY sdk/templates/ DESTINATION share/biosphere/sdk-templates)
 add_dependencies(biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-life biosphere-field)
 target_compile_definitions(biosphere PRIVATE BIOSPHERE_VERSION="${PROJECT_VERSION}-dev")
-target_link_libraries(biosphere PRIVATE biosphere_core)
+target_link_libraries(biosphere PRIVATE biosphere_core ${CMAKE_DL_LIBS})
 add_executable(seed-square tests/fixtures/seed_square.cpp)
 target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
 foreach(target IN ITEMS biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square)
@@ -70,6 +78,16 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    add_test(NAME sdk_e12_cpu COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/e12.py $<TARGET_FILE:biosphere> cpu
+             ${PROJECT_BINARY_DIR}/e12-cpu.json)
+    set_tests_properties(sdk_e12_cpu PROPERTIES TIMEOUT 120)
+    if(BIOSPHERE_PROBE)
+      add_test(NAME sdk_e12_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+               ${PROJECT_SOURCE_DIR}/tests/contract/e12.py $<TARGET_FILE:biosphere>
+               ${BIOSPHERE_PROBE} ${PROJECT_BINARY_DIR}/e12-${BIOSPHERE_PROBE}.json)
+      set_tests_properties(sdk_e12_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 120 LABELS hardware)
+    endif()
     add_test(NAME distributed_e11_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e11.py $<TARGET_FILE_DIR:biosphere> cpu)
     set_tests_properties(distributed_e11_cpu PROPERTIES TIMEOUT 120)

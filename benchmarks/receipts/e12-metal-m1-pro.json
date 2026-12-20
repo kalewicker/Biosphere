@@ -1,0 +1,14 @@
+{
+  "backend": "metal",
+  "birth_mask": 72,
+  "device": "Apple M1 Pro",
+  "kernel": "life_step",
+  "matched_frames": 17,
+  "operation": "outer-totalistic.v1",
+  "rule_sha256": "d77ff5862532f477aeafcc65030a5ed31193c7b1ddcc424e8c29cfd9a13ae37f",
+  "schema": "sdk-run.v1",
+  "second_rule_frames": 17,
+  "steps": 16,
+  "survival_mask": 12,
+  "trajectory_sha256": "3d1f100c9d832b163f64955a5fb1b7c344bd35a621dbc32206447262c1bcb0ff"
+}

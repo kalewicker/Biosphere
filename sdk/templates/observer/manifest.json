@@ -1,0 +1,1 @@
+{"manifest_version":1,"id":"example.perimeter","version":"1.0.0","abi_major":1,"abi_minor":0,"kind":"observer","operation":"perimeter.v1","state_schema":"torus-u8.v1","target":"cpu","checkpoint":false}

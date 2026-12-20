@@ -15,7 +15,7 @@
 namespace biosphere::life {
 namespace {
 __global__ void life_step(const uint8_t *src, uint8_t *dst, unsigned *live, int w, int h,
-                          bool periodic, bool advance) {
+                          bool periodic, bool advance, unsigned birth, unsigned survival) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= w * h)
         return;
@@ -37,7 +37,7 @@ __global__ void life_step(const uint8_t *src, uint8_t *dst, unsigned *live, int 
                 n += src[b * w + a];
             }
         }
-        value = n == 3 || (n == 2 && value);
+        value = ((value ? survival : birth) >> n) & 1u;
         dst[i] = value;
     }
     if (value)
@@ -78,7 +78,7 @@ class Device final : public Backend {
         check(@api@MemsetAsync(gpu.total, 0, sizeof(live), gpu.stream));
         life_step<<<info.groups, info.group_width, 0, gpu.stream>>>(
             gpu.current, gpu.next, gpu.total, grid.width, grid.height,
-            grid.boundary == Boundary::periodic, advance);
+            grid.boundary == Boundary::periodic, advance, grid.birth, grid.survival);
         check(@api@GetLastError());
         check(@api@MemcpyAsync(&live, gpu.total, sizeof(live), @api@MemcpyDeviceToHost, gpu.stream));
         check(@api@StreamSynchronize(gpu.stream));
