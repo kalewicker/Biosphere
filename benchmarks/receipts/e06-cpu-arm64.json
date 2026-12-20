@@ -1,0 +1,205 @@
+{
+  "backend": "cpu",
+  "controlled": {
+    "adaptation": {
+      "primary": "adaptive_candidate",
+      "reasons": []
+    },
+    "arbitrary_ids": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_evidence"
+      ]
+    },
+    "bad_number": {
+      "primary": "unknown",
+      "reasons": [
+        "invalid_numeric",
+        "producer: controlled"
+      ]
+    },
+    "budget_forecast": {
+      "primary": "runaway_growth",
+      "reasons": []
+    },
+    "conflicting": {
+      "primary": "unknown",
+      "reasons": [
+        "inconsistent_full_state",
+        "conflicting_detectors"
+      ]
+    },
+    "detector_failure": {
+      "primary": "unknown",
+      "reasons": [
+        "viability_unavailable"
+      ]
+    },
+    "dormant": {
+      "primary": "unknown",
+      "reasons": [
+        "scheduled_event"
+      ]
+    },
+    "ecology": {
+      "primary": "stable_ecology",
+      "reasons": []
+    },
+    "gap": {
+      "primary": "unknown",
+      "reasons": [
+        "missing",
+        "producer: controlled"
+      ]
+    },
+    "hidden_field": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_evidence"
+      ]
+    },
+    "isolation": {
+      "primary": "fragmented_isolation",
+      "reasons": []
+    },
+    "linear_below_cap": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_evidence"
+      ]
+    },
+    "loss": {
+      "primary": "extinction",
+      "reasons": []
+    },
+    "machine_stop": {
+      "primary": "unknown",
+      "reasons": [
+        "resource_censored"
+      ]
+    },
+    "moving": {
+      "primary": "unknown",
+      "reasons": [
+        "motion_without_stationary_recurrence"
+      ]
+    },
+    "oscillator": {
+      "primary": "periodic",
+      "reasons": []
+    },
+    "partial": {
+      "primary": "unknown",
+      "reasons": [
+        "incomplete",
+        "producer: controlled"
+      ]
+    },
+    "periodic_growth": {
+      "primary": "periodic",
+      "reasons": []
+    },
+    "random_source": {
+      "primary": "unknown",
+      "reasons": [
+        "autonomy_unverified",
+        "inconsistent_map"
+      ]
+    },
+    "rare_type": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_evidence"
+      ]
+    },
+    "representation": {
+      "primary": "unknown",
+      "reasons": [
+        "representation_changed"
+      ]
+    },
+    "retained": {
+      "primary": "generative_candidate",
+      "reasons": []
+    },
+    "sensitive_map": {
+      "primary": "chaotic_candidate",
+      "reasons": []
+    },
+    "shared_clock": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_evidence"
+      ]
+    },
+    "still": {
+      "primary": "frozen",
+      "reasons": []
+    },
+    "survivors_only": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_evidence"
+      ]
+    },
+    "too_short": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_window"
+      ]
+    },
+    "transient": {
+      "primary": "unknown",
+      "reasons": [
+        "insufficient_evidence"
+      ]
+    },
+    "treadmill": {
+      "primary": "growth_treadmill",
+      "reasons": []
+    },
+    "undersampled": {
+      "primary": "unknown",
+      "reasons": [
+        "sampling_alias_risk"
+      ]
+    },
+    "unknown_type": {
+      "primary": "unknown",
+      "reasons": [
+        "unsupported",
+        "producer: controlled"
+      ]
+    },
+    "vocabulary_drift": {
+      "primary": "unknown",
+      "reasons": [
+        "unsupported",
+        "producer: controlled"
+      ]
+    }
+  },
+  "histogram_cases": 7,
+  "observations": {
+    "branches": [
+      "unknown",
+      "unknown",
+      "frozen"
+    ],
+    "gray-scott": [
+      "unknown"
+    ],
+    "growth": [
+      "unknown"
+    ],
+    "hypergraph": [
+      "unknown"
+    ],
+    "life": [
+      "unknown",
+      "unknown"
+    ]
+  },
+  "test": "E06",
+  "unchanged_campaign_files": true
+}

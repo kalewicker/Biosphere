@@ -80,6 +80,16 @@ cat campaigns/hypergraph/reports/summary.md
 
 The [ordered triple example](examples/hypergraph.yaml) accepts (10,20) and (40,50) in one batch. The pair (10,30) loses its claim on edge 10. Follow the report links to inspect every decision and checkpoint. The [hypergraph guide](protocols/hypergraph-v1.md) also shows how to recover a growth run from a capacity stop. For an interrupted hypergraph run, use `biosphere restore CAMPAIGN latest NEW_CAMPAIGN` to start a child from the newest verified manifest.
 
+## Measure saved worlds
+
+```sh
+python3 -m science.measurements evaluate examples/histograms.json build/histograms
+python3 -m science.measurements observe campaigns/branches build/branch-observations
+python3 -m science.measurements verify build/branch-observations
+```
+
+The [measurement guide](protocols/measurements-v1.md) explains the structural censuses, diversity metrics, survival windows and evidence behind each regime label. Each export contains long-form data and JSON and Markdown reports. The evaluator runs offline and leaves campaign files untouched.
+
 ## Exchange checkpoints across devices
 
 ```sh

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "series": [
+    {
+      "run": "scale",
+      "clock": "tick",
+      "vocabulary_version": "structural-2.v1",
+      "producer": "census-fixture",
+      "types": {
+        "A": "structural class A",
+        "B": "structural class B"
+      },
+      "samples": [
+        {
+          "time": 0,
+          "counts": {
+            "A": 50,
+            "B": 50
+          }
+        },
+        {
+          "time": 1,
+          "counts": {
+            "A": 500,
+            "B": 500
+          }
+        }
+      ]
+    },
+    {
+      "run": "collapse",
+      "clock": "tick",
+      "vocabulary_version": "structural-2.v1",
+      "producer": "census-fixture",
+      "types": {
+        "A": "structural class A",
+        "B": "structural class B"
+      },
+      "samples": [
+        {
+          "time": 0,
+          "counts": {
+            "A": 50,
+            "B": 50
+          }
+        },
+        {
+          "time": 1,
+          "counts": {
+            "A": 100,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "run": "expansion",
+      "clock": "tick",
+      "vocabulary_version": "structural-4.v1",
+      "producer": "census-fixture",
+      "types": {
+        "A": "structural class A",
+        "B": "structural class B",
+        "C": "structural class C",
+        "D": "structural class D"
+      },
+      "samples": [
+        {
+          "time": 0,
+          "counts": {
+            "A": 50,
+            "B": 50,
+            "C": 0,
+            "D": 0
+          }
+        },
+        {
+          "time": 1,
+          "counts": {
+            "A": 25,
+            "B": 25,
+            "C": 25,
+            "D": 25
+          }
+        }
+      ]
+    },
+    {
+      "run": "turnover",
+      "clock": "tick",
+      "vocabulary_version": "structural-4.v1",
+      "producer": "census-fixture",
+      "types": {
+        "A": "structural class A",
+        "B": "structural class B",
+        "C": "structural class C",
+        "D": "structural class D"
+      },
+      "samples": [
+        {
+          "time": 0,
+          "counts": {
+            "A": 50,
+            "B": 50,
+            "C": 0,
+            "D": 0
+          }
+        },
+        {
+          "time": 1,
+          "counts": {
+            "A": 0,
+            "B": 0,
+            "C": 50,
+            "D": 50
+          }
+        }
+      ]
+    },
+    {
+      "run": "fresh_ids",
+      "clock": "tick",
+      "vocabulary_version": "structural-2.v1",
+      "producer": "census-fixture",
+      "types": {
+        "A": "structural class A",
+        "B": "structural class B"
+      },
+      "samples": [
+        {
+          "time": 0,
+          "objects": [
+            {
+              "id": "instance-0",
+              "type_id": "A"
+            },
+            {
+              "id": "instance-1",
+              "type_id": "B"
+            }
+          ]
+        },
+        {
+          "time": 1,
+          "objects": [
+            {
+              "id": "instance-2",
+              "type_id": "A"
+            },
+            {
+              "id": "instance-3",
+              "type_id": "B"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "empty",
+      "clock": "tick",
+      "vocabulary_version": "structural-2.v1",
+      "producer": "census-fixture",
+      "types": {
+        "A": "structural class A",
+        "B": "structural class B"
+      },
+      "samples": [
+        {
+          "time": 0,
+          "counts": {
+            "A": 1,
+            "B": 1
+          }
+        },
+        {
+          "time": 1,
+          "counts": {
+            "A": 0,
+            "B": 0
+          }
+        }
+      ]
+    },
+    {
+      "run": "dropped",
+      "clock": "tick",
+      "vocabulary_version": "structural-2.v1",
+      "producer": "census-fixture",
+      "types": {
+        "A": "structural class A",
+        "B": "structural class B"
+      },
+      "samples": [
+        {
+          "time": 0,
+          "counts": {
+            "A": 1,
+            "B": 1
+          }
+        },
+        {
+          "time": 1,
+          "counts": null
+        }
+      ]
+    }
+  ]
+}
