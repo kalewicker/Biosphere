@@ -1,5 +1,7 @@
 # E12 · Developer SDK and compatibility
 
+For ordinary campaign scheduling and recovery, see the [Python project engine SDK](project-engines.md) and its installed sandpile example. Planning and submission execute trusted code.
+
 The first native SDK profile supports a synchronous binary grid engine, a scalar observer, a bounded portable rule and a Life history migration. The [C header](../sdk/include/biosphere.h) is the only Biosphere header a plugin needs. A C11 compiler and CMake 3.25+ suffice to build the examples against an installed SDK on macOS or Linux. The host uses POSIX dynamic loading. Run only trusted plugins. Loading native code grants it the host process's permissions, including during contract checks.
 
 ## Install and develop outside the checkout

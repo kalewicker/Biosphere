@@ -1,0 +1,267 @@
+"""Project SDK v1. The host owns scheduling, checkpoint envelopes and selection."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from .plan import MIB, digest, encode, file_id, integer, name, read, require, unique
+
+
+def call(t, data, lease=None):
+    with tempfile.TemporaryDirectory() as tmp:
+        module = Path(tmp) / "engine.py"
+        with Path(t["engine"]).open("rb") as stream:
+            module.write_bytes(stream.read(MIB + 1))
+        require(file_id(module) == t["plugin"]["sha256"], "engine source changed")
+        output = Path(tmp) / "output"
+        with (Path(tmp) / "log").open("wb") as log:
+            p = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    Path(__file__).with_name("plugin_worker.py"),
+                    module,
+                    output,
+                ],
+                input=encode(data).encode(),
+                cwd=tmp,
+                stdout=log,
+                stderr=log,
+                check=False,
+                pass_fds=() if lease is None else (lease,),
+                timeout=t["plugin"]["segment_seconds"],
+            )
+        if p.returncode:
+            message = (Path(tmp) / "log").read_bytes()[-512:].decode(errors="replace").strip()
+            raise ValueError(f"plugin exit {p.returncode}: {message}")
+        reply = json.loads(read(output), object_pairs_hook=unique)
+        require(isinstance(reply, dict) and reply.get("valid") is True, "invalid engine reply")
+        return reply
+
+
+def plan(t, path, item):
+    require("engine" not in item, "choose one engine provider")
+    descriptor = path.parent / item["plugin"]
+    plugin = json.loads(read(descriptor), object_pairs_hook=unique)
+    require(
+        isinstance(plugin, dict)
+        and set(plugin)
+        == {
+            "api",
+            "id",
+            "version",
+            "module",
+            "backend",
+            "state_schema",
+            "metric",
+            "capabilities",
+            "state_bytes",
+            "host_mib",
+            "segment_seconds",
+        }
+        and plugin["api"] == "biosphere.engine.v1",
+        "unsupported plugin manifest",
+    )
+    for key in ("id", "version", "state_schema", "metric"):
+        name(plugin[key])
+    require(
+        plugin["backend"] == "cpu" and plugin["capabilities"] == ["checkpoint", "integer_series"],
+        "unsupported engine capabilities or placement",
+    )
+    size = integer(plugin["state_bytes"], 1, MIB // 2)
+    integer(plugin["segment_seconds"], 1, 60)
+    host = integer(plugin["host_mib"], 1)
+    module = (descriptor.parent / plugin.pop("module")).resolve(strict=True)
+    require(module.is_file() and module.stat().st_size <= MIB, "expected module up to 1 MiB")
+    plugin["sha256"] = file_id(module)
+    t.update(engine=str(module), plugin=plugin, profile="plugin")
+    recipe = json.loads(t["input"], object_pairs_hook=unique)
+    require(
+        isinstance(recipe, dict)
+        and set(recipe) == {"config", "stop", "checkpoint_every"}
+        and isinstance(recipe["config"], dict),
+        "invalid plugin recipe",
+    )
+    stop = integer(recipe["stop"], 1, 256)
+    period = integer(recipe["checkpoint_every"], 1, stop)
+    call(t, {"config": recipe["config"]})
+    t["study"] = digest([plugin, recipe])
+    t["jobs"] = [{"run_id": digest([t["study"], 0])}]
+    t["storage"] = {"runs": 1, "projected_bytes": (size + 16384) * (2 + stop // period)}
+    return host
+
+
+def publish(path, value):
+    staging = path.with_suffix(".tmp")
+    with staging.open("w") as stream:
+        stream.write(encode(value) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    staging.replace(path)
+
+
+def checkpoint(path, run, attempt, step):
+    record = json.loads(read(path), object_pairs_hook=unique)
+    body = record["body"]
+    require(
+        digest(body) == record["sha256"]
+        and body["run"] == run
+        and body["attempt"] == attempt
+        and body["step"] == step,
+        "invalid plugin checkpoint",
+    )
+    return body
+
+
+def rebuild(out):
+    reports = out / "reports"
+    reports.mkdir(exist_ok=True)
+    publish(reports / "summary.json", json.loads(read(out / "outcome.json")))
+
+
+def execute(t, folder, source, lease):
+    out = folder / "result"
+    out.mkdir(exist_ok=True)
+    sealed = out / "outcome.json"
+    prior = json.loads(read(sealed)) if sealed.exists() else None
+    recipe = json.loads(t["input"])
+    plugin = t["plugin"]
+    run = t["jobs"][0]["run_id"]
+    aid = folder.name
+    stop = recipe["stop"]
+    period = recipe["checkpoint_every"]
+    start = 0
+    previous = None
+    restore = None
+    if source:
+        parent = json.loads(read(source / "outcome.json"))
+        choices = [e for e in parent["checkpoints"] if t["step"] in ("latest", e["step"])]
+        require(choices, "requested plugin checkpoint unavailable")
+        restore = choices[-1]
+        start = restore["step"]
+        path = source / f"{start}.json"
+        require(file_id(path) == restore["manifest_sha256"], "changed plugin source")
+        previous = checkpoint(path, restore["run_id"], restore["attempt_id"], start)
+    samples = []
+    entries = []
+    reason = ""
+    first = start
+    policy = t["writer_policy"]
+    for step in (
+        [start] + list(range(start + period, stop, period)) + ([stop] if stop > start else [])
+    ):
+        path = out / f"{step}.json"
+        if prior is not None and len(entries) == len(prior["checkpoints"]):
+            reason = prior["attempts"][0]["reason"]
+            break
+        if not path.exists():
+            require(prior is None, "missing committed plugin checkpoint")
+            estimate = plugin["state_bytes"] + 16384
+            if (
+                shutil.disk_usage(out).free < policy["reserve_bytes"] + estimate
+                or (len(entries) + 1) * estimate * 100
+                >= policy["limit_bytes"] * policy["protect_percent"]
+            ):
+                reason = "storage_pressure"
+                break
+            request = {
+                "config": recipe["config"],
+                "first": first,
+                "last": step,
+                "state_bytes": plugin["state_bytes"],
+            }
+            if previous is not None:
+                request["state"] = previous["state"]
+            try:
+                reply = call(t, request, lease)
+                values = reply["samples"]
+                require(
+                    isinstance(values, list)
+                    and len(values) == step - first + 1
+                    and all(type(x) is int and -(2**63) <= x < 2**63 for x in values)
+                    and len(encode(reply["state"])) <= plugin["state_bytes"],
+                    "invalid plugin segment",
+                )
+                if previous is not None:
+                    require(
+                        values[0] == previous["samples"][-1], "inconsistent restored observation"
+                    )
+            except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
+                reason = str(error)[:768] or "plugin failure"
+                break
+            body = {
+                "run": run,
+                "attempt": aid,
+                "step": step,
+                "first": first,
+                "state": reply["state"],
+                "samples": values,
+                "predecessor": digest(previous),
+            }
+            publish(path, {"body": body, "sha256": digest(body)})
+        body = checkpoint(path, run, aid, step)
+        require(
+            body["predecessor"] == digest(previous) and body["first"] == first,
+            "disconnected plugin checkpoint",
+        )
+        samples.extend(body["samples"][1:] if entries else body["samples"])
+        previous = body
+        first = step
+        entries.append(
+            {
+                "run_id": run,
+                "attempt_id": aid,
+                "step": step,
+                "sha256": digest(body["state"]),
+                "manifest_sha256": file_id(path),
+            }
+        )
+    require(reason or len(samples) == stop - start + 1, "incomplete plugin trajectory")
+    state = "failed" if reason else "completed"
+    attempt = {
+        "run_id": run,
+        "attempt_id": aid,
+        "state": state,
+        "selected": not reason,
+        "reason": reason,
+    }
+    if reason:
+        attempt["observation_gap"] = {
+            "valid": False,
+            "first": start,
+            "last": stop,
+            "clock": "tick",
+            "reason": reason,
+        }
+    report = {
+        "campaign_id": t["job"],
+        "study_sha256": t["study"],
+        "plugin": plugin,
+        "runs": [
+            {
+                "run_id": run,
+                "state": state,
+                "first": start,
+                "last": stop,
+                "samples": None if reason else samples,
+            }
+        ],
+        "attempts": [attempt],
+        "checkpoints": entries,
+        "completed": int(not reason),
+        "failed": int(bool(reason)),
+        "pending": 0,
+    }
+    if restore:
+        report["restore"] = restore
+    if prior is not None:
+        require(digest(prior) == digest(report), "plugin outcome mismatch")
+    else:
+        publish(sealed, report)
+    rebuild(out)
+    return int(bool(reason))

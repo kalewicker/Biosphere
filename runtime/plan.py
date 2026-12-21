@@ -28,7 +28,7 @@ MODULES = {
     ),
 }
 FIELDS = {
-    "study": {"recipe", "engine"},
+    "study": {"recipe", "engine", "plugin"},
     "fork": {"source", "plan"},
     "restore": {"source", "step", "edge_cap"},
     "observe": {"source"},
@@ -91,7 +91,9 @@ def executable(binary, engine):
 def implementation(binary, t):
     paths = {"biosphere": binary / "biosphere"}
     if t["kind"] in NATIVE:
-        if t["profile"] == "external":
+        if "plugin" in t:
+            paths["engine"] = Path(t["engine"])
+        elif t["profile"] == "external":
             paths["engine"] = executable(binary, t["engine"])
         else:
             suffix = "" if t["backend"] == "cpu" else "-" + t["backend"]
@@ -180,7 +182,13 @@ def compile_plan(path, binary, existing=None):
         }
         host, device, disk = 128, 0, 16
         identity = [kind]
-        if kind == "study":
+        if kind == "study" and "plugin" in item:
+            from . import plugin
+
+            t["input"] = read(path.parent / item["recipe"])
+            host = plugin.plan(t, path, item)
+            identity.append(t["study"])
+        elif kind == "study":
             source = path.parent / item["recipe"]
             t["input"] = read(source)
             # Compile the captured bytes, even if the original is concurrently edited.
@@ -230,7 +238,14 @@ def compile_plan(path, binary, existing=None):
                 "source lacks native recordings",
             )
             identity.append(parent["experiment"])
-            if kind != "observe":
+            if "plugin" in parent:
+                require(
+                    kind == "restore" and "edge_cap" not in item, "plugin supports restore only"
+                )
+                for k in ("plugin", "engine", "input", "profile", "storage"):
+                    t[k] = parent[k]
+                host, disk = parent["host_mib"], parent["disk_mib"]
+            elif kind != "observe":
                 require(parent["kind"] != "fork", "fork outputs support observation only")
                 if "cap" in parent:
                     t["cap"] = parent["cap"]
@@ -268,6 +283,13 @@ def compile_plan(path, binary, existing=None):
                 step = item["step"]
                 t["step"] = step if step == "latest" else integer(step, 0)
                 identity.append(step)
+                if "plugin" in parent:
+                    require(
+                        step == "latest" or step <= json.loads(t["input"])["stop"],
+                        "step exceeds horizon",
+                    )
+                    t["study"] = digest(identity)
+                    t["jobs"] = [{"run_id": digest([t["study"], 0])}]
                 if "edge_cap" in item:
                     require("cap" in t, "edge cap requires growth")
                     t["cap"] = t["edge_cap"] = integer(item["edge_cap"], t["cap"] + 1)

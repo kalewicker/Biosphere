@@ -81,7 +81,11 @@ def execute(binary, t, folder, source, lease, recover):
                 start_new_session=True,
             ).returncode
 
-    if kind in NATIVE:
+    if "plugin" in t:
+        from . import plugin
+
+        code = plugin.execute(t, folder, source, lease)
+    elif kind in NATIVE:
         engine = ["--engine", executable(binary, t["engine"])] if "engine" in t else []
         if recover:
             require((out / "study.lock.json").is_file(), "interrupted before study lock")
@@ -113,7 +117,7 @@ def execute(binary, t, folder, source, lease, recover):
                 code = 2
     report = out / report_path(t)
     result = {"state": "completed", "exit_code": code}
-    if code:
+    if code and "plugin" not in t:
         log = folder / "stderr.log"
         with log.open("rb") as stream:
             stream.seek(max(0, log.stat().st_size - 512))
@@ -150,7 +154,10 @@ def execute(binary, t, folder, source, lease, recover):
                 result.update(state="stopped", reason="resource stop")
             elif code:
                 reasons = sorted({a["reason"] for a in info["attempts"] if a["state"] == "failed"})
-                result["reason"] = ", ".join(reasons) or "incomplete study, see run attempts"
+                result.update(
+                    state="failed",
+                    reason=", ".join(reasons) or "incomplete study, see run attempts",
+                )
         result.update(report_sha256=file_id(report), evidence=digest(evidence(out, kind in NATIVE)))
     elif not code:
         raise ValueError("missing workflow report")

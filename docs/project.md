@@ -69,8 +69,9 @@ can also consume a resource-stopped source with verified evidence.
 | Kind | Inputs | Execution and evidence |
 | --- | --- | --- |
 | study | `recipe`, plus `engine` for external only | Native dry run and locked per-seed runner. Use `seed-square` for the packaged fixture or an executable path for a batch adapter. |
+| study | `recipe` and `plugin` | [Python engine](project-engines.md) with checkpointed integer series. Planning runs trusted plugin code. |
 | fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |
-| restore | `source`, `step` | New native continuation. All three native engines accept `"latest"`. A growth child can raise `edge_cap`. |
+| restore | `source`, `step` | New continuation. Native and Python plugin engines accept `"latest"`. A growth child can raise `edge_cap`. |
 | observe | `source` | E06 observations from recorded native outputs including Life forks |
 | evaluate | `input` | E06 histogram series such as `examples/histograms.json` |
 | discovery | — | E07 fixed search, controls and selection archive |

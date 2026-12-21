@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "demo",
+  "limits": {"slots": 1, "host_mib": 128, "device_mib": 0, "disk_mib": 64},
+  "tasks": [
+    {"id": "pile", "kind": "study", "plugin": "manifest.json", "recipe": "recipe.json"},
+    {"id": "suffix", "kind": "restore", "source": "pile", "step": 12}
+  ]
+}

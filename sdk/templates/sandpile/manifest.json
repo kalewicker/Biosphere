@@ -1,0 +1,13 @@
+{
+  "api": "biosphere.engine.v1",
+  "id": "example.sandpile",
+  "version": "1.0",
+  "module": "engine.py",
+  "backend": "cpu",
+  "state_schema": "height-vector.v1",
+  "metric": "remaining_grains",
+  "capabilities": ["checkpoint", "integer_series"],
+  "state_bytes": 1024,
+  "host_mib": 64,
+  "segment_seconds": 5
+}

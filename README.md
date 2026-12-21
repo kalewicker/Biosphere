@@ -163,7 +163,7 @@ CPU and Metal recovery passed on the M1 Pro. The [mixed queue receipt](benchmark
 
 ## Build an external plugin or migrate a Life study
 
-The [developer SDK guide](docs/sdk.md) covers installation, C engine and observer scaffolds, compatibility checks, portable rule placement and read-only migration of the BS-009 campaign. Native plugins execute with the host's permissions. Load only trusted code.
+Use the [project engine SDK](docs/project-engines.md) to add a trusted Python simulation to the campaign queue with checkpoint recovery and offline reports. The [developer SDK guide](docs/sdk.md) covers installation, C engine and observer scaffolds, compatibility checks, portable rule placement and read-only migration of the BS-009 campaign. Native plugins execute with the host's permissions. Load only trusted code.
 
 ```sh
 cmake --install build/cpu-dev --prefix "$PWD/build/installed"

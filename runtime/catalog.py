@@ -68,7 +68,11 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     root = folder / "result"
     files = evidence(root, kind in NATIVE)
     require(digest(files) == a["evidence"], "changed evidence for " + t["key"])
-    if rebuild and kind in NATIVE:
+    if rebuild and "plugin" in t:
+        from . import plugin
+
+        plugin.rebuild(root)
+    elif rebuild and kind in NATIVE:
         proc = subprocess.run(
             [binary / "biosphere", "reindex", root],
             capture_output=True,
