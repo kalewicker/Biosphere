@@ -2,7 +2,7 @@
 
 Biosphere is a local artificial life experiment runner in early development. Its first working study launches an external simulator for three seeds, survives a worker crash, and keeps the failed attempt alongside the accepted results. You can rebuild the report without the simulator or the original SQLite index.
 
-The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, known comparison limitations, hardware evidence and remaining implementation work.
+The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness fixes, hardware evidence and remaining implementation work.
 
 ## Build and run
 
@@ -44,7 +44,7 @@ biosphere restore campaigns/life 12 campaigns/life-from-12
 cat campaigns/life-from-12/reports/summary.md
 ```
 
-The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. [Native Life workers](docs/devices.md) support strict backend selection. Metal has passed the development fixture on an M1 Pro. NVIDIA and AMD execution still need hardware checks.
+The [Life recipe](examples/life.yaml) expands to two jobs with seed 17. Each seed gets a paired comparison by treatment ID in the Markdown and JSON reports. This example also writes `reports/summary.csv` and `reports/summary.parquet` with one row per planned run. The [Life guide](protocols/life-v1.md) covers retention and pinning. Resolve each job's `model_sha256` in the lock's `models` object to see its effective boundary. The CPU worker advances 48 synchronous ticks. Restore starts separate workers from the tick-12 checkpoints and records 36 more updates. See the [snapshot format and limits](protocols/life-v1.md). The independent [reference data](tests/fixtures/expected.json) cover Life, a field and a rewrite example. [Native Life workers](docs/devices.md) support strict backend selection. Metal has passed the development fixture on an M1 Pro. NVIDIA and AMD execution still need hardware checks.
 
 ## View a recording
 

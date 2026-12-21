@@ -21,7 +21,10 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
         }
     }
     md << "\n\nCampaign `" << text(lock.at("campaign_id"))
-       << "` · [recipe](../study.yaml) · [lock](../study.lock.json) · [data](summary.json)\n\n"
+       << "` · [recipe](../study.yaml) · [lock](../study.lock.json) · [data](summary.json)";
+    if (lock.at("profile") == "life")
+        export_life(root / "reports", lock.at("recipe"), summary, md);
+    md << "\n\n"
        << (native ? std::string(graph   ? "Ordered hypergraph with required backend `"
                                 : field ? "Gray–Scott FP32 with required backend `"
                                         : "Conway Life with required backend `") +
@@ -147,17 +150,31 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                 md << "\n";
             }
         }
-        if (summary.contains("comparison")) {
-            auto &stats = summary.at("comparison");
-            auto describe = [](const Json &v) {
-                return v.is_null() ? " was absent" : " appeared at tick " + v.dump();
-            };
-            md << "\nThe first count difference" << describe(stats.at("first_count_difference"))
-               << ". The first sampled grid difference"
-               << describe(stats.at("first_frame_difference")) << ".\n";
+        if (summary.contains("comparison_error"))
+            md << "\nComparison unavailable. " << text(summary.at("comparison_error")) << ".\n";
+        if (summary.contains("comparisons")) {
+            md << "\n## Paired comparisons\n\n";
+            for (const auto &row : summary.at("comparisons")) {
+                md << "- Seed " << row.at("seed") << " · ";
+                for (int i = 0; i < 2; ++i) {
+                    if (i)
+                        md << " versus ";
+                    md << "`" << text(row.at("treatments")[i]) << "` (" << text(row.at("states")[i])
+                       << ", `" << text(row.at("run_ids")[i]) << "`)";
+                }
+                if (row.at("status") == "missing") {
+                    md << ". Missing pair. No difference computed.\n";
+                    continue;
+                }
+                auto describe = [](const Json &v) {
+                    return v.is_null() ? " was absent" : " appeared at tick " + v.dump();
+                };
+                md << ". The first count difference" << describe(row.at("first_count_difference"))
+                   << ". The first sampled grid difference"
+                   << describe(row.at("first_frame_difference")) << ".\n";
+            }
+            md << "\nLife is deterministic. Repeated seeds are not independent replicates.\n";
         }
-        md << "\nThis reference worker writes JSON and Markdown only. It retains every scheduled "
-              "checkpoint.\n";
     }
     md << "\n## Attempt history\n\n"
        << summary.at("attempts").size() << " attempts, " << summary.at("failed_attempts")

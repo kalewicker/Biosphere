@@ -67,6 +67,11 @@ def collect(root, lock, summary, cache=None):
             ticks = sorted(int(p.stem) for p in folder.glob("*." + EXT[kind])
                            if p.stem.isdecimal() and (kind != "hypergraph" or
                            p.with_suffix(".manifest.json").is_file()))
+            if kind == "life":
+                # Rolling checkpoint-only files can retire while the reader is attached.
+                every = next(o["every"] for o in lock["recipe"]["record"]["observations"]
+                             if o["reducer"] == "snapshot")
+                ticks = [t for t in ticks if t % every == 0]
         frames = {}
         for t in ticks:
             path = folder / f"{t}.{EXT[kind]}"

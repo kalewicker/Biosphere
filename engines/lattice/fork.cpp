@@ -25,7 +25,7 @@ void validate_plan(const Json &p, Grid grid, int stop) {
 }
 
 Json fork_lock(const Json &source) {
-    auto lock = compile(source.at("study").dump());
+    auto lock = compile(source.at("study").dump(), RecipeUse::fork);
     check(lock.at("profile") == "life" && lock.at("jobs").size() == 3 &&
               lock.at("models").size() == 1,
           "expected three matched Life jobs");

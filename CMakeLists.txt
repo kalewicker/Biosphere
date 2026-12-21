@@ -15,7 +15,7 @@ add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergr
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
-            engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp)
+            engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp io/reports/table.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})
 target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
                       PRIVATE yaml-cpp::yaml-cpp SQLite3::SQLite3 OpenSSL::Crypto)
@@ -145,6 +145,9 @@ if(BUILD_TESTING)
     add_test(NAME field_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/field.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-field> cpu ${PROJECT_BINARY_DIR}/field-cpu.json)
+    add_test(NAME experimental_correctness COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/correctness.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(experimental_correctness PROPERTIES TIMEOUT 90)
     add_test(NAME life_restore COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/life.py $<TARGET_FILE:biosphere> $<TARGET_FILE:biosphere-life>)
     add_test(NAME contracts COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/check.py

@@ -8,5 +8,6 @@ std::vector<uint8_t> decode(Grid, uint64_t, const std::string &);
 Grid grid_of(const Json &model);
 void preflight(const Json &lock);
 void worker(const fs::path &input, const fs::path &output, Factory &create);
-void summarize(const fs::path &root, Json &summary);
+Json storage_plan(const Json &recipe, size_t jobs);
+void summarize(const fs::path &root, const Json &recipe, Json &summary);
 } // namespace biosphere::life

@@ -1,5 +1,8 @@
 #include "engines/lattice/life.hpp"
 #include "engines/lattice/fork.hpp"
+#include <algorithm>
+#include <map>
+#include <set>
 
 namespace biosphere::life {
 Grid grid_of(const Json &model) {
@@ -15,7 +18,44 @@ int cadence(const Json &record, const std::string &reducer) {
     throw std::runtime_error("Life requires one sum_u32 and one snapshot observation");
 }
 std::string filename(int tick) { return std::to_string(tick) + ".life"; }
+struct Schedule {
+    int start, stop, every, period;
+    bool initial, pinned;
+    std::set<int> pins;
+    Schedule(const Json &record, int first, int last)
+        : start(first), stop(last), every(cadence(record, "snapshot")),
+          period(record.at("checkpoint_every")) {
+        const auto &keep = record.at("keep");
+        initial = std::find(keep.begin(), keep.end(), "initial") != keep.end();
+        if (record.contains("pinned_ticks"))
+            pins = record.at("pinned_ticks").get<std::set<int>>();
+        pinned = std::find(keep.begin(), keep.end(), "pinned") != keep.end();
+    }
+    bool observe(int t) const { return t % every == 0; }
+    bool checkpoint(int t) const { return t == start || t == stop || t % period == 0; }
+    bool retain(int t) const {
+        return t == stop || (initial && t == start) ||
+               (pinned && checkpoint(t) && (observe(t) || pins.contains(t)));
+    }
+};
 } // namespace
+
+Json storage_plan(const Json &recipe, size_t jobs) {
+    Schedule schedule(recipe.at("record"), 0, recipe.at("execution").at("stop").at("at"));
+    auto bytes = grid_of(recipe.at("model")).size() + 28;
+    uint64_t files = 0;
+    auto retained = Json::array();
+    for (int t = 0; t <= schedule.stop; ++t) {
+        if (schedule.retain(t))
+            retained.push_back(t);
+        if (schedule.observe(t) || schedule.retain(t))
+            ++files;
+    }
+    return {{"retained_checkpoints", retained},
+            {"snapshot_bytes", files * bytes * jobs},
+            {"snapshot_bytes_upper_bound", (files * jobs + 2) * bytes}};
+}
+
 void preflight(const Json &lock) {
     const auto &recipe = lock.at("recipe");
     const auto &execution = recipe.at("execution");
@@ -40,9 +80,9 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
     const auto &model = job.at("model");
     const auto grid = grid_of(model);
     const auto &record = job.at("record");
-    int every = cadence(record, "snapshot"), period = record.at("checkpoint_every");
     int start = 0, stop = job.at("stop");
-    if (grid.size() > 16 * 1024 * 1024 || period <= 0 || every <= 0 || stop > 256 || stop < 1)
+    if (grid.size() > 16 * 1024 * 1024 || record.at("checkpoint_every").get<int>() <= 0 ||
+        cadence(record, "snapshot") <= 0 || stop > 256 || stop < 1)
         throw std::runtime_error("invalid Life worker request");
     std::vector<uint8_t> initial;
     if (job.contains("restore")) {
@@ -63,25 +103,43 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
         publish(output / "journal.json", journal.dump() + "\n");
     }
     auto backend = create(grid, initial);
+    std::vector<uint8_t>().swap(initial); // Free staging before checkpoint readback.
     if (backend->name() != job.value("backend", "cpu"))
         throw std::runtime_error("required backend mismatch");
     Json counts = Json::array(), frames = Json::array(), checkpoints = Json::array(),
          hashes = Json::object();
+    Schedule schedule(record, start, stop);
+    fs::path rolling;
     for (int tick = start; tick <= stop; ++tick) {
         if (tick != start)
             backend->step();
         counts.push_back(backend->count());
-        bool observe = tick % every == 0;
-        bool save = tick == start || tick % period == 0 || tick == stop;
+        bool observe = schedule.observe(tick), save = schedule.checkpoint(tick);
         if (observe)
             frames.push_back(tick);
-        if (save)
-            checkpoints.push_back(tick);
-        if (observe || save) {
-            auto bytes = snapshot(grid, tick, backend->cells());
-            publish(output / filename(tick), bytes);
-            hashes[std::to_string(tick)] = digest(bytes);
+        if (!observe && !save)
+            continue;
+        auto bytes = snapshot(grid, tick, backend->cells());
+        auto hash = digest(bytes);
+        auto path = output / filename(tick);
+        publish(path, bytes);
+        if (save) {
+            // Only retire a checkpoint-only file from this attempt after its
+            // successor is on disk and decodes into the committed state.
+            auto stored = read(path, bytes.size());
+            if (digest(stored) != hash)
+                throw std::runtime_error("Life checkpoint readback mismatch");
+            decode(grid, tick, stored);
+            if (!rolling.empty())
+                fs::remove(rolling);
+            rolling.clear();
+            if (schedule.retain(tick))
+                checkpoints.push_back(tick);
+            else if (!observe)
+                rolling = path;
         }
+        if (observe || schedule.retain(tick))
+            hashes[std::to_string(tick)] = hash;
     }
     Json trace = {
         {"protocol", 1},    {"backend", backend->name()}, {"operation", "lattice.life.step.v1"},
@@ -110,7 +168,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
     publish(output / "evidence.json", trace.dump() + "\n");
     publish(output / "result.json", result.dump() + "\n");
 }
-void summarize(const fs::path &root, Json &summary) {
+void summarize(const fs::path &root, const Json &recipe, Json &summary) {
     auto traces = Json::array();
     for (auto &a : summary.at("attempts")) {
         if (!a.at("selected").get<bool>())
@@ -129,30 +187,69 @@ void summarize(const fs::path &root, Json &summary) {
         trace["run_id"] = a.at("run_id");
         traces.push_back(trace);
     }
-    summary["life"] = traces;
-    if (traces.size() != 2 || summary.at("planned") != 2)
+    summary["life"] = std::move(traces);
+    if (summary.contains("fork"))
         return;
-    const auto &a = traces[0];
-    const auto &b = traces[1];
-    Json compare = {{"first_count_difference", nullptr}, {"first_frame_difference", nullptr}};
-    for (size_t i = 0; i < a.at("counts").size(); ++i)
-        if (a.at("counts")[i] != b.at("counts").at(i)) {
-            compare["first_count_difference"] = a.at("start").get<int>() + i;
-            break;
-        }
-    for (auto &tick : a.at("frames")) {
-        auto path = [&](size_t i) {
-            return root / summary.at("runs")[i].at("source").get<std::string>() / "output" /
-                   filename(tick);
-        };
-        // Boundaries differ even when all cells agree. Compare only the payload.
-        auto left = read(path(0), 16 * 1024 * 1024 + 28),
-             right = read(path(1), 16 * 1024 * 1024 + 28);
-        if (left.compare(28, std::string::npos, right, 28, std::string::npos) != 0) {
-            compare["first_frame_difference"] = tick;
-            break;
-        }
+    const auto &pair = recipe.at("analysis").at("compare");
+    if (pair.size() != 2 || pair[0] == pair[1]) {
+        // Old v1 locks may predate contrast validation. Keep their raw evidence readable.
+        summary["comparison_error"] = "expected two distinct treatments";
+        return;
     }
-    summary["comparison"] = compare;
+    std::map<std::pair<std::string, int>, const Json *> runs;
+    std::map<std::string, const Json *> selected;
+    for (const auto &run : summary.at("runs"))
+        runs.emplace(
+            std::make_pair(run.at("treatment").get<std::string>(), run.at("seed").get<int>()),
+            &run);
+    for (const auto &trace : summary.at("life"))
+        selected.emplace(trace.at("run_id").get<std::string>(), &trace);
+
+    auto rows = Json::array();
+    for (const auto &seed : recipe.at("replication").at("seeds")) {
+        auto member = [&](const Json &id) -> const Json & {
+            return *runs.at({id.get<std::string>(), seed.get<int>()});
+        };
+        const auto &left = member(pair[0]), &right = member(pair[1]);
+        Json row = {{"seed", seed},
+                    {"treatments", pair},
+                    {"run_ids", {left.at("run_id"), right.at("run_id")}},
+                    {"states", {left.at("state"), right.at("state")}},
+                    {"status", "missing"},
+                    {"first_count_difference", nullptr},
+                    {"first_frame_difference", nullptr}};
+        if (left.at("state") == "completed" && right.at("state") == "completed") {
+            const auto &a = *selected.at(left.at("run_id").get<std::string>());
+            const auto &b = *selected.at(right.at("run_id").get<std::string>());
+            if (a.at("start") != b.at("start") || a.at("frames") != b.at("frames") ||
+                a.at("counts").size() != b.at("counts").size())
+                throw std::runtime_error("unaligned Life comparison");
+            row["status"] = "complete";
+            for (size_t i = 0; i < a.at("counts").size(); ++i)
+                if (a.at("counts")[i] != b.at("counts")[i]) {
+                    row["first_count_difference"] = a.at("start").get<int>() + i;
+                    break;
+                }
+            for (const auto &tick : a.at("frames")) {
+                auto frame = [&](const Json &run) {
+                    return read(root / run.at("source").get<std::string>() / "output" /
+                                    filename(tick),
+                                16 * 1024 * 1024 + 28);
+                };
+                // Compare cells only. Boundary metadata differs even on identical grids.
+                if (frame(left).compare(28, std::string::npos, frame(right), 28,
+                                        std::string::npos) != 0) {
+                    row["first_frame_difference"] = tick;
+                    break;
+                }
+            }
+            // Preserve the two-job viewer and v1 report interface.
+            if (summary.at("planned") == 2)
+                summary["comparison"] = {{"first_count_difference", row["first_count_difference"]},
+                                         {"first_frame_difference", row["first_frame_difference"]}};
+        }
+        rows.push_back(std::move(row));
+    }
+    summary["comparisons"] = std::move(rows);
 }
 } // namespace biosphere::life

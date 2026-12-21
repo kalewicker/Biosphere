@@ -15,6 +15,17 @@ Section numbers refer to that revision. The plan defines the target. Proposed
 commands, technologies and examples alone provide no execution evidence.
 This audit adds probes and documentation and leaves runtime behavior unchanged.
 
+## Follow-up on the five correctness findings
+
+The [post-repair CPU observations](../benchmarks/receipts/correctness-cpu-arm64.json)
+and [regression suite](../tests/contract/correctness.py) supersede the five
+findings below for current builds. Duplicate contrasts fail before launch,
+multi-seed results are paired by ID and seed, CSV and Parquet are available,
+retention honors explicit pins, and missing CPU workers fail planning.
+See the [Life contract](../protocols/life-v1.md) for the supported policies
+and historical reporting behavior. The remainder of this document records
+the original audit at c890e63. The release and hardware gates remain open.
+
 ## Recommended order of work
 
 1. Repair treatment matching and preflight. Use the [five observations](#findings-that-affect-existing-users)

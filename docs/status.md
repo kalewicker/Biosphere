@@ -4,6 +4,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Correctness follow-up](../protocols/life-v1.md) | [Five audit cases](../benchmarks/receipts/correctness-cpu-arm64.json) addressed. Paired Life reports, CSV/Parquet, rolling checkpoints and CPU preflight | Life endpoint tables only. Cross-engine retention and interrupted Life recovery remain open |
 | BS-001 | CPU presets, CLI, CTest, source checks and hosted CI configuration | Windows process and build support |
 | BS-002 | Three native probe targets, one real Metal receipt | CUDA and ROCm compile in CI. Both need physical execution |
 | BS-003 | Four explicit v1 profiles, two-job boundary expansion and invalid recipe checks | General plugin resolution, resource estimation and other study profiles |

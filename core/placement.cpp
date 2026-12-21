@@ -18,8 +18,6 @@ fs::path select_worker(const Json &lock, const fs::path &directory) {
                                             : "biosphere-life");
     auto &exec = lock.at("recipe").at("execution");
     auto backend = exec.at("backend").get<std::string>();
-    if (backend == "cpu")
-        return cpu_path;
     auto &params = lock.at("recipe").at("model").at("parameters");
     auto w = params.value("width", uint64_t{0}), h = params.value("height", uint64_t{0});
     auto budget = exec.at("budget_per_run").at("device_mib").get<uint64_t>() << 20;
@@ -30,9 +28,9 @@ fs::path select_worker(const Json &lock, const fs::path &directory) {
         auto cap = params.at("edge_cap").get<size_t>();
         bytes = sizeof(uint32_t) * (grow ? 12 * (cap / 2) : 12 * n + 2 * n * n);
     }
-    if (bytes > budget)
+    if (backend != "cpu" && bytes > budget)
         throw std::runtime_error("device buffer budget exceeded");
-    auto path = fs::path(cpu_path.string() + "-" + backend);
+    auto path = backend == "cpu" ? cpu_path : fs::path(cpu_path.string() + "-" + backend);
     auto message = "required " + backend +
                    (graph ? " hypergraph.ordered.v1 "
                           : (is_field ? " field.gray_scott.step.v1 " : " lattice.life.step.v1 "));
@@ -55,7 +53,7 @@ fs::path select_worker(const Json &lock, const fs::path &directory) {
         if (done == pid) {
             if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
                 return path;
-            throw std::runtime_error(message + "device preflight failed");
+            throw std::runtime_error(message + "worker preflight failed");
         }
         if (done < 0 && errno != EINTR)
             throw std::runtime_error(message + "preflight wait failed");

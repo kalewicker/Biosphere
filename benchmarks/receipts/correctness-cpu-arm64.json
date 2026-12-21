@@ -1,0 +1,207 @@
+{
+  "archived_exchange": {
+    "failed": 0,
+    "passed": 12,
+    "unstarted": 36
+  },
+  "archived_mixed": {
+    "cuda/unstarted": 2,
+    "metal/accepted": 2,
+    "rocm/unstarted": 2
+  },
+  "cli_sha256": "b91205bf48cf8046b00fef6d15e07817b8df22380033c6d497f68e6e171ccd68",
+  "life": {
+    "latest_only": {
+      "checkpoints_on_disk": [
+        48
+      ],
+      "compare": [
+        "torus",
+        "wall"
+      ],
+      "comparison": {
+        "first_count_difference": 25,
+        "first_frame_difference": 32
+      },
+      "comparisons": [
+        {
+          "first_count_difference": 25,
+          "first_frame_difference": 32,
+          "run_ids": [
+            "969376f3c28abcf6829dcceb7fe5d84d7688f927a3f71e6b2dd07774dce8d58d",
+            "ca33d06368afffb0d0a5ff83143b06c348812761447faab87d7eee22356b8b60"
+          ],
+          "seed": 17,
+          "states": [
+            "completed",
+            "completed"
+          ],
+          "status": "complete",
+          "treatments": [
+            "torus",
+            "wall"
+          ]
+        }
+      ],
+      "created": true,
+      "exit": 0,
+      "jobs": [
+        [
+          "torus",
+          17,
+          5
+        ],
+        [
+          "wall",
+          17,
+          4
+        ]
+      ],
+      "keep": [
+        "latest"
+      ],
+      "observed_frames": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "missing_cpu_worker": {
+      "plan_exit": 2,
+      "run_exit": 2
+    },
+    "same_treatment": {
+      "created": false,
+      "diagnostic": "biosphere: analysis.compare requires two distinct treatments",
+      "exit": 2
+    },
+    "stock": {
+      "compare": [
+        "torus",
+        "wall"
+      ],
+      "comparison": {
+        "first_count_difference": 25,
+        "first_frame_difference": 28
+      },
+      "comparisons": [
+        {
+          "first_count_difference": 25,
+          "first_frame_difference": 28,
+          "run_ids": [
+            "438f81b0d4109268703145f4717ee73a28e6192b5c72b13825a5d599f8e8fedc",
+            "72b86d9b9555393ea595681956bbfa4665439723f93316b32bc43e1e953d3098"
+          ],
+          "seed": 17,
+          "states": [
+            "completed",
+            "completed"
+          ],
+          "status": "complete",
+          "treatments": [
+            "torus",
+            "wall"
+          ]
+        }
+      ],
+      "created": true,
+      "exit": 0,
+      "jobs": [
+        [
+          "torus",
+          17,
+          5
+        ],
+        [
+          "wall",
+          17,
+          4
+        ]
+      ],
+      "report_files": [
+        "summary.csv",
+        "summary.json",
+        "summary.md",
+        "summary.parquet"
+      ],
+      "requested_outputs": [
+        "markdown",
+        "parquet",
+        "csv"
+      ]
+    },
+    "two_seeds": {
+      "compare": [
+        "torus",
+        "wall"
+      ],
+      "comparison": null,
+      "comparisons": [
+        {
+          "first_count_difference": 25,
+          "first_frame_difference": 28,
+          "run_ids": [
+            "d2a646d859a3a1f0336a17cd41369c216c1695885d3af19d02da0477ac296570",
+            "c4c0fbcb615514f89cab31ff4fdd542ea70eaa6fe27e962bf62650a64907215e"
+          ],
+          "seed": 17,
+          "states": [
+            "completed",
+            "completed"
+          ],
+          "status": "complete",
+          "treatments": [
+            "torus",
+            "wall"
+          ]
+        },
+        {
+          "first_count_difference": 25,
+          "first_frame_difference": 28,
+          "run_ids": [
+            "750a7b8bcd1041ae81373ced34c3361f4ba6eee85983abc344ae4e2ec787b973",
+            "b48df6270840caa0c6c5c29775ce2ccaf14db355ec15a24df9f9bef6cc0d5259"
+          ],
+          "seed": 18,
+          "states": [
+            "completed",
+            "completed"
+          ],
+          "status": "complete",
+          "treatments": [
+            "torus",
+            "wall"
+          ]
+        }
+      ],
+      "created": true,
+      "exit": 0,
+      "jobs": [
+        [
+          "torus",
+          17,
+          5
+        ],
+        [
+          "torus",
+          18,
+          5
+        ],
+        [
+          "wall",
+          17,
+          4
+        ],
+        [
+          "wall",
+          18,
+          4
+        ]
+      ]
+    }
+  }
+}

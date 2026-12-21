@@ -5,6 +5,8 @@
 #include <string_view>
 
 int main(int argc, char **argv) {
+    if (argc == 5 && std::string_view(argv[1]) == "--preflight")
+        return std::string_view(argv[2]) == "cpu" ? 0 : 2;
     if (argc != 3 || !std::getenv("E03_PHASE"))
         return 2;
     using namespace biosphere::hypergraph;

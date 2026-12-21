@@ -52,7 +52,7 @@ Json open_lock(const fs::path &root) {
     auto original = read(root / "study.yaml", 8 * 1024 * 1024);
     auto lock = parse_json(read(root / "study.lock.json", 64 * 1024 * 1024));
     auto expected =
-        lock.contains("fork") ? life::fork_lock(parse_json(original)) : compile(original);
+        lock.contains("fork") ? life::fork_lock(parse_json(original)) : compile(original, RecipeUse::historical);
     for (auto field : {"binary_sha256", "campaign_id"})
         expected[field] = lock.at(field);
     expected["recipe_sha256"] = digest(original);
@@ -245,7 +245,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
         else {
             if (lock.contains("fork"))
                 summary["fork"] = lock.at("fork");
-            life::summarize(root, summary);
+            life::summarize(root, lock.at("recipe"), summary);
             if (lock.contains("fork"))
                 life::compare_branches(root, summary);
         }

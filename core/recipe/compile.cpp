@@ -132,7 +132,7 @@ void check_life(const Json &doc, const std::set<std::string> &ids) {
         require(ids.contains(id.get<std::string>()), "unknown comparison treatment");
 }
 } // namespace
-Json compile(const std::string &recipe) {
+Json compile(const std::string &recipe, RecipeUse use) {
     auto docs = YAML::LoadAll(recipe);
     require(docs.size() == 1, "expected one YAML document");
     int remaining = 100000;
@@ -150,8 +150,36 @@ Json compile(const std::string &recipe) {
     std::set<std::string> ids;
     for (auto &t : doc.at("treatments"))
         require(ids.insert(t.at("id").get<std::string>()).second, "duplicate treatment");
-    if (life)
+    if (life) {
         check_life(doc, ids);
+        const auto &pair = doc.at("analysis").at("compare");
+        if (use == RecipeUse::study)
+            require(pair.size() == 2 && pair[0] != pair[1],
+                    "analysis.compare requires two distinct treatments");
+        if (use == RecipeUse::fork)
+            require(pair == Json::array({"control", "sham", "intervention"}),
+                    "invalid Life fork comparison");
+        if (use != RecipeUse::historical) {
+            auto &keep = doc.at("record").at("keep");
+            require(std::find(keep.begin(), keep.end(), "latest") != keep.end(),
+                    "Life record.keep must include latest for recovery");
+            require(std::set<Json>(keep.begin(), keep.end()).size() == keep.size(),
+                    "duplicate retention policy");
+        }
+        const auto &record = doc.at("record");
+        if (record.contains("pinned_ticks")) {
+            const auto &keep = record.at("keep");
+            require(std::find(keep.begin(), keep.end(), "pinned") != keep.end(),
+                    "record.pinned_ticks requires pinned in record.keep");
+            int stop = doc.at("execution").at("stop").at("at");
+            int period = record.at("checkpoint_every");
+            std::set<int> pins;
+            for (int tick : record.at("pinned_ticks"))
+                require(tick <= stop && (tick == stop || tick % period == 0) &&
+                            pins.insert(tick).second,
+                        "record.pinned_ticks requires distinct scheduled checkpoints");
+        }
+    }
     if (field) {
         auto &p = doc.at("model").at("parameters");
         std::set<std::pair<int, int>> points;

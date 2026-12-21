@@ -59,6 +59,7 @@ def campaigns(cli, tmp):
             compare=requested["analysis"]["compare"],
             jobs=[[r["treatment"], r["seed"], r.get("value")] for r in doc["runs"]],
             comparison=doc.get("comparison"),
+            comparisons=doc.get("comparisons", []),
         )
         if name == "stock":
             row.update(
