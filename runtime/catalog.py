@@ -20,6 +20,8 @@ CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
 CREATE TABLE measurements(attempt TEXT,run TEXT,tick INTEGER,name TEXT,type TEXT,value TEXT,PRIMARY KEY(attempt,run,tick,name));
 CREATE TABLE decisions(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
+CREATE TABLE exchanges(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
+CREATE TABLE transfers(attempt TEXT,run TEXT,tick INTEGER,source TEXT,target TEXT,unit TEXT,requested TEXT,accepted TEXT,PRIMARY KEY(attempt,run,tick,target));
 CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE gaps(attempt TEXT,run TEXT,details TEXT,PRIMARY KEY(attempt,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
@@ -117,8 +119,32 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
                 series = r["series"]
                 db.executemany(
                     "INSERT INTO decisions VALUES(?,?,?,?)",
-                    ((aid, key, event["tick"], encode(event)) for event in r["decisions"]),
+                    ((aid, key, event["tick"], encode(event)) for event in r.get("decisions", [])),
                 )
+                if "exchanges" in r:
+                    counts["exchanges"] = len(r["exchanges"])
+                    counts["transfers"] = sum(len(e["transfers"]) for e in r["exchanges"])
+                for event in r.get("exchanges", []):
+                    db.execute(
+                        "INSERT INTO exchanges VALUES(?,?,?,?)",
+                        (aid, key, event["tick"], encode(event)),
+                    )
+                    db.executemany(
+                        "INSERT INTO transfers VALUES(?,?,?,?,?,?,?,?)",
+                        (
+                            (
+                                aid,
+                                key,
+                                event["tick"],
+                                row["source"],
+                                row["target"],
+                                row["unit"],
+                                row["requested"],
+                                row["accepted"],
+                            )
+                            for row in event["transfers"]
+                        ),
+                    )
             elif "measurement" in report:
                 metric = report["measurement"]
                 metrics = {metric["name"]: metric["type"]}

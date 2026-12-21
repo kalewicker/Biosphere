@@ -121,6 +121,10 @@ The local `archive.sqlite` stores ordered events including the worker digest, ra
 
 The [selection receipt](benchmarks/receipts/e07-policy.json) and [CPU restart comparison](benchmarks/receipts/e07-cpu-arm64.json) cover this fixed fixture. Each policy had 40 surviving parents out of 40 at tick 24. The diversity group recorded two retained local pattern discoveries across its parents and the random remainder sample recorded one. Both perturbation groups recorded three. Paired deltas sum perturbation minus control across complete pairs. The short horizon, shared seeds and sparse events leave policy superiority unresolved. Reproduce the interruption test with `ctest --preset cpu-dev -R discovery_e07 --output-on-failure`.
 
+## Connect multiple engines
+
+The [environment guide](docs/environments.md) connects CPU SDK engines through typed signals and exact resource transfers. The [installed example](sdk/templates/environment/project.json) runs three local clocks and restores the complete environment at tick 5.
+
 ## Couple particles to a resource field
 
 The [E08 guide](protocols/coupled-e08.md) describes the proportional transfer ledger, separate clocks, four ablations and empty-background control. Python runs the exact CPU reference with no additional packages.

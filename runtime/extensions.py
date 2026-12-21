@@ -35,7 +35,11 @@ def discover(binary, paths):
         manifest = path / "manifest.json" if path.is_dir() else path
         data = json.loads(read(manifest), object_pairs_hook=unique)
         require(isinstance(data, dict), "invalid extension")
-        if data.get("api") == "biosphere.role.v1":
+        if data.get("api") == "biosphere.coupler.v1":
+            from .environment import descriptor
+
+            info, spec, module = descriptor(manifest, data)
+        elif data.get("api") == "biosphere.role.v1":
             from .composition import descriptor
 
             info, spec, module = descriptor(manifest, data)
@@ -126,6 +130,10 @@ def resolve(registry, kind, query, required=()):
 def bind(binary, t, registry, selector):
     from .plugin import python_plan
 
+    if "environment" in selector:
+        from .environment import plan
+
+        return plan(binary, t, registry, selector)
     if "observers" in selector:
         from .composition import plan
 

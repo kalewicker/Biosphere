@@ -143,6 +143,12 @@ def plan(binary, t, registry, selector):
 
 
 def call(binary, t, request, lease=None):
+    if t["profile"] == "environment":
+        module, timeout = "runtime.environment", 60
+    else:
+        engine = t["plugin"]["providers"]["engine"]
+        module = "runtime.composition"
+        timeout = 30 if engine["api"] == "biosphere.c.v1" else engine["manifest"]["segment_seconds"]
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp) / "result.json"
         payload = {
@@ -160,16 +166,14 @@ def call(binary, t, request, lease=None):
                     "-B",
                     Path(__file__).with_name("entry.py"),
                     "--module",
-                    "runtime.composition",
+                    module,
                     output,
                 ],
                 cwd=tmp,
                 input=encode(payload).encode(),
                 stdout=log,
                 stderr=log,
-                timeout=30
-                if t["plugin"]["providers"]["engine"]["api"] == "biosphere.c.v1"
-                else t["plugin"]["providers"]["engine"]["manifest"]["segment_seconds"],
+                timeout=timeout,
                 pass_fds=() if lease is None else (lease,),
                 check=False,
             )
@@ -203,18 +207,23 @@ def interval(binary, t, request, previous, native, lease):
         )
         if previous is not None:
             require(values[0] == previous["series"][alias][-1], "inconsistent restored observation")
+    trace = "exchanges" if t["profile"] == "environment" else "decisions"
     require(
-        [event["tick"] for event in reply["decisions"]] == list(range(first + 1, last + 1)),
+        [event["tick"] for event in reply[trace]] == list(range(first + 1, last + 1)),
         "invalid decision interval",
     )
     if first == last and previous is not None:
         require(digest(reply["state"]) == digest(previous["state"]), "restored state mismatch")
-    if last > first:
+    if t["profile"] == "environment":
+        from .environment import verify_interval
+
+        verify_interval(plugin, reply, first, last, previous)
+    elif last > first:
         require(
             reply["decisions"][-1]["memory_sha256"] == digest(reply["state"]["memory"]),
             "controller checkpoint mismatch",
         )
-    data = {key: reply[key] for key in ("state", "series", "decisions")}
+    data = {key: reply[key] for key in ("state", "series", trace)}
     if native:
         frames = reply["views"]
         require(

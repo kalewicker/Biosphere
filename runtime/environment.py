@@ -1,0 +1,355 @@
+"""CPU environment with one atomic checkpoint for all local clocks and worlds."""
+
+import json
+import resource
+import runpy
+import sys
+from pathlib import Path
+
+from .composition import call, copy
+from .exchange import clear, inspect, totals, validate_ports
+from .extensions import invoke, resolve
+from .plan import MIB, digest, encode, file_id, integer, name, require, unique
+
+
+def descriptor(path, data):
+    require(
+        set(data) == {"id", "version", "api", "module", "backend", "state_schema", "ports"}
+        and data["backend"] == "cpu",
+        "invalid coupler manifest",
+    )
+    for key in ("id", "version", "state_schema"):
+        name(data[key])
+    validate_ports(data["ports"])
+    module = (path.parent / data["module"]).resolve(strict=True)
+    require(module.is_file() and module.stat().st_size <= MIB, "invalid coupler module")
+    info = {k: v for k, v in data.items() if k != "module"}
+    info.update(
+        kind="coupler",
+        operation="exchange.v1",
+        capabilities=["expose", "apply"],
+        sha256=file_id(module),
+    )
+    return info, info, module
+
+
+def plan(binary, t, registry, selector):
+    nodes = selector["environment"]
+    require(
+        set(selector) == {"environment"} and isinstance(nodes, dict) and 2 <= len(nodes) <= 8,
+        "expected 2 to 8 environment engines",
+    )
+    recipe = json.loads(t["input"], object_pairs_hook=unique)
+    require(
+        isinstance(recipe, dict)
+        and set(recipe) == {"stop", "checkpoint_every", "config", "links"}
+        and isinstance(recipe["config"], dict)
+        and set(recipe["config"]) == set(nodes),
+        "invalid environment recipe",
+    )
+    stop = integer(recipe["stop"], 1, 64)
+    every = integer(recipe["checkpoint_every"], 1, min(stop, 16))
+    links = recipe["links"]
+    require(isinstance(links, dict) and 1 <= len(links) <= 16, "expected 1 to 16 links")
+    providers, paths, periods, ports, metrics = {}, {}, {}, {}, {}
+    host = 64
+    size = 32768
+    for alias, node in nodes.items():
+        name(alias)
+        require(
+            isinstance(node, dict)
+            and {"engine", "coupler", "period"}
+            <= set(node)
+            <= {"engine", "coupler", "period", "params"},
+            "invalid environment node",
+        )
+        params = node.get("params", {})
+        require(
+            isinstance(params, dict) and len(encode(params)) <= 4096, "invalid coupling parameters"
+        )
+        period = periods[alias] = integer(node["period"], 1, stop)
+        engine, spec, paths["engine/" + alias] = resolve(
+            registry, "engine", node["engine"], ["checkpoint"]
+        )
+        query = node["coupler"]
+        require(
+            isinstance(query, dict)
+            and query.get("state_schema", engine["state_schema"]) == engine["state_schema"],
+            "coupler state schema mismatch",
+        )
+        coupler, _, paths["coupler/" + alias] = resolve(
+            registry, "coupler", dict(query, state_schema=engine["state_schema"])
+        )
+        providers["engine/" + alias] = dict(engine, manifest=spec)
+        providers["coupler/" + alias] = dict(coupler, params=params)
+        config = recipe["config"][alias]
+        require(isinstance(config, dict), "invalid engine configuration")
+        if engine["api"] == "biosphere.c.v1":
+            require(
+                config.get("steps") == stop // period and len(encode(config)) <= 16384,
+                "native clock mismatch",
+            )
+            host += 64
+            size += 512
+        else:
+            host += spec["host_mib"]
+            size += spec["state_bytes"]
+        metrics[alias + "/@clock"] = "uint64"
+        for side, group in coupler["ports"].items():
+            for key, port in group.items():
+                full = alias + "/" + key
+                ports[full] = dict(port, output=side == "outputs")
+                if side == "outputs" and port["type"] in ("int64", "uint64"):
+                    metrics[full] = port["type"]
+    require(size <= 256 * 1024 and len(ports) <= 32, "environment exceeds state or port bound")
+    require(
+        set(links) == {k for k, p in ports.items() if not p["output"]},
+        "every input requires one link",
+    )
+    connected = set()
+    for dst, src in links.items():
+        require(isinstance(src, str) and src in ports and ports[src]["output"], "unknown output")
+        a, b = src.split("/")[0], dst.split("/")[0]
+        require(a != b, "self coupling is unsupported")
+        connected.update((a, b))
+        require(
+            all(ports[dst][k] == ports[src][k] for k in ("type", "unit")),
+            "port type or unit mismatch",
+        )
+    require(connected == set(nodes), "unconnected engine")
+    segment = size + 16384 + every * 32768
+    plugin = {
+        "api": "biosphere.environment.v1",
+        "providers": providers,
+        "periods": periods,
+        "ports": ports,
+        "stop": stop,
+        "checkpoint_every": every,
+        "links": links,
+        "measurements": metrics,
+        "state_bytes": size,
+        "segment_bytes": segment,
+    }
+    require(len(encode(plugin)) <= 131072, "environment descriptor too large")
+    t.update(engine=paths, plugin=plugin, profile="environment")
+    call(binary, t, {"config": recipe["config"]})
+    t["study"] = digest([plugin, recipe])
+    t["jobs"] = [{"run_id": digest([t["study"], 0])}]
+    t["storage"] = {"runs": 1, "projected_bytes": segment * (2 + stop // every) + 2 * stop * 32768}
+    return host
+
+
+def clocks(plugin, tick):
+    return {key: tick // period for key, period in plugin["periods"].items()}
+
+
+def verify_interval(plugin, reply, first, last, previous):
+    """Check the recorded exchange against the prior checkpoint independently of provider code."""
+    state = reply["state"]
+    require(
+        state["tick"] == last
+        and state["clocks"] == clocks(plugin, last)
+        and set(state["worlds"]) == set(plugin["periods"]),
+        "incoherent environment checkpoint",
+    )
+    prior = previous["state"]["ports"] if previous else state["ports"]
+    observations = [prior]
+    inspect(plugin["ports"], prior)
+    for event in reply["exchanges"]:
+        signals, _, expected, rows = clear(plugin, prior)
+        require(
+            event["signals"] == signals
+            and event["transfers"] == rows
+            and event["clocks"] == clocks(plugin, event["tick"]),
+            "invalid exchange trace",
+        )
+        prior = event["ports"]
+        observations.append(prior)
+        stocks, _ = inspect(plugin["ports"], prior)
+        require(
+            totals(plugin["ports"], stocks) == totals(plugin["ports"], expected),
+            "resource imbalance",
+        )
+    for key, series in reply["series"].items():
+        if key.endswith("/@clock"):
+            period = plugin["periods"][key.split("/")[0]]
+            expected_series = [tick // period for tick in range(first, last + 1)]
+        else:
+            expected_series = [values[key] for values in observations]
+        require(series == expected_series, "environment series mismatch")
+    require(digest(prior) == digest(state["ports"]), "checkpoint port mismatch")
+    if last > first:
+        require(
+            reply["exchanges"][-1]["state_sha256"] == digest(state), "incoherent final exchange"
+        )
+
+
+def load(payload, key):
+    provider = payload["plugin"]["providers"][key]
+    location = Path(payload["paths"][key])
+    if provider["api"] == "biosphere.c.v1":
+        require(file_id(location / "plugin.so") == provider["sha256"], "changed native provider")
+        return None
+    module = Path(key.replace("/", "-") + ".py")
+    with location.open("rb") as stream:
+        module.write_bytes(stream.read(MIB + 1))
+    require(file_id(module) == provider["sha256"], "changed environment provider")
+    return runpy.run_path(str(module))
+
+
+class Node:
+    def __init__(self, payload, key):
+        self.key = key
+        self.payload = payload
+        self.config = payload["request"]["config"][key]
+        specs = payload["plugin"]["providers"]
+        self.spec = specs["engine/" + key]["manifest"]
+        self.params = specs["coupler/" + key]["params"]
+        self.engine = load(payload, "engine/" + key)
+        self.adapter = load(payload, "coupler/" + key)
+        if self.engine is None:
+            require(self.grid().get("valid") is True, "invalid native config")
+        else:
+            require(
+                self.engine["validate"](copy(self.config)) is True
+                and callable(self.engine["initial"])
+                and callable(self.engine["advance"]),
+                "invalid engine " + key,
+            )
+        require(
+            self.adapter["validate"](copy(self.config), copy(self.params)) is True
+            and callable(self.adapter["expose"])
+            and callable(self.adapter["apply"]),
+            "invalid coupler " + key,
+        )
+
+    def grid(self, **fields):
+        request = Path("grid.json")
+        request.write_text(encode(dict(fields, config=self.config, engine=self.spec, observers={})))
+        return invoke(
+            Path(self.payload["binary"]),
+            "compose",
+            self.payload["paths"]["engine/" + self.key],
+            request,
+            lease=self.payload["lease"],
+        )
+
+    def initial(self):
+        if self.engine is None:
+            return self.grid(first=0, last=0)["state"]
+        return self.engine["initial"](copy(self.config))
+
+    def advance(self, world, tick, due):
+        if self.engine is None:
+            return self.grid(first=tick - int(due), last=tick, state=world)["state"]
+        return self.engine["advance"](copy(world), tick, copy(self.config)) if due else world
+
+    def expose(self, world):
+        require(
+            len(encode(world)) <= (512 if self.engine is None else self.spec["state_bytes"]),
+            "engine state exceeds bound",
+        )
+        values = self.adapter["expose"](copy(world), copy(self.params))
+        require(isinstance(values, dict), "invalid coupler output")
+        return {self.key + "/" + name(k): v for k, v in values.items()}
+
+    def apply(self, world, signals, changes):
+        def local(values):
+            return {k.split("/")[1]: v for k, v in values.items() if k.startswith(self.key + "/")}
+
+        return self.adapter["apply"](
+            copy(world),
+            copy(local(signals)),
+            {k: str(v) for k, v in local(changes).items()},
+            copy(self.params),
+        )
+
+
+def expose(nodes, worlds):
+    return {
+        port: value
+        for key, node in nodes.items()
+        for port, value in node.expose(worlds[key]).items()
+    }
+
+
+def step(plugin, nodes, state):
+    tick = state["tick"] + 1
+    ports = plugin["ports"]
+    signals, changes, expected, rows = clear(plugin, state["ports"])
+    staged = {
+        key: node.apply(state["worlds"][key], signals, changes) for key, node in nodes.items()
+    }
+    stocks, _ = inspect(ports, expose(nodes, staged))
+    require(stocks == expected, "coupler did not apply exact settlement")
+    local = clocks(plugin, tick)
+    worlds = {
+        key: node.advance(staged[key], local[key], local[key] != state["clocks"][key])
+        for key, node in nodes.items()
+    }
+    values = expose(nodes, worlds)
+    stocks, _ = inspect(ports, values)
+    require(totals(ports, stocks) == totals(ports, expected), "engine resource imbalance")
+    result = {"worlds": worlds, "ports": values, "clocks": local, "tick": tick}
+    event = {
+        "tick": tick,
+        "signals": signals,
+        "transfers": rows,
+        "clocks": local,
+        "ports": values,
+        "state_sha256": digest(result),
+    }
+    require(len(encode(event)) <= 32768, "exchange record exceeds bound")
+    return result, event
+
+
+def run(payload):
+    plugin = payload["plugin"]
+    request = payload["request"]
+    nodes = {key: Node(payload, key) for key in sorted(plugin["periods"])}
+    if "first" not in request:
+        return {"valid": True}
+    first = request["first"]
+    if "state" in request:
+        state = request["state"]
+        for key, node in nodes.items():
+            if node.engine is None:
+                world = state["worlds"][key]
+                require(
+                    node.advance(world, state["clocks"][key], False) == world,
+                    "native restore mismatch",
+                )
+        require(
+            state["tick"] == first
+            and state["clocks"] == clocks(plugin, first)
+            and digest(expose(nodes, state["worlds"])) == digest(state["ports"]),
+            "environment restore mismatch",
+        )
+    else:
+        require(first == 0, "missing environment checkpoint")
+        worlds = {key: node.initial() for key, node in nodes.items()}
+        state = {
+            "worlds": worlds,
+            "tick": 0,
+            "ports": expose(nodes, worlds),
+            "clocks": clocks(plugin, 0),
+        }
+    inspect(plugin["ports"], state["ports"])
+    series = {k: [] for k in plugin["measurements"]}
+    events = []
+    for tick in range(first, request["last"] + 1):
+        if tick > first:
+            state, event = step(plugin, nodes, state)
+            events.append(event)
+        for key, values in series.items():
+            values.append(
+                state["clocks"][key.split("/")[0]]
+                if key.endswith("/@clock")
+                else state["ports"][key]
+            )
+    return {"valid": True, "series": series, "exchanges": events, "state": state}
+
+
+if __name__ == "__main__":
+    resource.setrlimit(resource.RLIMIT_FSIZE, (MIB, MIB))
+    Path(sys.argv[1]).write_text(encode(run(json.loads(sys.stdin.buffer.read()))))

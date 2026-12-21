@@ -16,7 +16,8 @@ def main():
     discover = sub.add_parser("discover")
     discover.add_argument("paths", type=Path, nargs="+")
     discover.add_argument(
-        "--kind", choices=("engine", "observer", "initializer", "intervention", "controller")
+        "--kind",
+        choices=("engine", "observer", "initializer", "intervention", "controller", "coupler"),
     )
     discover.add_argument("--capability", action="append", default=[])
     plan = sub.add_parser("plan")

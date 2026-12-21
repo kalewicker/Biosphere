@@ -1,0 +1,36 @@
+{
+  "state_schema": "pump.v1",
+  "version": "1",
+  "backend": "cpu",
+  "api": "biosphere.coupler.v1",
+  "id": "water.intake",
+  "module": "intake.py",
+  "ports": {
+    "inputs": {
+      "inlet": {
+        "type": "resource",
+        "unit": "water",
+        "capacity": 4
+      },
+      "enabled": {
+        "type": "bool",
+        "unit": "switch"
+      }
+    },
+    "outputs": {
+      "tank": {
+        "type": "resource",
+        "unit": "water",
+        "capacity": 64
+      },
+      "hungry": {
+        "type": "bool",
+        "unit": "switch"
+      },
+      "cycles": {
+        "type": "uint64",
+        "unit": "count"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Discover extensions and run native SDK studies
 
 Projects can select C and Python engines and observers, Python initializers,
-interventions and controllers from a
+interventions, controllers and [couplers](environments.md) from a
 project-local list. The host loads only explicitly named providers.
 **Use trusted code.** Native discovery loads shared libraries and calls
 their ABI entry points. Planning can execute provider code. The child
@@ -40,7 +40,7 @@ and a native `plugin.so`, [Python engine](project-engines.md) or [role module](c
 No recursive search or global installation is involved.
 
 Discovery sorts by ID and rejects duplicate IDs. Use `--kind` with `engine`, `observer`,
-`initializer`, `intervention` or `controller` and repeat `--capability` to require every named capability.
+`initializer`, `intervention`, `controller` or `coupler` and repeat `--capability` to require every named capability.
 Native discovery verifies the descriptor against the manifest. Python
 discovery checks the declaration and hashes the module. Python validation
 runs during planning. Use `biosphere sdk describe DIR` for a single native

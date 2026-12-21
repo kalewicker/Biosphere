@@ -91,7 +91,9 @@ def executable(binary, engine):
 def implementation(binary, t):
     paths = {"biosphere": binary / "biosphere"}
     if t["kind"] in NATIVE:
-        if t["profile"] == "composition":
+        if t["profile"] in ("composition", "environment"):
+            if t["profile"] == "environment":
+                paths["ledger"] = ROOT / "engines/coupled/ledger.py"
             for key, location in t["engine"].items():
                 spec = t["plugin"]["providers"][key]
                 module = Path(location)
@@ -311,7 +313,7 @@ def compile_plan(path, binary, existing=None):
                         or step
                         <= (
                             t["plugin"]["stop"]
-                            if t["profile"] == "composition"
+                            if t["profile"] in ("composition", "environment")
                             else json.loads(t["input"])[
                                 "steps" if t["profile"] == "sdk" else "stop"
                             ]

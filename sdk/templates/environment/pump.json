@@ -1,0 +1,16 @@
+{
+  "state_schema": "pump.v1",
+  "version": "1",
+  "backend": "cpu",
+  "api": "biosphere.engine.v1",
+  "id": "water.pump",
+  "module": "pump.py",
+  "metric": "cycles",
+  "capabilities": [
+    "checkpoint",
+    "integer_series"
+  ],
+  "host_mib": 64,
+  "state_bytes": 1024,
+  "segment_seconds": 10
+}

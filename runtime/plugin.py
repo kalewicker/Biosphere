@@ -141,7 +141,7 @@ def run_segment(binary, t, request, previous, native, lease):
     """Return the complete interval payload before publishing a checkpoint."""
     from .extensions import segment
 
-    if t["profile"] == "composition":
+    if t["profile"] in ("composition", "environment"):
         from .composition import interval
 
         return interval(binary, t, request, previous, native, lease)
@@ -194,12 +194,15 @@ def execute(t, folder, source, lease, binary):
     prior = json.loads(read(sealed)) if sealed.exists() else None
     recipe = json.loads(t["input"])
     plugin = t["plugin"]
+    environment = t["profile"] == "environment"
     composed = t["profile"] == "composition"
     native = t["profile"] == "sdk" or (
         composed and plugin["providers"]["engine"]["api"] == "biosphere.c.v1"
     )
     series = {k: [] for k in plugin.get("measurements", {})}
-    decisions = []
+    trace = "exchanges" if environment else "decisions"
+    events = []
+    initial_ports = None
     if native:
         recipe = {
             "config": recipe,
@@ -274,11 +277,13 @@ def execute(t, folder, source, lease, binary):
         )
         if native:
             views.extend(body["views"][1:] if entries else body["views"])
+        if environment and not entries:
+            initial_ports = body["state"]["ports"]
         offset = int(bool(entries))
-        if composed:
+        if composed or environment:
             for alias, values in series.items():
                 values.extend(body["series"][alias][offset:])
-            decisions.extend(body["decisions"])
+            events.extend(body[trace])
         else:
             samples.extend(body["samples"][offset:])
         previous = body
@@ -292,7 +297,7 @@ def execute(t, folder, source, lease, binary):
                 "manifest_sha256": file_id(path),
             }
         )
-    trajectories = list(series.values()) if composed else [samples]
+    trajectories = list(series.values()) if composed or environment else [samples]
     require(
         reason or all(len(v) == stop - start + 1 for v in trajectories),
         "incomplete plugin trajectory",
@@ -331,11 +336,10 @@ def execute(t, folder, source, lease, binary):
         "failed": int(bool(reason)),
         "pending": 0,
     }
-    if composed:
+    if composed or environment:
         report["measurements"] = plugin["measurements"]
-        report["runs"][0].update(
-            series=None if reason else series, decisions=None if reason else decisions
-        )
+        report["runs"][0]["series"] = None if reason else series
+        report["runs"][0][trace] = None if reason else events
     else:
         report["runs"][0]["samples"] = None if reason else samples
         report["measurement"] = (
@@ -343,6 +347,15 @@ def execute(t, folder, source, lease, binary):
         )
     if native:
         report["runs"][0]["views"] = None if reason else views
+    if environment and not reason:
+        from .exchange import inventory
+
+        starting = inventory(plugin["ports"], initial_ports)
+        ending = inventory(plugin["ports"], previous["state"]["ports"])
+        require(starting == ending, "environment inventory changed")
+        report["runs"][0].update(
+            initial_ports=initial_ports, inventory={"start": starting, "end": ending}
+        )
     if restore:
         report["restore"] = restore
     if prior is not None:

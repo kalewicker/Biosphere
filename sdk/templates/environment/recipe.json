@@ -1,0 +1,13 @@
+{
+  "stop": 24,
+  "checkpoint_every": 5,
+  "config": {"source": {"reserve": 12, "outlet": 3}, "fast": {}, "slow": {}},
+  "links": {
+    "fast/inlet": "source/outlet",
+    "slow/inlet": "source/outlet",
+    "fast/enabled": "source/enabled",
+    "slow/enabled": "source/enabled",
+    "source/left": "fast/hungry",
+    "source/right": "slow/hungry"
+  }
+}

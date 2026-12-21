@@ -63,8 +63,15 @@ project plans. [Composable studies](composition.md) add typed observers,
 Python initializers, scheduled interventions and feedback controllers to
 both CPU SDK profiles. Recovery tests cover controller memory, chronological
 decisions and mixed C and Python observations. Additional C schemas,
-stateful observers, couplers, device providers and external protocol
-levels 2–6 remain open.
+stateful observers, device providers and external protocol levels 2–6 remain open.
+
+## Follow-up on multi-engine environments
+
+[Project environments](environments.md) reuse E08 proportional clearing for
+closed accounts and add declared couplers, multi-rate clocks and joint
+checkpoint publication to CPU SDK studies. Tests cover exact water transfers,
+grid-to-sandpile signals and failed-interval recovery. Open-system budgets,
+device execution and distributed exchanges remain open.
 
 ## Recommended order of work
 

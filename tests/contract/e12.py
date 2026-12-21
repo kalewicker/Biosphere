@@ -353,6 +353,82 @@ def project_sdk(cli, tmp, engine, observer, frames):
         edited_tail["series"]["live"][1:] == [0] * 8
         and edited_tail["series"]["edge"][1:] == [0] * 8
     )
+    # Drive the Python sandpile from the last committed C grid, held for two ticks.
+    channel = {"type": "bits256", "unit": "cells"}
+    for key, schema, inputs, outputs, body in (
+        (
+            "grid",
+            "torus-u8.v1",
+            {},
+            {"cells": channel},
+            "def expose(w,p): return {'cells':w['bits']}\ndef apply(w,s,d,p): return w\n",
+        ),
+        (
+            "pile",
+            "height-vector.v1",
+            {"frame": channel},
+            {"mass": {"type": "uint64", "unit": "grains"}},
+            "def expose(w,p): return {'mass':sum(w)}\ndef apply(w,s,d,p):\n    w[3]+=s['frame'].count('1')\n    return w\n",
+        ),
+    ):
+        (tmp / (key + ".py")).write_text("def validate(c,p): return True\n" + body)
+        (tmp / (key + ".json")).write_text(
+            json.dumps(
+                {
+                    "api": "biosphere.coupler.v1",
+                    "id": "link." + key,
+                    "version": "1",
+                    "backend": "cpu",
+                    "state_schema": schema,
+                    "module": key + ".py",
+                    "ports": {"inputs": inputs, "outputs": outputs},
+                }
+            )
+        )
+        doc["extensions"].append(key + ".json")
+    (tmp / "connected.json").write_text(
+        json.dumps(
+            {
+                "config": {
+                    "grid": json.loads((tmp / "engine/rule.json").read_text()),
+                    "pile": {"sites": 7, "grains": 32},
+                },
+                "stop": 32,
+                "checkpoint_every": 5,
+                "links": {"pile/frame": "grid/cells"},
+            }
+        )
+    )
+    environment = {
+        "grid": {"engine": selector["engine"], "period": 2, "coupler": {"id": "link.grid"}},
+        "pile": {"engine": {"id": "example.sandpile"}, "period": 1, "coupler": {"id": "link.pile"}},
+    }
+    doc["tasks"] = [
+        dict(task, recipe="connected.json", plugin={"environment": environment}),
+        dict(restore, step=5),
+    ]
+    save()
+    connected = tmp / "connected"
+    project("submit", connected, path)
+    project("run", connected)
+    run = inspect(connected, "grid")["runs"][0]
+    heights = [0, 0, 0, 32, 0, 0, 0]
+    for tick, event in enumerate(run["exchanges"], 1):
+        bits = frames[(tick - 1) // 2]["bits"]
+        assert event["signals"]["pile/frame"] == bits
+        assert event["ports"]["grid/cells"] == frames[tick // 2]["bits"]
+        heights[3] += bits.count("1")
+        previous = heights.copy()
+        for i, n in enumerate(previous):
+            if n >= 2:
+                heights[i] -= 2
+                if i:
+                    heights[i - 1] += 1
+                if i < 6:
+                    heights[i + 1] += 1
+        assert run["series"]["pile/mass"][tick] == sum(heights)
+    assert inspect(connected, "suffix")["runs"][0]["exchanges"] == run["exchanges"][5:]
+
     doc["tasks"] = [task, restore]
     restore["step"] = "latest"
     save()

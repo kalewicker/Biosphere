@@ -1,0 +1,36 @@
+{
+  "state_schema": "reservoir.v1",
+  "version": "1",
+  "backend": "cpu",
+  "api": "biosphere.coupler.v1",
+  "id": "water.valve",
+  "module": "valve.py",
+  "ports": {
+    "inputs": {
+      "left": {
+        "type": "bool",
+        "unit": "switch"
+      },
+      "right": {
+        "type": "bool",
+        "unit": "switch"
+      }
+    },
+    "outputs": {
+      "reserve": {
+        "type": "resource",
+        "unit": "water",
+        "capacity": 64
+      },
+      "outlet": {
+        "type": "resource",
+        "unit": "water",
+        "capacity": 64
+      },
+      "enabled": {
+        "type": "bool",
+        "unit": "switch"
+      }
+    }
+  }
+}

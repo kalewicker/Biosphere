@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "water",
+  "limits": {"slots": 1, "host_mib": 512, "device_mib": 0, "disk_mib": 128},
+  "extensions": ["reservoir.json", "valve.json", "pump.json", "intake.json"],
+  "tasks": [
+    {
+      "id": "loop",
+      "kind": "study",
+      "recipe": "recipe.json",
+      "plugin": {
+        "environment": {
+          "source": {"engine": {"id": "water.reservoir"}, "coupler": {"id": "water.valve"}, "period": 1},
+          "fast": {"engine": {"id": "water.pump"}, "coupler": {"id": "water.intake"}, "period": 2, "params": {"rate": 2}},
+          "slow": {"engine": {"id": "water.pump"}, "coupler": {"id": "water.intake"}, "period": 3, "params": {"rate": 2}}
+        }
+      }
+    },
+    {"id": "suffix", "kind": "restore", "source": "loop", "step": 5}
+  ]
+}
