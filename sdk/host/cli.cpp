@@ -75,7 +75,11 @@ struct World {
         check(p->acquire_view(ptr, &view) == BIO_OK, "view failed");
         struct Release {
             World &world;
-            ~Release() { world.p->release_view(world.ptr); }
+            bool held = true;
+            ~Release() {
+                if (held)
+                    world.p->release_view(world.ptr);
+            }
         } release{*this};
         check(view.size >= sizeof(view) && view.tick == tick && view.width == 16 &&
                   view.height == 16 && view.stride == 16 && view.cells,
@@ -93,6 +97,8 @@ struct World {
                   "observer failed or modified its view");
             row["value"] = value;
         }
+        release.held = false;
+        check(p->release_view(ptr) == BIO_OK, "view release failed");
         return row;
     }
     void advance(unsigned tick) {
@@ -124,6 +130,55 @@ Json execute(const Plugin &engine, const Plugin *observer, const BioRule &rule) 
         }
     }
     return frames;
+}
+
+// One project segment per process. Only the public snapshot fields cross
+// the process boundary. No native pointers or struct padding are persisted.
+Json segment(const Plugin &engine, const Plugin &observer, const Json &request) {
+    check(engine.checkpoint && engine.manifest == request.at("engine") &&
+              observer.manifest == request.at("observer"),
+          "native provider mismatch or missing checkpoint extension");
+    auto rule = lower(request.at("config"));
+    check(engine.p->validate(&rule) == BIO_OK, "invalid plugin parameters");
+    if (!request.contains("first"))
+        return {{"valid", true}};
+    auto first = bounded(request.at("first"), rule.stop, "first");
+    auto last = bounded(request.at("last"), rule.stop, "last");
+    check(first <= last, "invalid segment");
+    World world(engine, rule);
+    BioSnapshot snapshot{};
+    snapshot.size = sizeof(snapshot);
+    if (request.contains("state")) {
+        const auto &state = request.at("state");
+        auto bits = state.at("bits").get<std::string>();
+        check(state.at("tick") == first && bits.size() == 256 &&
+                  bits.find_first_not_of("01") == std::string::npos,
+              "invalid snapshot");
+        snapshot.tick = first;
+        for (unsigned i = 0; i < 256; ++i)
+            snapshot.cells[i] = static_cast<uint8_t>(bits[i] - '0');
+        check(engine.p->restore(world.ptr, &snapshot) == BIO_OK, "restore failed");
+    } else {
+        check(first == 0, "missing initial snapshot");
+    }
+    auto views = Json::array(), samples = Json::array();
+    for (unsigned tick = first; tick <= last; ++tick) {
+        if (tick != first)
+            world.advance(tick);
+        auto row = world.sample(tick, observer.p);
+        samples.push_back(row.at("value"));
+        row.erase("value");
+        if (tick == first)
+            check(row == (request.contains("state") ? request.at("state") : frame(0, rule.initial)),
+                  "incorrect initial or restored view");
+        views.push_back(row);
+    }
+    snapshot = {};
+    snapshot.size = sizeof(snapshot);
+    check(engine.p->save(world.ptr, &snapshot) == BIO_OK && snapshot.size >= sizeof(snapshot) &&
+              snapshot.tick == last && frame(last, snapshot.cells) == views.back(),
+          "snapshot differs from leased view");
+    return {{"state", views.back()}, {"views", views}, {"samples", samples}};
 }
 
 Json exercise(const Plugin &plugin, bool benchmark) {
@@ -184,6 +239,12 @@ int command(int argc, char **argv, const fs::path &bin) {
         result = {{"kind", kind}, {"created", dest.string()}};
     } else if ((op == "check" || op == "bench") && argc == 4) {
         result = exercise(Plugin(argv[3]), op == "bench");
+    } else if (op == "describe" && argc == 4) {
+        result = Plugin(argv[3]).manifest;
+    } else if (op == "segment" && argc == 6) {
+        auto request = parse_json(read(argv[5], 65536));
+        Plugin engine(argv[3], BIO_ENGINE), observer(argv[4], BIO_OBSERVER);
+        result = segment(engine, observer, request);
     } else if (op == "run" && argc == 7) {
         check(std::string_view(argv[6]) == "cpu",
               "native plugin operation requires cpu; use sdk rule for portable placement");
@@ -209,9 +270,9 @@ int command(int argc, char **argv, const fs::path &bin) {
     else if (op == "inspect" && argc == 4)
         result = inspect(argv[3]);
     else
-        throw std::runtime_error(
-            "sdk new engine|observer DIR | check|bench PLUGIN | run ENGINE OBSERVER RULE cpu | "
-            "rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
+        throw std::runtime_error("sdk new engine|observer DIR | describe|check|bench PLUGIN | run "
+                                 "ENGINE OBSERVER RULE cpu | "
+                                 "rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
     std::cout << result.dump() << '\n';
     return 0;
 }

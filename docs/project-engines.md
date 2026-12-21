@@ -71,7 +71,7 @@ of compact, ASCII-escaped JSON state. The planner reserves checkpoint space
 and the worker checks free space and the project protection threshold at
 segment boundaries. Host memory is an admission estimate. Large binary
 states, GPU placement, plugin forks and E06 observation adapters remain
-outside this profile. The [C plugin ABI](sdk.md) retains its own commands.
+outside this profile. Projects can also [discover C engines and observers](extensions.md) and run them alongside Python engines.
 
 ## Recover and inspect
 

@@ -84,7 +84,7 @@ def execute(binary, t, folder, source, lease, recover):
     if "plugin" in t:
         from . import plugin
 
-        code = plugin.execute(t, folder, source, lease)
+        code = plugin.execute(t, folder, source, lease, binary)
     elif kind in NATIVE:
         engine = ["--engine", executable(binary, t["engine"])] if "engine" in t else []
         if recover:

@@ -91,7 +91,15 @@ def executable(binary, engine):
 def implementation(binary, t):
     paths = {"biosphere": binary / "biosphere"}
     if t["kind"] in NATIVE:
-        if "plugin" in t:
+        if t["profile"] == "sdk":
+            for kind, folder in t["engine"].items():
+                paths[kind] = Path(folder) / "plugin.so"
+                paths[kind + "_manifest"] = Path(folder) / "manifest.json"
+                require(
+                    file_id(paths[kind]) == t["plugin"][kind]["binary_sha256"],
+                    "native provider changed",
+                )
+        elif "plugin" in t:
             paths["engine"] = Path(t["engine"])
         elif t["profile"] == "external":
             paths["engine"] = executable(binary, t["engine"])
@@ -120,7 +128,7 @@ def compile_plan(path, binary, existing=None):
     doc = json.loads(read(path), object_pairs_hook=unique)
     require(
         isinstance(doc, dict)
-        and set(doc) == {"version", "name", "limits", "tasks"}
+        and set(doc) - {"extensions"} == {"version", "name", "limits", "tasks"}
         and integer(doc["version"]) == 1,
         "expected project manifest v1",
     )
@@ -142,6 +150,11 @@ def compile_plan(path, binary, existing=None):
     require(
         isinstance(doc["tasks"], list) and 0 < len(doc["tasks"]) <= 1024, "expected 1 to 1024 tasks"
     )
+    from .extensions import discover
+
+    locations = doc.get("extensions", [])
+    require(isinstance(locations, list), "invalid extensions")
+    registry = discover(binary, [path.parent / loc for loc in locations])
     total = 0
     for item in doc["tasks"]:
         key = name(item["id"])
@@ -186,7 +199,7 @@ def compile_plan(path, binary, existing=None):
             from . import plugin
 
             t["input"] = read(path.parent / item["recipe"])
-            host = plugin.plan(t, path, item)
+            host = plugin.plan(t, path, item, binary, registry)
             identity.append(t["study"])
         elif kind == "study":
             source = path.parent / item["recipe"]
@@ -285,7 +298,9 @@ def compile_plan(path, binary, existing=None):
                 identity.append(step)
                 if "plugin" in parent:
                     require(
-                        step == "latest" or step <= json.loads(t["input"])["stop"],
+                        step == "latest"
+                        or step
+                        <= json.loads(t["input"])["steps" if t["profile"] == "sdk" else "stop"],
                         "step exceeds horizon",
                     )
                     t["study"] = digest(identity)

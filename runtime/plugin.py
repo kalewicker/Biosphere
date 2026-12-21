@@ -44,10 +44,18 @@ def call(t, data, lease=None):
         return reply
 
 
-def plan(t, path, item):
+def plan(t, path, item, binary, registry):
+    from .extensions import bind
+
     require("engine" not in item, "choose one engine provider")
+    if isinstance(item["plugin"], dict):
+        return bind(binary, t, registry, item["plugin"])
     descriptor = path.parent / item["plugin"]
     plugin = json.loads(read(descriptor), object_pairs_hook=unique)
+    return python_plan(t, *python_descriptor(descriptor, plugin))
+
+
+def python_descriptor(descriptor, plugin):
     require(
         isinstance(plugin, dict)
         and set(plugin)
@@ -73,12 +81,17 @@ def plan(t, path, item):
         plugin["backend"] == "cpu" and plugin["capabilities"] == ["checkpoint", "integer_series"],
         "unsupported engine capabilities or placement",
     )
-    size = integer(plugin["state_bytes"], 1, MIB // 2)
+    integer(plugin["state_bytes"], 1, MIB // 2)
     integer(plugin["segment_seconds"], 1, 60)
-    host = integer(plugin["host_mib"], 1)
+    integer(plugin["host_mib"], 1)
     module = (descriptor.parent / plugin.pop("module")).resolve(strict=True)
     require(module.is_file() and module.stat().st_size <= MIB, "expected module up to 1 MiB")
     plugin["sha256"] = file_id(module)
+    return plugin, module
+
+
+def python_plan(t, plugin, module):
+    size = plugin["state_bytes"]
     t.update(engine=str(module), plugin=plugin, profile="plugin")
     recipe = json.loads(t["input"], object_pairs_hook=unique)
     require(
@@ -93,7 +106,7 @@ def plan(t, path, item):
     t["study"] = digest([plugin, recipe])
     t["jobs"] = [{"run_id": digest([t["study"], 0])}]
     t["storage"] = {"runs": 1, "projected_bytes": (size + 16384) * (2 + stop // period)}
-    return host
+    return plugin["host_mib"]
 
 
 def publish(path, value):
@@ -124,13 +137,23 @@ def rebuild(out):
     publish(reports / "summary.json", json.loads(read(out / "outcome.json")))
 
 
-def execute(t, folder, source, lease):
+def execute(t, folder, source, lease, binary):
+    from .extensions import segment
+
     out = folder / "result"
     out.mkdir(exist_ok=True)
     sealed = out / "outcome.json"
     prior = json.loads(read(sealed)) if sealed.exists() else None
     recipe = json.loads(t["input"])
     plugin = t["plugin"]
+    native = t["profile"] == "sdk"
+    if native:
+        recipe = {
+            "config": recipe,
+            "stop": recipe["steps"],
+            "checkpoint_every": plugin["checkpoint_every"],
+        }
+    views = []
     run = t["jobs"][0]["run_id"]
     aid = folder.name
     stop = recipe["stop"]
@@ -178,12 +201,32 @@ def execute(t, folder, source, lease):
             if previous is not None:
                 request["state"] = previous["state"]
             try:
-                reply = call(t, request, lease)
+                if native:
+                    reply = segment(binary, t, request, lease)
+                    frames = reply["views"]
+                    require(
+                        isinstance(frames, list)
+                        and len(frames) == step - first + 1
+                        and all(
+                            isinstance(f, dict)
+                            and f["tick"] == first + i
+                            and isinstance(f["bits"], str)
+                            and len(f["bits"]) == 256
+                            and set(f["bits"]) <= {"0", "1"}
+                            for i, f in enumerate(frames)
+                        )
+                        and frames[-1] == reply["state"]
+                        and (previous is None or previous["state"] == frames[0]),
+                        "invalid native views",
+                    )
+                else:
+                    reply = call(t, request, lease)
+                low, high = (0, 2**64) if native else (-(2**63), 2**63)
                 values = reply["samples"]
                 require(
                     isinstance(values, list)
                     and len(values) == step - first + 1
-                    and all(type(x) is int and -(2**63) <= x < 2**63 for x in values)
+                    and all(type(x) is int and low <= x < high for x in values)
                     and len(encode(reply["state"])) <= plugin["state_bytes"],
                     "invalid plugin segment",
                 )
@@ -203,12 +246,16 @@ def execute(t, folder, source, lease):
                 "samples": values,
                 "predecessor": digest(previous),
             }
+            if native:
+                body["views"] = frames
             publish(path, {"body": body, "sha256": digest(body)})
         body = checkpoint(path, run, aid, step)
         require(
             body["predecessor"] == digest(previous) and body["first"] == first,
             "disconnected plugin checkpoint",
         )
+        if native:
+            views.extend(body["views"][1:] if entries else body["views"])
         samples.extend(body["samples"][1:] if entries else body["samples"])
         previous = body
         first = step
@@ -257,6 +304,11 @@ def execute(t, folder, source, lease):
         "failed": int(bool(reason)),
         "pending": 0,
     }
+    report["measurement"] = (
+        plugin["measurement"] if native else {"name": plugin["metric"], "type": "int64"}
+    )
+    if native:
+        report["runs"][0]["views"] = None if reason else views
     if restore:
         report["restore"] = restore
     if prior is not None:

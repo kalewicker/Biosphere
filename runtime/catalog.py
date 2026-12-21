@@ -18,6 +18,8 @@ CREATE TABLE attempts(id TEXT PRIMARY KEY,task TEXT,state TEXT,details TEXT);
 CREATE TABLE artifacts(attempt TEXT,path TEXT,sha256 TEXT,PRIMARY KEY(attempt,path));
 CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,sha256 TEXT,manifest_sha256 TEXT,PRIMARY KEY(attempt,run,step));
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
+CREATE TABLE measurements(attempt TEXT,run TEXT,tick INTEGER,name TEXT,type TEXT,value TEXT,PRIMARY KEY(attempt,run,tick,name));
+CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE gaps(attempt TEXT,run TEXT,details TEXT,PRIMARY KEY(attempt,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
 CREATE UNIQUE INDEX one_result ON run_attempts(attempt,run) WHERE selected=1;
@@ -108,6 +110,23 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     counts = {}
     for unit, key, state, r in rows(kind, root, report):
         db.execute("INSERT INTO runs VALUES(?,?,?,?,?)", (aid, unit, key, state, encode(r)))
+        if "plugin" in t and state == "completed" and "measurement" in report:
+            metric = report["measurement"]
+            # Decimal text preserves the entire uint64 range across SQLite and JSON.
+            db.executemany(
+                "INSERT INTO measurements VALUES(?,?,?,?,?,?)",
+                (
+                    (aid, key, tick, metric["name"], metric["type"], str(value))
+                    for tick, value in enumerate(r["samples"], r["first"])
+                ),
+            )
+            db.executemany(
+                "INSERT INTO state_views VALUES(?,?,?,?,?)",
+                (
+                    (aid, key, f["tick"], t["plugin"]["state_schema"], f["bits"])
+                    for f in r.get("views", [])
+                ),
+            )
         label = unit + " " + state
         counts[label] = counts.get(label, 0) + 1
     if kind in NATIVE:

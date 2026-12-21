@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "native",
+  "limits": {"slots": 1, "host_mib": 128, "device_mib": 0, "disk_mib": 64},
+  "extensions": ["torus/build", "perimeter/build"],
+  "tasks": [
+    {
+      "id": "grid",
+      "kind": "study",
+      "recipe": "torus/rule.json",
+      "plugin": {
+        "engine": {
+          "operation": "outer-totalistic.v1",
+          "state_schema": "torus-u8.v1",
+          "capabilities": ["checkpoint", "state_view"]
+        },
+        "observer": {"operation": "perimeter.v1", "measurement_type": "uint64"},
+        "checkpoint_every": 4
+      }
+    },
+    {"id": "suffix", "kind": "restore", "source": "grid", "step": 8}
+  ]
+}

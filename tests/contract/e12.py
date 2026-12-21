@@ -1,8 +1,10 @@
 """Installed C SDK, typed rule placement and read-only Life archive regression."""
 
 import json
+import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -180,6 +182,151 @@ def migrate(cli, tmp):
     return a["export_sha256"]
 
 
+def project_sdk(cli, tmp, engine, observer, frames):
+    def project(*args):
+        return json.loads(call(cli, "project", *args))
+
+    def inspect(root, key):
+        return project("inspect", root, "native/" + key)["attempts"][0]["report"]
+
+    sand = cli.parent.parent / "share/biosphere/sdk-templates/sandpile"
+    registry = project("discover", engine, observer, sand)
+    assert {r["id"] for r in registry} == {
+        "independent.torus",
+        "independent.perimeter",
+        "example.sandpile",
+    }
+    assert (
+        project("discover", observer, engine, "--capability", "checkpoint")[0]["id"]
+        == "independent.torus"
+    )
+    call(cli, "project", "discover", engine, engine, error="duplicate provider ID")
+    example = json.loads((sand.parent / "native-project.json").read_text())
+    task, restore = example["tasks"]
+    selector = task["plugin"]
+    task["recipe"] = "engine/rule.json"
+    doc = {
+        "version": 1,
+        "name": "native",
+        "limits": {"slots": 2, "host_mib": 256, "device_mib": 0, "disk_mib": 96},
+        "extensions": ["engine/build", "observer/build", str(sand)],
+        "tasks": [task, restore],
+    }
+    path = tmp / "project.json"
+
+    def save():
+        path.write_text(json.dumps(doc))
+
+    selector["engine"]["backend"] = "cuda"
+    save()
+    call(cli, "project", "plan", path, error="no compatible engine")
+    del selector["engine"]["backend"]
+    save()
+    selector["observer"]["measurement_type"] = "int64"
+    save()
+    call(cli, "project", "plan", path, error="no compatible observer")
+    selector["observer"]["measurement_type"] = "uint64"
+    save()
+    manifest = engine / "manifest.json"
+    original = manifest.read_text()
+    manifest.write_text(json.dumps(dict(json.loads(original), checkpoint=False)))
+    call(cli, "project", "plan", path, error="no compatible engine")
+    manifest.write_text(original)
+
+    # A second ABI 1.0 observer with another ID and the full uint64 range.
+    wide = tmp / "wide"
+    sdk(cli, "new", "observer", wide)
+    source = wide / "plugin.c"
+    source.write_text(source.read_text().replace("*value = count;", "*value = UINT64_MAX;"))
+    call("cmake", "-S", wide, "-B", wide / "build", f"-DCMAKE_PREFIX_PATH={cli.parent.parent}")
+    call("cmake", "--build", wide / "build")
+    doc["extensions"].append("wide/build")
+    save()
+    call(cli, "project", "plan", path, error="ambiguous observer")
+    selector["observer"]["id"] = "independent.perimeter"
+    doc["tasks"].extend(
+        [
+            dict(task, id="wide", plugin=dict(selector, observer={"id": "example.perimeter"})),
+            {
+                "id": "sand",
+                "kind": "study",
+                "plugin": {"engine": {"id": "example.sandpile"}},
+                "recipe": str(sand / "recipe.json"),
+            },
+        ]
+    )
+    save()
+    root = tmp / "lab"
+    planned = project("plan", path)["tasks"]
+    assert planned[0]["experiment"] != planned[2]["experiment"]
+    project("submit", root, path)
+    rows = project("run", root)["tasks"]
+    assert all(t["state"] == "completed" for t in rows.values())
+    for key, start in (("grid", 0), ("suffix", 8)):
+        report = inspect(root, key)
+        assert report["measurement"] == {"name": "perimeter.v1", "type": "uint64"}
+        run = report["runs"][0]
+        assert run["samples"] == [f["value"] for f in frames[start:]]
+        assert run["views"] == [{"bits": f["bits"], "tick": f["tick"]} for f in frames[start:]]
+    assert inspect(root, "wide")["runs"][0]["samples"] == [2**64 - 1] * 17
+    with closing(sqlite3.connect(root / "catalog.sqlite")) as db:
+        assert db.execute("SELECT count(*) FROM state_views").fetchone() == (43,)
+        assert db.execute(
+            "SELECT count(*) FROM measurements WHERE value=?", (str(2**64 - 1),)
+        ).fetchone() == (17,)
+
+    doc["tasks"] = [task, restore]
+    restore["step"] = "latest"
+    save()
+    changed = tmp / "changed"
+    project("submit", changed, path)
+    code = tmp / "engine/plugin.c"
+    # Fail the segment containing update 7 once. Restore must use the committed tick 4.
+    marker = tmp / "once"
+    code.write_text(
+        "#include <stdio.h>\n"
+        + code.read_text().replace(
+            "step(&w->rule, w->state.cells);",
+            f'if (w->state.tick == 6 && remove("{marker}") == 0) return BIO_INVALID;\n'
+            "        step(&w->rule, w->state.cells);",
+        )
+    )
+    call("cmake", "--build", engine, "--clean-first")
+
+    def failed_run(folder):
+        p = subprocess.run(
+            [cli, "project", "run", folder], check=False, capture_output=True, timeout=30
+        )
+        assert p.returncode == 1, p.stderr
+        return json.loads(p.stdout)["tasks"]["native/grid"]["attempts"][0]
+
+    assert "native provider changed" in failed_run(changed)["reason"]
+    fault = tmp / "fault"
+    project("submit", fault, path)
+    marker.touch()
+    attempt = failed_run(fault)
+    assert attempt["latest_common_step"] == 4 and "advance failed" in attempt["reason"]
+    assert inspect(fault, "grid")["runs"][0]["views"] is None
+    assert inspect(fault, "suffix")["runs"][0]["samples"] == [f["value"] for f in frames[4:]]
+    before = checksum(engine / "plugin.so")
+    code.write_text(
+        code.read_text().replace(
+            "*s = w->state;", "*s = w->state; if (s->tick == 8) s->cells[0] ^= 1;"
+        )
+    )
+    call("cmake", "--build", engine, "--clean-first")
+    assert checksum(engine / "plugin.so") != before
+    damaged = tmp / "damaged"
+    project("submit", damaged, path)
+    corrupt = failed_run(damaged)
+    assert corrupt["latest_common_step"] == 4 and "snapshot differs" in corrupt["reason"]
+    for directory in (engine, observer, wide / "build"):
+        (directory / "plugin.so").unlink()
+    (root / "catalog.sqlite").unlink()
+    project("reindex", root)
+    assert inspect(root, "grid")["runs"][0]["samples"] == [f["value"] for f in frames]
+
+
 def acceptance(tmp):
     prefix = tmp / "install"
     assert not tmp.is_relative_to(ROOT)
@@ -224,6 +371,7 @@ def acceptance(tmp):
     assert sample["frames"] == frames and sample["rule_sha256"] == result["rule_sha256"]
     assert sample == sdk(cli, "run", engine, observer, RULE, "cpu")
     assert sample["engine"]["abi_minor"] == 1 and sample["observer"]["abi_minor"] == 0
+    project_sdk(cli, tmp, engine, observer, frames)
     receipt.update(engine=eb, observer=ob, history_sha256=migrate(cli, tmp))
     return receipt
 

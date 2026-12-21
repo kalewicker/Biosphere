@@ -13,6 +13,10 @@ def main():
     parser = argparse.ArgumentParser(prog="biosphere project")
     parser.add_argument("--bin", type=Path, required=True, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="action", required=True)
+    discover = sub.add_parser("discover")
+    discover.add_argument("paths", type=Path, nargs="+")
+    discover.add_argument("--kind", choices=("engine", "observer"))
+    discover.add_argument("--capability", action="append", default=[])
     plan = sub.add_parser("plan")
     plan.add_argument("manifest", type=Path)
     plan.add_argument("--project", type=Path)
@@ -43,7 +47,17 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "plan":
+        if action == "discover":
+            from .extensions import discover as providers
+
+            registry = providers(args.bin, args.paths)
+            result = [
+                info
+                for info, _, _ in sorted(registry.values(), key=lambda row: row[0]["id"])
+                if (not args.kind or info["kind"] == args.kind)
+                and set(args.capability) <= set(info["capabilities"])
+            ]
+        elif action == "plan":
             result = (
                 Project(args.project, args.bin).plan(args.manifest)
                 if args.project

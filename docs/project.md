@@ -58,6 +58,8 @@ lab.report(rebuild=True)
 
 ## Manifest contract
 
+Use [extension discovery](extensions.md) for optional project-local C and Python providers. Discovery and planning can run trusted code.
+
 A v1 manifest contains a name, fixed project limits and an ordered list of
 1–1024 tasks. Use letters, numbers, underscores, dots or hyphens in names,
 starting with a letter or number. A task requires `id` and `kind`. Use a
@@ -69,9 +71,9 @@ can also consume a resource-stopped source with verified evidence.
 | Kind | Inputs | Execution and evidence |
 | --- | --- | --- |
 | study | `recipe`, plus `engine` for external only | Native dry run and locked per-seed runner. Use `seed-square` for the packaged fixture or an executable path for a batch adapter. |
-| study | `recipe` and `plugin` | [Python engine](project-engines.md) with checkpointed integer series. Planning runs trusted plugin code. |
+| study | `recipe` and `plugin` | [Python engine](project-engines.md) or [native engine and observer](extensions.md) with checkpointed integer series. Planning runs trusted plugin code. |
 | fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |
-| restore | `source`, `step` | New continuation. Native and Python plugin engines accept `"latest"`. A growth child can raise `edge_cap`. |
+| restore | `source`, `step` | New continuation. Built-in engines and both plugin profiles accept `"latest"`. A growth child can raise `edge_cap`. |
 | observe | `source` | E06 observations from recorded native outputs including Life forks |
 | evaluate | `input` | E06 histogram series such as `examples/histograms.json` |
 | discovery | — | E07 fixed search, controls and selection archive |
