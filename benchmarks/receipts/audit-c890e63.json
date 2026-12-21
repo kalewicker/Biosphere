@@ -1,0 +1,174 @@
+{
+  "archived_exchange": {
+    "failed": 0,
+    "passed": 12,
+    "unstarted": 36
+  },
+  "archived_mixed": {
+    "cuda/unstarted": 2,
+    "metal/accepted": 2,
+    "rocm/unstarted": 2
+  },
+  "cli_sha256": "83fe7bb9f6adb9705cffebc86014afeed4430765bacc0e4033236dc8af59c071",
+  "life": {
+    "latest_only": {
+      "checkpoints_on_disk": [
+        0,
+        12,
+        24,
+        36,
+        48
+      ],
+      "compare": [
+        "torus",
+        "wall"
+      ],
+      "comparison": {
+        "first_count_difference": 25,
+        "first_frame_difference": 32
+      },
+      "created": true,
+      "exit": 0,
+      "jobs": [
+        [
+          "torus",
+          17,
+          5
+        ],
+        [
+          "wall",
+          17,
+          4
+        ]
+      ],
+      "keep": [
+        "latest"
+      ],
+      "observed_frames": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48
+      ]
+    },
+    "missing_cpu_worker": {
+      "plan_exit": 0,
+      "run_exit": 2
+    },
+    "same_treatment": {
+      "compare": [
+        "torus",
+        "torus"
+      ],
+      "comparison": {
+        "first_count_difference": 25,
+        "first_frame_difference": 28
+      },
+      "created": true,
+      "exit": 0,
+      "jobs": [
+        [
+          "torus",
+          17,
+          5
+        ],
+        [
+          "wall",
+          17,
+          4
+        ]
+      ]
+    },
+    "stock": {
+      "compare": [
+        "torus",
+        "wall"
+      ],
+      "comparison": {
+        "first_count_difference": 25,
+        "first_frame_difference": 28
+      },
+      "created": true,
+      "exit": 0,
+      "jobs": [
+        [
+          "torus",
+          17,
+          5
+        ],
+        [
+          "wall",
+          17,
+          4
+        ]
+      ],
+      "report_files": [
+        "summary.json",
+        "summary.md"
+      ],
+      "requested_outputs": [
+        "markdown",
+        "parquet",
+        "csv"
+      ]
+    },
+    "two_seeds": {
+      "compare": [
+        "torus",
+        "wall"
+      ],
+      "comparison": null,
+      "created": true,
+      "exit": 0,
+      "jobs": [
+        [
+          "torus",
+          17,
+          5
+        ],
+        [
+          "torus",
+          18,
+          5
+        ],
+        [
+          "wall",
+          17,
+          4
+        ],
+        [
+          "wall",
+          18,
+          4
+        ]
+      ]
+    }
+  },
+  "local_exchange": {
+    "changed_since_archive": [
+      "cpu/F1",
+      "cpu/H1",
+      "cpu/L1",
+      "metal/F1",
+      "metal/H1",
+      "metal/L1"
+    ],
+    "same_case_records": true,
+    "totals": {
+      "failed": 0,
+      "passed": 12,
+      "unstarted": 36
+    },
+    "worker_sha256": {
+      "cpu/F1": "7d63d9ce45154345aab3228ada6d5257651c37b0dc63e077800bd2d0ef263778",
+      "cpu/H1": "fe5bf5b1a6d6b83b2b36c3278e6189841498a0b234f255db06c4fb847299f829",
+      "cpu/L1": "8622c0a42c3382d5b6b1532c058acd173c2e087f0fb50af760533080d1129678",
+      "metal/F1": "307cb6ed59823a15f29f5c14ead6c6c2f91baf82910a17c4ed4625b701ef5b54",
+      "metal/H1": "579d2640cf05f9543f09be3cac2c95c868bc9f41365e773557dca81867105b5f",
+      "metal/L1": "0e8683bcea2348d21117d6587056e1099785e325c2737703dfc61c917e46896c"
+    }
+  }
+}

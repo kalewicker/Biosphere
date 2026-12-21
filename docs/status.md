@@ -1,16 +1,18 @@
-# First sprint review
+# Implementation status
+
+See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, release blockers and reproduced recipe issues. These rows describe individual fixtures.
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
 | BS-001 | CPU presets, CLI, CTest, source checks and hosted CI configuration | Windows process and build support |
-| BS-002 | Three native probe targets, one real Metal receipt | Compile and execute CUDA and ROCm on real runners |
-| BS-003 | Two explicit v1 profiles, two-job boundary expansion and invalid recipe checks | General plugin resolution, resource estimation and other study profiles |
+| BS-002 | Three native probe targets, one real Metal receipt | CUDA and ROCm compile in CI. Both need physical execution |
+| BS-003 | Four explicit v1 profiles, two-job boundary expansion and invalid recipe checks | General plugin resolution, resource estimation and other study profiles |
 | BS-004 | Campaign-local SQLite index rebuilt from immutable attempt records | Project-wide catalog, durable recovery beyond process crashes |
 | BS-005 | External integer fixture, timeout, exit, duplicate, malformed, stale and missing output tests | Additional endpoint types and resource controls |
 | BS-006 | Crash, bounded retry, accepted selection and coordinator interruption tests | More extensive lease and storage fault injection |
 | BS-007 | Offline Markdown and JSON reconstruction for successful and partially failed runs | Broader endpoint types and reporting |
 | BS-008 | [Minimal Universe feedback](../examples/acceptance/BS008/) matched the archived R01 graph in full | One fixed case, no live event or checkpoint interface |
-| BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Synchronous CPU reference only, restore from completed campaigns |
+| BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Synchronous reference. Restore from completed campaigns |
 | BS-010 | Strict Life placement and device counts. [Metal parity receipt](../benchmarks/receipts/life-metal-m1-pro.json) covers the M1 Pro | Open until both CUDA and AMD HIP pass the same hardware suite |
 | Gray–Scott F1/F2 | [CPU and Metal](../protocols/gray-scott-v1.md) passed FP64 bounds, edge cases and restore tests | Real-device CUDA and AMD HIP evidence pending |
 | Ordered hypergraph H1/H2 | [CPU and Metal](../protocols/hypergraph-v1.md) matched the greedy oracle and recovered 16 → 32 edges in a child | CUDA and AMD execution pending |

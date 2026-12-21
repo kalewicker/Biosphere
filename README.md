@@ -2,6 +2,8 @@
 
 Biosphere is a local artificial life experiment runner in early development. Its first working study launches an external simulator for three seeds, survives a worker crash, and keeps the failed attempt alongside the accepted results. You can rebuild the report without the simulator or the original SQLite index.
 
+The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, known comparison limitations, hardware evidence and remaining implementation work.
+
 ## Build and run
 
 Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.
