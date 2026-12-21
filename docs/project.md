@@ -70,7 +70,7 @@ can also consume a resource-stopped source with verified evidence.
 | --- | --- | --- |
 | study | `recipe`, plus `engine` for external only | Native dry run and locked per-seed runner. Use `seed-square` for the packaged fixture or an executable path for a batch adapter. |
 | fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |
-| restore | `source`, `step` | New native continuation. Hypergraph also accepts `"latest"`. A growth child can raise `edge_cap`. |
+| restore | `source`, `step` | New native continuation. All three native engines accept `"latest"`. A growth child can raise `edge_cap`. |
 | observe | `source` | E06 observations from recorded native outputs including Life forks |
 | evaluate | `input` | E06 histogram series such as `examples/histograms.json` |
 | discovery | — | E07 fixed search, controls and selection archive |
@@ -132,7 +132,14 @@ surviving adapters to release the lease before running again. Status may show
 running until reconciliation. A drain exits when no more tasks are ready.
 There is no background daemon.
 
-Recovery reuses the workflow attempt ID. Native and external studies
+For a new child after a native failure, submit a `restore` task with
+`"step": "latest"` and the parent as `source`. The scheduler permits this
+when the parent has a verified common step. Leave the failed parent out of
+`after`, which requires success. A completed child leaves the parent
+failed and the project drain exit code at 1. The [recovery guide](../protocols/checkpoint-recovery.md)
+describes paired selection, lineage and limits.
+
+Recovery of an interrupted scheduler reuses the workflow attempt ID. Native and external studies
 reconcile the original lock, completed results and untouched jobs. An
 interrupted native attempt consumes its ordinal. The external recipe governs
 crash retries. Discovery resumes its committed event prefix. Other profiles

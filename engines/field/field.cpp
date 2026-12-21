@@ -19,7 +19,7 @@ void preflight(const Json &lock) {
         grid.size() * (steps + 1) > 32 * 1024 * 1024)
         throw std::runtime_error("field host buffer or work budget exceeded");
 }
-int worker(const fs::path &input, const fs::path &output, Factory &create) {
+int worker(const fs::path &input, const fs::path &output, Factory &create, checkpoint::Hook hook) {
     auto job = parse_json(read(input, 8 * 1024 * 1024));
     auto &model = job.at("model");
     auto grid = grid_of(model);
@@ -70,8 +70,13 @@ int worker(const fs::path &input, const fs::path &output, Factory &create) {
             checkpoints.push_back(step);
         if (sample || save) {
             auto bytes = snapshot(grid, step, cells);
-            publish(output / (std::to_string(step) + ".field"), bytes);
-            hashes[std::to_string(step)] = digest(bytes);
+            if (save)
+                hashes[std::to_string(step)] =
+                    checkpoint::commit(output, job, checkpoint::Format::field, step, bytes, hook);
+            else {
+                publish(output / (std::to_string(step) + ".field"), bytes);
+                hashes[std::to_string(step)] = digest(bytes);
+            }
         }
     }
     if (backend->completed != stop - start)

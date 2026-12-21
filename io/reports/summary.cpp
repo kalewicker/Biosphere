@@ -101,6 +101,14 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                << " from campaign `" << text(restore.at("parent"))
                << "`. Samples begin at the restore point.\n\n";
         }
+        if (summary.contains("checkpoints")) {
+            md << "### Verified checkpoints\n\n";
+            for (const auto &entry : summary.at("checkpoints"))
+                md << "- Run `" << text(entry.at("run_id")) << "` [" << (field ? "step " : "tick ")
+                   << entry.at("step") << "](../runs/" << text(entry.at("run_id"))
+                   << "/attempts/1/output/" << entry.at("step") << ".manifest.json)\n";
+            md << "\n";
+        }
         if (summary.contains("fork")) {
             auto &p = summary.at("fork").at("plan");
             md << "## Matched branches\n\nThe branches share one history from `"

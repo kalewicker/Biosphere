@@ -30,6 +30,8 @@ struct Archive {
         plan["campaign_id"] = lock.at("campaign_id");
         plan["binary_sha256"] = lock.at("binary_sha256");
         plan["recipe_sha256"] = digest(recipe);
+        if (lock.contains("checkpoint_protocol"))
+            plan["checkpoint_protocol"] = 1;
         check(plan == lock, "legacy execution lock mismatch");
         auto summary = load("reports/summary.json");
         check(summary.at("campaign_id") == lock.at("campaign_id") &&
@@ -38,6 +40,7 @@ struct Archive {
                   summary.at("life").size() == 2 && summary.at("runs").size() == 2,
               "incomplete historical report");
         Json rows = Json::array(), placements = Json::array();
+        Json commits = Json::array();
         size_t index = 0;
         for (const auto &job : plan.at("jobs")) {
             auto run = job.at("run_id").get<std::string>();
@@ -52,7 +55,8 @@ struct Archive {
                           p->at("binary_sha256") == lock.at("binary_sha256") &&
                           p->at("seed") == job.at("seed") && p->at("ordinal") == 1,
                       "attempt identity mismatch");
-            check(input.at("model") == model &&
+            check(input.contains("checkpoint_protocol") == lock.contains("checkpoint_protocol") &&
+                      input.value("checkpoint_protocol", 1) == 1 && input.at("model") == model &&
                       input.at("record") == plan.at("recipe").at("record") &&
                       input.at("stop") == 48 && !input.contains("restore") &&
                       !input.contains("branch") && outcome.at("state") == "completed",
@@ -112,10 +116,23 @@ struct Archive {
                 }
                 ticks.push_back(row);
             }
+            if (lock.contains("checkpoint_protocol")) {
+                auto valid =
+                    checkpoint::verified(root / dir / "output", input, checkpoint::Format::life);
+                check(valid.size() == 5, "missing or invalid checkpoint manifest");
+                for (const auto &entry : valid) {
+                    auto path = dir + "output/" + entry.at("step").dump() + ".manifest.json";
+                    check(digest(fetch(path)) == entry.at("manifest_sha256").get<std::string>(),
+                          "manifest changed");
+                    commits.push_back(entry);
+                }
+            }
             check(cpu->count() == result.at("value"), "endpoint mismatch");
             rows.push_back({{"run_id", run}, {"treatment", job.at("treatment")}, {"ticks", ticks}});
             ++index;
         }
+        if (lock.contains("checkpoint_protocol"))
+            check(summary.at("checkpoints") == commits, "historical checkpoint mismatch");
         Json data = {{"schema", "life-history.v1"}, {"study_sha256", study}, {"runs", rows}};
         return {{"schema", "migration.v1"},
                 {"campaign_id", lock.at("campaign_id")},

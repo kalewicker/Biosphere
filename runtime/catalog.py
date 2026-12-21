@@ -16,6 +16,7 @@ CREATE TABLE planned(task TEXT,run TEXT,details TEXT,PRIMARY KEY(task,run));
 CREATE TABLE tasks(name TEXT PRIMARY KEY,campaign TEXT,job TEXT UNIQUE,experiment TEXT,kind TEXT,state TEXT,selected TEXT,details TEXT);
 CREATE TABLE attempts(id TEXT PRIMARY KEY,task TEXT,state TEXT,details TEXT);
 CREATE TABLE artifacts(attempt TEXT,path TEXT,sha256 TEXT,PRIMARY KEY(attempt,path));
+CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,sha256 TEXT,manifest_sha256 TEXT,PRIMARY KEY(attempt,run,step));
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
 CREATE UNIQUE INDEX one_result ON run_attempts(attempt,run) WHERE selected=1;
@@ -83,6 +84,20 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     if kind in NATIVE:
         a["engine_campaign"] = report["campaign_id"]
         a["study_sha256"] = report["study_sha256"]
+        for entry in report.get("checkpoints", []):
+            db.execute(
+                "INSERT INTO checkpoints VALUES(?,?,?,?,?,?)",
+                (
+                    aid,
+                    entry["run_id"],
+                    entry["attempt_id"],
+                    entry.get("step", entry.get("batch")),
+                    entry["sha256"],
+                    entry["manifest_sha256"],
+                ),
+            )
+        if "restore" in report:
+            a["restore"] = report["restore"]
     elif kind == "distributed":
         a["engine_campaign"] = report["config"]["campaign"]
     counts = {}
@@ -139,6 +154,8 @@ def publish(root, binary, snapshot, lease, rebuild):
                         a["report"] = rel + "/result/" + report_path(t)
                         label = ", ".join(f"{k} × {n}" for k, n in a["counts"].items())
                         links.append(f"[{label}](../{a['report']})")
+                    if "latest_common_step" in a:
+                        links.append(f"common checkpoint {a['latest_common_step']}")
                     if a.get("reason"):
                         reason = (
                             " ".join(a["reason"].split()).replace("|", "/").replace("<", "&lt;")

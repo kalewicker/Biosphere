@@ -7,6 +7,7 @@
 #include <chrono>
 #include <fcntl.h>
 #include <iostream>
+#include <map>
 #include <random>
 #include <sys/file.h>
 #include <sys/utsname.h>
@@ -55,6 +56,9 @@ Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
         lock.contains("fork") ? life::fork_lock(parse_json(original)) : compile(original, use);
     for (auto field : {"binary_sha256", "campaign_id"})
         expected[field] = lock.at(field);
+    if (lock.contains("checkpoint_protocol") &&
+        (expected.at("profile") == "life" || expected.at("profile") == "field"))
+        expected["checkpoint_protocol"] = 1;
     expected["recipe_sha256"] = digest(original);
     if (!lock.contains("fork") && expected.at("profile") != "external" && lock.contains("restore"))
         expected["restore"] = lock.at("restore");
@@ -82,6 +86,8 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
                 if (job.at("run_id") == identity.at("run_id"))
                     input["branch"] = job.at("branch");
         }
+        if (lock.contains("checkpoint_protocol"))
+            input["checkpoint_protocol"] = lock.at("checkpoint_protocol");
         input["model"] = model;
         input["record"] = lock.at("recipe").at("record");
         input["stop"] = lock.at("recipe").at("execution").at("stop").at("at");
@@ -167,6 +173,68 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         throw std::runtime_error("invalid terminal state");
     return outcome;
 }
+checkpoint::Format format_of(const Json &lock) {
+    return lock.at("profile") == "hypergraph" ? checkpoint::Format::graph
+           : lock.at("profile") == "field"    ? checkpoint::Format::field
+                                              : checkpoint::Format::life;
+}
+
+Json generations(const fs::path &dir, const Json &origin) {
+    auto input = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
+    return checkpoint::verified(dir / "output", input, format_of(origin));
+}
+
+int position(const Json &entry) {
+    return entry.at(entry.contains("batch") ? "batch" : "step").get<int>();
+}
+
+void require_commit(const fs::path &dir, const Json &origin, int tick, const Json &hash) {
+    for (const auto &entry : generations(dir, origin))
+        if (position(entry) == tick && entry.at("sha256") == hash)
+            return;
+    throw std::runtime_error("invalid requested checkpoint manifest");
+}
+
+// One restore lock has one clock. Intersect verified generations across all
+// paired treatments and seeds before copying any parent data.
+int latest_common(const fs::path &parent, const Json &origin, Json &extra) {
+    std::map<int, Json> candidates;
+    for (const auto &job : origin.at("jobs")) {
+        auto run = job.at("run_id").get<std::string>();
+        auto dir = parent / "runs" / run / "attempts/1";
+        auto &model = origin.at("models").at(job.at("model_sha256").get<std::string>());
+        auto outcome = attempt(dir, {}, attempt_identity(origin, job, 1), model, 0, origin);
+        if (outcome.is_null())
+            throw std::runtime_error("parent attempt never started");
+        Json trace;
+        if (outcome.at("state") == "completed" || outcome.at("state") == "stopped")
+            trace = evidence(dir, outcome);
+        for (const auto &entry : generations(dir, origin)) {
+            auto step = position(entry);
+            if (!trace.is_null()) {
+                const auto &saved = trace.at("checkpoints");
+                if (std::find(saved.begin(), saved.end(), step) == saved.end() ||
+                    trace.at("sha256").at(std::to_string(step)) != entry.at("sha256"))
+                    continue;
+            }
+            candidates[step][run] = entry;
+        }
+    }
+    for (auto it = candidates.rbegin(); it != candidates.rend(); ++it) {
+        if (it->second.size() != origin.at("jobs").size())
+            continue;
+        extra["selection"] = "latest";
+        extra["sources"] = it->second;
+        if (it->second.size() == 1) {
+            const auto &entry = it->second.begin().value();
+            extra["manifest_sha256"] = entry.at("manifest_sha256");
+            extra["parent_attempt"] = entry.at("attempt_id");
+        }
+        return it->first;
+    }
+    throw std::runtime_error("no valid committed checkpoint common to all runs");
+}
+
 bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
                Json *inspection = nullptr) {
     const auto &execution = lock.at("recipe").at("execution");
@@ -250,6 +318,8 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
                 life::compare_branches(root, summary);
         }
     }
+    if (lock.contains("checkpoint_protocol"))
+        checkpoint::catalog(root, summary, format_of(lock));
     if (inspection) {
         *inspection = std::move(summary);
         return !failed && !pending && !stopped;
@@ -267,6 +337,8 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
                    const fs::path &binary, const fs::path &parent = {},
                    const std::string *pinned = nullptr) {
 
+    if (lock.at("profile") == "life" || lock.at("profile") == "field")
+        lock["checkpoint_protocol"] = 1;
     lock["binary_sha256"] = binary_id(binary);
     lock["recipe_sha256"] = digest(source);
     std::random_device rd;
@@ -320,6 +392,8 @@ bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path
     auto &saved = trace.at("checkpoints");
     if (std::find(saved.begin(), saved.end(), tick) == saved.end())
         throw std::runtime_error("no committed checkpoint at tick " + std::to_string(tick));
+    if (origin.contains("checkpoint_protocol"))
+        require_commit(dir, origin, tick, trace.at("sha256").at(std::to_string(tick)));
     auto grid = life::grid_of(model);
     auto hashes = Json::object();
     for (auto &[key, hash] : trace.at("sha256").items()) {
@@ -424,55 +498,35 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
     }
     auto hashes = Json::object();
     const bool latest = tick == -1;
-    if (latest && origin.at("profile") != "hypergraph")
-        throw std::runtime_error("latest requires hypergraph checkpoint manifests");
+    if (latest)
+        tick = latest_common(parent, origin, extra);
     for (auto &job : origin.at("jobs")) {
         auto run = job.at("run_id").get<std::string>();
         auto dir = parent / "runs" / run / "attempts/1";
         auto &model = origin.at("models").at(job.at("model_sha256").get<std::string>());
         auto target = edge_cap ? lock.at("jobs")[0].at("run_id").get<std::string>() : run;
         if (latest) {
-            // Validate the locked attempt and its input even if the worker never emitted evidence.
-            auto parent_attempt =
-                attempt(dir, {}, attempt_identity(origin, job, 1), model, 0, origin);
-            if (parent_attempt.is_null())
-                throw std::runtime_error("parent attempt never started");
-            auto input = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
-            auto valid = hypergraph::checkpoints(dir / "output", input);
-            if (valid.empty())
-                throw std::runtime_error("no valid committed hypergraph checkpoint");
-            auto &entry = valid.back();
-            tick = entry.at("batch");
-            hashes[target] = entry.at("sha256");
-            extra["manifest_sha256"] = entry.at("manifest_sha256");
-            extra["selection"] = "latest";
-            extra["parent_attempt"] = entry.at("attempt_id");
+            hashes[target] = extra.at("sources").at(run).at("sha256");
             continue;
         }
-        auto outcome = parse_json(read(dir / "outcome.json"));
-        auto id = digest(origin.at("campaign_id").get<std::string>() + run + "1");
-        if ((outcome.at("state") != "completed" &&
-             !(lock.at("profile") == "hypergraph" && outcome.at("state") == "stopped")) ||
-            outcome.at("attempt_id").get<std::string>() != id ||
-            outcome.at("run_id") != job.at("run_id"))
+        auto outcome = attempt(dir, {}, attempt_identity(origin, job, 1), model, 0, origin);
+        if (outcome.is_null() ||
+            (outcome.at("state") != "completed" &&
+             !(lock.at("profile") == "hypergraph" && outcome.at("state") == "stopped")))
             throw std::runtime_error("invalid parent attempt");
         auto trace = evidence(dir, outcome);
         auto &checkpoints = trace.at("checkpoints");
         if (std::find(checkpoints.begin(), checkpoints.end(), tick) == checkpoints.end())
             throw std::runtime_error("no checkpoint at tick " + std::to_string(tick));
         auto hash = trace.at("sha256").at(std::to_string(tick)).get<std::string>();
-        if (origin.at("profile") == "hypergraph" && trace.contains("manifest_version")) {
-            auto valid = hypergraph::checkpoints(
-                dir / "output", parse_json(read(dir / "input.json", 8 * 1024 * 1024)));
-            if (std::none_of(valid.begin(), valid.end(), [&](auto &e) {
-                    return e.at("batch") == tick && e.at("sha256") == hash;
-                }))
-                throw std::runtime_error("invalid requested checkpoint manifest");
-        }
+        if (origin.at("profile") == "hypergraph" && trace.contains("manifest_version"))
+            require_commit(dir, origin, tick, hash);
         auto bytes =
             read(dir / "output" / (std::to_string(tick) + extension(lock)), 16 * 1024 * 1024 + 28);
         if (digest(bytes) != hash)
             throw std::runtime_error("checkpoint digest mismatch");
+        if (origin.contains("checkpoint_protocol"))
+            require_commit(dir, origin, tick, hash);
         if (lock.at("profile") == "hypergraph")
             hypergraph::decode(model, tick, bytes);
         else if (lock.at("profile") == "field")

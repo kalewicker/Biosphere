@@ -43,8 +43,8 @@ def encode(tick, boundary, cells):
 def trajectory(root, start, interval):
     summary = read(root)
     assert summary["completed"] == 2 and len(summary["attempts"]) == 2
-    assert summary["comparison"] == {"first_count_difference": 25,
-                                     "first_frame_difference": 28 if interval == 4 else 25}
+    assert summary["comparison"] == {"first_count_difference": max(start, 25),
+                                     "first_frame_difference": max(start, 28 if interval == 4 else 25)}
     assert [row["value"] for row in summary["runs"]] == [5, 4]
     for row, trace in zip(summary["runs"], summary["life"], strict=True):
         name = row["treatment"]
@@ -104,6 +104,12 @@ def replay(tmp, interval):
     call("restore", source, "12", tmp / "bad", error="digest mismatch")
     assert not (tmp / "bad").exists()
     call("report", source, error="corrupt Life snapshot")
+    # Loss of just one final manifest must roll both treatments back together.
+    (path.parent / "48.manifest.json").unlink()
+    fallback = tmp / f"fallback{interval}"
+    call("restore", source, "latest", fallback)
+    assert read(fallback)["restore"]["tick"] == 36
+    trajectory(fallback, 36, interval)
     call("reindex", child)
     trajectory(child, 12, interval)
     return child
@@ -121,9 +127,10 @@ def worker_cases(tmp, child):
         job["restore"]["sha256"] = hashlib.sha256(raw).hexdigest()
         (tmp / "restore.life").write_bytes(raw)
         (tmp / "input.json").write_text(json.dumps(job))
-        call(tmp / "input.json", tmp / "out", executable=WORKER)
+        out = tmp / f"out-{len(initial)}"
+        call(tmp / "input.json", out, executable=WORKER)
         for t, cells in enumerate([initial, middle, initial], 12):
-            assert (tmp / "out" / f"{t}.life").read_bytes() == encode(t, 0, cells)
+            assert (out / f"{t}.life").read_bytes() == encode(t, 0, cells)
     for raw in [encode(12, 1, []), encode(13, 0, []), encode(12, 0, [])[:-1],
                 encode(12, 0, [])[:-1] + b"\x02"]:
         job["restore"]["sha256"] = hashlib.sha256(raw).hexdigest()

@@ -129,6 +129,12 @@ def f1(tmp):
     bad.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
     assert "digest mismatch" in call("restore", full, 4, tmp / "damaged", code=2)
     assert "corrupt field snapshot" in call("report", full, code=2)
+    (path / "16.manifest.json").unlink()
+    fallback = tmp / "fallback"
+    call("restore", full, "latest", fallback)
+    assert summary(fallback)["restore"]["tick"] == 12
+    assert summary(fallback)["field"][0]["centers"] == trace["centers"][12:]
+    assert (output(fallback) / "16.field").read_bytes() == (path / "16.field").read_bytes()
     job = json.loads((after.parent / "input.json").read_bytes())
     for invalid in [original[:-1], original[:20] + bytes(16) + original[36:],
                     original[:36] + struct.pack("<f", math.nan) + original[40:]]:

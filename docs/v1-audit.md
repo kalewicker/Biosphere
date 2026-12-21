@@ -36,6 +36,13 @@ profiles. The original gaps below describe the audited commit. Desktop
 attachment, remote scheduling across profiles, storage pressure guarantees
 and general checkpoint recovery remain open.
 
+## Follow-up on checkpoint publication
+
+[Native recovery](../protocols/checkpoint-recovery.md) extends E03 publication
+to Life and Gray–Scott. Recovery selects a shared boundary for paired runs.
+The grid fault suite exercises partial writes using a per-file size limit.
+The isolated full-volume gate and general cross-component recovery remain open.
+
 ## Recommended order of work
 
 1. Repair treatment matching and preflight. Use the [five observations](#findings-that-affect-existing-users)

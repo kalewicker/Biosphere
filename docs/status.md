@@ -5,7 +5,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
 | [Campaign projects](project.md) | One local queue, immutable submissions, admission, reconnect, project catalogs and reports across native studies, external batch and E05–E11 profiles | Workflow-boundary controls, estimated reservations and local CPU E11 only. Remote pooling and Studio remain open |
-| [Correctness follow-up](../protocols/life-v1.md) | [Five audit cases](../benchmarks/receipts/correctness-cpu-arm64.json) addressed. Paired Life reports, CSV/Parquet, rolling checkpoints and CPU preflight | Life endpoint tables only. Cross-engine retention and interrupted Life recovery remain open |
+| [Correctness follow-up](../protocols/life-v1.md) | [Five audit cases](../benchmarks/receipts/correctness-cpu-arm64.json) addressed. Paired Life reports, CSV/Parquet, rolling checkpoints and CPU preflight | Life endpoint tables only. Additional endpoint exports remain open |
 | BS-001 | CPU presets, CLI, CTest, source checks and hosted CI configuration | Windows process and build support |
 | BS-002 | Three native probe targets, one real Metal receipt | CUDA and ROCm compile in CI. Both need physical execution |
 | BS-003 | Four explicit v1 profiles, two-job boundary expansion and invalid recipe checks | General plugin resolution, resource estimation and other study profiles |
@@ -19,7 +19,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 | Gray–Scott F1/F2 | [CPU and Metal](../protocols/gray-scott-v1.md) passed FP64 bounds, edge cases and restore tests | Real-device CUDA and AMD HIP evidence pending |
 | Ordered hypergraph H1/H2 | [CPU and Metal](../protocols/hypergraph-v1.md) matched the greedy oracle and recovered 16 → 32 edges in a child | CUDA and AMD execution pending |
 | E02 | [Portable checkpoint exchange](../protocols/e02.md) passed all 12 CPU and Metal cases | 36 cases involving CUDA or ROCm unstarted |
-| E03 | [Writer interruption](../protocols/hypergraph-v1.md#e03--recover-after-writer-interruption) passed on CPU. SIGKILL before and after manifest publication recovered batches 4 and 5 respectively | Local hypergraph worker crashes only |
+| E03 | [Shared checkpoint recovery](../protocols/checkpoint-recovery.md) across all three native engines. CPU writer interruptions, grid file-size limits, paired fallback, SDK migration and project follow-ups | Full-volume exhaustion, power loss and general controller or observer recovery remain open |
 | E04 | [Boundary comparison](viewer.md) matched the frozen oracle headless and with a reader attached. Invalid wall override rejected before launch | Small CPU fixture. Viewer performance targets unmeasured |
 | E05 | [Matched Life branches](../protocols/life-fork-v1.md) passed on CPU and Metal with exact sham, journal and detached replay checks | One cell at a committed checkpoint. CUDA and ROCm execution outstanding |
 | E06 | [Observe-only measurements](../protocols/measurements-v1.md) passed seven histogram fixtures and 32 controlled cases on CPU and Metal recordings | Exploratory detectors. Independent detector qualification pending |

@@ -236,9 +236,6 @@ def compile_plan(path, binary, existing=None):
                 identity.append(json.loads(t["input"], object_pairs_hook=unique))
             if kind == "restore":
                 step = item["step"]
-                require(
-                    step != "latest" or t["profile"] == "hypergraph", "latest requires a hypergraph"
-                )
                 t["step"] = step if step == "latest" else integer(step, 0)
                 identity.append(step)
                 if "edge_cap" in item:

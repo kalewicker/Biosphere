@@ -119,6 +119,13 @@ def execute(binary, t, folder, source, lease, recover):
                 info["study_sha256"] == t.get("study", info["study_sha256"]),
                 "study identity mismatch",
             )
+            if info.get("checkpoints"):
+                steps = {r["run_id"]: set() for r in info["runs"]}
+                for entry in info["checkpoints"]:
+                    steps[entry["run_id"]].add(entry.get("step", entry.get("batch")))
+                common = set.intersection(*steps.values())
+                if common:
+                    result["latest_common_step"] = max(common)
             if info.get("stopped") and not info["failed"] and not info["pending"]:
                 result.update(state="stopped", reason="resource stop")
             elif code:

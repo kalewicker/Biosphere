@@ -75,7 +75,7 @@ void preflight(const Json &lock) {
         if (obs.at("reducer") == "sum_u32" && endpoints[0].at("series") != obs.at("id"))
             throw std::runtime_error("Life endpoint must use sum_u32");
 }
-void worker(const fs::path &input, const fs::path &output, Factory &create) {
+void worker(const fs::path &input, const fs::path &output, Factory &create, checkpoint::Hook hook) {
     auto job = parse_json(read(input, 8 * 1024 * 1024));
     const auto &model = job.at("model");
     const auto grid = grid_of(model);
@@ -109,7 +109,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
     Json counts = Json::array(), frames = Json::array(), checkpoints = Json::array(),
          hashes = Json::object();
     Schedule schedule(record, start, stop);
-    fs::path rolling;
+    int rolling = -1;
     for (int tick = start; tick <= stop; ++tick) {
         if (tick != start)
             backend->step();
@@ -120,23 +120,17 @@ void worker(const fs::path &input, const fs::path &output, Factory &create) {
         if (!observe && !save)
             continue;
         auto bytes = snapshot(grid, tick, backend->cells());
-        auto hash = digest(bytes);
-        auto path = output / filename(tick);
-        publish(path, bytes);
+        std::string hash;
         if (save) {
-            // Only retire a checkpoint-only file from this attempt after its
-            // successor is on disk and decodes into the committed state.
-            auto stored = read(path, bytes.size());
-            if (digest(stored) != hash)
-                throw std::runtime_error("Life checkpoint readback mismatch");
-            decode(grid, tick, stored);
-            if (!rolling.empty())
-                fs::remove(rolling);
-            rolling.clear();
+            hash = checkpoint::commit(output, job, checkpoint::Format::life, tick, bytes, hook);
+            if (rolling >= 0)
+                checkpoint::retire(output, rolling, schedule.observe(rolling));
+            rolling = schedule.retain(tick) ? -1 : tick;
             if (schedule.retain(tick))
                 checkpoints.push_back(tick);
-            else if (!observe)
-                rolling = path;
+        } else {
+            publish(output / filename(tick), bytes);
+            hash = digest(bytes);
         }
         if (observe || schedule.retain(tick))
             hashes[std::to_string(tick)] = hash;

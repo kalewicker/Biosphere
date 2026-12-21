@@ -23,7 +23,8 @@ Json decisions(const Edges &old, const Batch &batch) {
             {"rounds", batch.rounds}};
 }
 } // namespace
-void worker(const fs::path &input, const fs::path &output, Factory &factory, PublicationHook hook) {
+void worker(const fs::path &input, const fs::path &output, Factory &factory,
+            checkpoint::Hook hook) {
     auto job = parse_json(read(input, 8 * 1024 * 1024));
     auto &model = job.at("model");
     auto cap = model.at("parameters").at("edge_cap").get<uint32_t>();
@@ -51,7 +52,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory, Pub
         auto key = std::to_string(s.batch);
         if (hashes.contains(key))
             return;
-        hashes[key] = commit_checkpoint(output, job, s, hook);
+        hashes[key] =
+            checkpoint::commit(output, job, checkpoint::Format::graph, s.batch, snapshot(s), hook);
         checkpoints.push_back(s.batch);
     };
     save();
@@ -146,7 +148,7 @@ void summarize(const fs::path &root, Json &summary) {
     for (auto &a : summary.at("attempts")) {
         auto dir = root / a.at("path").get<std::string>();
         auto job = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
-        auto valid = checkpoints(dir / "output", job);
+        auto valid = checkpoint::verified(dir / "output", job, checkpoint::Format::graph);
         for (auto &entry : valid)
             summary["checkpoints"].push_back(entry);
         if (a.at("state") != "completed" && a.at("state") != "stopped")

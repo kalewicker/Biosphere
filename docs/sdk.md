@@ -58,7 +58,7 @@ Run these from the repository root with the installed CLI on PATH. The input mus
 
 The destination must be new and outside the source. Validation checks recipe and attempt identities, evidence and result digests, the report, 98 live counts and 26 binary snapshots against CPU replay. The old project remains untouched. The output contains the following files.
 
-- `original/` holds 39 byte-for-byte input and evidence files. Derived indexes, log files and executables stay in the old project.
+- `original/` holds the 39 original input and evidence files plus ten verified checkpoint manifests for new studies. Historical studies retain their 39 files. Derived indexes, log files and executables stay in the old project.
 - `history.json` contains the stable `life-history.v1` scientific export. Read it directly with any JSON reader, without the original plugin or runtime.
 - `migration.json` records source digests, the campaign identity, historical placement when available and the export digest. An absent historical placement is null. Run `sdk inspect` to repeat verification against the copied evidence.
 

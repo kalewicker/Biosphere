@@ -79,6 +79,10 @@ if(BUILD_TESTING)
     endif()
     add_executable(e03-writer tests/contract/e03_writer.cpp)
     target_link_libraries(e03-writer PRIVATE biosphere_core)
+    add_test(NAME checkpoint_grids COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/checkpoint_grids.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:e03-writer>)
+    set_tests_properties(checkpoint_grids PROPERTIES TIMEOUT 120)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)

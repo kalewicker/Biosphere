@@ -52,7 +52,7 @@ Every saved `.field` file uses little-endian values and no padding.
 | 20 | 16 | Diffusion u, diffusion v, feed and kill as four IEEE binary32 values |
 | 36 | 8 × width × height | Row-major pairs of binary32 u and v |
 
-The start and last step are always checkpoints. Scheduled checkpoints and requested snapshots share a file when they coincide. Restore requires a completed parent and a listed checkpoint. It checks the digest, header, rates and finiteness before starting a separate campaign on the same backend. An observation alone does not grant restore eligibility.
+The start and last step are always checkpoints. Scheduled checkpoints and requested snapshots share a file when they coincide. A numeric restore requires a completed parent and a listed checkpoint. [Manifest recovery](checkpoint-recovery.md) also accepts `latest` for an interrupted study. It checks the digest, header, rates and finiteness before starting a separate campaign on the same backend. An observation alone does not grant restore eligibility.
 
 ## Numerical evidence
 

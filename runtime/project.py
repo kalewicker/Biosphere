@@ -82,8 +82,16 @@ class State:
         deps = [s for s in t["after"] if self.tasks[s]["state"] != "completed"]
         if "source" in t:
             p = self.tasks[t["source"]]
-            if p["state"] != "completed" and not (
-                p["state"] == "stopped" and t["kind"] in ("observe", "restore")
+            recoverable = (
+                t["kind"] == "restore"
+                and t["step"] == "latest"
+                and p["state"] == "failed"
+                and "latest_common_step" in p["attempts"][-1]
+            )
+            if (
+                p["state"] != "completed"
+                and not recoverable
+                and not (p["state"] == "stopped" and t["kind"] in ("observe", "restore"))
             ):
                 deps.append(t["source"])
         return deps

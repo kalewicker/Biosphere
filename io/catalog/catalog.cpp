@@ -59,9 +59,10 @@ void index(const fs::path &path, const Json &summary) {
             value->>'$.journal.post_intervention.sha256' FROM json_each(?))sql",
              summary.at("life"));
     if (summary.contains("checkpoints"))
-        load(R"sql(INSERT INTO checkpoints SELECT value->>'attempt_id',value->>'batch',
+        load(
+            R"sql(INSERT INTO checkpoints SELECT value->>'attempt_id',coalesce(value->>'batch',value->>'step'),
             value->>'manifest_sha256',value->>'sha256' FROM json_each(?))sql",
-             summary.at("checkpoints"));
+            summary.at("checkpoints"));
     check(sqlite3_exec(raw, "COMMIT", nullptr, nullptr, nullptr));
 }
 } // namespace biosphere

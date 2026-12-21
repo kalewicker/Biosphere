@@ -121,10 +121,25 @@ def migrate(cli, tmp):
     # envelope changes. Scientific outputs must match the actual historical digest.
     current = sdk(cli, "migrate", old, tmp / "current")
     assert all(p["count_backend"] == "cpu" for p in current["historical_placement"])
+    assert len(current["source_sha256"]) == 49
+    assert sdk(cli, "inspect", tmp / "current") == current
+    next((tmp / "current").rglob("12.manifest.json")).write_bytes(b"{}")
+    call(cli, "sdk", "inspect", tmp / "current", error="invalid checkpoint manifest")
+
+    def remove_marker(path):
+        record = json.loads(path.read_bytes())
+        assert record.pop("checkpoint_protocol") == 1
+        path.write_text(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
+
+    remove_marker(old / "study.lock.json")
     summary = old / "reports/summary.json"
     data = json.loads(summary.read_text())
+    assert len(data.pop("checkpoints")) == 10
     for i, row in enumerate(data["attempts"]):
         source = old / row["path"]
+        remove_marker(source / "input.json")
+        for marker in (source / "output").glob("*.manifest.json"):
+            marker.unlink()
         path = source / "output/evidence.json"
         trace = json.loads(path.read_text())
         del trace["placement"]

@@ -1,19 +1,48 @@
 // Test executable only. The production worker has no fault-injection switch.
+#include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
+#include "engines/lattice/life.hpp"
 #include <csignal>
 #include <cstdlib>
+#include <iostream>
 #include <string_view>
+#include <sys/resource.h>
 
 int main(int argc, char **argv) {
     if (argc == 5 && std::string_view(argv[1]) == "--preflight")
         return std::string_view(argv[2]) == "cpu" ? 0 : 2;
     if (argc != 3 || !std::getenv("E03_PHASE"))
         return 2;
-    using namespace biosphere::hypergraph;
-    worker(argv[1], argv[2], cpu, [](uint32_t batch, bool published) {
-        std::string_view phase = std::getenv("E03_PHASE");
-        if (batch == 5 && phase == (published ? "after" : "before"))
+    using namespace biosphere;
+    using checkpoint::Phase;
+    auto hook = [](uint32_t step, Phase phase) {
+        std::string_view requested = std::getenv("E03_PHASE");
+        auto target = std::getenv("E03_STEP");
+        if (step != (target ? std::stoul(target) : 5))
+            return;
+        if (phase == Phase::data_published && requested == "pressure") {
+            std::signal(SIGXFSZ, SIG_IGN);
+            struct rlimit limit{32, 32};
+            if (setrlimit(RLIMIT_FSIZE, &limit))
+                std::exit(4);
+        }
+        if ((phase == Phase::data_staged && requested == "staged") ||
+            (phase == Phase::data_published && requested == "data") ||
+            (phase == Phase::manifest_staged && requested == "before") ||
+            (phase == Phase::committed && requested == "after"))
             std::raise(SIGKILL);
-    });
-    return 3; // Missing the target must never look like success.
+    };
+    try {
+        auto name = fs::path(argv[0]).filename();
+        if (name == "biosphere-life")
+            life::worker(argv[1], argv[2], life::cpu, hook);
+        else if (name == "biosphere-field")
+            field::worker(argv[1], argv[2], field::cpu, hook);
+        else
+            hypergraph::worker(argv[1], argv[2], hypergraph::cpu, hook);
+    } catch (const std::system_error &e) {
+        std::cerr << e.what() << '\n';
+        return e.code().value() == EFBIG ? 73 : 74;
+    }
+    return std::string_view(std::getenv("E03_PHASE")) == "clean" ? 0 : 3;
 }
