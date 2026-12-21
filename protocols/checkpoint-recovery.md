@@ -83,7 +83,9 @@ The [graph tests](../tests/contract/e03.py) exercise both sides of manifest
 publication. Device suites also exercise fallback after a missing grid manifest.
 
 These checks cover single-writer local filesystems and the state required by
-the three deterministic native engines. File-size limits do not reproduce
-an exhausted volume. Power loss, storage controller caches, network
+the three deterministic native engines. A protective checkpoint may be
+off cadence when marked `protective: true`. It must pass the same identity,
+state and digest checks. The separate [full-volume test](../docs/storage.md)
+exercises actual HFS+ exhaustion for all three CPU engines. Power loss, storage controller caches, network
 filesystems, and general multi-engine transactions across controllers,
 RNGs and observers remain outside this qualification.

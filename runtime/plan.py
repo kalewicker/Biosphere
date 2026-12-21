@@ -125,9 +125,14 @@ def compile_plan(path, binary, existing=None):
     batch = name(doc["name"])
     limits = doc["limits"]
     require(
-        isinstance(limits, dict) and set(limits) == {"slots", "host_mib", "device_mib", "disk_mib"},
+        isinstance(limits, dict)
+        and set(limits) - {"warn_percent", "protect_percent", "reserve_mib"}
+        == {"slots", "host_mib", "device_mib", "disk_mib"},
         "invalid resource limits",
     )
+    warn = integer(limits.get("warn_percent", 70), 1, 99)
+    protect = integer(limits.get("protect_percent", 85), warn + 1, 100)
+    reserve = integer(limits.get("reserve_mib", 4), 0)
     integer(limits["slots"], 1, 64)
     for k in ("host_mib", "device_mib", "disk_mib"):
         integer(limits[k], int(k != "device_mib"))
@@ -204,7 +209,9 @@ def compile_plan(path, binary, existing=None):
             host = budget.get("host_mib", host)
             if t["backend"] != "cpu":
                 device = budget["device_mib"]
-            disk += plan.get("storage", {}).get("snapshot_bytes_upper_bound", 0) // MIB
+            if "storage" in plan:
+                t["storage"] = dict(plan["storage"], runs=len(plan["jobs"]))
+
             if t["profile"] == "external":
                 engine = item["engine"]
                 t["engine"] = (
@@ -227,6 +234,29 @@ def compile_plan(path, binary, existing=None):
                 require(parent["kind"] != "fork", "fork outputs support observation only")
                 if "cap" in parent:
                     t["cap"] = parent["cap"]
+                base = parent.get("storage")
+                if base:
+                    runs = 3 if kind == "fork" else base["runs"]
+                    frame = base["frame_bytes_upper_bound"]
+                    if "edge_cap" in item:
+                        frame = 28 + 16 * integer(item["edge_cap"], 1, 4096)
+                    # Include pinned source copies. A continuation can start
+                    # between ticks in the parent's original recording grid.
+                    snapshots = (
+                        base["snapshot_bytes_upper_bound"] // base["frame_bytes_upper_bound"]
+                    )
+                    snapshots = (snapshots + base["runs"] - 1) // base["runs"] + 1
+                    decisions = base["decision_bytes_upper_bound"] // base["runs"]
+                    manifests = base["manifest_bytes_upper_bound"] // base["runs"] + 4096
+                    t["storage"] = {
+                        "runs": runs,
+                        "frame_bytes_upper_bound": frame,
+                        "snapshot_bytes_upper_bound": runs * frame * snapshots,
+                        "decision_bytes_upper_bound": runs * decisions,
+                        "manifest_bytes_upper_bound": runs * manifests,
+                        "pinned_bytes": runs * frame,
+                        "projected_bytes": runs * (frame * (snapshots + 1) + decisions + manifests),
+                    }
                 for k in ("profile", "backend"):
                     t[k] = parent[k]
                 host, device, disk = (parent[k] for k in ("host_mib", "device_mib", "disk_mib"))
@@ -251,6 +281,21 @@ def compile_plan(path, binary, existing=None):
             kind not in ("discovery", "distributed") or t["max_attempts"] == 1,
             "workflow owns retry policy",
         )
+        if "storage" in t:
+            projected = t["storage"]["projected_bytes"]
+            # Size default reservations for 85% use plus coordinator metadata.
+            minimum = max(disk, 2 + (projected + MIB - 1) // MIB)
+            disk = integer(
+                item.get("disk_mib", max(disk, 2 + (100 * projected + 85 * MIB - 1) // (85 * MIB))),
+                minimum,
+            )
+            t["writer_policy"] = {
+                "limit_bytes": (disk * MIB - t["storage"].get("pinned_bytes", 0))
+                // t["storage"]["runs"],
+                "reserve_bytes": reserve * MIB,
+                "warn_percent": warn,
+                "protect_percent": protect,
+            }
         t.update(
             host_mib=integer(item.get("host_mib", host), host),
             device_mib=device,
@@ -272,4 +317,5 @@ def compile_plan(path, binary, existing=None):
         "limits": limits,
         "tasks": list(tasks.values()),
         "reserved_mib": reserved,
+        "budget_warning": reserved * 100 >= limits["disk_mib"] * warn,
     }

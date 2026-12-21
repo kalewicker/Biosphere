@@ -96,9 +96,9 @@ Ready work may pass a task that does not fit. Tasks sharing a source serialize
 access, as do tasks using the same accelerator backend. Native recipes supply
 host and accelerator reservations. CPU tasks consume zero device memory.
 The default host reservation for the reference workflows and external batch
-adapter is 128 MiB. The default disk reservation is 16 MiB per attempt plus
-the whole MiB of estimated Life snapshot storage when available. Children
-inherit native reservations for forks and restores. Increase `host_mib` or
+adapter is 128 MiB. Disk reservations start at 16 MiB per attempt. Native
+projections include snapshot, checkpoint and decision storage. See
+[storage limits and recovery](storage.md) for defaults and optional limits. Increase `host_mib` or
 `disk_mib` on a task for larger workloads.
 
 The project reserves disk for all allowed attempts at submission, including
@@ -110,6 +110,7 @@ independent project directories. Native wall-time limits still apply.
 | Command after `biosphere project` | Behavior |
 | --- | --- |
 | `status DIR` | Read committed task states, IDs, reservations and missing prerequisites during execution |
+| `storage DIR` | Measure attempt files, remaining reservations, free space and protection thresholds |
 | `inspect DIR NAME` | Read the planned logical runs, attempt paths and verified workflow reports |
 | `run DIR [--limit N]` | Drain ready work in the foreground, optionally limiting new starts |
 | `pause DIR` | Stop new launches at workflow boundaries. Active jobs finish. |

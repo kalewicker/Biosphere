@@ -1,5 +1,5 @@
 #include "core/api.hpp"
-#include "engines/lattice/life.hpp"
+#include "io/storage/writer.hpp"
 #include "sdk/host/cli.hpp"
 #include <iostream>
 #include <string_view>
@@ -56,8 +56,8 @@ int main(int argc, char **argv) {
             auto plan = compile(read(argv[2]));
             if (plan.at("profile") != "external")
                 select_worker(plan, worker_dir());
-            if (plan.at("profile") == "life")
-                plan["storage"] = life::storage_plan(plan.at("recipe"), plan.at("jobs").size());
+            if (plan.at("profile") != "external")
+                plan["storage"] = storage::project(plan);
             std::cout << plan.dump() << '\n';
         } else if (command == "run" && argc == 4) {
             return run_native(argv[2], argv[3], worker_dir()) ? 0 : 1;

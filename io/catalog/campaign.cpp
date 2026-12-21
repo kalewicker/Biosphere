@@ -3,6 +3,7 @@
 #include "engines/lattice/fork.hpp"
 #include "engines/lattice/life.hpp"
 #include "io/catalog/catalog.hpp"
+#include "io/storage/writer.hpp"
 #include <algorithm>
 #include <chrono>
 #include <fcntl.h>
@@ -104,6 +105,8 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         digest(read(dir / ("restore" + extension(lock)), 16 * 1024 * 1024 + 28)) !=
             input.at("restore").at("sha256").get<std::string>())
         throw std::runtime_error("restore input digest mismatch");
+    const bool native = lock.at("profile") != "external";
+    auto reserve = dir / "terminal.reserve";
     if (!fs::exists(start)) {
         if (fs::exists(end) || fs::exists(dir / "output") || fs::exists(dir / "logs"))
             throw std::runtime_error("missing attempt start record");
@@ -116,10 +119,36 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         if (uname(&system) == 0)
             execution["host"] =
                 std::string(system.sysname) + " " + system.release + " " + system.machine;
-        publish(dir / "input.json", input.dump() + "\n");
-        save(start, execution);
+        if (native) {
+            execution["storage_policy"] = storage::policy();
+            // Allocate real blocks before launching. Release them even if the
+            // worker runs out of space before it can write terminal evidence.
+            publish(reserve, std::string(512 * 1024, 'R'));
+        }
         auto before = steady_clock::now();
-        auto outcome = launch(binary, dir, timeout, lock.at("profile") == "field");
+        Json outcome;
+        try {
+            publish(dir / "input.json", input.dump() + "\n");
+            save(start, execution);
+            before = steady_clock::now();
+            outcome = launch(binary, dir, timeout, lock.at("profile") == "field");
+        } catch (...) {
+            if (native)
+                fs::remove(reserve);
+            throw;
+        }
+        if (native) {
+            fs::remove(reserve);
+            if (outcome.at("reason") == "nonzero_exit") {
+                if (outcome.at("code") == 75)
+                    outcome["reason"] = "storage_pressure";
+                if (outcome.at("code") == 74)
+                    outcome["reason"] = "storage_exhausted";
+            }
+            auto receipt = dir / "output/writer.json";
+            if (fs::exists(receipt))
+                outcome["writer"] = parse_json(read(receipt, 4096));
+        }
         if (lock.at("profile") == "hypergraph" && outcome.at("state") == "completed") {
             auto trace = evidence(dir, outcome);
             auto reason = trace.at("stop_reason");
@@ -148,8 +177,11 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
                      {"elapsed_ms", nullptr}});
         if (binary.empty())
             lost["state"] = "pending";
-        else
+        else {
+            if (native && execution.contains("storage_policy"))
+                fs::remove(reserve);
             save(end, lost);
+        }
         return lost;
     }
     auto outcome = parse_json(read(end));
@@ -242,6 +274,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
         timeout = execution.at("budget_per_run").at("wall_seconds");
     int started = 0, completed = 0, retried = 0, failed = 0, errors = 0, stopped = 0;
     auto runs = Json::array(), attempts = Json::array();
+    bool exhausted = false;
     if (!inspection)
         std::cout << lock.at("jobs").size() << " planned jobs" << std::endl;
     for (auto job : lock.at("jobs")) {
@@ -253,15 +286,34 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
             if (n < limit && fs::exists(root / relative.parent_path() / std::to_string(n + 1)) &&
                 !fs::exists(root / relative / "outcome.json"))
                 throw std::runtime_error("gap in attempt journal");
-            auto a = attempt(root / relative, binary, identity,
+            // Do not consume another ordinal on a full volume. A later
+            // explicit resume may pick up the still-untouched jobs.
+            bool fresh =
+                !binary.empty() && !exhausted && !fs::exists(root / relative / "execution.json");
+            auto a = attempt(root / relative, exhausted ? fs::path{} : binary, identity,
                              lock.at("models").at(job.at("model_sha256").get<std::string>()),
                              timeout, lock);
             if (a.is_null())
                 break;
+            if (fresh && a.at("reason") == "storage_exhausted")
+                exhausted = true;
             started += (n == 1);
             retried += (n == 2);
             a["path"] = relative.string();
             a["selected"] = a.at("state") == "completed";
+            if (lock.at("profile") != "external" &&
+                (a.at("state") == "failed" || a.at("state") == "pending") &&
+                parse_json(read(root / relative / "execution.json")).contains("storage_policy")) {
+                // Without a validated terminal trace no samples from this
+                // attempt can enter an analysis, even if a file survived.
+                auto start =
+                    lock.contains("restore") ? lock.at("restore").at("tick").get<int>() : 0;
+                a["observation_gap"] = {{"valid", false},
+                                        {"first", start},
+                                        {"last", execution.at("stop").at("at")},
+                                        {"clock", execution.at("stop").at("clock")},
+                                        {"reason", a.at("reason")}};
+            }
             attempts.push_back(a);
             if (a.at("state") == "pending")
                 break;

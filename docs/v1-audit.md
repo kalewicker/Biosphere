@@ -41,7 +41,16 @@ and general checkpoint recovery remain open.
 [Native recovery](../protocols/checkpoint-recovery.md) extends E03 publication
 to Life and Gray–Scott. Recovery selects a shared boundary for paired runs.
 The grid fault suite exercises partial writes using a per-file size limit.
-The isolated full-volume gate and general cross-component recovery remain open.
+General cross-component recovery remains open.
+
+## Follow-up on storage pressure
+
+[Bounded native writes and project admission](storage.md) add disk projections,
+backpressure, protective checkpoints and explicit observation gaps. The
+[isolated volume test](../benchmarks/receipts/storage-pressure-cpu-arm64.json)
+recovered all three native CPU profiles after actual exhaustion on HFS+.
+Other filesystems and accelerator exhaustion remain untested. The findings
+below retain the original audit scope.
 
 ## Recommended order of work
 

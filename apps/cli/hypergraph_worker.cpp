@@ -1,4 +1,5 @@
 #include "engines/hypergraph/hypergraph.hpp"
+#include "io/storage/writer.hpp"
 #include <iostream>
 int main(int argc, char **argv) {
     using namespace biosphere::hypergraph;
@@ -24,7 +25,6 @@ int main(int argc, char **argv) {
             return 2;
         worker(argv[1], argv[2], factory);
     } catch (const std::exception &e) {
-        std::cerr << e.what() << '\n';
-        return 1;
+        return biosphere::storage::failure(e);
     }
 }

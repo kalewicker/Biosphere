@@ -86,7 +86,7 @@ Json manifest(const Json &job, Format format, uint32_t step, const std::string &
 } // namespace
 
 std::string commit(const fs::path &output, const Json &job, Format format, uint32_t step,
-                   const std::string &bytes, Hook hook) {
+                   const std::string &bytes, Hook hook, bool protective) {
     fs::create_directories(output);
     auto key = std::to_string(step);
     for (auto ext : {suffix(format), ".manifest.json"}) {
@@ -96,6 +96,8 @@ std::string commit(const fs::path &output, const Json &job, Format format, uint3
     }
     validate(format, job.at("model"), step, bytes);
     auto entry = manifest(job, format, step, bytes);
+    if (protective)
+        entry["protective"] = true;
     File directory(output, O_RDONLY | O_DIRECTORY);
     promote(output / (key + suffix(format)), bytes, directory, step, hook, false);
     promote(output / (key + ".manifest.json"), entry.dump() + "\n", directory, step, hook, true);
@@ -122,8 +124,6 @@ Json verified(const fs::path &output, const Json &job, Format format) {
         throw std::runtime_error("invalid checkpoint range");
     // Graph termination can produce an off-cadence final checkpoint.
     for (uint32_t step = first; step <= stop; ++step) {
-        if (format != Format::graph && step != first && step != stop && step % period)
-            continue;
         auto key = std::to_string(step);
         auto path = output / (key + ".manifest.json");
         try {
@@ -133,6 +133,8 @@ Json verified(const fs::path &output, const Json &job, Format format) {
             auto bytes = read(output / (key + suffix(format)),
                               format == Format::graph ? 28 + 16 * 4096 : 16 * 1024 * 1024 + 28);
             auto entry = manifest(job, format, step, bytes);
+            if (format != Format::graph && step != first && step != stop && step % period)
+                entry["protective"] = true;
             if (raw != entry.dump() + "\n")
                 continue;
             validate(format, job.at("model"), step, bytes);

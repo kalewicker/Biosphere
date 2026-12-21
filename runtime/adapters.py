@@ -1,6 +1,7 @@
 """Translate workflows into commands and bind their published evidence."""
 
 import json
+import os
 import subprocess
 import sys
 
@@ -59,6 +60,11 @@ def execute(binary, t, folder, source, lease, recover):
         implementation(binary, t) == t["implementation"], "implementation changed since submission"
     )
 
+    env = os.environ.copy()
+    env.pop("BIOSPHERE_WRITER_POLICY", None)
+    if "writer_policy" in t:
+        env["BIOSPHERE_WRITER_POLICY"] = json.dumps(t["writer_policy"])
+
     def invoke(*args):
         with (
             (folder / "stdout.log").open("ab") as stdout,
@@ -67,6 +73,7 @@ def execute(binary, t, folder, source, lease, recover):
             return subprocess.run(
                 args,
                 check=False,
+                env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=stdout,
                 stderr=stderr,
@@ -119,6 +126,19 @@ def execute(binary, t, folder, source, lease, recover):
                 info["study_sha256"] == t.get("study", info["study_sha256"]),
                 "study identity mismatch",
             )
+            writers = [a["writer"] for a in info["attempts"] if "writer" in a]
+            if writers:
+                result["writer"] = {
+                    "payload_bytes": sum(w["payload_bytes"] for w in writers),
+                    "peak_pending_bytes": max(w["peak_pending_bytes"] for w in writers),
+                    "backpressure_waits": sum(w["backpressure_waits"] for w in writers),
+                    "warning": any(w["warning"] for w in writers),
+                }
+            result["gaps"] = [
+                dict(a["observation_gap"], run=a["run_id"])
+                for a in info["attempts"]
+                if "observation_gap" in a
+            ]
             if info.get("checkpoints"):
                 steps = {r["run_id"]: set() for r in info["runs"]}
                 for entry in info["checkpoints"]:
@@ -129,7 +149,8 @@ def execute(binary, t, folder, source, lease, recover):
             if info.get("stopped") and not info["failed"] and not info["pending"]:
                 result.update(state="stopped", reason="resource stop")
             elif code:
-                result["reason"] = "incomplete study, see run attempts"
+                reasons = sorted({a["reason"] for a in info["attempts"] if a["state"] == "failed"})
+                result["reason"] = ", ".join(reasons) or "incomplete study, see run attempts"
         result.update(report_sha256=file_id(report), evidence=digest(evidence(out, kind in NATIVE)))
     elif not code:
         raise ValueError("missing workflow report")

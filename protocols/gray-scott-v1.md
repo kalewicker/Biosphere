@@ -38,7 +38,7 @@ v' = v + diffusion_v * lap(v) + r - (feed + kill) * v
 
 - Set each diffusion coefficient within [0, 0.25], and feed and kill within [0, 1]. These input limits do not guarantee numerical stability.
 - Unlisted cells start at (1, 0). Give unique zero-based coordinates, with x increasing rightward and y downward. Initial concentrations may range from 0 to 1e20 to allow deliberate stress cases. The center is (floor(width/2), floor(height/2)).
-- There is one treatment and one seed label. The dynamics use no random draws. The reference profile supports up to 256 steps, 1,048,576 sites and 33,554,432 site states including the initial frame. Each axis ranges from 3 to 4096. Preflight budgets six grid equivalents in host memory and two for GPU buffers. Runtime overhead is excluded.
+- There is one treatment and one seed label. The dynamics use no random draws. The reference profile supports up to 256 steps, 1,048,576 sites and 33,554,432 site states including the initial frame. Each axis ranges from 3 to 4096. Preflight budgets eight grid equivalents in host memory and two for GPU buffers. Runtime overhead is excluded.
 - Finite negative values are preserved without clipping. NaN or infinity ends the attempt with `numerical_failure`. The log records the first offending step, site and channel. The failed grid is never published and the endpoint stays missing.
 
 ## State format

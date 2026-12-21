@@ -79,7 +79,7 @@ python3 benchmarks/e13.py build/macos-metal metal build/mixed-72h --mixed-second
 - Qualify native installers on fresh machines, including Windows once supported.
   Verify uninstall, upgrades and access to earlier projects. Run a human
   walkthrough of the documentation and record known limitations in release notes.
-- Test actual volume exhaustion and recovery on an isolated filesystem.
+- Extend the [isolated HFS+ exhaustion and recovery tests](storage.md) beyond macOS CPU workers to other target filesystems and accelerators.
   File-size limits do not establish ENOSPC or power-loss durability. Publication
   now uses private temporary files and removes failed writes before returning
   an error. A forced kill can still leave an uncommitted temporary file.

@@ -6,7 +6,7 @@ The [example](../examples/life.yaml) uses Conway B3/S23 on an 11 by 9 grid. Each
 
 Keep `biosphere-life` and any selected GPU worker beside `biosphere`. The CLI locates that worker automatically and records its digest. Each logical job uses a fresh process with one attempt and the recipe's wall timeout. The [backend interface](../compute/api/life.hpp) accepts a logical grid, advances one complete tick per call and exposes a read-only byte view until the next step. Dispatch is synchronous. The [hardware procedure](../docs/devices.md) describes the development GPU workers and their evidence.
 
-The current execution profile requires one per-tick count series, one regularly sampled grid series and one final count endpoint. Execution preflights at most 64 jobs, 256 ticks, 16 Mi cells per grid, five bytes per cell against the host buffer budget and 128 Mi cell states across the full study. The latter includes tick zero. These are reference implementation limits, separate from the recipe schema.
+The current execution profile requires one per-tick count series, one regularly sampled grid series and one final count endpoint. Execution preflights at most 64 jobs, 256 ticks, 16 Mi cells per grid, seven bytes per cell against the host buffer budget and 128 Mi cell states across the full study. The latter includes tick zero. These are reference implementation limits, separate from the recipe schema.
 
 ## Paired comparisons and exports
 

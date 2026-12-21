@@ -1,5 +1,6 @@
 #include "engines/lattice/life.hpp"
 #include "engines/lattice/fork.hpp"
+#include "io/storage/writer.hpp"
 #include <algorithm>
 #include <map>
 #include <set>
@@ -64,7 +65,7 @@ void preflight(const Json &lock) {
     auto size = grid_of(recipe.at("model")).size();
     int stop = execution.at("stop").at("at");
     uint64_t budget = execution.at("budget_per_run").at("host_mib").get<uint64_t>() << 20;
-    if (lock.at("jobs").size() > 64 || size > budget / 5 || size > 16 * 1024 * 1024 || stop > 256 ||
+    if (lock.at("jobs").size() > 64 || size > budget / 7 || size > 16 * 1024 * 1024 || stop > 256 ||
         size * (stop + 1) * lock.at("jobs").size() > 128 * 1024 * 1024)
         throw std::runtime_error("Life reference grid, tick or campaign work budget exceeded");
     if (record.at("observations").size() != 2 || cadence(record, "sum_u32") != 1 ||
@@ -109,32 +110,42 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
     Json counts = Json::array(), frames = Json::array(), checkpoints = Json::array(),
          hashes = Json::object();
     Schedule schedule(record, start, stop);
+    const auto frame = grid.size() + 28;
+    storage::Writer writer(output, frame, storage::policy());
     int rolling = -1;
     for (int tick = start; tick <= stop; ++tick) {
         if (tick != start)
             backend->step();
         counts.push_back(backend->count());
         bool observe = schedule.observe(tick), save = schedule.checkpoint(tick);
+        bool protect = tick < stop && writer.pressure(frame, frame + 8192);
         if (observe)
             frames.push_back(tick);
-        if (!observe && !save)
+        if (!observe && !save && !protect)
             continue;
         auto bytes = snapshot(grid, tick, backend->cells());
         std::string hash;
-        if (save) {
-            hash = checkpoint::commit(output, job, checkpoint::Format::life, tick, bytes, hook);
+        if (save || protect) {
+            writer.drain();
+            hash =
+                checkpoint::commit(output, job, checkpoint::Format::life, tick, bytes, hook, !save);
+            writer.committed(frame,
+                             rolling < 0 ? 0 : 4096 + (schedule.observe(rolling) ? 0 : frame));
+            if (protect)
+                writer.finish(true);
             if (rolling >= 0)
                 checkpoint::retire(output, rolling, schedule.observe(rolling));
             rolling = schedule.retain(tick) ? -1 : tick;
             if (schedule.retain(tick))
                 checkpoints.push_back(tick);
         } else {
-            publish(output / filename(tick), bytes);
             hash = digest(bytes);
+            writer.enqueue(output / filename(tick), std::move(bytes));
         }
         if (observe || schedule.retain(tick))
             hashes[std::to_string(tick)] = hash;
     }
+    writer.finish();
     Json trace = {
         {"protocol", 1},    {"backend", backend->name()}, {"operation", "lattice.life.step.v1"},
         {"start", start},   {"dispatches", stop - start}, {"counts", counts},

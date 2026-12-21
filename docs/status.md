@@ -4,6 +4,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Storage](storage.md) | Bounded native writers, project admission, checkpoint protection, gap reporting and three CPU full-volume recovery cases | Other filesystems, accelerators under exhaustion and cross-host accounting |
 | [Campaign projects](project.md) | One local queue, immutable submissions, admission, reconnect, project catalogs and reports across native studies, external batch and E05–E11 profiles | Workflow-boundary controls, estimated reservations and local CPU E11 only. Remote pooling and Studio remain open |
 | [Correctness follow-up](../protocols/life-v1.md) | [Five audit cases](../benchmarks/receipts/correctness-cpu-arm64.json) addressed. Paired Life reports, CSV/Parquet, rolling checkpoints and CPU preflight | Life endpoint tables only. Additional endpoint exports remain open |
 | BS-001 | CPU presets, CLI, CTest, source checks and hosted CI configuration | Windows process and build support |
@@ -14,12 +15,12 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 | BS-006 | Crash, bounded retry, accepted selection and coordinator interruption tests | More extensive lease and storage fault injection |
 | BS-007 | Offline Markdown and JSON reconstruction for successful and partially failed runs | Broader endpoint types and reporting |
 | BS-008 | [Minimal Universe feedback](../examples/acceptance/BS008/) matched the archived R01 graph in full | One fixed case, no live event or checkpoint interface |
-| BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Synchronous reference. Restore from completed campaigns |
+| BS-009 | [CPU Life](../protocols/life-v1.md) matched all 49 states per boundary and all 37 states per restored run | Reference profile limits. See E03 for interrupted runs |
 | BS-010 | Strict Life placement and device counts. [Metal parity receipt](../benchmarks/receipts/life-metal-m1-pro.json) covers the M1 Pro | Open until both CUDA and AMD HIP pass the same hardware suite |
 | Gray–Scott F1/F2 | [CPU and Metal](../protocols/gray-scott-v1.md) passed FP64 bounds, edge cases and restore tests | Real-device CUDA and AMD HIP evidence pending |
 | Ordered hypergraph H1/H2 | [CPU and Metal](../protocols/hypergraph-v1.md) matched the greedy oracle and recovered 16 → 32 edges in a child | CUDA and AMD execution pending |
 | E02 | [Portable checkpoint exchange](../protocols/e02.md) passed all 12 CPU and Metal cases | 36 cases involving CUDA or ROCm unstarted |
-| E03 | [Shared checkpoint recovery](../protocols/checkpoint-recovery.md) across all three native engines. CPU writer interruptions, grid file-size limits, paired fallback, SDK migration and project follow-ups | Full-volume exhaustion, power loss and general controller or observer recovery remain open |
+| E03 | [Shared checkpoint recovery](../protocols/checkpoint-recovery.md) across all three native engines. CPU writer interruptions, grid file-size limits, paired fallback, SDK migration and project follow-ups | Power loss and general controller or observer recovery remain open |
 | E04 | [Boundary comparison](viewer.md) matched the frozen oracle headless and with a reader attached. Invalid wall override rejected before launch | Small CPU fixture. Viewer performance targets unmeasured |
 | E05 | [Matched Life branches](../protocols/life-fork-v1.md) passed on CPU and Metal with exact sham, journal and detached replay checks | One cell at a committed checkpoint. CUDA and ROCm execution outstanding |
 | E06 | [Observe-only measurements](../protocols/measurements-v1.md) passed seven histogram fixtures and 32 controlled cases on CPU and Metal recordings | Exploratory detectors. Independent detector qualification pending |
@@ -29,6 +30,6 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 | E10 | [Competing detectors](specimens-e10.md) tracked two gliders and a split/rejoin oscillator. Four CPU specimens replayed exactly. Ten field transplants include the failed isolated peak | Finite fixtures and fixed detectors. General recording import and heterogeneous replay remain open |
 | E11 | [Lease recovery](../protocols/distributed-e11.md) passed CPU and Metal disconnect and duplicate tests. OpenSSH loopback passed. Mixed queue accepted 2/6 trials | Open until both NVIDIA CUDA and AMD ROCm workers execute the other four trials on real Linux hosts |
 | E12 | [Installed SDK](sdk.md) built external C engine and observer fixtures. Two rule tables matched on CPU and Metal. Historical and current BS-009 exports matched | Narrow periodic grid ABI and one migration profile. CUDA and ROCm rule execution and broader compatibility pending |
-| E13 | [Relocated archives](release.md), short CPU and Metal endurance and mixed pilots, interrupted publication, SQLite recovery, exact report rebuild and offline history | Release blocked on clean-host installers, actual volume exhaustion, hardware coverage, day-long GPU runs, 72-hour mixed run and walkthrough |
+| E13 | [Relocated archives](release.md), short CPU and Metal endurance and mixed pilots, interrupted publication, SQLite recovery, exact report rebuild and offline history | Release blocked on clean-host installers, broader volume exhaustion tests, hardware coverage, day-long GPU runs, 72-hour mixed run and walkthrough |
 
 E02 remains open until the full matrix passes. The [device inventory](devices.md) lists the outstanding hardware checks.

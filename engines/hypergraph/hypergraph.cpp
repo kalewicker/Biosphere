@@ -1,4 +1,5 @@
 #include "engines/hypergraph/hypergraph.hpp"
+#include "io/storage/writer.hpp"
 #include <algorithm>
 namespace biosphere::hypergraph {
 namespace {
@@ -48,12 +49,17 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
     auto start = s.batch;
     Json counts = Json::array({s.edges.size()}), checkpoints = Json::array(),
          hashes = Json::object(), logs = Json::array();
+    auto largest = s.grow ? 28 + 16 * cap : 128 + 48 * s.edges.size() * s.edges.size();
+    storage::Writer writer(output, largest, storage::policy());
     auto save = [&]() {
         auto key = std::to_string(s.batch);
         if (hashes.contains(key))
             return;
+        writer.drain();
+        auto bytes = snapshot(s);
         hashes[key] =
-            checkpoint::commit(output, job, checkpoint::Format::graph, s.batch, snapshot(s), hook);
+            checkpoint::commit(output, job, checkpoint::Format::graph, s.batch, bytes, hook);
+        writer.committed(bytes.size());
         checkpoints.push_back(s.batch);
     };
     save();
@@ -77,6 +83,10 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
                 break;
             }
         }
+        if (writer.pressure(s.grow ? 28 + 32 * n : largest, 8192 + 28 + 16 * n)) {
+            save();
+            writer.finish(true);
+        }
         auto result = backend->apply(s.edges, s.grow, s.next_id);
         uint32_t accepted_count = n;
         if (s.grow) {
@@ -88,7 +98,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
             auto detail = decisions(s.edges, result);
             auto bytes = detail.dump() + "\n";
             auto key = std::to_string(s.batch) + ".matches.json";
-            publish(output / key, bytes);
+
             accepted_count = detail.at("accepted").size();
             candidates += detail.at("candidates").size();
             logs.push_back({{"batch", s.batch},
@@ -96,6 +106,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
                             {"rounds", result.rounds},
                             {"candidates", detail.at("candidates").size()},
                             {"accepted", accepted_count}});
+            writer.enqueue(output / key, std::move(bytes));
             if (!accepted_count) {
                 reason = "quiescence";
                 break;
@@ -110,6 +121,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
             save();
     }
     save();
+    writer.finish();
     Json trace = {{"protocol", 1},
                   {"manifest_version", 1},
                   {"rule", model.at("parameters").at("rule")},

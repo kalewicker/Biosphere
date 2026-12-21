@@ -10,16 +10,17 @@ set(BIOSPHERE_PROBE "" CACHE STRING "Optional native device probe (metal, cuda, 
 include(CTest)
 include(cmake/Dependencies.cmake)
 include(cmake/Project.cmake)
+find_package(Threads REQUIRED)
 
 add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
-            io/checkpoint/publication.cpp
+            io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
             engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp io/reports/table.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})
 target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
-                      PRIVATE yaml-cpp::yaml-cpp SQLite3::SQLite3 OpenSSL::Crypto)
+                      PRIVATE yaml-cpp::yaml-cpp SQLite3::SQLite3 OpenSSL::Crypto Threads::Threads)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS protocols/study-v1.schema.json)
 file(READ protocols/study-v1.schema.json STUDY_SCHEMA)
 configure_file(cmake/schema.hpp.in schema.hpp @ONLY)
@@ -58,6 +59,10 @@ if(BUILD_TESTING)
   add_executable(graph-view-test tests/contract/graph_view.cpp)
   target_link_libraries(graph-view-test PRIVATE biosphere_core)
   add_test(NAME graph_view COMMAND graph-view-test)
+  add_executable(writer-test tests/contract/writer.cpp)
+  target_link_libraries(writer-test PRIVATE biosphere_core)
+  add_test(NAME writer_backpressure COMMAND writer-test ${PROJECT_BINARY_DIR})
+  set_tests_properties(writer_backpressure PROPERTIES TIMEOUT 20)
   add_test(NAME version COMMAND biosphere version)
   set_tests_properties(version PROPERTIES PASS_REGULAR_EXPRESSION "Biosphere ${PROJECT_VERSION}-dev")
   add_test(NAME unknown_command COMMAND biosphere unknown)
@@ -150,6 +155,9 @@ if(BUILD_TESTING)
     add_test(NAME field_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/field.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-field> cpu ${PROJECT_BINARY_DIR}/field-cpu.json)
+    add_test(NAME storage_pressure COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/pressure.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(storage_pressure PROPERTIES TIMEOUT 90)
     add_test(NAME project_runtime COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(project_runtime PROPERTIES TIMEOUT 180)

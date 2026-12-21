@@ -1,5 +1,6 @@
 #include "endurance.hpp"
 #include "engines/lattice/life.hpp"
+#include "io/storage/writer.hpp"
 #include "sdk/host/rule.hpp"
 #include <iostream>
 
@@ -40,7 +41,6 @@ int main(int argc, char **argv) {
             return 2;
         worker(argv[1], argv[2], factory);
     } catch (const std::exception &e) {
-        std::cerr << e.what() << '\n';
-        return 1;
+        return biosphere::storage::failure(e);
     }
 }

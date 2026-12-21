@@ -1,4 +1,5 @@
 #include "engines/field/field.hpp"
+#include "io/storage/writer.hpp"
 #include <cmath>
 #include <iostream>
 
@@ -15,7 +16,7 @@ void preflight(const Json &lock) {
     auto grid = grid_of(recipe.at("model"));
     auto steps = execution.at("stop").at("at").get<uint64_t>();
     auto budget = execution.at("budget_per_run").at("host_mib").get<uint64_t>() << 20;
-    if (grid.size() > 1024 * 1024 || grid.size() * sizeof(Cell) * 6 > budget ||
+    if (grid.size() > 1024 * 1024 || grid.size() * sizeof(Cell) * 8 > budget ||
         grid.size() * (steps + 1) > 32 * 1024 * 1024)
         throw std::runtime_error("field host buffer or work budget exceeded");
 }
@@ -48,6 +49,8 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
         throw std::runtime_error("required field backend mismatch");
     Json centers = Json::array(), frames = Json::array(), checkpoints = Json::array(),
          hashes = Json::object();
+    const auto frame = grid.size() * sizeof(Cell) + header_size;
+    storage::Writer writer(output, frame, storage::policy());
     for (uint32_t step = start; step <= stop; ++step) {
         auto cells = step == start ? std::span<const Cell>(initial) : backend->step();
         if (cells.size() != grid.size())
@@ -68,17 +71,23 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
             frames.push_back(step);
         if (save)
             checkpoints.push_back(step);
-        if (sample || save) {
+        bool protect = step < stop && writer.pressure(frame, frame + 8192);
+        if (sample || save || protect) {
             auto bytes = snapshot(grid, step, cells);
-            if (save)
-                hashes[std::to_string(step)] =
-                    checkpoint::commit(output, job, checkpoint::Format::field, step, bytes, hook);
-            else {
-                publish(output / (std::to_string(step) + ".field"), bytes);
+            if (save || protect) {
+                writer.drain();
+                hashes[std::to_string(step)] = checkpoint::commit(
+                    output, job, checkpoint::Format::field, step, bytes, hook, !save);
+                writer.committed(frame);
+                if (protect)
+                    writer.finish(true);
+            } else {
                 hashes[std::to_string(step)] = digest(bytes);
+                writer.enqueue(output / (std::to_string(step) + ".field"), std::move(bytes));
             }
         }
     }
+    writer.finish();
     if (backend->completed != stop - start)
         throw std::runtime_error("incomplete field dispatch");
     Json trace = {{"protocol", 1},

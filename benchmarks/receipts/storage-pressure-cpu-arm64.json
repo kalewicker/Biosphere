@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "failed_attempts": 1,
+      "fault": "ENOSPC",
+      "filesystem": "HFS+",
+      "filler_bytes": 64929792,
+      "final_sha256": [
+        "6a715be2e8b149c9ef83c5aba3a4596f1ba9b7b1a5d64363c9fe6fe48d4f2542"
+      ],
+      "image_mib": 64,
+      "pending_at_exhaustion": 0,
+      "profile": "field",
+      "recovered_step": 4,
+      "selected": false,
+      "suffix_samples_per_run": 13,
+      "worker_reason": "storage_exhausted",
+      "worker_sha256": "8242131c3c743907fd6ebc759f3806f68dd186db159fc0a52aa263d969329584"
+    },
+    {
+      "failed_attempts": 1,
+      "fault": "ENOSPC",
+      "filesystem": "HFS+",
+      "filler_bytes": 64589824,
+      "final_sha256": [
+        "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+        "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc"
+      ],
+      "image_mib": 64,
+      "pending_at_exhaustion": 1,
+      "profile": "life",
+      "recovered_step": 12,
+      "selected": false,
+      "suffix_samples_per_run": 37,
+      "worker_reason": "storage_exhausted",
+      "worker_sha256": "8242131c3c743907fd6ebc759f3806f68dd186db159fc0a52aa263d969329584"
+    },
+    {
+      "failed_attempts": 1,
+      "fault": "ENOSPC",
+      "filesystem": "HFS+",
+      "filler_bytes": 64040960,
+      "final_sha256": [
+        "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1"
+      ],
+      "image_mib": 64,
+      "pending_at_exhaustion": 0,
+      "profile": "hypergraph",
+      "recovered_step": 2,
+      "selected": false,
+      "suffix_samples_per_run": 4,
+      "worker_reason": "storage_exhausted",
+      "worker_sha256": "8242131c3c743907fd6ebc759f3806f68dd186db159fc0a52aa263d969329584"
+    }
+  ]
+}

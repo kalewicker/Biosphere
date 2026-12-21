@@ -184,6 +184,26 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
             md << "\nLife is deterministic. Repeated seeds are not independent replicates.\n";
         }
     }
+    for (const auto &a : summary.at("attempts")) {
+        if (a.contains("writer")) {
+            auto &w = a.at("writer");
+            md << "\nWriter for `" << text(a.at("run_id")) << "` published "
+               << w.at("payload_bytes") << " bytes. Peak pending " << w.at("peak_pending_bytes")
+               << " of " << w.at("capacity_bytes") << " bytes. Producer waits "
+               << w.at("backpressure_waits") << ".";
+            if (w.at("warning") == true)
+                md << " Storage warning threshold reached.";
+            if (w.at("protective_stop") == true)
+                md << " Protective checkpoint saved.";
+            md << "\n";
+        }
+        if (a.contains("observation_gap")) {
+            auto &gap = a.at("observation_gap");
+            md << "\n**Observation gap** for `" << text(a.at("run_id")) << "` from "
+               << text(gap.at("clock")) << " " << gap.at("first") << " through " << gap.at("last")
+               << ". All samples excluded (" << text(gap.at("reason")) << ").\n";
+        }
+    }
     md << "\n## Attempt history\n\n"
        << summary.at("attempts").size() << " attempts, " << summary.at("failed_attempts")
        << " failed. "

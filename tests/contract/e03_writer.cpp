@@ -2,11 +2,14 @@
 #include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
 #include "engines/lattice/life.hpp"
+#include "io/storage/writer.hpp"
+#include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <iostream>
 #include <string_view>
 #include <sys/resource.h>
+#include <thread>
 
 int main(int argc, char **argv) {
     if (argc == 5 && std::string_view(argv[1]) == "--preflight")
@@ -20,6 +23,18 @@ int main(int argc, char **argv) {
         auto target = std::getenv("E03_STEP");
         if (step != (target ? std::stoul(target) : 5))
             return;
+        if (phase == Phase::committed && requested == "volume") {
+            // Synchronize only in the isolated-volume qualification harness.
+            auto path = std::getenv("E03_CONTROL");
+            if (!path)
+                std::exit(4);
+            auto control = fs::path(path);
+            publish(control / "ready", "ready");
+            for (int i = 0; i < 1500 && !fs::exists(control / "continue"); ++i)
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            if (!fs::exists(control / "continue"))
+                std::exit(4);
+        }
         if (phase == Phase::data_published && requested == "pressure") {
             std::signal(SIGXFSZ, SIG_IGN);
             struct rlimit limit{32, 32};
@@ -41,6 +56,8 @@ int main(int argc, char **argv) {
         else
             hypergraph::worker(argv[1], argv[2], hypergraph::cpu, hook);
     } catch (const std::system_error &e) {
+        if (std::string_view(std::getenv("E03_PHASE")) == "volume")
+            return storage::failure(e);
         std::cerr << e.what() << '\n';
         return e.code().value() == EFBIG ? 73 : 74;
     }

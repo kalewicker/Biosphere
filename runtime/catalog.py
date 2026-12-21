@@ -18,6 +18,7 @@ CREATE TABLE attempts(id TEXT PRIMARY KEY,task TEXT,state TEXT,details TEXT);
 CREATE TABLE artifacts(attempt TEXT,path TEXT,sha256 TEXT,PRIMARY KEY(attempt,path));
 CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,sha256 TEXT,manifest_sha256 TEXT,PRIMARY KEY(attempt,run,step));
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
+CREATE TABLE gaps(attempt TEXT,run TEXT,details TEXT,PRIMARY KEY(attempt,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
 CREATE UNIQUE INDEX one_result ON run_attempts(attempt,run) WHERE selected=1;
 """
@@ -133,6 +134,9 @@ def publish(root, binary, snapshot, lease, rebuild):
         "",
         f"Journal head `{snapshot['head']}`",
         "",
+        f"Reserved {snapshot['reserved_mib']} of {snapshot['limits']['disk_mib']} MiB."
+        + (" Storage reservation warning." if snapshot["budget_warning"] else ""),
+        "",
         "| Task | Profile | State | Evidence |",
         "| --- | --- | --- | --- |",
     ]
@@ -154,6 +158,13 @@ def publish(root, binary, snapshot, lease, rebuild):
                         a["report"] = rel + "/result/" + report_path(t)
                         label = ", ".join(f"{k} × {n}" for k, n in a["counts"].items())
                         links.append(f"[{label}](../{a['report']})")
+                    for gap in a.get("gaps", []):
+                        db.execute(
+                            "INSERT INTO gaps VALUES(?,?,?)", (a["id"], gap["run"], encode(gap))
+                        )
+                        links.append(f"gap {gap['first']}–{gap['last']} ({gap['clock']})")
+                    if a.get("writer", {}).get("warning"):
+                        links.append("storage warning")
                     if "latest_common_step" in a:
                         links.append(f"common checkpoint {a['latest_common_step']}")
                     if a.get("reason"):

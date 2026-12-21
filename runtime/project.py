@@ -2,6 +2,7 @@
 
 import fcntl
 import json
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -13,6 +14,18 @@ from pathlib import Path
 
 from .adapters import checked, execute
 from .plan import MIB, compile_plan, digest, encode, require
+
+
+def disk_bytes(root):
+    total = 0
+    for folder, _, files in os.walk(root):
+        for name in files:
+            try:
+                st = (Path(folder) / name).lstat()
+            except FileNotFoundError:
+                continue  # a publisher renamed a staging file
+            total += max(st.st_size, st.st_blocks * 512)
+    return total
 
 
 class State:
@@ -115,7 +128,31 @@ class State:
             "paused": self.paused,
             "limits": self.limits,
             "reserved_mib": self.reserved,
+            "budget_warning": self.reserved * 100
+            >= self.limits["disk_mib"] * self.limits.get("warn_percent", 70),
             "tasks": rows,
+        }
+
+    def storage(self, root):
+        budget = self.limits["disk_mib"] * MIB
+        reserve = self.limits.get("reserve_mib", 4) * MIB
+        free = shutil.disk_usage(root).free
+        used = disk_bytes(root / "attempts")
+        pending = 0
+        for t in self.tasks.values():
+            if t["state"] == "running":
+                folder = root / "attempts" / t["attempts"][-1]["id"]
+                pending += max(0, t["disk_mib"] * MIB - disk_bytes(folder))
+        available = max(0, min(free - reserve, budget - used) - pending)
+        return {
+            "budget_bytes": budget,
+            "used_bytes": used,
+            "filesystem_free_bytes": free,
+            "recovery_reserve_bytes": reserve,
+            "active_remaining_bytes": pending,
+            "available_bytes": available,
+            "warning": used * 100 >= budget * self.limits.get("warn_percent", 70),
+            "protect": used * 100 >= budget * self.limits.get("protect_percent", 85),
         }
 
     def select(self, root):
@@ -123,7 +160,7 @@ class State:
         if self.paused or len(active) >= self.limits["slots"]:
             return
         free = {k: self.limits[k] - sum(t[k] for t in active) for k in ("host_mib", "device_mib")}
-        available = shutil.disk_usage(root).free // MIB - sum(t["disk_mib"] for t in active)
+        space = None
         for t in sorted(self.tasks.values(), key=lambda t: -t["priority"]):
             if t["state"] != "queued" or self.waiting(t):
                 continue
@@ -133,10 +170,14 @@ class State:
                 continue
             if t["backend"] != "cpu" and any(a["backend"] == t["backend"] for a in active):
                 continue
-            if available < t["disk_mib"]:
+            if space is None:
+                space = self.storage(root)
+            if space["protect"] or space["available_bytes"] < t["disk_mib"] * MIB:
                 if active:
                     continue
-                raise ValueError("insufficient free disk, queue retained")
+                raise ValueError(
+                    "disk protection active or insufficient free disk, queue retained. Check project storage"
+                )
             self.record("start", key=t["key"], attempt=digest([t["job"], len(t["attempts"]) + 1]))
             return t
 
@@ -215,6 +256,10 @@ class Project:
     def status(self):
         with self.transaction() as s:
             return s.status()
+
+    def storage(self):
+        with self.transaction() as s:
+            return s.storage(self.root)
 
     def inspect(self, key):
         with self.transaction() as s:

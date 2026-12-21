@@ -20,6 +20,7 @@ def main():
         "submit",
         "inspect",
         "status",
+        "storage",
         "run",
         "pause",
         "resume",
@@ -62,6 +63,8 @@ def main():
                 code = int(any(t["state"] != "completed" for t in result["tasks"].values()))
             elif action == "inspect":
                 result = project.inspect(args.task)
+            elif action == "storage":
+                result = project.storage()
             elif action == "status":
                 result = project.status()
             elif action in ("report", "reindex"):
