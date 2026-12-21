@@ -1,0 +1,10 @@
+{
+  "api": "biosphere.role.v1",
+  "id": "plant.initializer",
+  "version": "1",
+  "state_schema": "reservoir.v1",
+  "kind": "initializer",
+  "operation": "initializer.v1",
+  "module": "plant.py",
+  "backend": "cpu"
+}

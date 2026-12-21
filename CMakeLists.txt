@@ -158,6 +158,9 @@ if(BUILD_TESTING)
     add_test(NAME storage_pressure COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/pressure.py $<TARGET_FILE:biosphere>)
     set_tests_properties(storage_pressure PROPERTIES TIMEOUT 90)
+    add_test(NAME open_environment COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/open_environment.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(open_environment PROPERTIES TIMEOUT 120)
     add_test(NAME environment COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/environment.py $<TARGET_FILE:biosphere>)
     set_tests_properties(environment PROPERTIES TIMEOUT 120)

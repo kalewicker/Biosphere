@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "name": "plant",
+  "limits": {
+    "slots": 1,
+    "host_mib": 512,
+    "device_mib": 0,
+    "disk_mib": 128
+  },
+  "extensions": [
+    "../environment/reservoir.json",
+    "../environment/pump.json",
+    "../environment/intake.json",
+    "valve.json",
+    "initializer.json",
+    "controller.json",
+    "intervention.json",
+    "observer.json"
+  ],
+  "tasks": [
+    {
+      "id": "loop",
+      "kind": "study",
+      "recipe": "recipe.json",
+      "plugin": {
+        "environment": {
+          "source": {
+            "coupler": {
+              "id": "plant.valve"
+            },
+            "period": 2,
+            "assembly": {
+              "engine": {
+                "id": "water.reservoir"
+              },
+              "initializer": {
+                "id": "plant.initializer"
+              },
+              "observers": {
+                "level": {
+                  "id": "plant.observer"
+                }
+              },
+              "interventions": {
+                "toggle": {
+                  "id": "plant.intervention"
+                }
+              },
+              "controller": {
+                "id": "plant.controller"
+              }
+            }
+          },
+          "fast": {
+            "engine": {
+              "id": "water.pump"
+            },
+            "coupler": {
+              "id": "water.intake"
+            },
+            "period": 2,
+            "params": {
+              "rate": 2
+            }
+          },
+          "slow": {
+            "engine": {
+              "id": "water.pump"
+            },
+            "coupler": {
+              "id": "water.intake"
+            },
+            "period": 3,
+            "params": {
+              "rate": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "suffix",
+      "kind": "restore",
+      "source": "loop",
+      "step": 5
+    }
+  ]
+}

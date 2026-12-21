@@ -70,8 +70,11 @@ stateful observers, device providers and external protocol levels 2–6 remain o
 [Project environments](environments.md) reuse E08 proportional clearing for
 closed accounts and add declared couplers, multi-rate clocks and joint
 checkpoint publication to CPU SDK studies. Tests cover exact water transfers,
-grid-to-sandpile signals and failed-interval recovery. Open-system budgets,
-device execution and distributed exchanges remain open.
+grid-to-sandpile signals and failed-interval recovery. [Open systems](open-systems.md)
+add cumulative flow budgets, gated disturbances, conversion and nested
+single-engine assemblies. Tests exercise controller memory, local edit
+timing and failed budget recovery. Deeper nesting, device execution and
+distributed exchanges remain open.
 
 ## Recommended order of work
 

@@ -203,6 +203,7 @@ def execute(t, folder, source, lease, binary):
     trace = "exchanges" if environment else "decisions"
     events = []
     initial_ports = None
+    initial_spent = {}
     if native:
         recipe = {
             "config": recipe,
@@ -279,6 +280,7 @@ def execute(t, folder, source, lease, binary):
             views.extend(body["views"][1:] if entries else body["views"])
         if environment and not entries:
             initial_ports = body["state"]["ports"]
+            initial_spent = body["state"].get("spent", {})
         offset = int(bool(entries))
         if composed or environment:
             for alias, values in series.items():
@@ -352,7 +354,20 @@ def execute(t, folder, source, lease, binary):
 
         starting = inventory(plugin["ports"], initial_ports)
         ending = inventory(plugin["ports"], previous["state"]["ports"])
-        require(starting == ending, "environment inventory changed")
+        if "flows" in plugin:
+            from .flows import reconcile
+
+            report["runs"][0]["balance"] = reconcile(plugin, starting, ending, events)
+            report["runs"][0]["budgets"] = {
+                key: {
+                    "limit": flow["budget"],
+                    "start": initial_spent[key],
+                    "end": previous["state"]["spent"][key],
+                }
+                for key, flow in plugin["flows"].items()
+            }
+        else:
+            require(starting == ending, "environment inventory changed")
         report["runs"][0].update(
             initial_ports=initial_ports, inventory={"start": starting, "end": ending}
         )

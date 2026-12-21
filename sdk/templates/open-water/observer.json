@@ -1,0 +1,11 @@
+{
+  "api": "biosphere.role.v1",
+  "id": "plant.observer",
+  "version": "1",
+  "state_schema": "reservoir.v1",
+  "kind": "observer",
+  "operation": "observer.v1",
+  "module": "control.py",
+  "backend": "cpu",
+  "measurement_type": "uint64"
+}

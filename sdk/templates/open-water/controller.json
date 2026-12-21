@@ -1,0 +1,10 @@
+{
+  "api": "biosphere.role.v1",
+  "id": "plant.controller",
+  "version": "1",
+  "state_schema": "reservoir.v1",
+  "kind": "controller",
+  "operation": "controller.v1",
+  "module": "control.py",
+  "backend": "cpu"
+}

@@ -78,7 +78,7 @@ can also consume a resource-stopped source with verified evidence.
 | observe | `source` | E06 observations from recorded native outputs including Life forks |
 | evaluate | `input` | E06 histogram series such as `examples/histograms.json` |
 | discovery | — | E07 fixed search, controls and selection archive |
-| study | `recipe` and `plugin.environment` | [Multiple SDK engines](environments.md), typed port links, exact transfers and joint checkpoints |
+| study | `recipe` and `plugin.environment` | [Multiple SDK engines](environments.md), typed links, [budgeted flows and nested assemblies](open-systems.md), joint checkpoints |
 | coupled | — | E08 six resource accounting arms |
 | neural | — | E09 five learning arms and eight founders |
 | specimens | — | E10 detector and field assays |

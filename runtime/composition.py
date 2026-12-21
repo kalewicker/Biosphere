@@ -240,7 +240,7 @@ def copy(value):
     return json.loads(encode(value))
 
 
-def run(payload):
+def run(payload, check_action=None):
     plugin = payload["plugin"]
     providers = plugin["providers"]
     paths = payload["paths"]
@@ -336,6 +336,8 @@ def run(payload):
             scheduled = [e["action"] for e in plugin["schedule"] if e["tick"] == tick]
             for action in scheduled + ([] if chosen is None else [chosen]):
                 world = role("intervention/" + action, world, tick)
+                if check_action is not None:
+                    check_action(world)
                 require(
                     len(encode(world)) <= plugin["world_bytes"], "intervention state exceeds bound"
                 )

@@ -22,6 +22,8 @@ CREATE TABLE measurements(attempt TEXT,run TEXT,tick INTEGER,name TEXT,type TEXT
 CREATE TABLE decisions(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE exchanges(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE transfers(attempt TEXT,run TEXT,tick INTEGER,source TEXT,target TEXT,unit TEXT,requested TEXT,accepted TEXT,PRIMARY KEY(attempt,run,tick,target));
+CREATE TABLE boundary_flows(attempt TEXT,run TEXT,tick INTEGER,id TEXT,kind TEXT,enabled INTEGER,debit TEXT,credit TEXT,spent TEXT,details TEXT,PRIMARY KEY(attempt,run,tick,id));
+CREATE TABLE nested_decisions(attempt TEXT,run TEXT,tick INTEGER,node TEXT,local_tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick,node));
 CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE gaps(attempt TEXT,run TEXT,details TEXT,PRIMARY KEY(attempt,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
@@ -129,6 +131,37 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
                         "INSERT INTO exchanges VALUES(?,?,?,?)",
                         (aid, key, event["tick"], encode(event)),
                     )
+                    for flow in event.get("flows", []):
+                        db.execute(
+                            "INSERT INTO boundary_flows VALUES(?,?,?,?,?,?,?,?,?,?)",
+                            (
+                                aid,
+                                key,
+                                event["tick"],
+                                flow["id"],
+                                flow["kind"],
+                                flow["enabled"],
+                                flow["debit"],
+                                flow["credit"],
+                                flow["spent"],
+                                encode(flow),
+                            ),
+                        )
+                        counts["boundary flows"] = counts.get("boundary flows", 0) + 1
+                    for alias, child in event.get("assemblies", {}).items():
+                        if child["decision"] is not None:
+                            db.execute(
+                                "INSERT INTO nested_decisions VALUES(?,?,?,?,?,?)",
+                                (
+                                    aid,
+                                    key,
+                                    event["tick"],
+                                    alias,
+                                    child["decision"]["tick"],
+                                    encode(child["decision"]),
+                                ),
+                            )
+                            counts["nested decisions"] = counts.get("nested decisions", 0) + 1
                     db.executemany(
                         "INSERT INTO transfers VALUES(?,?,?,?,?,?,?,?)",
                         (

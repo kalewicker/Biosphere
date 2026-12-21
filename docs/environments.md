@@ -49,7 +49,8 @@ integer series and exchange trace.
 
 List the engines and couplers in the project's `extensions`. Each entry
 under `plugin.environment` names an instance and provides an `engine`
-query, a `coupler` query, a positive integer `period` and optional
+query or a [nested assembly](open-systems.md#embed-an-assembly),
+a `coupler` query, a positive integer `period` and optional
 `params` for the coupler. Reusing an engine creates separate worlds.
 The registry checks checkpoint support and matches each coupler to its
 engine's state schema.
@@ -98,7 +99,7 @@ Implement three functions in one Python module. The
   zero. Apply every debit and credit once. Keep the native grid tick
   unchanged. Store any persistent coupler state in the engine world.
 
-## Exchange, validation and recovery
+## Closed exchange, validation and recovery
 
 1. Read all ports from the same committed state. Clear competing requests
    with the [E08 proportional ledger](../engines/coupled/ledger.py).
@@ -136,9 +137,9 @@ The interval worker has a 60-second timeout. Native grid invocations
 retain their 10-second timeout. Host reservation sums the engine budgets
 plus 64 MiB for coordination.
 
-Accounting covers declared, closed resource accounts. It cannot detect
-unreported holdings inside third-party code. External sources and sinks,
-unit conversion, arbitrary field shapes, nested controller assemblies,
-GPU execution and distributed exchanges remain outside this profile.
+Accounts are closed by default. See [open systems](open-systems.md) for
+budgeted flows, conversion, shocks and nested controllers. Accounting
+covers declared holdings only. Arbitrary field shapes, GPU execution
+and distributed exchanges remain outside this profile.
 The [original E08 study](../protocols/coupled-e08.md) retains its fixed
 source, shock and processing rules.

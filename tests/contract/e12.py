@@ -429,6 +429,20 @@ def project_sdk(cli, tmp, engine, observer, frames):
         assert run["series"]["pile/mass"][tick] == sum(heights)
     assert inspect(connected, "suffix")["runs"][0]["exchanges"] == run["exchanges"][5:]
 
+    # A full native composition runs on the grid clock, including the local tick-9 edit.
+    environment["grid"].pop("engine")
+    environment["grid"]["assembly"] = {k: v for k, v in combo.items() if k != "checkpoint_every"}
+    save()
+    nested = tmp / "nested"
+    project("submit", nested, path)
+    project("run", nested)
+    nested_run = inspect(nested, "grid")["runs"][0]
+    assert nested_run["series"]["grid/@observer/live"] == [
+        edited_grid["series"]["live"][t // 2] for t in range(33)
+    ]
+    assert nested_run["exchanges"][17]["assemblies"]["grid"]["decision"]["scheduled"] == ["clear"]
+    assert nested_run["exchanges"][18]["signals"]["pile/frame"] == "0" * 256
+    assert inspect(nested, "suffix")["runs"][0]["exchanges"] == nested_run["exchanges"][5:]
     doc["tasks"] = [task, restore]
     restore["step"] = "latest"
     save()

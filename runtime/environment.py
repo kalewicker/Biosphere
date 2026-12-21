@@ -6,6 +6,7 @@ import runpy
 import sys
 from pathlib import Path
 
+from . import assembly, flows
 from .composition import call, copy
 from .exchange import clear, inspect, totals, validate_ports
 from .extensions import invoke, resolve
@@ -42,7 +43,7 @@ def plan(binary, t, registry, selector):
     recipe = json.loads(t["input"], object_pairs_hook=unique)
     require(
         isinstance(recipe, dict)
-        and set(recipe) == {"stop", "checkpoint_every", "config", "links"}
+        and set(recipe) - {"flows"} == {"stop", "checkpoint_every", "config", "links"}
         and isinstance(recipe["config"], dict)
         and set(recipe["config"]) == set(nodes),
         "invalid environment recipe",
@@ -52,15 +53,15 @@ def plan(binary, t, registry, selector):
     links = recipe["links"]
     require(isinstance(links, dict) and 1 <= len(links) <= 16, "expected 1 to 16 links")
     providers, paths, periods, ports, metrics = {}, {}, {}, {}, {}
+    assemblies = {}
     host = 64
     size = 32768
     for alias, node in nodes.items():
         name(alias)
         require(
             isinstance(node, dict)
-            and {"engine", "coupler", "period"}
-            <= set(node)
-            <= {"engine", "coupler", "period", "params"},
+            and set(node) - {"params"}
+            in ({"engine", "coupler", "period"}, {"assembly", "coupler", "period"}),
             "invalid environment node",
         )
         params = node.get("params", {})
@@ -68,8 +69,10 @@ def plan(binary, t, registry, selector):
             isinstance(params, dict) and len(encode(params)) <= 4096, "invalid coupling parameters"
         )
         period = periods[alias] = integer(node["period"], 1, stop)
+        selector = node.get("assembly", node)
+        require(isinstance(selector, dict), "invalid assembly")
         engine, spec, paths["engine/" + alias] = resolve(
-            registry, "engine", node["engine"], ["checkpoint"]
+            registry, "engine", selector["engine"], ["checkpoint"]
         )
         query = node["coupler"]
         require(
@@ -94,6 +97,23 @@ def plan(binary, t, registry, selector):
         else:
             host += spec["host_mib"]
             size += spec["state_bytes"]
+        if "assembly" in node:
+            child, locations = assembly.bind(
+                binary, registry, node, config, stop // period, engine["api"] == "biosphere.c.v1"
+            )
+            require(
+                child["providers"]["engine"] == providers["engine/" + alias],
+                "nested engine mismatch",
+            )
+            assemblies[alias] = child
+            for role, provider in child["providers"].items():
+                key = "assembly/" + alias + "/" + role
+                providers[key] = provider
+                paths[key] = locations[role]
+            for metric, kind in child["measurements"].items():
+                metrics[alias + "/@observer/" + metric] = kind
+            host += 64
+            size += 8192
         metrics[alias + "/@clock"] = "uint64"
         for side, group in coupler["ports"].items():
             for key, port in group.items():
@@ -117,7 +137,9 @@ def plan(binary, t, registry, selector):
             "port type or unit mismatch",
         )
     require(connected == set(nodes), "unconnected engine")
-    segment = size + 16384 + every * 32768
+    boundary = recipe.get("flows", {})
+    flows.validate(boundary, ports, stop)
+    segment = size + 32768 + every * 32768
     plugin = {
         "api": "biosphere.environment.v1",
         "providers": providers,
@@ -130,6 +152,10 @@ def plan(binary, t, registry, selector):
         "state_bytes": size,
         "segment_bytes": segment,
     }
+    if boundary:
+        plugin["flows"] = boundary
+    if assemblies:
+        plugin["assemblies"] = assemblies
     require(len(encode(plugin)) <= 131072, "environment descriptor too large")
     t.update(engine=paths, plugin=plugin, profile="environment")
     call(binary, t, {"config": recipe["config"]})
@@ -152,11 +178,23 @@ def verify_interval(plugin, reply, first, last, previous):
         and set(state["worlds"]) == set(plugin["periods"]),
         "incoherent environment checkpoint",
     )
-    prior = previous["state"]["ports"] if previous else state["ports"]
+    baseline = previous["state"] if previous else state
+    prior = baseline["ports"]
+    spent = baseline.get("spent", {})
+    nested = baseline.get("assemblies", {})
+    memories = assembly.hashes(nested)
+    snapshots = [{k: v["measurements"] for k, v in nested.items()}]
     observations = [prior]
     inspect(plugin["ports"], prior)
     for event in reply["exchanges"]:
-        signals, _, expected, rows = clear(plugin, prior)
+        signals, changes, expected, rows = clear(plugin, prior)
+        if "flows" in plugin:
+            expected, spent, postings = flows.settle(plugin, prior, event["tick"], spent, changes)
+            require(event["flows"] == postings, "invalid open-system posting")
+        if "assemblies" in plugin:
+            assembly.verify(plugin, event, memories)
+            memories = {k: v["memory_sha256"] for k, v in event["assemblies"].items()}
+            snapshots.append({k: v["measurements"] for k, v in event["assemblies"].items()})
         require(
             event["signals"] == signals
             and event["transfers"] == rows
@@ -170,10 +208,20 @@ def verify_interval(plugin, reply, first, last, previous):
             totals(plugin["ports"], stocks) == totals(plugin["ports"], expected),
             "resource imbalance",
         )
+    require(state.get("spent", {}) == spent, "inconsistent flow budget")
+    children = state.get("assemblies", {})
+    require(
+        assembly.hashes(children) == memories
+        and snapshots[-1] == {k: v["measurements"] for k, v in children.items()},
+        "inconsistent assembly checkpoint",
+    )
     for key, series in reply["series"].items():
         if key.endswith("/@clock"):
             period = plugin["periods"][key.split("/")[0]]
             expected_series = [tick // period for tick in range(first, last + 1)]
+        elif "/@observer/" in key:
+            node, metric = key.split("/@observer/")
+            expected_series = [sample[node][metric] for sample in snapshots]
         else:
             expected_series = [values[key] for values in observations]
         require(series == expected_series, "environment series mismatch")
@@ -205,6 +253,11 @@ class Node:
         specs = payload["plugin"]["providers"]
         self.spec = specs["engine/" + key]["manifest"]
         self.params = specs["coupler/" + key]["params"]
+        self.child = (
+            assembly.Assembly(payload, key, self.config)
+            if key in payload["plugin"].get("assemblies", {})
+            else None
+        )
         self.engine = load(payload, "engine/" + key)
         self.adapter = load(payload, "coupler/" + key)
         if self.engine is None:
@@ -273,24 +326,56 @@ def expose(nodes, worlds):
     }
 
 
+def check_actions(ports, node, expected):
+    local = {k: p for k, p in ports.items() if k.startswith(node.key + "/")}
+    before = totals(local, {k: v for k, v in expected.items() if k in local})
+
+    def check(world):
+        stocks, _ = inspect(local, node.expose(world))
+        require(totals(local, stocks) == before, "intervention changed resource inventory")
+
+    return check
+
+
 def step(plugin, nodes, state):
     tick = state["tick"] + 1
     ports = plugin["ports"]
     signals, changes, expected, rows = clear(plugin, state["ports"])
+    if "flows" in plugin:
+        expected, spent, postings = flows.settle(
+            plugin, state["ports"], tick, state["spent"], changes
+        )
     staged = {
         key: node.apply(state["worlds"][key], signals, changes) for key, node in nodes.items()
     }
     stocks, _ = inspect(ports, expose(nodes, staged))
     require(stocks == expected, "coupler did not apply exact settlement")
     local = clocks(plugin, tick)
-    worlds = {
-        key: node.advance(staged[key], local[key], local[key] != state["clocks"][key])
-        for key, node in nodes.items()
-    }
+    worlds, children, records = {}, {}, {}
+    for key, node in nodes.items():
+        due = local[key] != state["clocks"][key]
+        if node.child is None:
+            worlds[key] = node.advance(staged[key], local[key], due)
+            continue
+        memory = state["assemblies"][key]["memory"]
+        check = check_actions(ports, node, expected)
+        worlds[key], child, decision = node.child.sample(
+            local[key], staged[key], memory, due, check=check
+        )
+        children[key] = child
+        records[key] = {
+            "decision": decision,
+            "measurements": child["measurements"],
+            "memory_sha256": digest(child["memory"]),
+        }
     values = expose(nodes, worlds)
     stocks, _ = inspect(ports, values)
     require(totals(ports, stocks) == totals(ports, expected), "engine resource imbalance")
     result = {"worlds": worlds, "ports": values, "clocks": local, "tick": tick}
+    if children:
+        result["assemblies"] = children
+    if "flows" in plugin:
+        result["spent"] = spent
     event = {
         "tick": tick,
         "signals": signals,
@@ -299,6 +384,10 @@ def step(plugin, nodes, state):
         "ports": values,
         "state_sha256": digest(result),
     }
+    if children:
+        event["assemblies"] = records
+    if "flows" in plugin:
+        event["flows"] = postings
     require(len(encode(event)) <= 32768, "exchange record exceeds bound")
     return result, event
 
@@ -313,7 +402,17 @@ def run(payload):
     if "state" in request:
         state = request["state"]
         for key, node in nodes.items():
-            if node.engine is None:
+            if node.child is not None:
+                child = state["assemblies"][key]
+                world = state["worlds"][key]
+                observed, restored, _ = node.child.sample(
+                    state["clocks"][key], world, child["memory"]
+                )
+                require(
+                    digest(observed) == digest(world) and digest(child) == digest(restored),
+                    "nested restore mismatch",
+                )
+            elif node.engine is None:
                 world = state["worlds"][key]
                 require(
                     node.advance(world, state["clocks"][key], False) == world,
@@ -327,13 +426,22 @@ def run(payload):
         )
     else:
         require(first == 0, "missing environment checkpoint")
-        worlds = {key: node.initial() for key, node in nodes.items()}
+        worlds, children = {}, {}
+        for key, node in nodes.items():
+            if node.child is None:
+                worlds[key] = node.initial()
+            else:
+                worlds[key], children[key], _ = node.child.sample(0, initial=True)
         state = {
             "worlds": worlds,
             "tick": 0,
             "ports": expose(nodes, worlds),
             "clocks": clocks(plugin, 0),
         }
+        if children:
+            state["assemblies"] = children
+        if "flows" in plugin:
+            state["spent"] = dict.fromkeys(plugin["flows"], "0")
     inspect(plugin["ports"], state["ports"])
     series = {k: [] for k in plugin["measurements"]}
     events = []
@@ -342,6 +450,10 @@ def run(payload):
             state, event = step(plugin, nodes, state)
             events.append(event)
         for key, values in series.items():
+            if "/@observer/" in key:
+                alias, metric = key.split("/@observer/")
+                values.append(state["assemblies"][alias]["measurements"][metric])
+                continue
             values.append(
                 state["clocks"][key.split("/")[0]]
                 if key.endswith("/@clock")

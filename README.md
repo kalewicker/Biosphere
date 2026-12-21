@@ -125,6 +125,8 @@ The [selection receipt](benchmarks/receipts/e07-policy.json) and [CPU restart co
 
 The [environment guide](docs/environments.md) connects CPU SDK engines through typed signals and exact resource transfers. The [installed example](sdk/templates/environment/project.json) runs three local clocks and restores the complete environment at tick 5.
 
+The [open-system guide](docs/open-systems.md) embeds a controller in a reservoir, gates incoming water and tracks withdrawals, spills and conversion across recovery.
+
 ## Couple particles to a resource field
 
 The [E08 guide](protocols/coupled-e08.md) describes the proportional transfer ledger, separate clocks, four ablations and empty-background control. Python runs the exact CPU reference with no additional packages.

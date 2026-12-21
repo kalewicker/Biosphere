@@ -6,6 +6,8 @@ and an optional controller. All bindings use the existing
 [extension registry](extensions.md). Use trusted code only. Discovery,
 planning and execution may run provider code with your permissions.
 
+To run an assembly alongside other engines, see [nested experiments](open-systems.md#embed-an-assembly).
+
 ## A sandpile with feedback
 
 From the checkout after a CPU build, install into a fresh prefix and use a
