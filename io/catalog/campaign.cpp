@@ -226,7 +226,7 @@ int latest_common(const fs::path &parent, const Json &origin, Json &extra) {
         extra["selection"] = "latest";
         extra["sources"] = it->second;
         if (it->second.size() == 1) {
-            const auto &entry = it->second.begin().value();
+            const Json entry = it->second.front();
             extra["manifest_sha256"] = entry.at("manifest_sha256");
             extra["parent_attempt"] = entry.at("attempt_id");
         }
