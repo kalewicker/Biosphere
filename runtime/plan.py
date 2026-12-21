@@ -91,7 +91,16 @@ def executable(binary, engine):
 def implementation(binary, t):
     paths = {"biosphere": binary / "biosphere"}
     if t["kind"] in NATIVE:
-        if t["profile"] == "sdk":
+        if t["profile"] == "composition":
+            for key, location in t["engine"].items():
+                spec = t["plugin"]["providers"][key]
+                module = Path(location)
+                if spec["api"] == "biosphere.c.v1":
+                    paths[key + "/manifest"] = module / "manifest.json"
+                    module = module / "plugin.so"
+                require(file_id(module) == spec["sha256"], "composition provider changed: " + key)
+                paths["provider/" + key] = module
+        elif t["profile"] == "sdk":
             for kind, folder in t["engine"].items():
                 paths[kind] = Path(folder) / "plugin.so"
                 paths[kind + "_manifest"] = Path(folder) / "manifest.json"
@@ -300,7 +309,13 @@ def compile_plan(path, binary, existing=None):
                     require(
                         step == "latest"
                         or step
-                        <= json.loads(t["input"])["steps" if t["profile"] == "sdk" else "stop"],
+                        <= (
+                            t["plugin"]["stop"]
+                            if t["profile"] == "composition"
+                            else json.loads(t["input"])[
+                                "steps" if t["profile"] == "sdk" else "stop"
+                            ]
+                        ),
                         "step exceeds horizon",
                     )
                     t["study"] = digest(identity)

@@ -134,9 +134,9 @@ Json execute(const Plugin &engine, const Plugin *observer, const BioRule &rule) 
 
 // One project segment per process. Only the public snapshot fields cross
 // the process boundary. No native pointers or struct padding are persisted.
-Json segment(const Plugin &engine, const Plugin &observer, const Json &request) {
+Json segment(const Plugin &engine, const Plugin *observer, const Json &request) {
     check(engine.checkpoint && engine.manifest == request.at("engine") &&
-              observer.manifest == request.at("observer"),
+              (!observer || observer->manifest == request.at("observer")),
           "native provider mismatch or missing checkpoint extension");
     auto rule = lower(request.at("config"));
     check(engine.p->validate(&rule) == BIO_OK, "invalid plugin parameters");
@@ -165,20 +165,37 @@ Json segment(const Plugin &engine, const Plugin &observer, const Json &request) 
     for (unsigned tick = first; tick <= last; ++tick) {
         if (tick != first)
             world.advance(tick);
-        auto row = world.sample(tick, observer.p);
-        samples.push_back(row.at("value"));
+        auto row = world.sample(tick, observer ? observer->p : nullptr);
+        if (observer)
+            samples.push_back(row.at("value"));
         row.erase("value");
         if (tick == first)
             check(row == (request.contains("state") ? request.at("state") : frame(0, rule.initial)),
                   "incorrect initial or restored view");
         views.push_back(row);
     }
+    // Each native observer receives its own copy of the same final view.
+    auto measurements = Json::object();
+    if (!observer) {
+        const auto &providers = request.at("observers");
+        check(providers.is_object() && providers.size() <= 8, "invalid observers");
+        for (const auto &[key, binding] : providers.items()) {
+            Plugin provider(binding.at("path").get<std::string>(), BIO_OBSERVER);
+            check(provider.manifest == binding.at("manifest"), "observer changed");
+            auto row = world.sample(last, provider.p);
+            check(row.at("bits") == views.back().at("bits"), "inconsistent observer view");
+            measurements[key] = row.at("value");
+        }
+    }
     snapshot = {};
     snapshot.size = sizeof(snapshot);
     check(engine.p->save(world.ptr, &snapshot) == BIO_OK && snapshot.size >= sizeof(snapshot) &&
               snapshot.tick == last && frame(last, snapshot.cells) == views.back(),
           "snapshot differs from leased view");
-    return {{"state", views.back()}, {"views", views}, {"samples", samples}};
+    Json reply = {{"state", views.back()}, {"views", views}, {"samples", samples}};
+    if (!observer)
+        reply["measurements"] = measurements;
+    return reply;
 }
 
 Json exercise(const Plugin &plugin, bool benchmark) {
@@ -244,7 +261,9 @@ int command(int argc, char **argv, const fs::path &bin) {
     } else if (op == "segment" && argc == 6) {
         auto request = parse_json(read(argv[5], 65536));
         Plugin engine(argv[3], BIO_ENGINE), observer(argv[4], BIO_OBSERVER);
-        result = segment(engine, observer, request);
+        result = segment(engine, &observer, request);
+    } else if (op == "compose" && argc == 5) {
+        result = segment(Plugin(argv[3], BIO_ENGINE), nullptr, parse_json(read(argv[4], 262144)));
     } else if (op == "run" && argc == 7) {
         check(std::string_view(argv[6]) == "cpu",
               "native plugin operation requires cpu; use sdk rule for portable placement");

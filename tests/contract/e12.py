@@ -275,6 +275,84 @@ def project_sdk(cli, tmp, engine, observer, frames):
             "SELECT count(*) FROM measurements WHERE value=?", (str(2**64 - 1),)
         ).fetchone() == (17,)
 
+    # Two ABI observers and a Python observer share each leased world.
+    (tmp / "live.py").write_text(
+        "def validate(c,p): return True\ndef observe(s,p): return s['bits'].count('1')\n"
+    )
+    (tmp / "live.json").write_text(
+        json.dumps(
+            {
+                "api": "biosphere.role.v1",
+                "id": "test.live",
+                "kind": "observer",
+                "operation": "live",
+                "version": "1",
+                "module": "live.py",
+                "backend": "cpu",
+                "measurement_type": "int64",
+                "state_schema": "torus-u8.v1",
+            }
+        )
+    )
+    doc["extensions"].append("live.json")
+    combo = {
+        "engine": selector["engine"],
+        "checkpoint_every": 4,
+        "observers": {
+            "edge": selector["observer"],
+            "maximum": {"id": "example.perimeter"},
+            "live": {"id": "test.live"},
+        },
+    }
+    doc["tasks"] = [dict(task, plugin=combo), restore]
+    save()
+    multi = tmp / "multi"
+    project("submit", multi, path)
+    project("run", multi)
+    for key, start in (("grid", 0), ("suffix", 8)):
+        r = inspect(multi, key)["runs"][0]
+        assert r["series"] == {
+            "edge": [f["value"] for f in frames[start:]],
+            "maximum": [2**64 - 1] * len(frames[start:]),
+            "live": [f["bits"].count("1") for f in frames[start:]],
+        }
+        assert r["views"] == inspect(root, key)["runs"][0]["views"]
+
+    # A scheduled Python intervention edits a C snapshot before update nine.
+    (tmp / "clear.py").write_text(
+        "def validate(c,p): return True\ndef apply(s,t,p): return dict(s,bits='0'*256)\n"
+    )
+    (tmp / "clear.json").write_text(
+        json.dumps(
+            {
+                "api": "biosphere.role.v1",
+                "id": "test.clear",
+                "kind": "intervention",
+                "operation": "clear",
+                "version": "1",
+                "module": "clear.py",
+                "backend": "cpu",
+                "state_schema": "torus-u8.v1",
+            }
+        )
+    )
+    doc["extensions"].append("clear.json")
+    combo.update(
+        interventions={"clear": {"id": "test.clear"}}, schedule=[{"tick": 9, "action": "clear"}]
+    )
+    save()
+    edited = tmp / "edited"
+    project("submit", edited, path)
+    project("run", edited)
+    edited_grid = inspect(edited, "grid")["runs"][0]
+    edited_tail = inspect(edited, "suffix")["runs"][0]
+    assert edited_grid["views"][:9] == inspect(root, "grid")["runs"][0]["views"][:9]
+    assert edited_grid["views"][8:] == edited_tail["views"]
+    assert edited_tail["decisions"][0]["scheduled"] == ["clear"]
+    assert (
+        edited_tail["series"]["live"][1:] == [0] * 8
+        and edited_tail["series"]["edge"][1:] == [0] * 8
+    )
     doc["tasks"] = [task, restore]
     restore["step"] = "latest"
     save()

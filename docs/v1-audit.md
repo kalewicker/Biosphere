@@ -59,9 +59,12 @@ through ordinary study and restore tasks. The installed test also defines
 a new engine outside the installation and runs it alongside Life. This
 covers CPU Python modules with JSON state and one integer measure.
 [Extension discovery](extensions.md) now resolves C and Python providers in
-project plans. The C engine and observer path covers checkpointed CPU torus
-grids, one unsigned metric and offline reconstruction. Additional schemas,
-extension roles, device providers and external protocol levels 2–6 remain open.
+project plans. [Composable studies](composition.md) add typed observers,
+Python initializers, scheduled interventions and feedback controllers to
+both CPU SDK profiles. Recovery tests cover controller memory, chronological
+decisions and mixed C and Python observations. Additional C schemas,
+stateful observers, couplers, device providers and external protocol
+levels 2–6 remain open.
 
 ## Recommended order of work
 

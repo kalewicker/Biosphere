@@ -1,0 +1,11 @@
+{
+  "api": "biosphere.role.v1",
+  "kind": "observer",
+  "id": "pile.statistics",
+  "operation": "statistics.v1",
+  "version": "1.0",
+  "backend": "cpu",
+  "state_schema": "height-vector.v1",
+  "module": "statistics.py",
+  "measurement_type": "uint64"
+}

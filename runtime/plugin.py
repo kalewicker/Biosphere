@@ -137,16 +137,69 @@ def rebuild(out):
     publish(reports / "summary.json", json.loads(read(out / "outcome.json")))
 
 
-def execute(t, folder, source, lease, binary):
+def run_segment(binary, t, request, previous, native, lease):
+    """Return the complete interval payload before publishing a checkpoint."""
     from .extensions import segment
 
+    if t["profile"] == "composition":
+        from .composition import interval
+
+        return interval(binary, t, request, previous, native, lease)
+    plugin = t["plugin"]
+    first, step = request["first"], request["last"]
+    if native:
+        reply = segment(binary, t, request, lease)
+        frames = reply["views"]
+        require(
+            isinstance(frames, list)
+            and len(frames) == step - first + 1
+            and all(
+                isinstance(f, dict)
+                and f["tick"] == first + i
+                and isinstance(f["bits"], str)
+                and len(f["bits"]) == 256
+                and set(f["bits"]) <= {"0", "1"}
+                for i, f in enumerate(frames)
+            )
+            and frames[-1] == reply["state"]
+            and (previous is None or previous["state"] == frames[0]),
+            "invalid native views",
+        )
+    else:
+        reply = call(t, request, lease)
+    low, high = (0, 2**64) if native else (-(2**63), 2**63)
+    values = reply["samples"]
+    require(
+        isinstance(values, list)
+        and len(values) == step - first + 1
+        and all(type(x) is int and low <= x < high for x in values)
+        and len(encode(reply["state"])) <= plugin["state_bytes"],
+        "invalid plugin segment",
+    )
+    if previous is not None:
+        require(
+            values[0] == previous["samples"][-1],
+            "inconsistent restored observation",
+        )
+    data = {"state": reply["state"], "samples": values}
+    if native:
+        data["views"] = frames
+    return data
+
+
+def execute(t, folder, source, lease, binary):
     out = folder / "result"
     out.mkdir(exist_ok=True)
     sealed = out / "outcome.json"
     prior = json.loads(read(sealed)) if sealed.exists() else None
     recipe = json.loads(t["input"])
     plugin = t["plugin"]
-    native = t["profile"] == "sdk"
+    composed = t["profile"] == "composition"
+    native = t["profile"] == "sdk" or (
+        composed and plugin["providers"]["engine"]["api"] == "biosphere.c.v1"
+    )
+    series = {k: [] for k in plugin.get("measurements", {})}
+    decisions = []
     if native:
         recipe = {
             "config": recipe,
@@ -184,7 +237,7 @@ def execute(t, folder, source, lease, binary):
             break
         if not path.exists():
             require(prior is None, "missing committed plugin checkpoint")
-            estimate = plugin["state_bytes"] + 16384
+            estimate = plugin.get("segment_bytes", plugin["state_bytes"] + 16384)
             if (
                 shutil.disk_usage(out).free < policy["reserve_bytes"] + estimate
                 or (len(entries) + 1) * estimate * 100
@@ -201,39 +254,7 @@ def execute(t, folder, source, lease, binary):
             if previous is not None:
                 request["state"] = previous["state"]
             try:
-                if native:
-                    reply = segment(binary, t, request, lease)
-                    frames = reply["views"]
-                    require(
-                        isinstance(frames, list)
-                        and len(frames) == step - first + 1
-                        and all(
-                            isinstance(f, dict)
-                            and f["tick"] == first + i
-                            and isinstance(f["bits"], str)
-                            and len(f["bits"]) == 256
-                            and set(f["bits"]) <= {"0", "1"}
-                            for i, f in enumerate(frames)
-                        )
-                        and frames[-1] == reply["state"]
-                        and (previous is None or previous["state"] == frames[0]),
-                        "invalid native views",
-                    )
-                else:
-                    reply = call(t, request, lease)
-                low, high = (0, 2**64) if native else (-(2**63), 2**63)
-                values = reply["samples"]
-                require(
-                    isinstance(values, list)
-                    and len(values) == step - first + 1
-                    and all(type(x) is int and low <= x < high for x in values)
-                    and len(encode(reply["state"])) <= plugin["state_bytes"],
-                    "invalid plugin segment",
-                )
-                if previous is not None:
-                    require(
-                        values[0] == previous["samples"][-1], "inconsistent restored observation"
-                    )
+                data = run_segment(binary, t, request, previous, native, lease)
             except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
                 reason = str(error)[:768] or "plugin failure"
                 break
@@ -242,12 +263,9 @@ def execute(t, folder, source, lease, binary):
                 "attempt": aid,
                 "step": step,
                 "first": first,
-                "state": reply["state"],
-                "samples": values,
                 "predecessor": digest(previous),
+                **data,
             }
-            if native:
-                body["views"] = frames
             publish(path, {"body": body, "sha256": digest(body)})
         body = checkpoint(path, run, aid, step)
         require(
@@ -256,7 +274,13 @@ def execute(t, folder, source, lease, binary):
         )
         if native:
             views.extend(body["views"][1:] if entries else body["views"])
-        samples.extend(body["samples"][1:] if entries else body["samples"])
+        offset = int(bool(entries))
+        if composed:
+            for alias, values in series.items():
+                values.extend(body["series"][alias][offset:])
+            decisions.extend(body["decisions"])
+        else:
+            samples.extend(body["samples"][offset:])
         previous = body
         first = step
         entries.append(
@@ -268,7 +292,11 @@ def execute(t, folder, source, lease, binary):
                 "manifest_sha256": file_id(path),
             }
         )
-    require(reason or len(samples) == stop - start + 1, "incomplete plugin trajectory")
+    trajectories = list(series.values()) if composed else [samples]
+    require(
+        reason or all(len(v) == stop - start + 1 for v in trajectories),
+        "incomplete plugin trajectory",
+    )
     state = "failed" if reason else "completed"
     attempt = {
         "run_id": run,
@@ -295,7 +323,6 @@ def execute(t, folder, source, lease, binary):
                 "state": state,
                 "first": start,
                 "last": stop,
-                "samples": None if reason else samples,
             }
         ],
         "attempts": [attempt],
@@ -304,9 +331,16 @@ def execute(t, folder, source, lease, binary):
         "failed": int(bool(reason)),
         "pending": 0,
     }
-    report["measurement"] = (
-        plugin["measurement"] if native else {"name": plugin["metric"], "type": "int64"}
-    )
+    if composed:
+        report["measurements"] = plugin["measurements"]
+        report["runs"][0].update(
+            series=None if reason else series, decisions=None if reason else decisions
+        )
+    else:
+        report["runs"][0]["samples"] = None if reason else samples
+        report["measurement"] = (
+            plugin["measurement"] if native else {"name": plugin["metric"], "type": "int64"}
+        )
     if native:
         report["runs"][0]["views"] = None if reason else views
     if restore:

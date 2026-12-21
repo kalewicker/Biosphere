@@ -72,6 +72,7 @@ can also consume a resource-stopped source with verified evidence.
 | --- | --- | --- |
 | study | `recipe`, plus `engine` for external only | Native dry run and locked per-seed runner. Use `seed-square` for the packaged fixture or an executable path for a batch adapter. |
 | study | `recipe` and `plugin` | [Python engine](project-engines.md) or [native engine and observer](extensions.md) with checkpointed integer series. Planning runs trusted plugin code. |
+| study | `recipe` and `plugin.observers` | [Composable SDK study](composition.md) with named measurements, optional initialization, interventions and controller memory |
 | fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |
 | restore | `source`, `step` | New continuation. Built-in engines and both plugin profiles accept `"latest"`. A growth child can raise `edge_cap`. |
 | observe | `source` | E06 observations from recorded native outputs including Life forks |

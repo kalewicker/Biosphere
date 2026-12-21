@@ -1,0 +1,10 @@
+{
+  "api": "biosphere.role.v1",
+  "kind": "initializer",
+  "id": "pile.split",
+  "operation": "split.v1",
+  "version": "1.0",
+  "backend": "cpu",
+  "state_schema": "height-vector.v1",
+  "module": "split.py"
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "control",
+  "limits": {"slots": 1, "host_mib": 256, "device_mib": 0, "disk_mib": 128},
+  "extensions": ["../sandpile", "split.json", "statistics.json", "deposit.json", "regulate.json"],
+  "tasks": [
+    {
+      "id": "pile",
+      "kind": "study",
+      "recipe": "../sandpile/recipe.json",
+      "plugin": {
+        "engine": {"id": "example.sandpile"},
+        "initializer": {"id": "pile.split"},
+        "observers": {
+          "mass": {"id": "pile.statistics", "params": {"metric": "mass"}},
+          "unstable": {"id": "pile.statistics", "params": {"metric": "unstable"}}
+        },
+        "interventions": {
+          "feed": {"id": "pile.deposit", "params": {"site": 3, "amount": 4}},
+          "pulse": {"id": "pile.deposit", "params": {"site": 0, "amount": 3}}
+        },
+        "schedule": [{"tick": 6, "action": "pulse"}, {"tick": 12, "action": "pulse"}],
+        "controller": {"id": "pile.regulate", "params": {"threshold": 43}}
+      }
+    },
+    {"id": "suffix", "kind": "restore", "source": "pile", "step": 12}
+  ]
+}

@@ -19,6 +19,7 @@ CREATE TABLE artifacts(attempt TEXT,path TEXT,sha256 TEXT,PRIMARY KEY(attempt,pa
 CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,sha256 TEXT,manifest_sha256 TEXT,PRIMARY KEY(attempt,run,step));
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
 CREATE TABLE measurements(attempt TEXT,run TEXT,tick INTEGER,name TEXT,type TEXT,value TEXT,PRIMARY KEY(attempt,run,tick,name));
+CREATE TABLE decisions(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE gaps(attempt TEXT,run TEXT,details TEXT,PRIMARY KEY(attempt,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
@@ -110,14 +111,27 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     counts = {}
     for unit, key, state, r in rows(kind, root, report):
         db.execute("INSERT INTO runs VALUES(?,?,?,?,?)", (aid, unit, key, state, encode(r)))
-        if "plugin" in t and state == "completed" and "measurement" in report:
-            metric = report["measurement"]
-            # Decimal text preserves the entire uint64 range across SQLite and JSON.
+        if "plugin" in t and state == "completed":
+            if "measurements" in report:
+                metrics = report["measurements"]
+                series = r["series"]
+                db.executemany(
+                    "INSERT INTO decisions VALUES(?,?,?,?)",
+                    ((aid, key, event["tick"], encode(event)) for event in r["decisions"]),
+                )
+            elif "measurement" in report:
+                metric = report["measurement"]
+                metrics = {metric["name"]: metric["type"]}
+                series = {metric["name"]: r["samples"]}
+            else:
+                metrics = series = {}
+            # Decimal text preserves unsigned values above the SQLite signed limit.
             db.executemany(
                 "INSERT INTO measurements VALUES(?,?,?,?,?,?)",
                 (
-                    (aid, key, tick, metric["name"], metric["type"], str(value))
-                    for tick, value in enumerate(r["samples"], r["first"])
+                    (aid, key, tick, alias, metrics[alias], str(value))
+                    for alias, values in series.items()
+                    for tick, value in enumerate(values, r["first"])
                 ),
             )
             db.executemany(

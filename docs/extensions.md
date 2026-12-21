@@ -1,6 +1,7 @@
 # Discover extensions and run native SDK studies
 
-Projects can select C engines, C observers and Python engines from a
+Projects can select C and Python engines and observers, Python initializers,
+interventions and controllers from a
 project-local list. The host loads only explicitly named providers.
 **Use trusted code.** Native discovery loads shared libraries and calls
 their ABI entry points. Planning can execute provider code. The child
@@ -35,11 +36,11 @@ The observer measures live/dead interfaces along orthogonal edges.
 Add an optional top-level `extensions` array of up to 64 directories
 or manifest paths to the [project manifest](project.md). Relative paths
 start at the project manifest. Each directory supplies `manifest.json`
-and either a native `plugin.so` or a [Python engine module](project-engines.md).
+and a native `plugin.so`, [Python engine](project-engines.md) or [role module](composition.md).
 No recursive search or global installation is involved.
 
-Discovery sorts by ID and rejects duplicate IDs. Use `--kind engine` or
-`--kind observer` and repeat `--capability` to require every named capability.
+Discovery sorts by ID and rejects duplicate IDs. Use `--kind` with `engine`, `observer`,
+`initializer`, `intervention` or `controller` and repeat `--capability` to require every named capability.
 Native discovery verifies the descriptor against the manifest. Python
 discovery checks the declaration and hashes the module. Python validation
 runs during planning. Use `biosphere sdk describe DIR` for a single native
@@ -73,12 +74,13 @@ a required subset. There is no automatic fallback by registration order.
 
 For Python, use an engine-only query such as
 `"plugin": {"engine": {"id": "example.sandpile"}}` with the Python recipe.
-The direct Python manifest path remains supported. Native project tasks
-require one observer, matching CPU placement and state schema, and a
+The direct Python manifest path remains supported. The singular `observer` format
+requires one C observer, matching CPU placement and state schema, and a
 checkpoint interval from one through the rule's step count (at most 24).
 The default host reservation is 64 MiB. Each native subprocess has a
-10-second timeout. Arbitrary GPU plugins, multi-observer projects, controller
-and intervention roles and other C state schemas remain outside this profile.
+10-second timeout. Use [composition](composition.md) for multiple named observers,
+initialization, interventions and feedback control. GPU plugins and other
+C state schemas remain outside this profile.
 
 ## Evidence and recovery
 

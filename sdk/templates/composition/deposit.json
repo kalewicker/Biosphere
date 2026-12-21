@@ -1,0 +1,10 @@
+{
+  "api": "biosphere.role.v1",
+  "kind": "intervention",
+  "id": "pile.deposit",
+  "operation": "deposit.v1",
+  "version": "1.0",
+  "backend": "cpu",
+  "state_schema": "height-vector.v1",
+  "module": "deposit.py"
+}

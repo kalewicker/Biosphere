@@ -35,7 +35,11 @@ def discover(binary, paths):
         manifest = path / "manifest.json" if path.is_dir() else path
         data = json.loads(read(manifest), object_pairs_hook=unique)
         require(isinstance(data, dict), "invalid extension")
-        if data.get("api") == "biosphere.engine.v1":
+        if data.get("api") == "biosphere.role.v1":
+            from .composition import descriptor
+
+            info, spec, module = descriptor(manifest, data)
+        elif data.get("api") == "biosphere.engine.v1":
             spec, module = python_descriptor(manifest, data)
             info = {
                 "api": spec["api"],
@@ -122,6 +126,10 @@ def resolve(registry, kind, query, required=()):
 def bind(binary, t, registry, selector):
     from .plugin import python_plan
 
+    if "observers" in selector:
+        from .composition import plan
+
+        return plan(binary, t, registry, selector)
     require(
         set(selector) in ({"engine"}, {"engine", "observer", "checkpoint_every"}),
         "expected an engine or a native engine/observer pair with checkpoint_every",
@@ -135,7 +143,11 @@ def bind(binary, t, registry, selector):
     )
     if not native:
         return python_plan(t, spec, module)
-    observer, obs, library = resolve(registry, "observer", selector["observer"], ["integer_series"])
+    # The original single-observer path requires a native ABI provider.
+    libraries = {k: v for k, v in registry.items() if v[0]["api"] == "biosphere.c.v1"}
+    observer, obs, library = resolve(
+        libraries, "observer", selector["observer"], ["integer_series"]
+    )
     require(
         info["state_schema"] == observer["state_schema"] and info["backend"] == observer["backend"],
         "incompatible observer",
