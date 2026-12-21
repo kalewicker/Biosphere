@@ -4,11 +4,12 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Campaign projects](project.md) | One local queue, immutable submissions, admission, reconnect, project catalogs and reports across native studies, external batch and E05–E11 profiles | Workflow-boundary controls, estimated reservations and local CPU E11 only. Remote pooling and Studio remain open |
 | [Correctness follow-up](../protocols/life-v1.md) | [Five audit cases](../benchmarks/receipts/correctness-cpu-arm64.json) addressed. Paired Life reports, CSV/Parquet, rolling checkpoints and CPU preflight | Life endpoint tables only. Cross-engine retention and interrupted Life recovery remain open |
 | BS-001 | CPU presets, CLI, CTest, source checks and hosted CI configuration | Windows process and build support |
 | BS-002 | Three native probe targets, one real Metal receipt | CUDA and ROCm compile in CI. Both need physical execution |
 | BS-003 | Four explicit v1 profiles, two-job boundary expansion and invalid recipe checks | General plugin resolution, resource estimation and other study profiles |
-| BS-004 | Campaign-local SQLite index rebuilt from immutable attempt records | Project-wide catalog, durable recovery beyond process crashes |
+| BS-004 | Campaign-local SQLite index rebuilt from immutable attempt records | Cross-project queries, durable recovery beyond process crashes |
 | BS-005 | External integer fixture, timeout, exit, duplicate, malformed, stale and missing output tests | Additional endpoint types and resource controls |
 | BS-006 | Crash, bounded retry, accepted selection and coordinator interruption tests | More extensive lease and storage fault injection |
 | BS-007 | Offline Markdown and JSON reconstruction for successful and partially failed runs | Broader endpoint types and reporting |

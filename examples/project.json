@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "mixed",
+  "limits": {"slots": 2, "host_mib": 768, "device_mib": 0, "disk_mib": 512},
+  "tasks": [
+    {"id": "life", "kind": "study", "recipe": "life.yaml", "priority": 10},
+    {"id": "external", "kind": "study", "recipe": "acceptance/E01/study.yaml", "engine": "seed-square"},
+    {"id": "edit", "kind": "fork", "source": "life", "plan": "life-fork.json"},
+    {"id": "measure", "kind": "observe", "source": "edit"},
+    {"id": "field", "kind": "study", "recipe": "gray-scott.yaml"},
+    {"id": "graph", "kind": "study", "recipe": "hypergraph.yaml"}
+  ]
+}

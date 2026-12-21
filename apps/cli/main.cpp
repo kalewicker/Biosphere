@@ -3,6 +3,8 @@
 #include "sdk/host/cli.hpp"
 #include <iostream>
 #include <string_view>
+#include <unistd.h>
+#include <vector>
 
 #include <charconv>
 #ifdef __APPLE__
@@ -25,6 +27,23 @@ int main(int argc, char **argv) {
     using namespace biosphere;
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
+        if (command == "project") {
+            auto bin = worker_dir();
+            auto entry = bin / "project-runtime/runtime/entry.py";
+            if (!fs::is_regular_file(entry))
+                entry = bin.parent_path() / "share/biosphere/project-runtime/runtime/entry.py";
+            if (!fs::is_regular_file(entry))
+                throw std::runtime_error("project runtime missing from installation");
+            std::vector<std::string> args{"python3",      "-I",    "-B",
+                                          entry.string(), "--bin", bin.string()};
+            args.insert(args.end(), argv + 2, argv + argc);
+            std::vector<char *> cmd;
+            for (auto &arg : args)
+                cmd.push_back(arg.data());
+            cmd.push_back(nullptr);
+            execvp(cmd[0], cmd.data());
+            throw std::runtime_error("project requires python3 on PATH");
+        }
         if (command == "sdk")
             return sdk::command(argc, argv, worker_dir());
         if (command == "version" && argc == 2)
@@ -68,6 +87,8 @@ int main(int argc, char **argv) {
                        : 1;
         } else if (command == "run" && argc == 6 && std::string_view(argv[4]) == "--engine") {
             return run(argv[2], argv[3], argv[5]) ? 0 : 1;
+        } else if (command == "resume" && argc == 3) {
+            return resume_native(argv[2], worker_dir()) ? 0 : 1;
         } else if (command == "resume" && argc == 5 && std::string_view(argv[3]) == "--engine") {
             return resume(argv[2], argv[4]) ? 0 : 1;
         } else if ((command == "report" || command == "reindex") && argc == 3) {
@@ -80,7 +101,8 @@ int main(int argc, char **argv) {
                       << "       biosphere replay FORK_CAMPAIGN NEW_CAMPAIGN\n"
                       << "       biosphere restore NATIVE_CAMPAIGN STEP|latest NEW_CAMPAIGN "
                          "[--edge-cap N]\n"
-                      << "       biosphere resume CAMPAIGN --engine EXECUTABLE\n"
+                      << "       biosphere project --help\n"
+                      << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
             return command == "--help" ? 0 : 2;
         }

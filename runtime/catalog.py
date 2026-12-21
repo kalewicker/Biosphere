@@ -1,0 +1,173 @@
+"""Disposable project views. Keep workflow units distinct from scientific replicates."""
+
+import json
+import sqlite3
+import subprocess
+import tempfile
+from contextlib import closing
+from pathlib import Path
+
+from .adapters import evidence, read_json, report_path
+from .plan import NATIVE, digest, encode, file_id, require
+
+SCHEMA = """
+CREATE TABLE snapshot(head TEXT);
+CREATE TABLE planned(task TEXT,run TEXT,details TEXT,PRIMARY KEY(task,run));
+CREATE TABLE tasks(name TEXT PRIMARY KEY,campaign TEXT,job TEXT UNIQUE,experiment TEXT,kind TEXT,state TEXT,selected TEXT,details TEXT);
+CREATE TABLE attempts(id TEXT PRIMARY KEY,task TEXT,state TEXT,details TEXT);
+CREATE TABLE artifacts(attempt TEXT,path TEXT,sha256 TEXT,PRIMARY KEY(attempt,path));
+CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
+CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
+CREATE UNIQUE INDEX one_result ON run_attempts(attempt,run) WHERE selected=1;
+"""
+
+
+def rows(kind, root, report):
+    if kind in NATIVE:
+        for r in report["runs"]:
+            yield "run", r["run_id"], r["state"], r
+    elif kind in ("observe", "evaluate"):
+        for r in report["runs"]:
+            yield "series", r["run"], "measured", r
+    elif kind == "discovery":
+        with closing(
+            sqlite3.connect((root / "archive.sqlite").as_uri() + "?mode=ro", uri=True)
+        ) as db:
+            for (data,) in db.execute(
+                "SELECT payload FROM events WHERE kind IN ('result','blocked') ORDER BY seq"
+            ):
+                r = json.loads(data)
+                r.pop("data", None)
+                yield "trial", r["id"], r["status"], r
+    elif kind == "neural":
+        for r in read_json(root / "founders.json"):
+            yield "arm/founder", f"{r['arm']}/{r['founder']}", "scored", r
+    elif kind == "coupled":
+        for arm, r in report.items():
+            yield "arm", arm, "measured", r
+    elif kind == "specimens":
+        for key, r in report["detectors"].items():
+            yield "detector", key, "measured", r
+        for i, r in enumerate(report["field"]):
+            yield "field assay", str(i), "measured", r
+    elif kind == "distributed":
+        run_ids = {a["attempt"]: a["run"] for a in report["attempts"]}
+        for r in report["trials"]:
+            run = run_ids[r["accepted"]]
+            require(
+                all(run_ids[key] == run for key in r["attempts"]), "worker run identity mismatch"
+            )
+            yield "scene", run, r["state"], r
+
+
+def index_result(db, binary, folder, t, a, lease, rebuild):
+    kind = t["kind"]
+    aid = a["id"]
+    root = folder / "result"
+    files = evidence(root, kind in NATIVE)
+    require(digest(files) == a["evidence"], "changed evidence for " + t["key"])
+    if rebuild and kind in NATIVE:
+        proc = subprocess.run(
+            [binary / "biosphere", "reindex", root],
+            capture_output=True,
+            check=False,
+            pass_fds=(lease,),
+        )
+        require(proc.returncode in (0, 1), "engine reindex failed for " + t["key"])
+        require(files == evidence(root, True), "reindex changed evidence")
+    path = report_path(t)
+    require(file_id(root / path) == a["report_sha256"], "changed report for " + t["key"])
+    files[path] = a["report_sha256"]
+    db.executemany("INSERT INTO artifacts VALUES(?,?,?)", ((aid, p, h) for p, h in files.items()))
+    report = read_json(root / path)
+    if kind in NATIVE:
+        a["engine_campaign"] = report["campaign_id"]
+        a["study_sha256"] = report["study_sha256"]
+    elif kind == "distributed":
+        a["engine_campaign"] = report["config"]["campaign"]
+    counts = {}
+    for unit, key, state, r in rows(kind, root, report):
+        db.execute("INSERT INTO runs VALUES(?,?,?,?,?)", (aid, unit, key, state, encode(r)))
+        label = unit + " " + state
+        counts[label] = counts.get(label, 0) + 1
+    if kind in NATIVE:
+        attempts = [
+            (aid, r["run_id"], r["attempt_id"], r["state"], r["selected"], encode(r))
+            for r in report["attempts"]
+        ]
+        require(sum(row[4] for row in attempts) == report["completed"], "selection mismatch")
+    elif kind == "distributed":
+        accepted = {r["accepted"] for r in report["trials"]}
+        attempts = [
+            (aid, r["run"], r["attempt"], r["state"], r["attempt"] in accepted, encode(r))
+            for r in report["attempts"]
+        ]
+    else:
+        attempts = []
+    db.executemany("INSERT INTO run_attempts VALUES(?,?,?,?,?,?)", attempts)
+    if kind == "discovery":
+        counts["unstarted"] = report["counts"]["unstarted"]
+    if attempts:
+        counts["attempts"] = len(attempts)
+    return counts
+
+
+def publish(root, binary, snapshot, lease, rebuild):
+    lines = [
+        "# Campaign project",
+        "",
+        f"Journal head `{snapshot['head']}`",
+        "",
+        "| Task | Profile | State | Evidence |",
+        "| --- | --- | --- | --- |",
+    ]
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        staging = Path(tmp)
+        with closing(sqlite3.connect(staging / "catalog.sqlite")) as db, db:
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO snapshot VALUES(?)", (snapshot["head"],))
+            for key, t in snapshot["tasks"].items():
+                db.executemany(
+                    "INSERT INTO planned VALUES(?,?,?)",
+                    ((key, j["run_id"], encode(j)) for j in t.get("jobs", [])),
+                )
+                links = []
+                for a in t["attempts"]:
+                    rel = "attempts/" + a["id"]
+                    if "evidence" in a:
+                        a["counts"] = index_result(db, binary, root / rel, t, a, lease, rebuild)
+                        a["report"] = rel + "/result/" + report_path(t)
+                        label = ", ".join(f"{k} × {n}" for k, n in a["counts"].items())
+                        links.append(f"[{label}](../{a['report']})")
+                    if a.get("reason"):
+                        reason = (
+                            " ".join(a["reason"].split()).replace("|", "/").replace("<", "&lt;")
+                        )
+                        links.append(f"{reason[:140]} ([attempt](../{rel}/))")
+                    db.execute(
+                        "INSERT INTO attempts VALUES(?,?,?,?)",
+                        (a["id"], key, a["state"], encode(a)),
+                    )
+                db.execute(
+                    "INSERT INTO tasks VALUES(?,?,?,?,?,?,?,?)",
+                    (
+                        key,
+                        t["campaign"],
+                        t["job"],
+                        t["experiment"],
+                        t["kind"],
+                        t["state"],
+                        t.get("selected"),
+                        encode(t),
+                    ),
+                )
+                if t.get("waiting_for"):
+                    links.append("waiting for " + ", ".join(t["waiting_for"]))
+                lines.append(
+                    f"| {key} | {t['profile']} | {t['state']} | {' · '.join(links) or '—'} |"
+                )
+        (staging / "summary.json").write_text(json.dumps(snapshot, sort_keys=True, indent=2) + "\n")
+        (staging / "summary.md").write_text("\n".join(lines) + "\n")
+        (root / "reports").mkdir(exist_ok=True)
+        for name in ("catalog.sqlite", "reports/summary.md", "reports/summary.json"):
+            (staging / Path(name).name).replace(root / name)

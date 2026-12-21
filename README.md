@@ -6,7 +6,7 @@ The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness
 
 ## Build and run
 
-Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.
+Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables campaign projects and the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.
 
 The first configure downloads hash-pinned yaml-cpp 0.8.0 and nlohmann/json 3.12.0. For offline builds with both packages installed, add `-DBIOSPHERE_SYSTEM_DEPS=ON` to the configure command. If Ninja is missing, a local option is `uv pip install --target build/tools ninja` followed by `export PATH="$PWD/build/tools/bin:$PATH"`.
 
@@ -20,7 +20,16 @@ biosphere run examples/acceptance/E01/study.yaml campaigns/e01 --engine "$PWD/bu
 cat campaigns/e01/reports/summary.md
 ```
 
-Use a fresh directory for every campaign. [E01](examples/acceptance/E01/) should show three completed runs and four attempts. Look for signal 9 on seed 2 and one selected result per seed. Generated campaigns stay out of Git.
+To schedule several studies together, use the [campaign project runtime](docs/project.md).
+The [mixed example](examples/project.json) includes the external worker, all three native engines, a Life intervention and measurements.
+
+```sh
+biosphere project submit campaigns/lab examples/project.json
+biosphere project run campaigns/lab
+cat campaigns/lab/reports/summary.md
+```
+
+Use a fresh directory for every standalone campaign. [E01](examples/acceptance/E01/) should show three completed runs and four attempts. Look for signal 9 on seed 2 and one selected result per seed. Generated campaigns stay out of Git.
 
 ```sh
 biosphere report campaigns/e01

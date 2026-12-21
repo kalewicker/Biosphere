@@ -22,6 +22,7 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
 bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path &root,
                const fs::path &worker);
 bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &worker);
+bool resume_native(const fs::path &root, const fs::path &directory);
 bool resume(const fs::path &root, const fs::path &binary);
 bool report(const fs::path &root);
 } // namespace biosphere

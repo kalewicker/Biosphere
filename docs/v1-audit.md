@@ -26,6 +26,16 @@ See the [Life contract](../protocols/life-v1.md) for the supported policies
 and historical reporting behavior. The remainder of this document records
 the original audit at c890e63. The release and hardware gates remain open.
 
+## Follow-up on shared campaign execution
+
+The [project runtime](project.md) now covers local submission, scheduling,
+resource reservations, recovery and catalog reconstruction. Its
+[contract](../tests/contract/project.py) exercises the Life and external
+reuse case below, including a later fork, and runs the E06–E11 reference
+profiles. The original gaps below describe the audited commit. Desktop
+attachment, remote scheduling across profiles, storage pressure guarantees
+and general checkpoint recovery remain open.
+
 ## Recommended order of work
 
 1. Repair treatment matching and preflight. Use the [five observations](#findings-that-affect-existing-users)

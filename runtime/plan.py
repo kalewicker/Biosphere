@@ -1,0 +1,278 @@
+"""Compile a closed set of workflow adapters into immutable local submissions."""
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MIB = 1 << 20
+MODULES = {
+    "observe": ("science.measurements", [], []),
+    "evaluate": ("science.measurements", [], []),
+    "discovery": (
+        "discovery.e07",
+        ["rules"],
+        ["examples/discovery-e07.json", "protocols/discovery-e07.md"],
+    ),
+    "coupled": ("engines.coupled", [], ["examples/coupled-e08.json"]),
+    "neural": ("engines.neural", ["neural"], ["examples/neural-e09.json"]),
+    "specimens": ("science.specimens", ["rules", "field"], ["examples/specimens-e10.json"]),
+    "distributed": (
+        "runtime.local_queue",
+        ["life"],
+        ["examples/distributed-e11.json", "tests/fixtures/expected.json"],
+    ),
+}
+FIELDS = {
+    "study": {"recipe", "engine"},
+    "fork": {"source", "plan"},
+    "restore": {"source", "step", "edge_cap"},
+    "observe": {"source"},
+    "evaluate": {"input"},
+}
+NATIVE = {"study", "fork", "restore"}
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def digest(value):
+    return hashlib.sha256(encode(value).encode()).hexdigest()
+
+
+def file_id(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(MIB), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def integer(value, low=1, high=2**31 - 1):
+    require(
+        type(value) is int and low <= value <= high, f"expected integer between {low} and {high}"
+    )
+    return value
+
+
+def name(value):
+    require(
+        isinstance(value, str) and re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", value),
+        "invalid name",
+    )
+    return value
+
+
+def read(path):
+    require(
+        path.is_file() and path.stat().st_size <= 4 * MIB,
+        "missing or oversized input: " + str(path),
+    )
+    return path.read_text(encoding="utf-8")
+
+
+def executable(binary, engine):
+    if engine != "seed-square":
+        return Path(engine)
+    path = binary / engine
+    return path if path.exists() else binary.parent / "libexec/biosphere" / engine
+
+
+def implementation(binary, t):
+    paths = {"biosphere": binary / "biosphere"}
+    if t["kind"] in NATIVE:
+        if t["profile"] == "external":
+            paths["engine"] = executable(binary, t["engine"])
+        else:
+            suffix = "" if t["backend"] == "cpu" else "-" + t["backend"]
+            paths["worker"] = binary / ("biosphere-" + t["profile"] + suffix)
+    else:
+        module, workers, assets = MODULES[t["kind"]]
+        folder = {"discovery": "discovery", "distributed": "distributed"}.get(
+            t["kind"], module.replace(".", "/")
+        )
+        paths.update({w: binary / ("biosphere-" + w) for w in workers})
+        paths.update({a: ROOT / a for a in assets})
+        paths.update({str(p.relative_to(ROOT)): p for p in (ROOT / folder).rglob("*.py")})
+    paths.update({str(p.relative_to(ROOT)): p for p in (ROOT / "runtime").glob("*.py")})
+    return digest([sys.version, {k: file_id(p) for k, p in paths.items()}])
+
+
+def unique(pairs):
+    require(len(pairs) == len(dict(pairs)), "duplicate JSON key")
+    return dict(pairs)
+
+
+def compile_plan(path, binary, existing=None):
+    path = Path(path).resolve()
+    doc = json.loads(read(path), object_pairs_hook=unique)
+    require(
+        isinstance(doc, dict)
+        and set(doc) == {"version", "name", "limits", "tasks"}
+        and integer(doc["version"]) == 1,
+        "expected project manifest v1",
+    )
+    batch = name(doc["name"])
+    limits = doc["limits"]
+    require(
+        isinstance(limits, dict) and set(limits) == {"slots", "host_mib", "device_mib", "disk_mib"},
+        "invalid resource limits",
+    )
+    integer(limits["slots"], 1, 64)
+    for k in ("host_mib", "device_mib", "disk_mib"):
+        integer(limits[k], int(k != "device_mib"))
+    tasks = {}
+    require(
+        isinstance(doc["tasks"], list) and 0 < len(doc["tasks"]) <= 1024, "expected 1 to 1024 tasks"
+    )
+    total = 0
+    for item in doc["tasks"]:
+        key = name(item["id"])
+        kind = item["kind"]
+        require(
+            key not in tasks and (kind in MODULES or kind in NATIVE),
+            "duplicate task or unknown workflow",
+        )
+        require(
+            set(item)
+            <= (
+                {"id", "kind", "priority", "after", "host_mib", "disk_mib", "max_attempts"}
+                | FIELDS.get(kind, set())
+            ),
+            "unexpected task field",
+        )
+
+        def ref(s):
+            if isinstance(s, str) and "/" in s:
+                require(
+                    existing and s in existing and not s.startswith(batch + "/"),
+                    "unknown project source",
+                )
+                return s
+            require(name(s) in tasks, "dependencies must precede task")
+            return batch + "/" + s
+
+        after = item.get("after", [])
+        require(isinstance(after, list), "invalid dependencies")
+        t = {
+            "key": batch + "/" + key,
+            "kind": kind,
+            "after": [ref(s) for s in after],
+            "profile": kind,
+            "backend": "cpu",
+            "priority": integer(item.get("priority", 0), -1000, 1000),
+            "max_attempts": integer(item.get("max_attempts", 1), 1, 8),
+        }
+        host, device, disk = 128, 0, 16
+        identity = [kind]
+        if kind == "study":
+            source = path.parent / item["recipe"]
+            t["input"] = read(source)
+            # Compile the captured bytes, even if the original is concurrently edited.
+            with tempfile.TemporaryDirectory() as tmp:
+                frozen = Path(tmp) / "study.yaml"
+                frozen.write_text(t["input"])
+                result = subprocess.run(
+                    [binary / "biosphere", "plan", frozen, "--dry-run"],
+                    capture_output=True,
+                    check=False,
+                    timeout=60,
+                )
+                require(result.returncode == 0, result.stderr.decode(errors="replace")[:1024])
+                plan = json.loads(result.stdout)
+            t["profile"] = plan["profile"]
+            t["study"] = plan["study_sha256"]
+            t["jobs"] = plan["jobs"]
+            if plan["profile"] == "hypergraph":
+                params = plan["recipe"]["model"]["parameters"]
+                if params["rule"] == "double_live":
+                    t["cap"] = params["edge_cap"]
+            identity.append(t["study"])
+            execution = plan["recipe"]["execution"]
+            t["backend"] = execution["backend"]
+            budget = execution["budget_per_run"]
+            host = budget.get("host_mib", host)
+            if t["backend"] != "cpu":
+                device = budget["device_mib"]
+            disk += plan.get("storage", {}).get("snapshot_bytes_upper_bound", 0) // MIB
+            if t["profile"] == "external":
+                engine = item["engine"]
+                t["engine"] = (
+                    engine
+                    if engine == "seed-square"
+                    else str((path.parent / engine).resolve(strict=True))
+                )
+                identity.append(file_id(executable(binary, t["engine"])))
+            else:
+                require("engine" not in item, "native study cannot override worker")
+        elif kind in ("fork", "restore", "observe"):
+            t["source"] = ref(item["source"])
+            parent = tasks[item["source"]] if item["source"] in tasks else existing[t["source"]]
+            require(
+                parent["kind"] in NATIVE and parent["profile"] != "external",
+                "source lacks native recordings",
+            )
+            identity.append(parent["experiment"])
+            if kind != "observe":
+                require(parent["kind"] != "fork", "fork outputs support observation only")
+                if "cap" in parent:
+                    t["cap"] = parent["cap"]
+                for k in ("profile", "backend"):
+                    t[k] = parent[k]
+                host, device, disk = (parent[k] for k in ("host_mib", "device_mib", "disk_mib"))
+            if kind == "fork":
+                require(t["profile"] == "life", "only Life can fork")
+                t["input"] = read(path.parent / item["plan"])
+                identity.append(json.loads(t["input"], object_pairs_hook=unique))
+            if kind == "restore":
+                step = item["step"]
+                require(
+                    step != "latest" or t["profile"] == "hypergraph", "latest requires a hypergraph"
+                )
+                t["step"] = step if step == "latest" else integer(step, 0)
+                identity.append(step)
+                if "edge_cap" in item:
+                    require("cap" in t, "edge cap requires growth")
+                    t["cap"] = t["edge_cap"] = integer(item["edge_cap"], t["cap"] + 1)
+                    identity.append(t["edge_cap"])
+        elif kind == "evaluate":
+            t["input"] = read(path.parent / item["input"])
+            identity.append(json.loads(t["input"], object_pairs_hook=unique))
+        if kind in MODULES:
+            identity.extend(file_id(ROOT / a) for a in MODULES[kind][2])
+        require(
+            kind not in ("discovery", "distributed") or t["max_attempts"] == 1,
+            "workflow owns retry policy",
+        )
+        t.update(
+            host_mib=integer(item.get("host_mib", host), host),
+            device_mib=device,
+            disk_mib=integer(item.get("disk_mib", disk), disk),
+        )
+        require(
+            all(t[k] <= limits[k] for k in ("host_mib", "device_mib", "disk_mib")),
+            t["key"] + " exceeds capacity",
+        )
+        total += len(t.get("input", "").encode())
+        require(total <= 16 * MIB, "submission inputs exceed 16 MiB")
+        t["experiment"] = digest(identity)
+        t["implementation"] = implementation(binary, t)
+        tasks[key] = t
+    reserved = sum(t["disk_mib"] * t["max_attempts"] for t in tasks.values())
+    require(reserved <= limits["disk_mib"], "disk reservations exceed project limit")
+    return {
+        "name": batch,
+        "limits": limits,
+        "tasks": list(tasks.values()),
+        "reserved_mib": reserved,
+    }

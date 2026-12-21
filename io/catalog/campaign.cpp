@@ -48,11 +48,11 @@ void save(const fs::path &file, const Json &record) {
         throw std::runtime_error("refusing to replace " + file.string());
     publish(file, record.dump() + "\n");
 }
-Json open_lock(const fs::path &root) {
+Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
     auto original = read(root / "study.yaml", 8 * 1024 * 1024);
     auto lock = parse_json(read(root / "study.lock.json", 64 * 1024 * 1024));
     auto expected =
-        lock.contains("fork") ? life::fork_lock(parse_json(original)) : compile(original, RecipeUse::historical);
+        lock.contains("fork") ? life::fork_lock(parse_json(original)) : compile(original, use);
     for (auto field : {"binary_sha256", "campaign_id"})
         expected[field] = lock.at(field);
     expected["recipe_sha256"] = digest(original);
@@ -484,6 +484,18 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
     lock["restore"] = {{"parent", origin.at("campaign_id")}, {"tick", tick}, {"hashes", hashes}};
     lock["restore"].update(extra);
     return create(source, lock, root, selected, parent);
+}
+bool resume_native(const fs::path &root, const fs::path &directory) {
+    Lease lease(root);
+    auto lock = open_lock(root, RecipeUse::study);
+    if (lock.at("profile") == "external")
+        throw std::runtime_error("external resume requires --engine");
+    auto worker = select_worker(lock, directory);
+    if (binary_id(worker) != lock.at("binary_sha256").get<std::string>())
+        throw std::runtime_error("native worker changed");
+    // Reconcile committed attempts and run only untouched jobs. An interrupted
+    // native attempt consumes its ordinal. Checkpoint continuation is a child.
+    return reconcile(fs::absolute(root), lock, fs::canonical(worker));
 }
 bool resume(const fs::path &root, const fs::path &binary) {
     Lease lease(root);

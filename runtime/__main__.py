@@ -1,0 +1,87 @@
+import argparse
+import json
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+from .plan import compile_plan, integer
+from .project import Project
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="biosphere project")
+    parser.add_argument("--bin", type=Path, required=True, help=argparse.SUPPRESS)
+    sub = parser.add_subparsers(dest="action", required=True)
+    plan = sub.add_parser("plan")
+    plan.add_argument("manifest", type=Path)
+    plan.add_argument("--project", type=Path)
+    for name in (
+        "submit",
+        "inspect",
+        "status",
+        "run",
+        "pause",
+        "resume",
+        "cancel",
+        "retry",
+        "report",
+        "reindex",
+    ):
+        cmd = sub.add_parser(name)
+        cmd.add_argument("project", type=Path)
+        if name == "submit":
+            cmd.add_argument("manifest", type=Path)
+        if name in ("run", "resume"):
+            cmd.add_argument("--limit", type=int)
+        if name in ("cancel", "retry", "inspect"):
+            cmd.add_argument("task")
+        if name == "retry":
+            cmd.add_argument("attempt")
+    args = parser.parse_args()
+    try:
+        action = args.action
+        code = 0
+        if action == "plan":
+            result = (
+                Project(args.project, args.bin).plan(args.manifest)
+                if args.project
+                else compile_plan(args.manifest, args.bin.resolve())
+            )
+            for task in result["tasks"]:
+                task.pop("input", None)
+                task.pop("engine", None)
+        else:
+            project = Project(args.project, args.bin)
+            if action == "submit":
+                result = project.submit(args.manifest)
+            elif action in ("run", "resume"):
+                if args.limit is not None:
+                    integer(args.limit)
+                result = project.run(args.limit, action == "resume")
+                code = int(any(t["state"] != "completed" for t in result["tasks"].values()))
+            elif action == "inspect":
+                result = project.inspect(args.task)
+            elif action == "status":
+                result = project.status()
+            elif action in ("report", "reindex"):
+                result = project.report(action == "reindex")
+            else:
+                result = project.control(
+                    action, getattr(args, "task", None), getattr(args, "attempt", None)
+                )
+        print(json.dumps(result, indent=2))
+        return code
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        sqlite3.Error,
+        subprocess.SubprocessError,
+    ) as e:
+        parser.error(str(e))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

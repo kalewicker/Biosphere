@@ -1,0 +1,171 @@
+# Campaign projects
+
+Use one project directory to schedule multiple studies and follow-ups on a
+single POSIX host. The CMake build and installation include the adapters and
+their reference inputs. Put Python 3.10+ on PATH. Only submit trusted manifests
+and executables. An external study runs local code with your permissions.
+
+## Try the mixed project
+
+With the build directory on PATH, run these commands from the checkout.
+
+```sh
+biosphere project plan examples/project.json
+biosphere project submit campaigns/lab examples/project.json
+biosphere project run campaigns/lab
+biosphere project inspect campaigns/lab mixed/external
+cat campaigns/lab/reports/summary.md
+```
+
+An installed copy includes the same manifest under
+`share/biosphere/examples/project.json`. The example submits Life, an
+external seed-square worker, a matched Life intervention, observation of its
+three branches, Gray–Scott and an ordered hypergraph. Seed 2 deliberately
+crashes on its first attempt. Inspect should show three completed runs and
+four attempts. The failed attempt stays in the record.
+
+`submit` commits the entire batch without starting workers. Its name is the
+idempotency key within this project. An identical resubmission returns current
+status. A changed submission needs a new name. Each task has a qualified name
+such as `mixed/life`. To follow up later, save this as `follow.json` and run
+`biosphere project plan follow.json --project campaigns/lab`, then submit and
+run against the same directory.
+
+```json
+{
+  "version": 1,
+  "name": "follow",
+  "limits": {"slots": 2, "host_mib": 768, "device_mib": 0, "disk_mib": 512},
+  "tasks": [
+    {"id": "continue", "kind": "restore", "source": "mixed/life", "step": 12},
+    {"id": "observe", "kind": "observe", "source": "continue"},
+    {"id": "selection", "kind": "discovery", "priority": 2}
+  ]
+}
+```
+
+The checkout exposes the same operations in Python. Run this example from
+the same build and Python version used for submission.
+
+```python
+from runtime.project import Project
+
+lab = Project("campaigns/lab", "build/cpu-dev")
+print(lab.status()["tasks"]["mixed/life"]["state"])
+print(lab.inspect("mixed/external")["attempts"][0]["report"]["runs"])
+lab.report(rebuild=True)
+```
+
+## Manifest contract
+
+A v1 manifest contains a name, fixed project limits and an ordered list of
+1–1024 tasks. Use letters, numbers, underscores, dots or hyphens in names,
+starting with a letter or number. A task requires `id` and `kind`. Use a
+preceding local ID or an existing qualified project name for `source` and
+for each dependency in `after`. The scheduler waits for all `after` entries
+to complete. Failed prerequisites block descendants. Restore and observe
+can also consume a resource-stopped source with verified evidence.
+
+| Kind | Inputs | Execution and evidence |
+| --- | --- | --- |
+| study | `recipe`, plus `engine` for external only | Native dry run and locked per-seed runner. Use `seed-square` for the packaged fixture or an executable path for a batch adapter. |
+| fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |
+| restore | `source`, `step` | New native continuation. Hypergraph also accepts `"latest"`. A growth child can raise `edge_cap`. |
+| observe | `source` | E06 observations from recorded native outputs including Life forks |
+| evaluate | `input` | E06 histogram series such as `examples/histograms.json` |
+| discovery | — | E07 fixed search, controls and selection archive |
+| coupled | — | E08 six resource accounting arms |
+| neural | — | E09 five learning arms and eight founders |
+| specimens | — | E10 detector and field assays |
+| distributed | — | E11 CPU queue, local enrolled worker and receipt verification |
+
+Paths resolve relative to the manifest. Submission freezes the recipe, edit
+or series bytes in the journal. Input size is limited to 4 MiB per file and
+16 MiB total per submission. Workers, adapter code, Python version and
+reference fixtures are fingerprinted and checked again at launch. Keep the
+matching build available for queued work. The standard E07–E11 profiles use
+their original frozen protocols. SSH enrollment, heterogeneous E11 campaigns,
+portable exchange, SDK migration and endurance qualification retain their
+dedicated tools.
+
+## Admission and controls
+
+Each running workflow occupies one slot. Higher integer `priority` goes first
+(default 0, range −1000 to 1000). Ties follow submission and manifest order.
+Ready work may pass a task that does not fit. Tasks sharing a source serialize
+access, as do tasks using the same accelerator backend. Native recipes supply
+host and accelerator reservations. CPU tasks consume zero device memory.
+The default host reservation for the reference workflows and external batch
+adapter is 128 MiB. The default disk reservation is 16 MiB per attempt plus
+the whole MiB of estimated Life snapshot storage when available. Children
+inherit native reservations for forks and restores. Increase `host_mib` or
+`disk_mib` on a task for larger workloads.
+
+The project reserves disk for all allowed attempts at submission, including
+prior batches. Reservations persist after cancellation. Dispatch also checks
+filesystem free space. These are admission estimates. They do not enforce
+process memory or filesystem quotas, measure peak usage, or coordinate
+independent project directories. Native wall-time limits still apply.
+
+| Command after `biosphere project` | Behavior |
+| --- | --- |
+| `status DIR` | Read committed task states, IDs, reservations and missing prerequisites during execution |
+| `inspect DIR NAME` | Read the planned logical runs, attempt paths and verified workflow reports |
+| `run DIR [--limit N]` | Drain ready work in the foreground, optionally limiting new starts |
+| `pause DIR` | Stop new launches at workflow boundaries. Active jobs finish. |
+| `resume DIR [--limit N]` | Clear pause, reconcile interrupted attempts and drain ready work |
+| `cancel DIR NAME` | Cancel a queued task |
+| `retry DIR NAME ATTEMPT_ID` | Queue a fresh attempt for the latest eligible failure, retaining its predecessor |
+| `report DIR` | Verify published evidence and rebuild project views |
+| `reindex DIR` | Also rebuild native and external study catalogs and reports from individual records |
+
+Use `Project.control("pause")`, `control("cancel", name)`,
+`control("retry", name, attempt_id)` or `run(resume=True)` from Python.
+CLI drain commands return 0 for all completed, 1 if any work remains
+incomplete, stopped, cancelled or failed, and 2 on command errors.
+
+## Recovery and interpretation
+
+One scheduler holds an exclusive project lease. A launched adapter inherits
+it and runs in a separate session. If the scheduler dies, wait for its
+surviving adapters to release the lease before running again. Status may show
+running until reconciliation. A drain exits when no more tasks are ready.
+There is no background daemon.
+
+Recovery reuses the workflow attempt ID. Native and external studies
+reconcile the original lock, completed results and untouched jobs. An
+interrupted native attempt consumes its ordinal. The external recipe governs
+crash retries. Discovery resumes its committed event prefix. Other profiles
+verify a published output or record failure if publication did not finish.
+An explicit task `max_attempts` of 2–8 permits manual retries (default 1).
+Once a study lock exists, its own retry policy applies. Discovery and the
+worker queue always own their scientific retries.
+
+Back up the entire project, particularly `journal.sqlite` and `attempts/`.
+The journal checks event order and the recorded head. Attempt directories
+hold input, stdout, stderr and the original result tree. The experiment
+digest identifies the study or protocol and source lineage. Each submission
+gets a fresh campaign ID. Job and workflow attempt IDs include campaign
+identity and distinguish repeated experiments. Original engine campaign,
+run and attempt IDs remain in their reports.
+
+The replaceable `catalog.sqlite`, `reports/summary.json` and
+`reports/summary.md` identify their journal snapshot. Check its head against
+status after concurrent submissions. Reindexing verifies file digests and
+reconstructs native reports without rerunning workers. Research exports
+remain required evidence. A missing or changed committed file fails
+verification. The journal and digests detect accidental changes within a
+trusted local project. They provide no independent signature or backup.
+
+For example, open the catalog with SQLite and count accepted engine attempts
+by workflow. Keep series, founders, trials and detector assays separate when
+using the `runs` table. They have different experimental units.
+
+```sql
+SELECT tasks.name, COUNT(*) AS attempts, SUM(r.selected) AS accepted
+FROM tasks JOIN run_attempts AS r ON tasks.selected = r.attempt
+GROUP BY tasks.name;
+```
+
+See the [project contract](../tests/contract/project.py) for disconnect,
+admission, retry, later branching, tamper detection and reconstruction tests.

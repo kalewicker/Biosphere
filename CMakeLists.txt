@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(BIOSPHERE_PROBE "" CACHE STRING "Optional native device probe (metal, cuda, rocm)")
 include(CTest)
 include(cmake/Dependencies.cmake)
+include(cmake/Project.cmake)
 
 add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp
@@ -145,6 +146,14 @@ if(BUILD_TESTING)
     add_test(NAME field_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/field.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-field> cpu ${PROJECT_BINARY_DIR}/field-cpu.json)
+    add_test(NAME project_runtime COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(project_runtime PROPERTIES TIMEOUT 180)
+    if(BIOSPHERE_PROBE)
+      add_test(NAME project_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+               ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
+      set_tests_properties(project_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 120 LABELS hardware)
+    endif()
     add_test(NAME experimental_correctness COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/correctness.py $<TARGET_FILE:biosphere>)
     set_tests_properties(experimental_correctness PROPERTIES TIMEOUT 90)

@@ -1,0 +1,129 @@
+"""Translate workflows into commands and bind their published evidence."""
+
+import json
+import subprocess
+import sys
+
+from .plan import (
+    MODULES,
+    NATIVE,
+    ROOT,
+    digest,
+    executable,
+    file_id,
+    implementation,
+    require,
+)
+
+
+def read_json(path):
+    return json.loads(path.read_bytes())
+
+
+def evidence(root, native):
+    files = {}
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root)
+        require(not path.is_symlink(), "unexpected link in output")
+        if not path.is_file() or path.name.endswith(("-shm", "-wal", "-journal")):
+            continue
+        if native and (rel.parts[0] == "reports" or rel.as_posix() == "catalog.sqlite"):
+            continue
+        files[str(rel)] = file_id(path)
+    return files
+
+
+def report_path(t):
+    return "reports/summary.json" if t["kind"] in NATIVE else "report.json"
+
+
+def checked(root, t, attempt):
+    require(
+        digest(evidence(root, t["kind"] in NATIVE)) == attempt["evidence"],
+        "changed evidence for " + t["key"],
+    )
+    report = root / report_path(t)
+    require(file_id(report) == attempt["report_sha256"], "changed report for " + t["key"])
+    return read_json(report)
+
+
+def execute(binary, t, folder, source, lease, recover):
+    folder.mkdir(parents=True, exist_ok=recover)
+    out = folder / "result"
+    kind = t["kind"]
+    cli = binary / "biosphere"
+    data = folder / "input"
+    if "input" in t:
+        data.write_text(t["input"])
+    require(
+        implementation(binary, t) == t["implementation"], "implementation changed since submission"
+    )
+
+    def invoke(*args):
+        with (
+            (folder / "stdout.log").open("ab") as stdout,
+            (folder / "stderr.log").open("ab") as stderr,
+        ):
+            return subprocess.run(
+                args,
+                check=False,
+                stdin=subprocess.DEVNULL,
+                stdout=stdout,
+                stderr=stderr,
+                pass_fds=(lease,),
+                start_new_session=True,
+            ).returncode
+
+    if kind in NATIVE:
+        engine = ["--engine", executable(binary, t["engine"])] if "engine" in t else []
+        if recover:
+            require((out / "study.lock.json").is_file(), "interrupted before study lock")
+            code = invoke(cli, "resume", out, *engine)
+        elif kind == "study":
+            code = invoke(cli, "run", data, out, *engine)
+        elif kind == "fork":
+            code = invoke(cli, "fork", source, data, out)
+        else:
+            extra = ["--edge-cap", str(t["edge_cap"])] if "edge_cap" in t else []
+            code = invoke(cli, "restore", source, str(t["step"]), out, *extra)
+    else:
+        module = MODULES[kind][0]
+        cmd = [sys.executable, "-I", "-B", ROOT / "runtime/entry.py", "--module", module]
+        extra = ["--bin", binary] if kind in ("specimens", "neural", "discovery") else []
+        if kind == "distributed":
+            extra = [binary]
+        code = 0
+        if not recover or kind == "discovery":
+            if kind in ("observe", "evaluate"):
+                code = invoke(*cmd, kind, source or data, out)
+            else:
+                code = invoke(*cmd, "resume" if recover else "run", out, *extra)
+        if code == 0 or (kind == "discovery" and code == 1):
+            verified = invoke(*cmd, "verify", out, *([binary] if kind == "distributed" else []))
+            if kind == "discovery" and verified == 1 and code == 1:
+                pass  # The independent verifier reproduced the incomplete denominator.
+            elif verified:
+                code = 2
+    report = out / report_path(t)
+    result = {"state": "completed", "exit_code": code}
+    if code:
+        log = folder / "stderr.log"
+        with log.open("rb") as stream:
+            stream.seek(max(0, log.stat().st_size - 512))
+            reason = stream.read().decode(errors="replace").strip()
+        result.update(state="failed", reason=reason or f"workflow exit {code}")
+    if report.is_file() and (not code or (code == 1 and (kind in NATIVE or kind == "discovery"))):
+        info = read_json(report)
+        if kind in NATIVE:
+            require(
+                info["study_sha256"] == t.get("study", info["study_sha256"]),
+                "study identity mismatch",
+            )
+            if info.get("stopped") and not info["failed"] and not info["pending"]:
+                result.update(state="stopped", reason="resource stop")
+            elif code:
+                result["reason"] = "incomplete study, see run attempts"
+        result.update(report_sha256=file_id(report), evidence=digest(evidence(out, kind in NATIVE)))
+    elif not code:
+        raise ValueError("missing workflow report")
+    return result
