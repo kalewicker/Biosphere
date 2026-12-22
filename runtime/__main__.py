@@ -21,7 +21,15 @@ def main():
     )
     discover.add_argument("--capability", action="append", default=[])
     power = sub.add_parser("power", help="size a paired or factorial study without running it")
+    calibrate = sub.add_parser("calibrate")
+    calibrate.add_argument("project", type=Path)
+    calibrate.add_argument("tasks", nargs="+")
+    calibrate.add_argument("--export", type=Path)
+    validate = sub.add_parser("validate-power")
+    validate.add_argument("project", type=Path)
+    validate.add_argument("task")
     power.add_argument("manifest", type=Path)
+    power.add_argument("--pilot", type=Path)
     power.add_argument("assumptions", type=Path)
     power.add_argument(
         "--export", type=Path, help="write the report and any qualifying design to a new directory"
@@ -66,10 +74,24 @@ def main():
                 if (not args.kind or info["kind"] == args.kind)
                 and set(args.capability) <= set(info["capabilities"])
             ]
+        elif action == "calibrate":
+            from .calibration import fit
+
+            result = fit(Project(args.project, args.bin), args.tasks)
+            if args.export:
+                with args.export.open("x") as f:
+                    json.dump(result, f, indent=2, sort_keys=True)
+                    f.write("\n")
+        elif action == "validate-power":
+            from .calibration import score
+
+            result = score(Project(args.project, args.bin), args.task)
         elif action == "power":
             from .power import optimize
 
-            result = optimize(args.bin.resolve(), args.manifest, args.assumptions, args.export)
+            result = optimize(
+                args.bin.resolve(), args.manifest, args.assumptions, args.export, args.pilot
+            )
         elif action == "plan":
             result = (
                 Project(args.project, args.bin).plan(args.manifest)

@@ -98,7 +98,7 @@ dedicated tools.
 
 ## Size a proposed study
 
-Use [project power](power.md) on a single paired or factorial manifest to compare founder allocations, account for missing runs and export a proposed design before submission.
+Use [project power](power.md) on a single paired or factorial manifest to compare founder allocations, account for missing runs and export a proposed design before submission. Use [project calibrate and validate-power](calibration.md) to resample verified pilot records and check a forecast after execution.
 
 ## Admission and controls
 

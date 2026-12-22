@@ -161,6 +161,9 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME calibration COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/calibration.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(calibration PROPERTIES TIMEOUT 240)
     add_test(NAME factorial COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/factorial.py $<TARGET_FILE:biosphere>)
     set_tests_properties(factorial PROPERTIES TIMEOUT 240)

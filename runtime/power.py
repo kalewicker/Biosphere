@@ -9,7 +9,7 @@ from fractions import Fraction
 from itertools import product
 from pathlib import Path
 
-from . import effects, factorial
+from . import calibration, effects, factorial
 from .plan import (
     MIB,
     compile_document,
@@ -33,7 +33,7 @@ def number(x, low, high):
     return x
 
 
-def validate(spec, paired):
+def validate(spec, paired, empirical=False):
     require(
         isinstance(spec, dict)
         and set(spec) == {"seed", "trials", "target_power", "term", "max_ticks", "scenarios"},
@@ -46,9 +46,13 @@ def validate(spec, paired):
     terms = ("paired",) if paired else TERMS + tuple(k + "_moderation" for k in TERMS)
     require(spec["term"] in terms, "unsupported power term")
     cases = spec["scenarios"]
-    require(isinstance(cases, dict) and 1 <= len(cases) <= 4, "expected one to four scenarios")
+    require(
+        isinstance(cases, dict) and 1 - int(empirical) <= len(cases) <= 4,
+        "expected one to four scenarios",
+    )
     for label, s in cases.items():
         name(label)
+        require(not empirical or label != "empirical", "reserved empirical scenario")
         require(
             isinstance(s, dict)
             and set(s) == {"means", "founder_sd", "measurement_sd", "missing_per_run"},
@@ -249,15 +253,17 @@ def cost(task, item, limits, allocation, max_ticks):
     }
 
 
-def search(task, item, limits, spec):
+def search(task, item, limits, spec, pilot=None):
     design = task.get("replication", task.get("factorial"))
     choices = allocations(design, spec["term"])
     grid = [dict(zip(choices, x)) for x in product(*choices.values())]
-    cases = spec["scenarios"]
+    cases = dict(spec["scenarios"])
+    if pilot:
+        cases["empirical"] = None
     trials = spec["trials"]
     # A union bound over the whole search remains valid with shared random draws.
     radius = math.sqrt(math.log(2 * len(grid) * len(cases) / 0.05) / (2 * trials))
-    for scenario in cases.values():
+    for scenario in spec["scenarios"].values():
         directions = [
             model(scenario, *pairs[-1], spec["term"])[0] > 0 for pairs in choices.values()
         ]
@@ -266,22 +272,45 @@ def search(task, item, limits, spec):
     rows = []
     for allocation in grid:
         price = cost(task, item, limits, allocation, spec["max_ticks"])
+        if pilot:
+            price["empirical"] = {
+                k: v * price["founders"] if v is not None else None
+                for k, v in pilot["per_founder"].items()
+            }
         details = {}
         for label, s in cases.items():
             hits = (1 << trials) - 1
             exact = True
+            predictions = {}
             for phase, (low, high) in allocation.items():
                 key = (label, phase, low, high)
                 if key not in cache:
-                    cache[key] = simulate(spec, s, phase, low, high)
-                mask, fixed = cache[key]
+                    cache[key] = (
+                        simulate(spec, s, phase, low, high)
+                        if s
+                        else calibration.bootstrap(pilot, spec, phase, low, high)
+                    )
+                if s:
+                    mask, fixed = cache[key]
+                else:
+                    mask, predictions[phase] = cache[key]
+                    fixed = False
                 hits &= mask
                 exact &= fixed
                 if fixed and not mask:
                     exact = True
                     break
             conditional = hits.bit_count() / trials
-            complete = (1 - s["missing_per_run"]) ** price["runs"]
+            if predictions:
+                require(
+                    len({p["mean"] > 0 for p in predictions.values()}) == 1,
+                    "inconsistent pilot direction across cohorts",
+                )
+            complete = (
+                (1 - s["missing_per_run"]) ** price["runs"]
+                if s
+                else calibration.completion(pilot, allocation)
+            )
             error = 0 if exact else radius
             lower_bound = max(0, conditional - error) * complete
             details[label] = {
@@ -293,6 +322,8 @@ def search(task, item, limits, spec):
                 "upper": min(1, conditional + error) * complete,
                 "exact_conditional": exact,
             }
+            if predictions:
+                details[label]["phases"] = predictions
         lower = min(row["lower"] for row in details.values())
         rows.append(
             {
@@ -328,7 +359,7 @@ def search(task, item, limits, spec):
     }
 
 
-def optimize(binary, manifest, assumptions, export=None):
+def optimize(binary, manifest, assumptions, export=None, pilot_path=None):
     path = Path(manifest).resolve()
     doc = json.loads(read(path), object_pairs_hook=unique)
     spec = json.loads(read(assumptions), object_pairs_hook=unique)
@@ -342,7 +373,7 @@ def optimize(binary, manifest, assumptions, export=None):
         "expected replicate or factorial",
     )
     paired = item["kind"] == "replicate"
-    validate(spec, paired)
+    validate(spec, paired, pilot_path is not None)
     limits = doc["limits"]
     # Validate all potential founders even when the full pool cannot fit.
     # Only the selected design is compiled for admission under the actual limits.
@@ -353,7 +384,12 @@ def optimize(binary, manifest, assumptions, export=None):
         integer(pool_item.pop("disk_mib"), 16)
     pool = dict(doc, tasks=[pool_item], limits=dict(limits, disk_mib=2**31 - 1, host_mib=2**31 - 1))
     task = compile_document(path, binary, pool)["tasks"][0]
-    result = search(task, item, limits, spec)
+    pilot = calibration.load(binary, pilot_path, task) if pilot_path else None
+    result = search(task, item, limits, spec, pilot)
+    if pilot:
+        result["pilot_sha256"] = digest(pilot)
+        result["pilot_sources"] = pilot["sources"]
+        result["warnings"] = pilot["warnings"]
     result.update(
         method="power.v1",
         assumptions=spec,
@@ -393,6 +429,12 @@ def optimize(binary, manifest, assumptions, export=None):
             "selected design changed during sizing",
         )
         result["selected_study"] = verified["study"]
+        if pilot:
+            receipt = calibration.forecast(pilot, result)
+            result["forecast"] = receipt
+            selected["tasks"][0]["forecast"] = receipt
+            files["project.json"] = json.dumps(selected, indent=2) + "\n"
+            calibration.bind(verified, receipt)
     if export is not None:
         folder = Path(export)
         folder.mkdir(parents=True, exist_ok=False)

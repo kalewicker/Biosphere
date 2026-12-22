@@ -29,8 +29,8 @@ MODULES = {
 }
 FIELDS = {
     "study": {"recipe", "engine", "plugin"},
-    "factorial": {"recipe", "plugin", "plan"},
-    "replicate": {"recipe", "plugin", "plan"},
+    "factorial": {"recipe", "plugin", "plan", "forecast"},
+    "replicate": {"recipe", "plugin", "plan", "forecast"},
     "fork": {"source", "plan"},
     "restore": {"source", "step", "edge_cap"},
     "observe": {"source"},
@@ -400,6 +400,10 @@ def compile_document(path, binary, doc, existing=None):
         require(total <= 16 * MIB, "submission inputs exceed 16 MiB")
         t["experiment"] = digest(identity)
         t["implementation"] = implementation(binary, t)
+        if "forecast" in item:
+            from .calibration import bind
+
+            bind(t, item["forecast"])
         tasks[key] = t
     reserved = sum(t["disk_mib"] * t["max_attempts"] for t in tasks.values())
     require(reserved <= limits["disk_mib"], "disk reservations exceed project limit")

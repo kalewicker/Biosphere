@@ -1,0 +1,8 @@
+{
+  "seed": 8271,
+  "trials": 512,
+  "target_power": 0.8,
+  "term": "paired",
+  "max_ticks": 300,
+  "scenarios": {}
+}

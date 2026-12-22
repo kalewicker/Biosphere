@@ -55,7 +55,7 @@ limits and checks its provider bindings, run count and storage estimates.
 
 Choose a scientifically meaningful effect in the predeclared endpoint's
 units. Use independent pilot evidence or a justified range for uncertainty.
-The planner reads no campaign outcomes. A paired scenario can use this
+By default the planner reads no campaign outcomes. Add [a verified pilot](calibration.md) with `--pilot` for empirical resampling. A paired scenario can use this
 format with the installed `replicated.json` manifest.
 
 ```json
@@ -124,7 +124,7 @@ This optimizes within the supplied candidates only.
 
 ## Power and uncertainty
 
-The simulation models independent normal founder deviations and independent
+The Gaussian simulation models independent normal founder deviations and independent
 normal measurement errors for each cell endpoint. Cell noise contributes
 standard deviation `sqrt(2) × measurement_sd` to paired differences,
 `measurement_sd` to either factorial main effect and `2 × measurement_sd`

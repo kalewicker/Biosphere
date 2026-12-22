@@ -133,7 +133,7 @@ The [open-system guide](docs/open-systems.md) embeds a controller in a reservoir
 
 [Run a 2×2 factorial experiment](docs/factorial.md) to estimate interactions and differences between baseline groups in separate discovery and confirmation cohorts.
 
-[Plan sample sizes and costs](docs/power.md) before launching paired or factorial experiments. Compare power across plausible scenarios and export a qualifying design under host, disk and tick budgets.
+[Plan sample sizes and costs](docs/power.md) before launching paired or factorial experiments. Compare power across plausible scenarios and export a qualifying design under host, disk and tick budgets. [Calibrate from pilot evidence](docs/calibration.md) and score a frozen forecast on held-out founders.
 
 ## Couple particles to a resource field
 
