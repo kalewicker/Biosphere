@@ -92,7 +92,8 @@ external holdout custody and population validation remain open.
 [Prospective power planning](power.md) sizes paired and factorial designs
 within existing founder pools and declared resource limits. [Pilot calibration](calibration.md) now resamples observed founder contrasts
 and scores predictions against disjoint held-out studies. The open-water
-fixture exposes an overconfident prediction. Independent population sampling
+fixture exposes an overconfident prediction. [Robust planning](robust.md)
+withholds that design under explicit stress and completion checks. Independent population sampling
 and validation across multiple studies remain open.
 
 ## Recommended order of work

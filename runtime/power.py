@@ -9,7 +9,7 @@ from fractions import Fraction
 from itertools import product
 from pathlib import Path
 
-from . import calibration, effects, factorial
+from . import calibration, effects, factorial, robust
 from .plan import (
     MIB,
     compile_document,
@@ -36,9 +36,16 @@ def number(x, low, high):
 def validate(spec, paired, empirical=False):
     require(
         isinstance(spec, dict)
-        and set(spec) == {"seed", "trials", "target_power", "term", "max_ticks", "scenarios"},
+        and set(spec) - {"stress_probability"}
+        == {"seed", "trials", "target_power", "term", "max_ticks", "scenarios"},
         "invalid power specification",
     )
+    if "stress_probability" in spec:
+        require(empirical, "stress_probability requires --pilot")
+        require(
+            0 < number(spec["stress_probability"], 0, 1) < 0.5,
+            "expected stress_probability between zero and one half",
+        )
     integer(spec["seed"], 0, 2**63 - 1)
     integer(spec["trials"], 64, 8192)
     integer(spec["max_ticks"])
@@ -152,19 +159,25 @@ def model(s, low, high, term):
     ]
 
 
-def simulate(spec, s, phase, low, high):
-    """A bit per trial for rejection in the prespecified direction."""
-    term = spec["term"]
-    effect, parameters = model(s, low, high, term)
+def can_reject(low, high, term):
+    """Necessary discrete resolution for paired rejection or the first Holm step."""
     n = low + high
-    no_noise = not (s["founder_sd"] or s["measurement_sd"])
     possible = 2**n >= 40
     if high:
         gap_min = Fraction(2 if low == high else 1, math.comb(n, high))
         possible = min(Fraction(2, 2**n), gap_min) <= Fraction(1, 120)
         if term.endswith("_moderation") and gap_min > Fraction(1, 20):
             possible = False
-    if not possible:
+    return possible
+
+
+def simulate(spec, s, phase, low, high):
+    """A bit per trial for rejection in the prespecified direction."""
+    term = spec["term"]
+    effect, parameters = model(s, low, high, term)
+    n = low + high
+    no_noise = not (s["founder_sd"] or s["measurement_sd"])
+    if not can_reject(low, high, term):
         return 0, True
     rng = random.Random(digest(["power.v1", spec["seed"], phase, low, high]))
     successes = 0
@@ -253,7 +266,7 @@ def cost(task, item, limits, allocation, max_ticks):
     }
 
 
-def search(task, item, limits, spec, pilot=None):
+def search(task, item, limits, spec, pilot=None, sensitivity=None):
     design = task.get("replication", task.get("factorial"))
     choices = allocations(design, spec["term"])
     grid = [dict(zip(choices, x)) for x in product(*choices.values())]
@@ -262,7 +275,12 @@ def search(task, item, limits, spec, pilot=None):
         cases["empirical"] = None
     trials = spec["trials"]
     # A union bound over the whole search remains valid with shared random draws.
-    radius = math.sqrt(math.log(2 * len(grid) * len(cases) / 0.05) / (2 * trials))
+    count = len(cases)
+    alpha = 0.05
+    if sensitivity:
+        count += sensitivity.comparisons - 1
+        alpha = sensitivity.summary["simulation_alpha"]
+    radius = math.sqrt(math.log(2 * len(grid) * count / alpha) / (2 * trials))
     for scenario in spec["scenarios"].values():
         directions = [
             model(scenario, *pairs[-1], spec["term"])[0] > 0 for pairs in choices.values()
@@ -325,6 +343,9 @@ def search(task, item, limits, spec, pilot=None):
             if predictions:
                 details[label]["phases"] = predictions
         lower = min(row["lower"] for row in details.values())
+        if sensitivity:
+            assessment = sensitivity.assess(allocation, details["empirical"], radius)
+            lower = min(lower, assessment["lower"])
         rows.append(
             {
                 "allocation": allocation,
@@ -334,6 +355,8 @@ def search(task, item, limits, spec, pilot=None):
                 "qualifies": not price["blocked"] and lower >= spec["target_power"],
             }
         )
+        if sensitivity:
+            rows[-1]["sensitivity"] = assessment
     eligible = [r for r in rows if r["qualifies"]]
     best = min(
         eligible,
@@ -384,8 +407,12 @@ def optimize(binary, manifest, assumptions, export=None, pilot_path=None):
         integer(pool_item.pop("disk_mib"), 16)
     pool = dict(doc, tasks=[pool_item], limits=dict(limits, disk_mib=2**31 - 1, host_mib=2**31 - 1))
     task = compile_document(path, binary, pool)["tasks"][0]
-    pilot = calibration.load(binary, pilot_path, task) if pilot_path else None
-    result = search(task, item, limits, spec, pilot)
+    roster = {} if "stress_probability" in spec else None
+    pilot = calibration.load(binary, pilot_path, task, roster) if pilot_path else None
+    sensitivity = robust.Sensitivity(pilot, roster, spec) if roster is not None else None
+    result = search(task, item, limits, spec, pilot, sensitivity)
+    if sensitivity:
+        result["sensitivity"] = sensitivity.summary
     if pilot:
         result["pilot_sha256"] = digest(pilot)
         result["pilot_sources"] = pilot["sources"]

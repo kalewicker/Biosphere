@@ -83,7 +83,8 @@ format with the installed `replicated.json` manifest.
 | `term` | `paired`, `A`, `B`, `AB` or a factorial term with the suffix `_moderation` |
 | `target_power` | Required lower bound in every scenario, from 0.000001 through 1 |
 | `max_ticks` | Maximum sum of global exchange ticks over all planned trajectories |
-| `scenarios` | One to four named alternatives. All must qualify |
+| `scenarios` | Up to four named alternatives. At least one without a pilot. All must qualify |
+| `stress_probability` | Optional with `--pilot`. Enables [robust selection](robust.md) for a specified probability of zero or reversed effects |
 | `means` | Paired treatment minus control, or two maps `low` and `high` each specifying mean A, B and AB contrasts. AB is the full difference of differences |
 | `founder_sd` | Between-founder standard deviation of each true contrast within its group |
 | `measurement_sd` | Residual standard deviation of a single arm's endpoint, after window averaging |

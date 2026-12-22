@@ -29,6 +29,8 @@ Inspect `power.json` before submission. Only a qualifying design produces
 use an empty `scenarios` object. With `--pilot`, the empirical scenario
 is mandatory and up to four named Gaussian stress scenarios may be added.
 Every scenario must meet the same lower-bound requirement.
+See [robust design](robust.md) for founder omissions, zero and reversed
+effects and conservative completion limits.
 
 ### A forecast that misses
 

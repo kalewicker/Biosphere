@@ -6,7 +6,7 @@ import statistics
 from collections import Counter, defaultdict
 from fractions import Fraction
 
-from . import branch, effects
+from . import branch, effects, factorial
 from .adapters import checked, evidence, read_json
 from .plan import digest, encode, read, require, unique
 from .project import Project
@@ -99,7 +99,7 @@ def observed(root, runs, endpoint, paired):
     return means, temporal
 
 
-def fit(project, keys):
+def fit(project, keys, roster=None):
     require(
         1 <= len(keys) <= 16 and len(set(keys)) == len(keys), "choose 1 to 16 distinct pilot tasks"
     )
@@ -121,6 +121,16 @@ def fit(project, keys):
             "reused pilot founder",
         )
         configs.update(ids)
+        if roster is not None:
+            d = design(task)
+            for cohort in d.get("cohorts", {"paired": d.get("founders")}).values():
+                for founder, config in cohort.items():
+                    label = (
+                        factorial.stratum(config, d["moderator"]) if "moderator" in d else "paired"
+                    )
+                    roster.setdefault(label, {"planned": [], "valid": []})["planned"].append(
+                        founder
+                    )
         sources.append(
             {
                 "task": key,
@@ -156,6 +166,8 @@ def fit(project, keys):
                 )
                 expected = {"paired": b["difference"]} if phase == "paired" else b["effects"]
                 require(values == expected, "inconsistent pilot contrasts")
+                if roster is not None:
+                    roster[label]["valid"].append(b["founder"])
                 rows[label].append({"values": values, "temporal_variance": temporal})
     required = ("paired",) if task["kind"] == "replicate" else ("low", "high")
     strata = {}
@@ -222,7 +234,7 @@ def fit(project, keys):
     }
 
 
-def load(binary, path, task):
+def load(binary, path, task, roster=None):
     receipt = json.loads(read(path), object_pairs_hook=unique)
     require(
         isinstance(receipt, dict)
@@ -230,7 +242,9 @@ def load(binary, path, task):
         and isinstance(receipt["sources"], list),
         "invalid calibration receipt",
     )
-    pilot = fit(Project(receipt["project"], binary), [s["task"] for s in receipt["sources"]])
+    pilot = fit(
+        Project(receipt["project"], binary), [s["task"] for s in receipt["sources"]], roster
+    )
     require(digest(pilot) == digest(receipt), "changed calibration receipt")
     require(
         all(s["valid"] >= 2 for s in pilot["strata"].values()),
@@ -294,6 +308,17 @@ def bind(task, receipt):
         isinstance(body["checkpoints"], list) and isinstance(body["configs"], dict),
         "invalid pilot identity",
     )
+    if "sensitivity" in body:
+        guard = body["sensitivity"]
+        require(
+            guard["settings"]["method"] == "sensitivity.v1"
+            and 0
+            < guard["target_power"]
+            <= guard["worst_lower"]
+            <= guard["assessment"]["lower"]
+            <= body["power"],
+            "forecast does not meet robust target",
+        )
     check_disjoint(task, body)
     task["forecast"] = body
 
@@ -367,13 +392,15 @@ def score(project, key):
     }
 
 
-def bootstrap(pilot, spec, phase, low, high):
+def bootstrap(pilot, spec, phase, low, high, *, reference=None, stress="observed"):
     """Resample complete founder vectors, preserving exact ties and factorial covariance."""
     from random import Random
 
-    from .power import decision
+    from .power import can_reject, decision
 
     rng = Random(digest(["bootstrap.v1", spec["seed"], phase, low, high]))
+    if stress != "observed":
+        shocks = Random(digest(["stress.v1", spec["seed"], phase, low, high]))
     term = spec["term"]
     labels = [("low", low), ("high", high)] if high else [("paired", low)]
     keys = TERMS if high else ("paired",)
@@ -394,16 +421,29 @@ def bootstrap(pilot, spec, phase, low, high):
         return sum(v * n for v, (_, n) in zip(means, draws)) / (low + high)
 
     mean = contrast([Fraction(sum(r[index] for r in pool), len(pool)) for pool, n in draws])
+    if reference is not None and (not mean or (mean > 0) != (reference > 0)):
+        return 0, False
+    if reference is not None and not can_reject(low, high, term):
+        return 0, True
     require(mean, "pilot target has zero mean, directional power undefined")
     hits = 0
     estimates = []
     for i in range(spec["trials"]):
         groups = [[rng.choice(pool) for _ in range(n)] for pool, n in draws]
+        if stress != "observed":
+            multiplier = 0 if stress == "zero" else -1
+            for group in groups:
+                for j, row in enumerate(group):
+                    if shocks.random() < spec["stress_probability"]:
+                        group[j] = [v * multiplier for v in row]
         estimate = contrast([Fraction(sum(r[index] for r in g), len(g)) for g in groups])
-        estimates.append(float(estimate / units[index]))
+        if reference is None:
+            estimates.append(float(estimate / units[index]))
         columns = list(zip(*(row for g in groups for row in g)))
         if estimate * mean > 0 and decision(columns, high, term):
             hits |= 1 << i
+    if reference is not None:
+        return hits, True
     estimates.sort()
     q = len(estimates) // 40
     return hits, {"mean": float(mean / units[index]), "interval": [estimates[q], estimates[-1 - q]]}
@@ -442,4 +482,13 @@ def forecast(pilot, result):
         },
         "cost": best["cost"]["empirical"],
     }
+    if "sensitivity" in result:
+        body["sensitivity"] = {
+            "settings": result["sensitivity"],
+            "assessment": best["sensitivity"],
+            "target_power": result["assumptions"]["target_power"],
+            "worst_lower": best["worst_lower"],
+            "radius": result["simultaneous_95_radius"],
+            "assumptions_sha256": digest(result["assumptions"]),
+        }
     return {"body": body, "sha256": digest(body)}

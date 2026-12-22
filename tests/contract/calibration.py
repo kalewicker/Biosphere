@@ -25,7 +25,7 @@ with TemporaryDirectory() as work:
     )
     cli = tmp / "bin/biosphere"
     sys.path.insert(0, str(tmp / "share/biosphere/project-runtime"))
-    from runtime import calibration
+    from runtime import calibration, robust
 
     base = tmp / "share/biosphere/sdk-templates/open-water"
     pilot = tmp / "pilot"
@@ -59,6 +59,41 @@ with TemporaryDirectory() as work:
     assert report == project(*plan)
     assert report["recommended"]["cost"]["founders"] == 6
     assert report["forecast"]["body"]["power"] == 1 and report["warnings"]
+    stress = base / "robust.json"
+    protected = ("power", manifest, stress, "--pilot", receipt)
+    assert "requires --pilot" in project("power", manifest, stress, code=2)
+    refused = tmp / "refused"
+    result = project(*protected, "--export", refused)
+    assert result == project(*protected)
+    assert result["recommended"] is None and list(refused.iterdir()) == [refused / "power.json"]
+    details = result["candidates"][-1]["sensitivity"]
+    assert math.isclose(details["completion_lower"], 0.025)
+    assert sorted(f for group in result["sensitivity"]["omission_groups"] for f in group) == [
+        f"f{i}" for i in range(6)
+    ]
+    assert math.isclose(
+        result["simultaneous_95_radius"], math.sqrt(math.log(2 * 5 * 12 / 0.025) / 1024)
+    )
+    for mode in ["zero", "reversed"]:
+        # Six strictly negative draws are necessary and sufficient at n=6.
+        outcome = details["modes"][mode]
+        assert abs(outcome["full_conditional_power"] - 0.9**6) < 0.06
+        assert len(outcome["omission_conditional_power"]) == 3
+    assert details["lower"] < 0.025 and not details["meets_target"]
+    # Exercise the export path at a separate fixture threshold.
+    settings = json.loads(stress.read_text())
+    stress.write_text(json.dumps(dict(settings, target_power=0.005)))
+    allowed = tmp / "allowed"
+    admitted = project(*protected, "--export", allowed)
+    frozen = admitted["forecast"]["body"]["sensitivity"]
+    assert frozen["worst_lower"] == details["lower"]
+    assert (
+        project("plan", allowed / "project.json")["tasks"][0]["forecast"]["sensitivity"] == frozen
+    )
+    for invalid in [False, 0, 0.5, -1]:
+        stress.write_text(json.dumps(dict(settings, stress_probability=invalid)))
+        project(*protected, code=2)
+
     path = proposal / "project.json"
     selected = json.loads(path.read_text())
     selected["tasks"][0]["forecast"]["body"]["power"] = 0.8
@@ -150,3 +185,38 @@ with TemporaryDirectory() as work:
             paired_vectors, {"term": "AB_moderation", "seed": 17, "trials": 64}, "discovery", 4, 4
         )
     assert mask.bit_count() == 64 and forecast["mean"] == 6
+
+    # Analytic completion limits, independent of the simulator.
+    assert robust.completion_floor(0, 6, 0.025) == 0
+    assert math.isclose(robust.completion_floor(1, 2, 0.025), 1 - math.sqrt(0.975))
+    assert math.isclose(robust.completion_floor(4, 4, 0.0125) ** 4, 0.0125)
+
+    # Dropping the single influential founder would flip the target direction.
+    def sensitivity(values, radius=0.1):
+        ids = [str(i) for i in range(len(values))]
+        pilot = {
+            "strata": {
+                "paired": {"valid": len(ids), "vectors": [{"paired": str(v)} for v in values]}
+            }
+        }
+        roster = {"paired": {"planned": ids, "valid": ids}}
+        guard = robust.Sensitivity(
+            pilot, roster, dict(settings, stress_probability=0.001, trials=512)
+        )
+        return guard.assess(
+            {"paired": (6, 0)}, {"phases": {"paired": {"mean": 1}}, "conditional_power": 1}, radius
+        )
+
+    unstable = sensitivity([5, -1, -1])
+    assert unstable["lower"] == 0 and unstable["modes"]["observed"]["unstable_groups"] == [0]
+    assert not sensitivity([1] * 192)["meets_target"]
+    # One fixed allocation and six model comparisons give a narrower radius.
+    radius = math.sqrt(math.log(2 * 6 / 0.025) / 1024)
+    assert sensitivity([1] * 192, radius)["meets_target"]
+    # Factorial bounds share one rate per stratum across both cohorts.
+    params.write_text(
+        json.dumps(dict(json.loads(params.read_text()), stress_probability=0.1, trials=64))
+    )
+    guarded = project("power", base / "power-project.json", params, "--pilot", other)
+    assert guarded["recommended"] is None
+    assert math.isclose(guarded["candidates"][-1]["sensitivity"]["completion_lower"], 0.0125**4)
