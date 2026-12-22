@@ -20,6 +20,12 @@ def main():
         choices=("engine", "observer", "initializer", "intervention", "controller", "coupler"),
     )
     discover.add_argument("--capability", action="append", default=[])
+    power = sub.add_parser("power", help="size a paired or factorial study without running it")
+    power.add_argument("manifest", type=Path)
+    power.add_argument("assumptions", type=Path)
+    power.add_argument(
+        "--export", type=Path, help="write the report and any qualifying design to a new directory"
+    )
     plan = sub.add_parser("plan")
     plan.add_argument("manifest", type=Path)
     plan.add_argument("--project", type=Path)
@@ -60,6 +66,10 @@ def main():
                 if (not args.kind or info["kind"] == args.kind)
                 and set(args.capability) <= set(info["capabilities"])
             ]
+        elif action == "power":
+            from .power import optimize
+
+            result = optimize(args.bin.resolve(), args.manifest, args.assumptions, args.export)
         elif action == "plan":
             result = (
                 Project(args.project, args.bin).plan(args.manifest)

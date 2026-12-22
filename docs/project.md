@@ -96,6 +96,10 @@ their original frozen protocols. SSH enrollment, heterogeneous E11 campaigns,
 portable exchange, SDK migration and endurance qualification retain their
 dedicated tools.
 
+## Size a proposed study
+
+Use [project power](power.md) on a single paired or factorial manifest to compare founder allocations, account for missing runs and export a proposed design before submission.
+
 ## Admission and controls
 
 Each running workflow occupies one slot. Higher integer `priority` goes first

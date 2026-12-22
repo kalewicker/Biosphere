@@ -1,0 +1,43 @@
+{
+  "seed": 361,
+  "trials": 512,
+  "term": "AB",
+  "target_power": 0.75,
+  "max_ticks": 1500,
+  "scenarios": {
+    "central": {
+      "means": {
+        "low": {
+          "A": 0,
+          "B": 0,
+          "AB": 1
+        },
+        "high": {
+          "A": 0,
+          "B": 0,
+          "AB": 0.75
+        }
+      },
+      "founder_sd": 0.2,
+      "measurement_sd": 0.1,
+      "missing_per_run": 0.001
+    },
+    "stress": {
+      "means": {
+        "low": {
+          "A": 0,
+          "B": 0,
+          "AB": 1
+        },
+        "high": {
+          "A": 0,
+          "B": 0,
+          "AB": 0.75
+        }
+      },
+      "founder_sd": 0.3,
+      "measurement_sd": 0.13,
+      "missing_per_run": 0.001
+    }
+  }
+}

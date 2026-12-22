@@ -70,6 +70,8 @@ about power for a particular effect. Choose independent founders, a
 moderator meaningful before treatment and a seed independently of results.
 Distinct configuration and state hashes alone cannot establish independence.
 
+Use [project power](power.md) to compare discovery, confirmation and subgroup allocations under explicit effect and loss assumptions.
+
 ## Matching and confirmation
 
 The local CPU scheduler runs six trajectories per founder in one slot.

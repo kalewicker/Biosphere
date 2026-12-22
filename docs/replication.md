@@ -8,6 +8,8 @@ within a run, the initial study and the sham contribute no extra replicates.
 For two factors, an interaction and a baseline subgroup comparison, use
 [a factorial experiment](factorial.md).
 
+Use [prospective power analysis](power.md) to choose the founder count under a compute budget.
+
 ## Run a six-founder example
 
 After a CPU build, use a fresh installation prefix and project directory.

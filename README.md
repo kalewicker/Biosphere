@@ -133,6 +133,8 @@ The [open-system guide](docs/open-systems.md) embeds a controller in a reservoir
 
 [Run a 2×2 factorial experiment](docs/factorial.md) to estimate interactions and differences between baseline groups in separate discovery and confirmation cohorts.
 
+[Plan sample sizes and costs](docs/power.md) before launching paired or factorial experiments. Compare power across plausible scenarios and export a qualifying design under host, disk and tick budgets.
+
 ## Couple particles to a resource field
 
 The [E08 guide](protocols/coupled-e08.md) describes the proportional transfer ledger, separate clocks, four ablations and empty-background control. Python runs the exact CPU reference with no additional packages.

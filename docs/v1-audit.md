@@ -89,6 +89,11 @@ baseline split on separate discovery and confirmation founders. The
 example exercises recovery and multiplicity handling. Larger designs,
 external holdout custody and population validation remain open.
 
+[Prospective power planning](power.md) sizes paired and factorial designs
+within existing founder pools and declared resource limits. The planner
+uses model assumptions. Empirical calibration and independent sampling
+remain study-specific work.
+
 ## Recommended order of work
 
 1. Repair treatment matching and preflight. Use the [five observations](#findings-that-affect-existing-users)

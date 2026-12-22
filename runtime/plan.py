@@ -136,9 +136,18 @@ def unique(pairs):
     return dict(pairs)
 
 
+def default_disk(projected, minimum=16):
+    """Reserve coordinator metadata and size writers for 85% use."""
+    return max(minimum, 2 + (100 * projected + 85 * MIB - 1) // (85 * MIB))
+
+
 def compile_plan(path, binary, existing=None):
     path = Path(path).resolve()
     doc = json.loads(read(path), object_pairs_hook=unique)
+    return compile_document(path, binary, doc, existing)
+
+
+def compile_document(path, binary, doc, existing=None):
     require(
         isinstance(doc, dict)
         and set(doc) - {"extensions"} == {"version", "name", "limits", "tasks"}
@@ -368,7 +377,7 @@ def compile_plan(path, binary, existing=None):
             # Size default reservations for 85% use plus coordinator metadata.
             minimum = max(disk, 2 + (projected + MIB - 1) // MIB)
             disk = integer(
-                item.get("disk_mib", max(disk, 2 + (100 * projected + 85 * MIB - 1) // (85 * MIB))),
+                item.get("disk_mib", default_disk(projected, disk)),
                 minimum,
             )
             t["writer_policy"] = {
