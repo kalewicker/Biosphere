@@ -76,6 +76,11 @@ single-engine assemblies. Tests exercise controller memory, local edit
 timing and failed budget recovery. Deeper nesting, device execution and
 distributed exchanges remain open.
 
+[Environment forks](environment-forks.md) now compare one nested action or
+resource pulse across three matched arms. Tests include a native grid
+coupled to a Python sandpile and suppression of invalid comparisons.
+Repeated interventions and multi-founder inference remain open.
+
 ## Recommended order of work
 
 1. Repair treatment matching and preflight. Use the [five observations](#findings-that-affect-existing-users)

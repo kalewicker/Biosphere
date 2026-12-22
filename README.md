@@ -127,6 +127,8 @@ The [environment guide](docs/environments.md) connects CPU SDK engines through t
 
 The [open-system guide](docs/open-systems.md) embeds a controller in a reservoir, gates incoming water and tracks withdrawals, spills and conversion across recovery.
 
+[Fork a coupled experiment](docs/environment-forks.md) to compare control, sham and treatment trajectories after a component edit or a change in resource supply.
+
 ## Couple particles to a resource field
 
 The [E08 guide](protocols/coupled-e08.md) describes the proportional transfer ledger, separate clocks, four ablations and empty-background control. Python runs the exact CPU reference with no additional packages.

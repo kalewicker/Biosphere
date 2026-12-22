@@ -74,6 +74,7 @@ can also consume a resource-stopped source with verified evidence.
 | study | `recipe` and `plugin` | [Python engine](project-engines.md) or [native engine and observer](extensions.md) with checkpointed integer series. Planning runs trusted plugin code. |
 | study | `recipe` and `plugin.observers` | [Composable SDK study](composition.md) with named measurements, optional initialization, interventions and controller memory |
 | fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |
+| fork | `source`, `plan` | [Environment control, sham and treatment](environment-forks.md) from a joint checkpoint with exact outcome comparisons |
 | restore | `source`, `step` | New continuation. Built-in engines and both plugin profiles accept `"latest"`. A growth child can raise `edge_cap`. |
 | observe | `source` | E06 observations from recorded native outputs including Life forks |
 | evaluate | `input` | E06 histogram series such as `examples/histograms.json` |

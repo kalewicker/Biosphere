@@ -36,6 +36,8 @@ the water balance is `31 + 10 - 2 - 25/4 - 8 = 99/4`. Filtering eight
 water units produces six filtered units. Both residuals are zero.
 These are abstract accounts. The conversion ratio is a model assumption.
 
+Use [environment forks](environment-forks.md) to test the valve and rain supply separately from the same tick-5 checkpoint.
+
 ## Declare flows
 
 The recipe accepts up to 16 named entries in `flows`. Each needs a

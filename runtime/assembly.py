@@ -21,6 +21,9 @@ class Assembly:
     def __init__(self, payload, key, config):
         self.plugin = payload["plugin"]["assemblies"][key]
         self.config = config
+        self.probe = payload["plugin"].get("probe", {})
+        self.period = payload["plugin"]["periods"][key]
+        self.key = key
         self.payload = {
             "plugin": self.plugin,
             "binary": payload["binary"],
@@ -34,6 +37,12 @@ class Assembly:
     def sample(self, tick, world=None, memory=None, due=False, initial=False, check=None):
         first = tick - int(due)
         request = {"config": self.config, "first": first, "last": tick}
+        if (
+            due
+            and self.probe.get("tick") == tick * self.period
+            and self.probe["edit"].get("node") == self.key
+        ):
+            request["probe"] = self.probe
         if not initial:
             request["state"] = {"world": world, "memory": memory}
         result = composition.run(dict(self.payload, request=request), check)

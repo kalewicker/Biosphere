@@ -134,7 +134,7 @@ def checkpoint(path, run, attempt, step):
 def rebuild(out):
     reports = out / "reports"
     reports.mkdir(exist_ok=True)
-    publish(reports / "summary.json", json.loads(read(out / "outcome.json")))
+    publish(reports / "summary.json", json.loads((out / "outcome.json").read_bytes()))
 
 
 def run_segment(binary, t, request, previous, native, lease):
@@ -190,6 +190,18 @@ def run_segment(binary, t, request, previous, native, lease):
 def execute(t, folder, source, lease, binary):
     out = folder / "result"
     out.mkdir(exist_ok=True)
+    if "branch" in t:
+        from . import branch
+
+        report = branch.execute(t, out, source, lease, binary, folder.name)
+    else:
+        report = execute_one(t, out, source, lease, binary, folder.name)
+    rebuild(out)
+    return int(bool(report["failed"] or "matching_error" in report))
+
+
+def execute_one(t, out, source, lease, binary, aid):
+    out.mkdir(exist_ok=True)
     sealed = out / "outcome.json"
     prior = json.loads(read(sealed)) if sealed.exists() else None
     recipe = json.loads(t["input"])
@@ -212,7 +224,6 @@ def execute(t, folder, source, lease, binary):
         }
     views = []
     run = t["jobs"][0]["run_id"]
-    aid = folder.name
     stop = recipe["stop"]
     period = recipe["checkpoint_every"]
     start = 0
@@ -377,5 +388,4 @@ def execute(t, folder, source, lease, binary):
         require(digest(prior) == digest(report), "plugin outcome mismatch")
     else:
         publish(sealed, report)
-    rebuild(out)
-    return int(bool(reason))
+    return report

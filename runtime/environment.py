@@ -351,6 +351,10 @@ def step(plugin, nodes, state):
     stocks, _ = inspect(ports, expose(nodes, staged))
     require(stocks == expected, "coupler did not apply exact settlement")
     local = clocks(plugin, tick)
+    probe = plugin.get("probe", {})
+    receipt = None
+    if probe.get("tick") == tick and "flow" in probe["edit"]:
+        receipt = dict(probe, candidate=probe["edit"]["amount"])
     worlds, children, records = {}, {}, {}
     for key, node in nodes.items():
         due = local[key] != state["clocks"][key]
@@ -362,6 +366,8 @@ def step(plugin, nodes, state):
         worlds[key], child, decision = node.child.sample(
             local[key], staged[key], memory, due, check=check
         )
+        if decision and "probe" in decision:
+            receipt = decision.pop("probe")
         children[key] = child
         records[key] = {
             "decision": decision,
@@ -384,6 +390,8 @@ def step(plugin, nodes, state):
         "ports": values,
         "state_sha256": digest(result),
     }
+    if receipt:
+        event["probe"] = receipt
     if children:
         event["assemblies"] = records
     if "flows" in plugin:

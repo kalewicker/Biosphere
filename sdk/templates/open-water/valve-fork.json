@@ -1,0 +1,14 @@
+{
+  "step": 5,
+  "tick": 6,
+  "edit": {
+    "node": "source",
+    "action": "toggle"
+  },
+  "outcomes": [
+    "fast/tank",
+    "slow/tank",
+    "source/reserve",
+    "source/@observer/level"
+  ]
+}

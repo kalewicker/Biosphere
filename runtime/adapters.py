@@ -152,6 +152,8 @@ def execute(binary, t, folder, source, lease, recover):
                     result["latest_common_step"] = max(common)
             if info.get("stopped") and not info["failed"] and not info["pending"]:
                 result.update(state="stopped", reason="resource stop")
+            elif "matching_error" in info:
+                result.update(state="failed", reason=info["matching_error"])
             elif code:
                 reasons = sorted({a["reason"] for a in info["attempts"] if a["state"] == "failed"})
                 result.update(

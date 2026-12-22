@@ -264,7 +264,14 @@ def compile_plan(path, binary, existing=None):
             identity.append(parent["experiment"])
             if "plugin" in parent:
                 require(
-                    kind == "restore" and "edge_cap" not in item, "plugin supports restore only"
+                    parent["kind"] != "fork"
+                    and (
+                        kind == "restore"
+                        and "edge_cap" not in item
+                        or kind == "fork"
+                        and parent["profile"] == "environment"
+                    ),
+                    "unsupported plugin continuation",
                 )
                 for k in ("plugin", "engine", "input", "profile", "storage"):
                     t[k] = parent[k]
@@ -299,7 +306,14 @@ def compile_plan(path, binary, existing=None):
                 for k in ("profile", "backend"):
                     t[k] = parent[k]
                 host, device, disk = (parent[k] for k in ("host_mib", "device_mib", "disk_mib"))
-            if kind == "fork":
+            if kind == "fork" and t["profile"] == "environment":
+                from . import branch
+
+                data = read(path.parent / item["plan"])
+                total += len(data.encode())
+                branch.plan(t, json.loads(data, object_pairs_hook=unique), parent)
+                identity.append(t["study"])
+            elif kind == "fork":
                 require(t["profile"] == "life", "only Life can fork")
                 t["input"] = read(path.parent / item["plan"])
                 identity.append(json.loads(t["input"], object_pairs_hook=unique))

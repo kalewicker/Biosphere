@@ -71,6 +71,12 @@ def settle(plugin, values, tick, spent, changes):
             if kind == "shock"
             else quantity(flow["amount"])
         )
+        probe = plugin.get("probe", {})
+        if probe.get("tick") == tick and probe["edit"].get("flow") == key:
+            require(enabled, "target flow gate closed")
+            candidate = quantity(probe["edit"]["amount"])
+            if probe["applied"]:
+                amount = candidate
         used = amount if enabled else Fraction(0)
         cumulative = quantity(spent[key]) + used
         require(cumulative <= quantity(flow["budget"]), "flow budget exceeded: " + key)

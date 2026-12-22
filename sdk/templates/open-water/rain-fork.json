@@ -1,0 +1,14 @@
+{
+  "step": 5,
+  "tick": 7,
+  "edit": {
+    "flow": "rain",
+    "amount": "1"
+  },
+  "outcomes": [
+    "fast/tank",
+    "slow/tank",
+    "source/reserve",
+    "source/@observer/level"
+  ]
+}

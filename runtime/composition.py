@@ -349,6 +349,17 @@ def run(payload, check_action=None):
                     "memory_sha256": digest(memory),
                 }
             )
+            if "probe" in request:
+                probe = request["probe"]
+                candidate = role("intervention/" + probe["edit"]["action"], world, tick)
+                require(
+                    len(encode(candidate)) <= plugin["world_bytes"],
+                    "intervention state exceeds bound",
+                )
+                check_action(candidate)
+                decisions[-1]["probe"] = dict(probe, candidate=digest(candidate))
+                if probe["applied"]:
+                    world = candidate
             if not native:
                 world = functions["engine"]["advance"](copy(world), tick, copy(config))
         values = {}

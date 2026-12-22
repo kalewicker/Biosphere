@@ -432,6 +432,19 @@ def project_sdk(cli, tmp, engine, observer, frames):
     # A full native composition runs on the grid clock, including the local tick-9 edit.
     environment["grid"].pop("engine")
     environment["grid"]["assembly"] = {k: v for k, v in combo.items() if k != "checkpoint_every"}
+    (tmp / "clear.json.plan").write_text(
+        json.dumps(
+            {
+                "step": 10,
+                "tick": 16,
+                "edit": {"node": "grid", "action": "clear"},
+                "outcomes": ["grid/@observer/live", "grid/@observer/maximum", "pile/mass"],
+            }
+        )
+    )
+    doc["tasks"].append(
+        {"id": "early", "kind": "fork", "source": "grid", "plan": "clear.json.plan"}
+    )
     save()
     nested = tmp / "nested"
     project("submit", nested, path)
@@ -443,6 +456,12 @@ def project_sdk(cli, tmp, engine, observer, frames):
     assert nested_run["exchanges"][17]["assemblies"]["grid"]["decision"]["scheduled"] == ["clear"]
     assert nested_run["exchanges"][18]["signals"]["pile/frame"] == "0" * 256
     assert inspect(nested, "suffix")["runs"][0]["exchanges"] == nested_run["exchanges"][5:]
+    fork = inspect(nested, "early")
+    assert fork["runs"][0]["exchanges"] == nested_run["exchanges"][10:]
+    assert fork["runs"][2]["exchanges"][6]["signals"]["pile/frame"] == "0" * 256
+    assert fork["contrasts"]["grid/@observer/maximum"]["final"]["sham"] == str(2**64 - 1)
+    assert fork["contrasts"]["grid/@observer/live"]["first_difference"] == 16
+    assert fork["contrasts"]["pile/mass"]["first_difference"] == 17
     doc["tasks"] = [task, restore]
     restore["step"] = "latest"
     save()

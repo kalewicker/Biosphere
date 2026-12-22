@@ -25,6 +25,7 @@ CREATE TABLE transfers(attempt TEXT,run TEXT,tick INTEGER,source TEXT,target TEX
 CREATE TABLE boundary_flows(attempt TEXT,run TEXT,tick INTEGER,id TEXT,kind TEXT,enabled INTEGER,debit TEXT,credit TEXT,spent TEXT,details TEXT,PRIMARY KEY(attempt,run,tick,id));
 CREATE TABLE nested_decisions(attempt TEXT,run TEXT,tick INTEGER,node TEXT,local_tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick,node));
 CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
+CREATE TABLE contrasts(attempt TEXT,name TEXT,first_difference INTEGER,details TEXT,PRIMARY KEY(attempt,name));
 CREATE TABLE gaps(attempt TEXT,run TEXT,details TEXT,PRIMARY KEY(attempt,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
 CREATE UNIQUE INDEX one_result ON run_attempts(attempt,run) WHERE selected=1;
@@ -113,6 +114,13 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     elif kind == "distributed":
         a["engine_campaign"] = report["config"]["campaign"]
     counts = {}
+    if "branch" in t and report.get("contrasts"):
+        for key, contrast in report["contrasts"].items():
+            db.execute(
+                "INSERT INTO contrasts VALUES(?,?,?,?)",
+                (aid, key, contrast["first_difference"], encode(contrast)),
+            )
+        counts["contrasts"] = len(report["contrasts"])
     for unit, key, state, r in rows(kind, root, report):
         db.execute("INSERT INTO runs VALUES(?,?,?,?,?)", (aid, unit, key, state, encode(r)))
         if "plugin" in t and state == "completed":
