@@ -1,4 +1,4 @@
-"""Registered, fixed-order pilot expansion with one decision per completed prefix."""
+"""Registered pilot expansion with fixed or information-based batch selection."""
 
 import json
 import uuid
@@ -6,6 +6,7 @@ from collections import Counter
 from itertools import product
 from pathlib import Path
 
+from . import allocation as adaptive
 from . import calibration, factorial, power, robust
 from .plan import compile_document, digest, integer, read, require, unique
 
@@ -52,9 +53,11 @@ def compile_sequence(binary, path):
     cfg = load(path)
     require(
         isinstance(cfg, dict)
-        and set(cfg) == {"pilot", "additional_designs", "max_pilot_ticks", "target", "assumptions"},
+        and set(cfg) - {"allocation"}
+        == {"pilot", "additional_designs", "max_pilot_ticks", "target", "assumptions"},
         "invalid sequence configuration",
     )
+    menu = "allocation" in cfg
     cap = integer(cfg["max_pilot_ticks"])
     extra = cfg["additional_designs"]
     require(
@@ -108,9 +111,10 @@ def compile_sequence(binary, path):
         cost = power.cost(t, item, plan["limits"], allocation, cap)
         ticks += cost["ticks"]
         disk += plan["reserved_mib"]
-        require(ticks <= cap, "pilot tick budget exceeded")
+        require(menu or ticks <= cap, "pilot tick budget exceeded")
         require(
-            disk <= plan["limits"]["disk_mib"] and not cost["blocked"],
+            (menu or disk <= plan["limits"]["disk_mib"])
+            and not (set(cost["blocked"]) - ({"max_ticks"} if menu else set())),
             "pilot resource budget exceeded",
         )
         batches.append(
@@ -122,6 +126,19 @@ def compile_sequence(binary, path):
                 "plan_sha256": digest(plan),
             }
         )
+        if menu:
+            d = calibration.design(t)
+            discovery = (
+                size
+                if "paired" in size
+                else dict(
+                    Counter(
+                        factorial.stratum(c, d["moderator"])
+                        for c in d["cohorts"]["discovery"].values()
+                    )
+                )
+            )
+            batches[-1].update(disk_mib=plan["reserved_mib"], discovery=discovery)
         plans.append(plan)
     registration = {
         "method": "sequence.v1",
@@ -137,6 +154,10 @@ def compile_sequence(binary, path):
         "inputs_sha256": digest([cfg, target, spec, task]),
         "eligible_sizes": eligible_sizes(inputs),
     }
+    if menu:
+        adaptive.register(registration, cfg["allocation"])
+        registration["menu_ticks"] = registration.pop("planned_ticks")
+        registration["menu_disk_mib"] = registration.pop("disk_mib")
     return registration, plans, inputs
 
 
@@ -193,12 +214,13 @@ def decide(reg, index, losses, success=False):
 def record(state, decision, plans):
     state.record("look", decision=decision)
     if decision["next_task"]:
-        state.record("submit", plan=plans[decision["look"]], campaign=uuid.uuid4().hex)
+        plan = next(p for p in plans if p["tasks"][0]["key"] == decision["next_task"])
+        state.record("submit", plan=plan, campaign=uuid.uuid4().hex)
 
 
 def register(project, path):
     reg, plans, _ = compile_sequence(project.binary, path.resolve())
-    decision = decide(reg, 0, {})
+    decision = adaptive.decide(reg, [], {}) if "allocation" in reg else decide(reg, 0, {})
     with project.transaction(True) as state:
         require(not state.tip, "sequence requires an empty project")
         state.record("sequence", registration=reg)
@@ -231,6 +253,12 @@ def advance(project, export=None):
             "max_looks": len(plans),
             "tasks": keys,
         }
+        if "allocation" in reg:
+            context.update(
+                max_looks=reg["max_looks"],
+                review_bound=reg["review_bound"],
+                allocation=reg["allocation"],
+            )
         result = None
         reason = None
         if any(s["valid"] < 2 for s in pilot["strata"].values()):
@@ -241,7 +269,11 @@ def advance(project, export=None):
             except calibration.UndefinedDirection as error:
                 reason = str(error)
         success = result is not None and result["recommended"] is not None
-        decision = decide(reg, index, losses, success)
+        decision = (
+            adaptive.decide(reg, keys, losses, pilot, success)
+            if "allocation" in reg
+            else decide(reg, index, losses, success)
+        )
         decision.update(
             pilot_sha256=digest(pilot),
             reason=reason,

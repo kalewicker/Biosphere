@@ -2,8 +2,11 @@
 
 Use a sequence to decide whether to spend another batch of pilot work
 on a [robust design](robust.md). Fix the batches, target pool, endpoint,
-assumptions, budgets and review schedule before seeing outcomes. The
-adaptive choice is how many batches to run in the declared order.
+assumptions, budgets and review schedule before seeing outcomes. By default,
+the adaptive choice is how many batches to run in the declared order.
+Add an [allocation policy](allocation.md) to select among batches by
+expected information gain and cost. The instructions below describe
+the fixed-order default.
 **Success means a held-out design qualifies for export.** The workflow
 makes no interim claims about treatment efficacy.
 

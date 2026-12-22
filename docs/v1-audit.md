@@ -94,7 +94,8 @@ within existing founder pools and declared resource limits. [Pilot calibration](
 and scores predictions against disjoint held-out studies. The open-water
 fixture exposes an overconfident prediction. [Robust planning](robust.md)
 withholds that design under explicit stress and completion checks. [Sequential pilots](sequential.md)
-now screen remaining budgets before launching another batch. Independent population sampling
+now screen remaining budgets before launching another batch. [Adaptive allocation](allocation.md)
+ranks alternative batches by expected reduction in estimation error after cost. Independent population sampling
 and validation across multiple studies remain open.
 
 ## Recommended order of work

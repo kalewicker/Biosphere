@@ -1,0 +1,32 @@
+{
+  "seed": 7033,
+  "node": "source",
+  "founders": {
+    "s0": {
+      "reserve": 49,
+      "outlet": 1
+    },
+    "s1": {
+      "reserve": 50,
+      "outlet": 2
+    },
+    "s2": {
+      "reserve": 51,
+      "outlet": 3
+    }
+  },
+  "step": 5,
+  "ticks": [
+    6,
+    12
+  ],
+  "edit": {
+    "node": "source",
+    "action": "toggle"
+  },
+  "endpoint": {
+    "outcome": "fast/tank",
+    "first": 10,
+    "last": 16
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "pilot": "replicated.json",
+  "additional_designs": [
+    "short-expansion.json",
+    "expansion.json"
+  ],
+  "max_pilot_ticks": 588,
+  "target": "validation-project.json",
+  "assumptions": "robust.json",
+  "allocation": {
+    "effect_scale": 1,
+    "effect_weight": 0.5,
+    "tick_price": 2e-05,
+    "measurements": {
+      "founder_sd": 0.5,
+      "arm_sd": 0.25,
+      "ticks_per_read": 1,
+      "max_reads": 6
+    }
+  }
+}

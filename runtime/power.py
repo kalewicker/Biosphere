@@ -423,7 +423,7 @@ def evaluate(binary, inputs, pilot, roster, sequence=None):
     limits = doc["limits"]
     item = doc["tasks"][0]
     paired = item["kind"] == "replicate"
-    looks = sequence["max_looks"] if sequence else 1
+    looks = sequence.get("review_bound", sequence["max_looks"]) if sequence else 1
     sensitivity = robust.Sensitivity(pilot, roster, spec, looks) if roster is not None else None
     result = search(task, item, limits, spec, pilot, sensitivity)
     if sequence:
