@@ -5,6 +5,9 @@ across 2–12 founder configurations in a local CPU [environment](environments.m
 Each founder contributes **one paired difference**. Repeated measurements
 within a run, the initial study and the sham contribute no extra replicates.
 
+For two factors, an interaction and a baseline subgroup comparison, use
+[a factorial experiment](factorial.md).
+
 ## Run a six-founder example
 
 After a CPU build, use a fresh installation prefix and project directory.

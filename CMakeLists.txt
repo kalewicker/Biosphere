@@ -158,6 +158,9 @@ if(BUILD_TESTING)
     add_test(NAME storage_pressure COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/pressure.py $<TARGET_FILE:biosphere>)
     set_tests_properties(storage_pressure PROPERTIES TIMEOUT 90)
+    add_test(NAME factorial COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/factorial.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(factorial PROPERTIES TIMEOUT 240)
     add_test(NAME replication COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/replication.py $<TARGET_FILE:biosphere>)
     set_tests_properties(replication PROPERTIES TIMEOUT 180)

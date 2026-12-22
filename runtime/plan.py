@@ -29,13 +29,14 @@ MODULES = {
 }
 FIELDS = {
     "study": {"recipe", "engine", "plugin"},
+    "factorial": {"recipe", "plugin", "plan"},
     "replicate": {"recipe", "plugin", "plan"},
     "fork": {"source", "plan"},
     "restore": {"source", "step", "edge_cap"},
     "observe": {"source"},
     "evaluate": {"input"},
 }
-NATIVE = {"study", "fork", "restore", "replicate"}
+NATIVE = {"study", "fork", "restore", "replicate", "factorial"}
 
 
 def encode(value):
@@ -207,13 +208,15 @@ def compile_plan(path, binary, existing=None):
         }
         host, device, disk = 128, 0, 16
         identity = [kind]
-        if kind == "replicate":
-            from . import replication
+        if kind in ("replicate", "factorial"):
+            from . import factorial, replication
+
+            planner = factorial if kind == "factorial" else replication
 
             t["input"] = read(path.parent / item["recipe"])
             data = read(path.parent / item["plan"])
             total += len(data.encode())
-            host = replication.plan(
+            host = planner.plan(
                 binary, t, registry, item["plugin"], json.loads(data, object_pairs_hook=unique)
             )
             identity.append(t["study"])
@@ -275,7 +278,7 @@ def compile_plan(path, binary, existing=None):
             identity.append(parent["experiment"])
             if "plugin" in parent:
                 require(
-                    parent["kind"] not in ("fork", "replicate")
+                    parent["kind"] not in ("fork", "replicate", "factorial")
                     and (
                         kind == "restore"
                         and "edge_cap" not in item

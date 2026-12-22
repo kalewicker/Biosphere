@@ -84,6 +84,11 @@ randomization inference for one predeclared endpoint. Independent founder
 sampling and population-level generalization still require study-specific
 evidence.
 
+[Factorial studies](factorial.md) test two scheduled factors and a fixed
+baseline split on separate discovery and confirmation founders. The
+example exercises recovery and multiplicity handling. Larger designs,
+external holdout custody and population validation remain open.
+
 ## Recommended order of work
 
 1. Repair treatment matching and preflight. Use the [five observations](#findings-that-affect-existing-users)

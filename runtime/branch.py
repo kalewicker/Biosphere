@@ -13,10 +13,7 @@ def intervention_ticks(spec):
     return spec["ticks"] if "ticks" in spec else [spec["tick"]]
 
 
-def plan(task, spec, parent):
-    plugin = task["plugin"]
-    require(parent["kind"] == "study", "fork a completed environment study")
-    require(task["max_attempts"] == 1, "matched forks require one attempt")
+def validate(plugin, spec):
     require(
         isinstance(spec, dict)
         and set(spec)
@@ -67,6 +64,14 @@ def plan(task, spec, parent):
         and len(set(outcomes)) == len(outcomes),
         "invalid fork outcomes",
     )
+
+
+def plan(task, spec, parent):
+    plugin = task["plugin"]
+    require(parent["kind"] == "study", "fork a completed environment study")
+    require(task["max_attempts"] == 1, "matched forks require one attempt")
+    validate(plugin, spec)
+    step = spec["step"]
     study = digest(["environment-fork.v1", parent["study"], spec])
     # Three sequential trajectories plus the combined report and its rebuildable copy.
     size = task["storage"]["projected_bytes"] + 2 * (plugin["stop"] * 32768 + 262144)
@@ -86,51 +91,79 @@ def values(run, key):
     return [quantity(p[key]["stock"] if isinstance(p[key], dict) else p[key]) for p in ports]
 
 
-def compare(spec, runs, source):
-    control, sham, treatment = runs
-    first, tick = spec["step"], intervention_ticks(spec)[0]
-    index = tick - first - 1
-    reference = source["exchanges"][first:]
-    require(digest(control["exchanges"]) == digest(reference), "control diverged from parent")
-    for key, baseline in source["series"].items():
-        require(
-            control["series"][key] == sham["series"][key] == baseline[first:]
-            and treatment["series"][key][: index + 1] == baseline[first:tick],
-            "unmatched measurement series",
-        )
+def verify_cells(source, first, cells, schedules):
+    """Check each cell against source and every other cell up to their first differing edit."""
+    require(set(cells) == set(schedules), "missing branch cell")
+    baseline = source["exchanges"][first:]
+    candidates = {}
     traces = []
-    probes = []
-    for arm in (sham, treatment):
-        trace = list(arm["exchanges"])
+    for key, run in cells.items():
+        schedule = schedules[key]
+        trace = []
+        events = run["exchanges"]
         require(
-            [e["tick"] for e in trace if "probe" in e] == intervention_ticks(spec),
+            len(events) == len(baseline)
+            and run["first"] == first
+            and run["last"] == source["last"],
+            "incomplete branch trajectory",
+        )
+        require(
+            [e["tick"] for e in events if "probe" in e] == sorted(schedule),
             "wrong intervention schedule",
         )
-        candidates = []
-        for when in intervention_ticks(spec):
-            pos = when - first - 1
-            event = dict(trace[pos])
-            probe = event.pop("probe", None)
+        for i, event in enumerate(events):
+            clean = dict(event)
+            probe = clean.pop("probe", None)
+            if probe is not None:
+                when = event["tick"]
+                require(
+                    probe["tick"] == when
+                    and probe["applied"] is (key != "sham")
+                    and probe["edit"] == schedule[when],
+                    "missing intervention receipt",
+                )
+                prior = events[i - 1]["state_sha256"] if i else None
+                identity = (when, prior)
+                require(
+                    candidates.setdefault(identity, probe["candidate"]) == probe["candidate"],
+                    "unmatched intervention candidates",
+                )
+            trace.append(clean)
+        applied = {} if key == "sham" else schedule
+        cut = min(applied, default=source["last"] + 1) - first - 1
+        require(
+            digest(trace[:cut]) == digest(baseline[:cut]),
+            "sham diverged from control"
+            if key == "sham"
+            else "control or pre-intervention divergence",
+        )
+        for metric, values in source["series"].items():
             require(
-                probe
-                and probe["tick"] == when
-                and probe["applied"] == (arm is treatment)
-                and probe["edit"] == spec["edit"],
-                "missing intervention receipt",
+                run["series"][metric][: cut + 1] == values[first : first + cut + 1],
+                "unmatched measurement series",
             )
-            # Later candidates see states that may already differ due to treatment.
-            if (
-                pos == 0
-                or treatment["exchanges"][pos - 1]["state_sha256"]
-                == reference[pos - 1]["state_sha256"]
-            ):
-                candidates.append(probe["candidate"])
-            trace[pos] = event
-        traces.append(trace)
-        probes.append(candidates)
-    require(digest(traces[0]) == digest(reference), "sham diverged from control")
-    require(digest(traces[1][:index]) == digest(reference[:index]), "pre-intervention divergence")
-    require(probes[0] == probes[1], "unmatched intervention candidates")
+        for edits, previous, series in traces:
+            boundary = min(set(applied) ^ set(edits), default=source["last"] + 1) - first - 1
+            require(
+                digest(trace[:boundary]) == digest(previous[:boundary])
+                and all(
+                    series[k][: boundary + 1] == run["series"][k][: boundary + 1] for k in series
+                ),
+                "mismatched shared intervention history",
+            )
+        traces.append((applied, trace, run["series"]))
+
+
+def compare(spec, runs, source):
+    first, tick = spec["step"], intervention_ticks(spec)[0]
+    index = tick - first - 1
+    schedule = {when: spec["edit"] for when in intervention_ticks(spec)}
+    verify_cells(
+        source,
+        first,
+        dict(zip(ARMS, runs)),
+        {"control": {}, "sham": schedule, "treatment": schedule},
+    )
     contrasts = {}
     for key in spec["outcomes"]:
         c, s, t = [values(r, key) for r in runs]

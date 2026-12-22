@@ -40,6 +40,20 @@ def recipe_for(recipe, design, founder):
     return encode(dict(recipe, config=config))
 
 
+def bind_founders(binary, task, registry, selector, recipe, design):
+    """Validate every founder against the same frozen environment bindings."""
+    studies = {}
+    for founder in sorted(design["founders"]):
+        name(founder)
+        parent = {"input": recipe_for(recipe, design, founder)}
+        host = environment.plan(binary, parent, registry, selector)
+        studies[founder] = parent["study"]
+        if len(studies) == 1:
+            task.update({key: parent[key] for key in ("profile", "plugin", "engine", "storage")})
+        require(parent["plugin"] == task["plugin"], "founder changed bindings")
+    return host, studies
+
+
 def plan(binary, task, registry, selector, design):
     require(isinstance(selector, dict) and set(selector) == {"environment"}, "expected environment")
     require(
@@ -71,20 +85,13 @@ def plan(binary, task, registry, selector, design):
         isinstance(endpoint, dict) and set(endpoint) == {"outcome", "first", "last"},
         "invalid endpoint",
     )
+    host, studies = bind_founders(binary, task, registry, selector, recipe, design)
     spec = {k: design[k] for k in ("step", "ticks", "edit")}
     spec["outcomes"] = [endpoint["outcome"]]
-    studies = {}
-    for founder in sorted(founders):
-        name(founder)
-        parent = {"kind": "study", "input": recipe_for(recipe, design, founder)}
-        host = environment.plan(binary, parent, registry, selector)
-        studies[founder] = parent["study"]
-        if len(studies) == 1:
-            task.update({key: parent[key] for key in ("profile", "plugin", "engine", "storage")})
-            branch.plan(task, spec, parent)
-            first = integer(endpoint["first"], design["ticks"][0], recipe["stop"])
-            integer(endpoint["last"], first, recipe["stop"])
-        require(parent["plugin"] == task["plugin"], "founder changed bindings")
+    source_size = task["storage"]["projected_bytes"]
+    branch.plan(task, spec, {"kind": "study", "study": next(iter(studies.values()))})
+    first = integer(endpoint["first"], design["ticks"][0], recipe["stop"])
+    integer(endpoint["last"], first, recipe["stop"])
     study = digest(["replicate.v1", studies, design])
     jobs = []
     for founder in sorted(founders):
@@ -101,7 +108,7 @@ def plan(binary, task, registry, selector, design):
                     "run_id": digest([study, founder, slot]),
                 }
             )
-    size = parent["storage"]["projected_bytes"] + task["storage"]["projected_bytes"]
+    size = source_size + task["storage"]["projected_bytes"]
     task.update(
         replication=design,
         study=study,

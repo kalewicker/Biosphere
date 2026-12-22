@@ -75,6 +75,7 @@ can also consume a resource-stopped source with verified evidence.
 | study | `recipe` and `plugin.observers` | [Composable SDK study](composition.md) with named measurements, optional initialization, interventions and controller memory |
 | fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |
 | fork | `source`, `plan` | [Environment control, sham and treatment](environment-forks.md) from a joint checkpoint with exact outcome comparisons |
+| factorial | `recipe`, `plugin.environment`, `plan` | [2×2 experiments](factorial.md) with four matched cells per founder, a sham, prespecified subgroups and confirmation |
 | replicate | `recipe`, `plugin.environment`, `plan` | [Replicated environment experiments](replication.md) with 2–12 founder pairs, repeated edits and exact randomization inference |
 | restore | `source`, `step` | New continuation. Built-in engines and both plugin profiles accept `"latest"`. A growth child can raise `edge_cap`. |
 | observe | `source` | E06 observations from recorded native outputs including Life forks |

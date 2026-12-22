@@ -25,6 +25,8 @@ CREATE TABLE transfers(attempt TEXT,run TEXT,tick INTEGER,source TEXT,target TEX
 CREATE TABLE boundary_flows(attempt TEXT,run TEXT,tick INTEGER,id TEXT,kind TEXT,enabled INTEGER,debit TEXT,credit TEXT,spent TEXT,details TEXT,PRIMARY KEY(attempt,run,tick,id));
 CREATE TABLE nested_decisions(attempt TEXT,run TEXT,tick INTEGER,node TEXT,local_tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick,node));
 CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
+CREATE TABLE factorial_blocks(attempt TEXT,cohort TEXT,founder TEXT,stratum TEXT,details TEXT,PRIMARY KEY(attempt,cohort,founder));
+CREATE TABLE factorial_tests(attempt TEXT,cohort TEXT,term TEXT,estimate TEXT,holm_p TEXT,details TEXT,PRIMARY KEY(attempt,cohort,term));
 CREATE TABLE founder_pairs(attempt TEXT,founder TEXT,difference TEXT,details TEXT,PRIMARY KEY(attempt,founder));
 CREATE TABLE inference(attempt TEXT PRIMARY KEY,details TEXT);
 CREATE TABLE contrasts(attempt TEXT,name TEXT,first_difference INTEGER,details TEXT,PRIMARY KEY(attempt,name));
@@ -116,6 +118,24 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     elif kind == "distributed":
         a["engine_campaign"] = report["config"]["campaign"]
     counts = {}
+    if kind == "factorial":
+        for phase, group in report["cohorts"].items():
+            counts[phase + " planned"] = group["planned"]
+            counts[phase + " valid"] = group["valid"]
+            db.executemany(
+                "INSERT INTO factorial_blocks VALUES(?,?,?,?,?)",
+                ((aid, phase, b["founder"], b["stratum"], encode(b)) for b in group["blocks"]),
+            )
+            if group["analysis"] is not None:
+                db.executemany(
+                    "INSERT INTO factorial_tests VALUES(?,?,?,?,?,?)",
+                    (
+                        (aid, phase, k, v["estimate"], v["holm_p"], encode(v))
+                        for k, v in group["analysis"]["tests"].items()
+                    ),
+                )
+        if report["confirmed"] is not None:
+            counts["confirmed effects"] = len(report["confirmed"])
     if kind == "replicate":
         counts["planned pairs"] = report["planned_pairs"]
         counts["valid pairs"] = report["valid_pairs"]
@@ -136,12 +156,11 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     for unit, key, state, r in rows(kind, root, report):
         db.execute("INSERT INTO runs VALUES(?,?,?,?,?)", (aid, unit, key, state, encode(r)))
         if "plugin" in t and state == "completed":
-            if kind == "replicate":
+            grouped = kind in ("replicate", "factorial")
+            if grouped:
                 r = read_json(root / r["artifact"])["runs"][0]
-            if "measurements" in report or kind == "replicate":
-                metrics = (
-                    t["plugin"]["measurements"] if kind == "replicate" else report["measurements"]
-                )
+            if "measurements" in report or grouped:
+                metrics = t["plugin"]["measurements"] if grouped else report["measurements"]
                 series = r["series"]
                 db.executemany(
                     "INSERT INTO decisions VALUES(?,?,?,?)",
