@@ -105,4 +105,6 @@ on real-world power. The stress rate is supplied by the researcher.
 Omissions cannot cover arbitrary shifts in effect distributions, correlated
 outages across founders, selective pilot inclusion or repeated searches.
 When a design fails, report the limiting check and seek independent
-evidence before revising the protocol.
+evidence before revising the protocol. For planned interim reviews, use
+[sequential pilot expansion](sequential.md) to allocate the error budget
+across reviews before collecting any pilot outcomes.

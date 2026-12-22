@@ -1,0 +1,9 @@
+{
+  "pilot": "replicated.json",
+  "additional_designs": [
+    "expansion.json"
+  ],
+  "max_pilot_ticks": 588,
+  "target": "validation-project.json",
+  "assumptions": "robust.json"
+}

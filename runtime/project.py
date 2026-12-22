@@ -33,6 +33,8 @@ class State:
         self.db = db
         self.tip = ""
         self.batches = {}
+        self.sequence = None
+        self.looks = []
         self.tasks = {}
         self.paused = False
         self.reserved = 0
@@ -55,7 +57,12 @@ class State:
 
     def apply(self, e):
         op = e["op"]
-        if op == "submit":
+        if op == "sequence":
+            self.sequence = e["registration"]
+            self.limits = self.sequence["limits"]
+        elif op == "look":
+            self.looks.append(e["decision"])
+        elif op == "submit":
             plan = e["plan"]
             self.limits = plan["limits"]
             self.batches[plan["name"]] = digest(plan)
@@ -124,6 +131,7 @@ class State:
                 row["selected"] = t["attempts"][-1]["id"]
             rows[key] = row
         return {
+            **({"sequence": self.sequence, "looks": self.looks} if self.sequence else {}),
             "head": self.tip,
             "paused": self.paused,
             "limits": self.limits,
@@ -211,7 +219,7 @@ class Project:
                 db.execute("CREATE TABLE head(checksum TEXT NOT NULL)")
                 db.execute("INSERT INTO head VALUES('')")
             state = State(db)
-            require(create or state.batches, "empty project")
+            require(create or state.batches or state.sequence, "empty project")
             yield state
 
     @contextmanager
@@ -242,6 +250,7 @@ class Project:
     def submit(self, manifest):
         plan = self.plan(manifest)
         with self.transaction(True) as s:
+            require(not s.sequence, "sequential project admits registered batches only")
             if plan["name"] in s.batches:
                 require(s.batches[plan["name"]] == digest(plan), "submission name already bound")
             else:

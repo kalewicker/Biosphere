@@ -93,7 +93,8 @@ external holdout custody and population validation remain open.
 within existing founder pools and declared resource limits. [Pilot calibration](calibration.md) now resamples observed founder contrasts
 and scores predictions against disjoint held-out studies. The open-water
 fixture exposes an overconfident prediction. [Robust planning](robust.md)
-withholds that design under explicit stress and completion checks. Independent population sampling
+withholds that design under explicit stress and completion checks. [Sequential pilots](sequential.md)
+now screen remaining budgets before launching another batch. Independent population sampling
 and validation across multiple studies remain open.
 
 ## Recommended order of work

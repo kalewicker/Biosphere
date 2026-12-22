@@ -14,6 +14,10 @@ from .project import Project
 TERMS = ("A", "B", "AB")
 
 
+class UndefinedDirection(ValueError):
+    """No common directional hypothesis for this pilot prefix."""
+
+
 def design(task):
     return task["replication"] if task["kind"] == "replicate" else task["factorial"]
 
@@ -242,9 +246,10 @@ def load(binary, path, task, roster=None):
         and isinstance(receipt["sources"], list),
         "invalid calibration receipt",
     )
-    pilot = fit(
-        Project(receipt["project"], binary), [s["task"] for s in receipt["sources"]], roster
-    )
+    source = Project(receipt["project"], binary)
+    with source.transaction() as state:
+        require(not state.sequence, "use project advance for sequential pilot evidence")
+    pilot = fit(source, [s["task"] for s in receipt["sources"]], roster)
     require(digest(pilot) == digest(receipt), "changed calibration receipt")
     require(
         all(s["valid"] >= 2 for s in pilot["strata"].values()),
@@ -425,7 +430,8 @@ def bootstrap(pilot, spec, phase, low, high, *, reference=None, stress="observed
         return 0, False
     if reference is not None and not can_reject(low, high, term):
         return 0, True
-    require(mean, "pilot target has zero mean, directional power undefined")
+    if not mean:
+        raise UndefinedDirection("pilot target has zero mean, directional power undefined")
     hits = 0
     estimates = []
     for i in range(spec["trials"]):
@@ -482,6 +488,8 @@ def forecast(pilot, result):
         },
         "cost": best["cost"]["empirical"],
     }
+    if "sequence" in result:
+        body["sequence"] = result["sequence"]
     if "sensitivity" in result:
         body["sensitivity"] = {
             "settings": result["sensitivity"],

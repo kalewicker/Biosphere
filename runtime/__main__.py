@@ -34,6 +34,14 @@ def main():
     power.add_argument(
         "--export", type=Path, help="write the report and any qualifying design to a new directory"
     )
+    sequence = sub.add_parser("sequence", help="register a bounded pilot expansion")
+    sequence.add_argument("project", type=Path)
+    sequence.add_argument("config", type=Path)
+    advance = sub.add_parser(
+        "advance", help="review a completed pilot batch and queue the next if warranted"
+    )
+    advance.add_argument("project", type=Path)
+    advance.add_argument("--export", type=Path)
     plan = sub.add_parser("plan")
     plan.add_argument("manifest", type=Path)
     plan.add_argument("--project", type=Path)
@@ -74,6 +82,15 @@ def main():
                 if (not args.kind or info["kind"] == args.kind)
                 and set(args.capability) <= set(info["capabilities"])
             ]
+        elif action in ("sequence", "advance"):
+            from .sequential import advance, register
+
+            project = Project(args.project, args.bin)
+            result = (
+                register(project, args.config)
+                if action == "sequence"
+                else advance(project, args.export)
+            )
         elif action == "calibrate":
             from .calibration import fit
 

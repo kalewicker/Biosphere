@@ -26,12 +26,12 @@ def completion_floor(valid, planned, alpha):
 class Sensitivity:
     """Reuse phase draws across allocations and identical leave-one-out pools."""
 
-    def __init__(self, pilot, roster, spec):
+    def __init__(self, pilot, roster, spec, looks=1):
         self.spec = spec
         self.cache = {}
         self.variants = [([], pilot)]
         self.rates = {}
-        alpha = 0.025 / len(pilot["strata"])
+        alpha = 0.025 / looks / len(pilot["strata"])
         for label, group in pilot["strata"].items():
             planned = len(roster[label]["planned"])
             valid = group["valid"]
@@ -56,7 +56,7 @@ class Sensitivity:
             "method": "sensitivity.v1",
             "completion": self.rates,
             "per_stratum_alpha": alpha,
-            "simulation_alpha": 0.025,
+            "simulation_alpha": 0.025 / looks,
             "stress_probability": spec["stress_probability"],
             "omission_groups": [ids for ids, _ in self.variants[1:]],
         }

@@ -319,11 +319,8 @@ def search(task, item, limits, spec, pilot=None, sensitivity=None):
                     exact = True
                     break
             conditional = hits.bit_count() / trials
-            if predictions:
-                require(
-                    len({p["mean"] > 0 for p in predictions.values()}) == 1,
-                    "inconsistent pilot direction across cohorts",
-                )
+            if predictions and len({p["mean"] > 0 for p in predictions.values()}) != 1:
+                raise calibration.UndefinedDirection("inconsistent pilot direction across cohorts")
             complete = (
                 (1 - s["missing_per_run"]) ** price["runs"]
                 if s
@@ -382,7 +379,7 @@ def search(task, item, limits, spec, pilot=None, sensitivity=None):
     }
 
 
-def optimize(binary, manifest, assumptions, export=None, pilot_path=None):
+def prepare(binary, manifest, assumptions, empirical):
     path = Path(manifest).resolve()
     doc = json.loads(read(path), object_pairs_hook=unique)
     spec = json.loads(read(assumptions), object_pairs_hook=unique)
@@ -396,7 +393,7 @@ def optimize(binary, manifest, assumptions, export=None, pilot_path=None):
         "expected replicate or factorial",
     )
     paired = item["kind"] == "replicate"
-    validate(spec, paired, pilot_path is not None)
+    validate(spec, paired, empirical)
     limits = doc["limits"]
     # Validate all potential founders even when the full pool cannot fit.
     # Only the selected design is compiled for admission under the actual limits.
@@ -407,10 +404,30 @@ def optimize(binary, manifest, assumptions, export=None, pilot_path=None):
         integer(pool_item.pop("disk_mib"), 16)
     pool = dict(doc, tasks=[pool_item], limits=dict(limits, disk_mib=2**31 - 1, host_mib=2**31 - 1))
     task = compile_document(path, binary, pool)["tasks"][0]
+    return path, doc, spec, task
+
+
+def optimize(binary, manifest, assumptions, export=None, pilot_path=None):
+    inputs = prepare(binary, manifest, assumptions, pilot_path is not None)
+    _, _, spec, task = inputs
     roster = {} if "stress_probability" in spec else None
     pilot = calibration.load(binary, pilot_path, task, roster) if pilot_path else None
-    sensitivity = robust.Sensitivity(pilot, roster, spec) if roster is not None else None
+    result, files = evaluate(binary, inputs, pilot, roster)
+    if export is not None:
+        write_export(export, result, files)
+    return result
+
+
+def evaluate(binary, inputs, pilot, roster, sequence=None):
+    path, doc, spec, task = inputs
+    limits = doc["limits"]
+    item = doc["tasks"][0]
+    paired = item["kind"] == "replicate"
+    looks = sequence["max_looks"] if sequence else 1
+    sensitivity = robust.Sensitivity(pilot, roster, spec, looks) if roster is not None else None
     result = search(task, item, limits, spec, pilot, sensitivity)
+    if sequence:
+        result["sequence"] = sequence
     if sensitivity:
         result["sensitivity"] = sensitivity.summary
     if pilot:
@@ -462,10 +479,12 @@ def optimize(binary, manifest, assumptions, export=None, pilot_path=None):
             selected["tasks"][0]["forecast"] = receipt
             files["project.json"] = json.dumps(selected, indent=2) + "\n"
             calibration.bind(verified, receipt)
-    if export is not None:
-        folder = Path(export)
-        folder.mkdir(parents=True, exist_ok=False)
-        for filename, data in files.items():
-            (folder / filename).write_text(data)
-        (folder / "power.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    return result
+    return result, files
+
+
+def write_export(export, result, files):
+    folder = Path(export)
+    folder.mkdir(parents=True, exist_ok=False)
+    for filename, data in files.items():
+        (folder / filename).write_text(data)
+    (folder / "power.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
