@@ -190,7 +190,11 @@ def run_segment(binary, t, request, previous, native, lease):
 def execute(t, folder, source, lease, binary):
     out = folder / "result"
     out.mkdir(exist_ok=True)
-    if "branch" in t:
+    if "replication" in t:
+        from . import replication
+
+        report = replication.execute(t, out, lease, binary, folder.name)
+    elif "branch" in t:
         from . import branch
 
         report = branch.execute(t, out, source, lease, binary, folder.name)

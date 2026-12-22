@@ -1,0 +1,44 @@
+{
+  "seed": 7031,
+  "node": "source",
+  "founders": {
+    "f0": {
+      "reserve": 28,
+      "outlet": 1
+    },
+    "f1": {
+      "reserve": 29,
+      "outlet": 2
+    },
+    "f2": {
+      "reserve": 30,
+      "outlet": 3
+    },
+    "f3": {
+      "reserve": 31,
+      "outlet": 4
+    },
+    "f4": {
+      "reserve": 32,
+      "outlet": 5
+    },
+    "f5": {
+      "reserve": 33,
+      "outlet": 6
+    }
+  },
+  "step": 5,
+  "ticks": [
+    6,
+    12
+  ],
+  "edit": {
+    "node": "source",
+    "action": "toggle"
+  },
+  "endpoint": {
+    "outcome": "fast/tank",
+    "first": 10,
+    "last": 16
+  }
+}

@@ -71,7 +71,7 @@ def settle(plugin, values, tick, spent, changes):
             if kind == "shock"
             else quantity(flow["amount"])
         )
-        probe = plugin.get("probe", {})
+        probe = plugin.get("probes", {}).get(str(tick), {})
         if probe.get("tick") == tick and probe["edit"].get("flow") == key:
             require(enabled, "target flow gate closed")
             candidate = quantity(probe["edit"]["amount"])

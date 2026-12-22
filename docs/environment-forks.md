@@ -62,6 +62,8 @@ at submission and contributes to the identities of all three runs.
 
 - `step` is a recorded global checkpoint before the horizon, including
   zero. The intervention `tick` must be later and within the horizon.
+  To repeat the edit, replace `tick` with `ticks`, an increasing list
+  of 1–16 global ticks satisfying the same conditions.
 - A node edit calls a declared nested intervention on a local update.
   The runtime couples the nodes, runs the ordinary scheduled and
   controller actions, then evaluates the extra action on a copy before
@@ -82,8 +84,9 @@ Inspect `attempts[0].report`. The `restore` entry identifies the common
 source checkpoint. The control must reproduce the parent's full remaining
 exchange trace and measurements. The sham evaluates the edit and discards
 it. Its trace must match control after removing the edit receipt. Treatment
-must match before the edit. The two receipts in `runs[].exchanges[].probe`
-must agree on the candidate world digest or replacement amount.
+must match before the edit. Receipts in `runs[].exchanges[].probe`
+must agree on the candidate world digest or replacement amount whenever
+sham and treatment enter an edit with identical state.
 
 For each outcome, `contrasts` records final values, the first global tick
 with a difference (null if none), and exact `treatment_minus_control`
@@ -95,7 +98,8 @@ A matching failure records `matching_error` even if all three runs finished.
 In either case the task fails and `contrasts` stays null. The runtime
 allows one attempt and can recover interrupted execution from arm
 checkpoints. Fork outputs are terminal. This local CPU profile supports
-one edit per fork.
+one edit definition per fork. Use [replication](replication.md) to
+compare a schedule across multiple founder configurations.
 
 The [water test](../tests/contract/environment_fork.py) checks exact
 outcomes, invalid edits, failed gates, exhausted budgets, mismatched

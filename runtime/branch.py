@@ -9,17 +9,29 @@ from .plan import digest, integer, name, require
 ARMS = ("control", "sham", "treatment")
 
 
+def intervention_ticks(spec):
+    return spec["ticks"] if "ticks" in spec else [spec["tick"]]
+
+
 def plan(task, spec, parent):
     plugin = task["plugin"]
     require(parent["kind"] == "study", "fork a completed environment study")
     require(task["max_attempts"] == 1, "matched forks require one attempt")
     require(
-        isinstance(spec, dict) and set(spec) == {"step", "tick", "edit", "outcomes"},
+        isinstance(spec, dict)
+        and set(spec)
+        in ({"step", "tick", "edit", "outcomes"}, {"step", "ticks", "edit", "outcomes"}),
         "invalid environment fork plan",
     )
     step = integer(spec["step"], 0, plugin["stop"] - 1)
     require(step % plugin["checkpoint_every"] == 0, "fork requires a recorded checkpoint")
-    tick = integer(spec["tick"], step + 1, plugin["stop"])
+    ticks = intervention_ticks(spec)
+    require(
+        isinstance(ticks, list)
+        and 1 <= len(ticks) <= 16
+        and [integer(t, step + 1, plugin["stop"]) for t in ticks] == sorted(set(ticks)),
+        "expected increasing intervention ticks",
+    )
     edit = spec["edit"]
     require(isinstance(edit, dict), "invalid fork edit")
     if set(edit) == {"node", "action"}:
@@ -29,11 +41,17 @@ def plan(task, spec, parent):
             binding and "intervention/" + name(edit["action"]) in binding["providers"],
             "unknown nested action",
         )
-        require(tick % plugin["periods"][node] == 0, "edit requires a local update")
+        require(
+            all(tick % plugin["periods"][node] == 0 for tick in ticks),
+            "edit requires a local update",
+        )
     else:
         require(set(edit) == {"flow", "amount"}, "expected node action or flow amount")
         flow = plugin.get("flows", {}).get(name(edit["flow"]))
-        require(flow and "amount" in flow and tick in flow["ticks"], "expected a scheduled amount")
+        require(
+            flow and "amount" in flow and set(ticks) <= set(flow["ticks"]),
+            "expected a scheduled amount",
+        )
         require(
             quantity(edit["amount"]) > 0 and edit["amount"] != flow["amount"],
             "expected changed positive amount",
@@ -70,7 +88,7 @@ def values(run, key):
 
 def compare(spec, runs, source):
     control, sham, treatment = runs
-    first, tick = spec["step"], spec["tick"]
+    first, tick = spec["step"], intervention_ticks(spec)[0]
     index = tick - first - 1
     reference = source["exchanges"][first:]
     require(digest(control["exchanges"]) == digest(reference), "control diverged from parent")
@@ -84,18 +102,32 @@ def compare(spec, runs, source):
     probes = []
     for arm in (sham, treatment):
         trace = list(arm["exchanges"])
-        event = dict(trace[index])
-        probe = event.pop("probe", None)
         require(
-            probe
-            and probe["tick"] == tick
-            and probe["applied"] == (arm is treatment)
-            and probe["edit"] == spec["edit"],
-            "missing intervention receipt",
+            [e["tick"] for e in trace if "probe" in e] == intervention_ticks(spec),
+            "wrong intervention schedule",
         )
-        probes.append(probe["candidate"])
-        trace[index] = event
+        candidates = []
+        for when in intervention_ticks(spec):
+            pos = when - first - 1
+            event = dict(trace[pos])
+            probe = event.pop("probe", None)
+            require(
+                probe
+                and probe["tick"] == when
+                and probe["applied"] == (arm is treatment)
+                and probe["edit"] == spec["edit"],
+                "missing intervention receipt",
+            )
+            # Later candidates see states that may already differ due to treatment.
+            if (
+                pos == 0
+                or treatment["exchanges"][pos - 1]["state_sha256"]
+                == reference[pos - 1]["state_sha256"]
+            ):
+                candidates.append(probe["candidate"])
+            trace[pos] = event
         traces.append(trace)
+        probes.append(candidates)
     require(digest(traces[0]) == digest(reference), "sham diverged from control")
     require(digest(traces[1][:index]) == digest(reference[:index]), "pre-intervention divergence")
     require(probes[0] == probes[1], "unmatched intervention candidates")
@@ -126,12 +158,16 @@ def execute(task, out, source, lease, binary, aid):
         if arm != "control":
             plugin = dict(
                 plugin,
-                probe={"tick": spec["tick"], "edit": spec["edit"], "applied": arm == "treatment"},
+                probes={
+                    str(tick): {"tick": tick, "edit": spec["edit"], "applied": arm == "treatment"}
+                    for tick in intervention_ticks(spec)
+                },
             )
         single = dict(task, plugin=plugin, jobs=[job])
         report = execute_one(single, out / arm, source, lease, binary, aid + "-" + arm)
         report["runs"][0]["arm"] = arm
         reports.append(report)
+    reports.sort(key=lambda r: ARMS.index(r["runs"][0]["arm"]))
     restore = reports[0]["restore"]
     require(all(r["restore"] == restore for r in reports), "unmatched source checkpoints")
     result = dict(reports[0], branch=spec, contrasts=None)

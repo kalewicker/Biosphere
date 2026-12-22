@@ -25,6 +25,8 @@ CREATE TABLE transfers(attempt TEXT,run TEXT,tick INTEGER,source TEXT,target TEX
 CREATE TABLE boundary_flows(attempt TEXT,run TEXT,tick INTEGER,id TEXT,kind TEXT,enabled INTEGER,debit TEXT,credit TEXT,spent TEXT,details TEXT,PRIMARY KEY(attempt,run,tick,id));
 CREATE TABLE nested_decisions(attempt TEXT,run TEXT,tick INTEGER,node TEXT,local_tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick,node));
 CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
+CREATE TABLE founder_pairs(attempt TEXT,founder TEXT,difference TEXT,details TEXT,PRIMARY KEY(attempt,founder));
+CREATE TABLE inference(attempt TEXT PRIMARY KEY,details TEXT);
 CREATE TABLE contrasts(attempt TEXT,name TEXT,first_difference INTEGER,details TEXT,PRIMARY KEY(attempt,name));
 CREATE TABLE gaps(attempt TEXT,run TEXT,details TEXT,PRIMARY KEY(attempt,run));
 CREATE TABLE run_attempts(attempt TEXT,run TEXT,id TEXT,state TEXT,selected INTEGER,details TEXT,PRIMARY KEY(attempt,id));
@@ -114,6 +116,16 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     elif kind == "distributed":
         a["engine_campaign"] = report["config"]["campaign"]
     counts = {}
+    if kind == "replicate":
+        counts["planned pairs"] = report["planned_pairs"]
+        counts["valid pairs"] = report["valid_pairs"]
+        db.executemany(
+            "INSERT INTO founder_pairs VALUES(?,?,?,?)",
+            ((aid, b["founder"], b["difference"], encode(b)) for b in report["blocks"]),
+        )
+        if report["inference"] is not None:
+            a["inference"] = report["inference"]
+            db.execute("INSERT INTO inference VALUES(?,?)", (aid, encode(report["inference"])))
     if "branch" in t and report.get("contrasts"):
         for key, contrast in report["contrasts"].items():
             db.execute(
@@ -124,16 +136,22 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     for unit, key, state, r in rows(kind, root, report):
         db.execute("INSERT INTO runs VALUES(?,?,?,?,?)", (aid, unit, key, state, encode(r)))
         if "plugin" in t and state == "completed":
-            if "measurements" in report:
-                metrics = report["measurements"]
+            if kind == "replicate":
+                r = read_json(root / r["artifact"])["runs"][0]
+            if "measurements" in report or kind == "replicate":
+                metrics = (
+                    t["plugin"]["measurements"] if kind == "replicate" else report["measurements"]
+                )
                 series = r["series"]
                 db.executemany(
                     "INSERT INTO decisions VALUES(?,?,?,?)",
                     ((aid, key, event["tick"], encode(event)) for event in r.get("decisions", [])),
                 )
                 if "exchanges" in r:
-                    counts["exchanges"] = len(r["exchanges"])
-                    counts["transfers"] = sum(len(e["transfers"]) for e in r["exchanges"])
+                    counts["exchanges"] = counts.get("exchanges", 0) + len(r["exchanges"])
+                    counts["transfers"] = counts.get("transfers", 0) + sum(
+                        len(e["transfers"]) for e in r["exchanges"]
+                    )
                 for event in r.get("exchanges", []):
                     db.execute(
                         "INSERT INTO exchanges VALUES(?,?,?,?)",
@@ -262,6 +280,11 @@ def publish(root, binary, snapshot, lease, rebuild):
                         a["report"] = rel + "/result/" + report_path(t)
                         label = ", ".join(f"{k} × {n}" for k, n in a["counts"].items())
                         links.append(f"[{label}](../{a['report']})")
+                    if "inference" in a:
+                        stats = a["inference"]
+                        links.append(
+                            f"Mean paired difference {stats['mean_difference']}, exact p = {stats['two_sided_p']}"
+                        )
                     for gap in a.get("gaps", []):
                         db.execute(
                             "INSERT INTO gaps VALUES(?,?,?)", (a["id"], gap["run"], encode(gap))

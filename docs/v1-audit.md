@@ -79,7 +79,10 @@ distributed exchanges remain open.
 [Environment forks](environment-forks.md) now compare one nested action or
 resource pulse across three matched arms. Tests include a native grid
 coupled to a Python sandpile and suppression of invalid comparisons.
-Repeated interventions and multi-founder inference remain open.
+[Replication](replication.md) adds repeated interventions and paired
+randomization inference for one predeclared endpoint. Independent founder
+sampling and population-level generalization still require study-specific
+evidence.
 
 ## Recommended order of work
 

@@ -29,12 +29,13 @@ MODULES = {
 }
 FIELDS = {
     "study": {"recipe", "engine", "plugin"},
+    "replicate": {"recipe", "plugin", "plan"},
     "fork": {"source", "plan"},
     "restore": {"source", "step", "edge_cap"},
     "observe": {"source"},
     "evaluate": {"input"},
 }
-NATIVE = {"study", "fork", "restore"}
+NATIVE = {"study", "fork", "restore", "replicate"}
 
 
 def encode(value):
@@ -206,7 +207,17 @@ def compile_plan(path, binary, existing=None):
         }
         host, device, disk = 128, 0, 16
         identity = [kind]
-        if kind == "study" and "plugin" in item:
+        if kind == "replicate":
+            from . import replication
+
+            t["input"] = read(path.parent / item["recipe"])
+            data = read(path.parent / item["plan"])
+            total += len(data.encode())
+            host = replication.plan(
+                binary, t, registry, item["plugin"], json.loads(data, object_pairs_hook=unique)
+            )
+            identity.append(t["study"])
+        elif kind == "study" and "plugin" in item:
             from . import plugin
 
             t["input"] = read(path.parent / item["recipe"])
@@ -264,7 +275,7 @@ def compile_plan(path, binary, existing=None):
             identity.append(parent["experiment"])
             if "plugin" in parent:
                 require(
-                    parent["kind"] != "fork"
+                    parent["kind"] not in ("fork", "replicate")
                     and (
                         kind == "restore"
                         and "edge_cap" not in item

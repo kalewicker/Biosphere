@@ -351,7 +351,7 @@ def step(plugin, nodes, state):
     stocks, _ = inspect(ports, expose(nodes, staged))
     require(stocks == expected, "coupler did not apply exact settlement")
     local = clocks(plugin, tick)
-    probe = plugin.get("probe", {})
+    probe = plugin.get("probes", {}).get(str(tick), {})
     receipt = None
     if probe.get("tick") == tick and "flow" in probe["edit"]:
         receipt = dict(probe, candidate=probe["edit"]["amount"])
