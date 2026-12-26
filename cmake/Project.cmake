@@ -1,6 +1,6 @@
 # Keep the same relative layout for Python modules and their frozen fixtures.
 file(GLOB_RECURSE project_modules CONFIGURE_DEPENDS RELATIVE "${PROJECT_SOURCE_DIR}"
-     runtime/*.py discovery/*.py distributed/*.py engines/coupled/*.py engines/neural/*.py
+     runtime/*.py discovery/*.py distributed/*.py engines/assembler/*.py engines/coupled/*.py engines/neural/*.py
      science/measurements/*.py science/specimens/*.py)
 foreach(asset IN LISTS project_modules)
   get_filename_component(folder "${asset}" DIRECTORY)

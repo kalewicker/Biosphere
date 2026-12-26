@@ -12,6 +12,8 @@ The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness
 
 [Complexity measurements](docs/complexity.md) separate long dependency chains from constructive reuse and persistent novelty. The two-precursor Life example includes removal controls.
 
+[Planted assembler calibration](docs/assembler.md) checks the measurements against hidden histories in 72 deterministic trials. Run `biosphere project assembler` to reproduce the panel.
+
 ## Build and run
 
 Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables campaign projects and the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.

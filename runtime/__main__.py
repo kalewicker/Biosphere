@@ -13,6 +13,18 @@ def main():
     parser = argparse.ArgumentParser(prog="biosphere project")
     parser.add_argument("--bin", type=Path, required=True, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="action", required=True)
+    from engines.assembler.world import WORLDS
+
+    assembler = sub.add_parser(
+        "assembler", help="calibrate construction measurements or inspect one planted world"
+    )
+    assembler.add_argument(
+        "--world", choices=WORLDS, help="run one world instead of the fixed panel"
+    )
+    assembler.add_argument("--seed", type=int, default=41)
+    assembler.add_argument("--probability", type=float, default=1.0)
+    assembler.add_argument("--survival", type=int, default=2)
+    assembler.add_argument("--export", type=Path, help="write full evidence to a new file")
     complexity = sub.add_parser(
         "complexity", help="measure computational depth, persistent novelty and structural reuse"
     )
@@ -187,7 +199,12 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "complexity":
+        if action == "assembler":
+            from .assembler import execute
+
+            result = execute(args)
+            code = int(not result["passed"])
+        elif action == "complexity":
             from .complexity import execute
 
             result = execute(args)
