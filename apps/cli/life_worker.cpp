@@ -1,3 +1,6 @@
+#ifndef BIOSPHERE_ACCELERATOR
+#include "counterfactual.hpp"
+#endif
 #include "endurance.hpp"
 #include "engines/lattice/life.hpp"
 #include "io/storage/writer.hpp"
@@ -12,6 +15,12 @@ int main(int argc, char **argv) {
     auto &factory = cpu;
 #endif
     try {
+#ifndef BIOSPHERE_ACCELERATOR
+        if (argc == 3 && std::string_view(argv[1]) == "--counterfactual") {
+            counterfactual(argv[2]);
+            return 0;
+        }
+#endif
         if (argc == 4 && std::string_view(argv[1]) == "--endurance") {
             std::cout << endurance(factory, argv[2], argv[3]).dump() << '\n';
             return 0;

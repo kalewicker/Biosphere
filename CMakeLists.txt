@@ -166,6 +166,8 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME attribution COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/attribution.py $<TARGET_FILE:biosphere>)
     add_test(NAME provenance COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/provenance.py $<TARGET_FILE:biosphere>)
     add_test(NAME portfolio COMMAND ${Python3_EXECUTABLE}

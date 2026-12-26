@@ -15,12 +15,14 @@ heterogeneous execution, installers and endurance testing.
 For M08, see [identity, update dependencies and sham replay](causal-readiness.md).
 [CPU provenance replay](provenance.md) now supports bounded dependency
 slices and event-derived identities across restores and E05 Life forks.
-E10 specimen tracking remains a separate inference from observations.
+[Counterfactual attribution](attribution.md) tests single and paired
+edits against a chosen Life cell outcome. E10 specimen tracking remains a separate inference from observations.
 
 ## Evidence by workstream
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Counterfactual attribution](attribution.md) | Trace-selected Life cells, matched controls, pair interactions and minimal flips | Other engines, multi-tick edits, specimen endpoints and replicated attribution |
 | [Computational provenance](provenance.md) | Life and field cells, edge splits and competing batches, replay checks, bidirectional slices and branch correspondence | Finer arbitration dependencies, other engines, accelerators and Studio |
 | [Storage](storage.md) | Bounded native writers, project admission, checkpoint protection, gap reporting and three CPU full-volume recovery cases | Other filesystems, accelerators under exhaustion and cross-host accounting |
 | [Campaign projects](project.md) | One local queue, immutable submissions, admission, reconnect, project catalogs and reports across native studies, external batch and E05–E11 profiles | Workflow-boundary controls, estimated reservations and local CPU E11 only. Remote pooling and Studio remain open |

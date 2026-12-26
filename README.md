@@ -80,6 +80,13 @@ biosphere project trace campaigns/branches --run intervention --parent campaigns
 biosphere project slice build/edit.json 1287 --direction forward
 ```
 
+[Test which earlier cell values change an outcome](docs/attribution.md) with individual and paired flips. This example targets a cell at tick 13 from the unedited parent. It tests all nine inputs and their 36 pairs against matched sham writes.
+
+```sh
+biosphere project trace campaigns/life --run torus --export build/torus.json
+biosphere project attribute build/torus.json 1312 --at 12 --pairs --export build/effects.json
+```
+
 ## Run a Gray–Scott field
 
 ```sh

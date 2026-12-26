@@ -25,6 +25,19 @@ def main():
     compare = sub.add_parser("correspond", help="align updates and births across two traces")
     compare.add_argument("left", type=Path)
     compare.add_argument("right", type=Path)
+    attribute = sub.add_parser("attribute", help="test Life ancestors with matched binary edits")
+    attribute.add_argument("trace", type=Path)
+    attribute.add_argument("event", help="outcome event ID or index")
+    attribute.add_argument("--at", type=int, required=True, help="tick to intervene after")
+    targets = attribute.add_mutually_exclusive_group()
+    targets.add_argument(
+        "--sites", nargs="+", type=int, help="explicit row-major sites in the slice"
+    )
+    targets.add_argument("--live-only", action="store_true", help="test removals only")
+    attribute.add_argument("--pairs", action="store_true", help="also test all selected pairs")
+    attribute.add_argument("--preview", action="store_true")
+    attribute.add_argument("--expect-plan", help="require this preview plan digest before replay")
+    attribute.add_argument("--export", type=Path)
     discover = sub.add_parser("discover")
     discover.add_argument("paths", type=Path, nargs="+")
     discover.add_argument(
@@ -90,7 +103,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action in ("trace", "slice", "correspond"):
+        if action == "attribute":
+            from .attribution import execute
+
+            result = execute(args)
+        elif action in ("trace", "slice", "correspond"):
             from .provenance import execute
 
             result = execute(args)

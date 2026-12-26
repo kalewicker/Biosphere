@@ -3,7 +3,7 @@
 The CPU diagnostic answers two questions about a recorded run. Which
 writes supplied this update? Which events and newborns have the same
 computational history in another run? A dependency shows that a value was
-read. Establishing an effect requires a comparison under intervention.
+read. Use [counterfactual attribution](attribution.md) to test which individual or paired Life edits change an outcome.
 
 ## Trace a matched Life fork
 
