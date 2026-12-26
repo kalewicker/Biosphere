@@ -17,6 +17,11 @@ def design(data, args, worker):
     model = data["origin"]["model"]
     p = model["parameters"]
     size = p["height"] * p["width"]
+    require(args.object or not args.endpoint, "--endpoint requires --object")
+    require(
+        not args.members_only or (args.object and args.endpoint != "presence"),
+        "--members-only requires a tracked object endpoint",
+    )
     ancestry = sliced(data, args.event, "backward")
     events = data["events"]
     target = events[ancestry["event"]]
@@ -28,6 +33,7 @@ def design(data, args, worker):
     # Reconstruct every source frame, including any journal write already committed at the cut.
     frames = [[-1] * size for _ in range(end - start + 1)]
     producers = {}
+    versions = {}
     for i, event in enumerate(events):
         t, kind, j = event["key"]
         if not start <= t <= end:
@@ -39,12 +45,28 @@ def design(data, args, worker):
         else:
             require(frames[t - start][j] == -1, "duplicate grid update")
         frames[t - start][j] = write["value"]
+        versions[t, j] = i
         if t == start:
             producers[j] = i
     require(all(-1 not in frame for frame in frames), "incomplete source trajectory")
-    members = set(ancestry["indices"])
+    outcome = {"event": target["id"], "tick": end, "site": site, "value": frames[-1][site]}
+    if args.object:
+        from .object_attribution import select
+
+        require(outcome["value"] == 1, "choose a live cell in the target object")
+        details, members = select(
+            p, frames, start, site, args.object, args.endpoint or "persistence", events, versions
+        )
+        outcome.update(details)
+    else:
+        members = set(ancestry["indices"])
     eligible = sorted(j for j, i in producers.items() if i in members)
-    if args.sites is not None:
+    initial_members = None
+    if args.object and outcome["endpoint"] != "presence":
+        initial_members = set(outcome["reference"][0]["sites"])
+    if args.members_only:
+        sites = sorted(initial_members)
+    elif args.sites is not None:
         sites = sorted(set(args.sites))
         require(
             len(sites) == len(args.sites) and set(sites) <= set(eligible),
@@ -70,11 +92,13 @@ def design(data, args, worker):
                 "entity": event["writes"][0].get("entity"),
             }
         )
+        if initial_members is not None:
+            candidates[-1]["member_at_edit"] = j in initial_members
     plan = {
-        "format": "biosphere.attribution.v1",
+        "format": "biosphere.object-attribution.v1" if args.object else "biosphere.attribution.v1",
         "trace": data["sha256"],
         "worker": file_id(worker),
-        "target": {"event": target["id"], "tick": end, "site": site, "value": frames[-1][site]},
+        "target": outcome,
         "at": start,
         "eligible_sites": eligible,
         "candidates": candidates,
@@ -107,23 +131,29 @@ def replay(worker, request, model, frames, edits):
     return trajectory
 
 
-def measure(plan, control, changed, size):
+def measure(plan, control, changed, size, observe):
     target = plan["target"]
-    site = target["site"]
-    # A site can recover and diverge again. Retain the full series through the outcome.
-    ticks = []
-    distances = []
-    for i, offset in enumerate(range(0, len(control), size)):
-        if control[offset + site] != changed[offset + site]:
-            ticks.append(plan["at"] + i)
-        distances.append(
-            sum(
-                a != b
-                for a, b in zip(control[offset : offset + size], changed[offset : offset + size])
-            )
+    extra = {}
+    if observe:
+        series, extra = observe(changed)
+        ticks = [t for t, v in series if not v]
+        value = series[-1][1]
+    else:
+        site = target["site"]
+        ticks = [
+            plan["at"] + i
+            for i, (a, b) in enumerate(zip(control[site::size], changed[site::size]))
+            if a != b
+        ]
+        value = changed[len(changed) - size + site]
+    distances = [
+        sum(
+            a != b for a, b in zip(control[offset : offset + size], changed[offset : offset + size])
         )
-    value = changed[len(changed) - size + site]
+        for offset in range(0, len(control), size)
+    ]
     return {
+        **extra,
         "value": value,
         "delta": value - target["value"],
         "different_ticks": ticks,
@@ -136,6 +166,15 @@ def measure(plan, control, changed, size):
 def experiment(plan, frames, arm):
     control = arm([])
     require(control == b"".join(map(bytes, frames)), "control diverged from trace")
+    observe = None
+    control_series = None
+    if "object" in plan.get("target", {}):
+        from .object_attribution import observer
+
+        observe = observer(plan, frames[0])
+        series, _ = observe(control)
+        control_series = [v for _, v in series]
+        require(all(control_series), "object control diverged from reference")
     sites = [c["site"] for c in plan["candidates"]]
     singles = {}
     results = []
@@ -145,7 +184,7 @@ def experiment(plan, frames, arm):
             sham = [{"site": j, "old": frames[0][j], "new": frames[0][j]} for j in group]
             require(arm(sham) == control, "sham diverged from control")
             edits = [dict(e, new=1 - e["old"]) for e in sham]
-            result = measure(plan, control, arm(edits), len(frames[0]))
+            result = measure(plan, control, arm(edits), len(frames[0]), observe)
             result.update(edits=edits, sham_matched=True)
             if order == 1:
                 singles[group[0]] = result["delta"]
@@ -156,7 +195,9 @@ def experiment(plan, frames, arm):
             results.append(result)
     return {
         "control_sha256": hashlib.sha256(control).hexdigest(),
-        "control_series": list(control[plan["target"]["site"] :: len(frames[0])]),
+        "control_series": control_series
+        if control_series is not None
+        else list(control[plan["target"]["site"] :: len(frames[0])]),
         "minimal_flips": minimal,
         "counts": {
             k: sum(r["status"] == k for r in results) for k in ("changed", "recovered", "unchanged")

@@ -87,6 +87,13 @@ biosphere project trace campaigns/life --run torus --export build/torus.json
 biosphere project attribute build/torus.json 1312 --at 12 --pairs --export build/effects.json
 ```
 
+[Test object persistence](docs/object-attribution.md) by selecting a live member at tick 24 and removing individual members or pairs at tick 12. Compare `--object component` with `--object glider` to see how the detection rule changes the result.
+
+```sh
+biosphere project attribute build/torus.json 2449 --at 12 --object component \
+    --members-only --pairs --export build/component-effects.json
+```
+
 ## Run a Gray–Scott field
 
 ```sh

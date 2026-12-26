@@ -29,11 +29,26 @@ def main():
     attribute.add_argument("trace", type=Path)
     attribute.add_argument("event", help="outcome event ID or index")
     attribute.add_argument("--at", type=int, required=True, help="tick to intervene after")
+    attribute.add_argument(
+        "--object",
+        choices=("component", "glider", "beacon"),
+        help="select the detection containing the live event",
+    )
+    attribute.add_argument(
+        "--endpoint",
+        choices=("presence", "persistence", "structure"),
+        help="object outcome (default: persistence)",
+    )
     targets = attribute.add_mutually_exclusive_group()
     targets.add_argument(
         "--sites", nargs="+", type=int, help="explicit row-major sites in the slice"
     )
     targets.add_argument("--live-only", action="store_true", help="test removals only")
+    targets.add_argument(
+        "--members-only",
+        action="store_true",
+        help="remove members of the tracked object at the edit tick",
+    )
     attribute.add_argument("--pairs", action="store_true", help="also test all selected pairs")
     attribute.add_argument("--preview", action="store_true")
     attribute.add_argument("--expect-plan", help="require this preview plan digest before replay")

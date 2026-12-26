@@ -16,6 +16,8 @@ Open the HTML locally. Start at beacon tick 1, then compare ticks 0 and 2. Chang
 
 The run uses the native CPU Life and Gray–Scott workers. Verification regenerates all frames in Python using neighbor counts and a separately implemented FP32 stencil, repeating the detector and transplant analysis. The Python and native simulation paths are independent. Both use the same detector logic. Detached replay takes the [portable cards](../tests/fixtures/e10-specimens.json), validates their sources against regenerated scenes and restores their extracts on the native workers. No original campaign directory is needed.
 
+Use [object attribution](object-attribution.md) to test how individual and paired interventions affect these tracking rules on a periodic CPU Life trace.
+
 ## Reading a track
 
 In `claims.json`, each node is one detection. Its ID gives the scene, detector version, time and local ordinal. Follow parent and child links to track continuity, since ordinals can change at the torus seam. The confidence of 1 indicates an exact match to the detector definition. It assigns no probability to persistent identity. Each candidate link records intersection over union of the two masks. An unmatched endpoint or empty frame leaves a gap. Forecasts with missing detections abstain.

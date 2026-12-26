@@ -7,6 +7,8 @@ the native CPU rule to measure the effect of each edit. The outcome is
 the binary value at the **same site and tick** across runs. A different
 birth identity alone does not count as a changed value.
 
+For a whole pattern, see [object attribution](object-attribution.md). It measures final presence, track continuity and structural recovery.
+
 ## Reproduce a joint effect
 
 Use fresh paths with the built binaries on PATH. Reuse the Life campaign
