@@ -18,12 +18,14 @@ slices and event-derived identities across restores and E05 Life forks.
 [Counterfactual attribution](attribution.md) tests single and paired
 edits against a chosen Life cell outcome. [Object attribution](object-attribution.md)
 applies E10 detection and tracking to each replay. Track continuity remains
-an inference from observed overlap.
+an inference from observed overlap. [Organization assays](organization.md)
+compare internal damage with exterior perturbations and one-time isolation.
 
 ## Evidence by workstream
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Causal organization](organization.md) | Periodic Life member effects, joint damage, sustained recovery, site replacement and initial context dependence | Repeated interventions, regulatory mechanisms and cross-history validation |
 | [Object attribution](object-attribution.md) | Periodic Life components, gliders and beacons. Presence, continuity, structural recovery and ambiguous links | Other detectors and engines, reproduction and cross-history effects |
 | [Counterfactual attribution](attribution.md) | Trace-selected Life cells, matched controls, pair interactions and minimal flips | Other engines, multi-tick edits and replicated attribution |
 | [Computational provenance](provenance.md) | Life and field cells, edge splits and competing batches, replay checks, bidirectional slices and branch correspondence | Finer arbitration dependencies, other engines, accelerators and Studio |

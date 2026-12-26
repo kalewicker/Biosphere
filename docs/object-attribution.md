@@ -5,6 +5,9 @@ what to preserve before comparing interventions. The same collection
 of cells can keep moving as one connected component after it loses its
 glider pattern. A pattern can also return after the detector loses it.
 
+Use the [organization assay](organization.md) to test sustained recovery
+and compare damage in the recorded and cleared surroundings.
+
 ## Reproduce the glider comparison
 
 With the CPU binaries on PATH, run from the repository root. Reuse the

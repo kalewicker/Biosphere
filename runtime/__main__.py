@@ -53,6 +53,27 @@ def main():
     attribute.add_argument("--preview", action="store_true")
     attribute.add_argument("--expect-plan", help="require this preview plan digest before replay")
     attribute.add_argument("--export", type=Path)
+    organization = sub.add_parser(
+        "organization",
+        help="test Life organization, damage recovery and dependence on surrounding cells",
+    )
+    organization.add_argument("trace", type=Path)
+    organization.add_argument("event", help="live update selecting the reference object")
+    organization.add_argument("--at", type=int, required=True)
+    organization.add_argument(
+        "--object", choices=("component", "glider", "beacon"), default="component"
+    )
+    organization.add_argument(
+        "--hold", type=int, default=2, help="required matching final frames after damage"
+    )
+    organization.add_argument("--pairs", action="store_true", help="also remove every member pair")
+    organization.add_argument(
+        "--probe-empty", action="store_true", help="also add cells at empty sites in the slice"
+    )
+    organization.add_argument("--preview", action="store_true")
+    organization.add_argument("--expect-plan")
+    organization.add_argument("--export", type=Path)
+    organization.set_defaults(endpoint="structure", members_only=True, sites=None, live_only=False)
     discover = sub.add_parser("discover")
     discover.add_argument("paths", type=Path, nargs="+")
     discover.add_argument(
@@ -118,7 +139,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "attribute":
+        if action == "organization":
+            from .organization import execute
+
+            result = execute(args)
+        elif action == "attribute":
             from .attribution import execute
 
             result = execute(args)

@@ -94,6 +94,17 @@ biosphere project attribute build/torus.json 2449 --at 12 --object component \
     --members-only --pairs --export build/component-effects.json
 ```
 
+## Test causal organization and recovery
+
+[Compare a block before and after clearing its surroundings](docs/organization.md).
+The intact block follows the same path in both environments. Removing one cell reveals a difference in recovery.
+
+```sh
+biosphere run examples/organization.yaml campaigns/organization
+biosphere project trace campaigns/organization --run torus --export build/block.json
+biosphere project organization build/block.json 420 --at 0 --pairs --export build/block-results.json
+```
+
 ## Run a Gray–Scott field
 
 ```sh
