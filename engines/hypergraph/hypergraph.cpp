@@ -34,12 +34,16 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
     if (!period || !stop || stop > 128 || cap > 4096 || s.edges.size() > 128 ||
         s.edges.size() > cap || (s.grow && s.edges.size() != 1))
         throw std::runtime_error("invalid hypergraph request");
+    const bool lineage = job.contains("birth_protocol");
     if (job.contains("restore")) {
         auto &ref = job.at("restore");
         auto bytes = read(input.parent_path() / "restore.hg");
         if (digest(bytes) != ref.at("sha256").get<std::string>())
             throw std::runtime_error("restore digest mismatch");
         s = decode(model, ref.at("tick"), bytes);
+        if (lineage && !job.value("lineage_truncated", false) &&
+            digest(Json(s.births).dump()) != job.at("parent_birth_sha256").get<std::string>())
+            throw std::runtime_error("restore birth digest mismatch");
         if (s.batch > stop)
             throw std::runtime_error("checkpoint past horizon");
     }
@@ -58,8 +62,9 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
         writer.drain();
         auto bytes = snapshot(s);
         hashes[key] =
-            checkpoint::commit(output, job, checkpoint::Format::graph, s.batch, bytes, hook);
-        writer.committed(bytes.size());
+            checkpoint::commit(output, job, checkpoint::Format::graph, s.batch, bytes, hook,
+                               false, lineage ? &s.births : nullptr);
+        writer.committed(bytes.size() + (lineage ? 35 * s.births.size() : 0));
         checkpoints.push_back(s.batch);
     };
     save();
@@ -83,7 +88,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
                 break;
             }
         }
-        if (writer.pressure(s.grow ? 28 + 32 * n : largest, 8192 + 28 + 16 * n)) {
+        auto per_edge = lineage ? 51u : 16u;
+        if (writer.pressure(s.grow ? 28 + 2 * per_edge * n : largest, 8192 + 28 + per_edge * n)) {
             save();
             writer.finish(true);
         }
@@ -92,6 +98,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
         if (s.grow) {
             if (result.output.size() != 2 * n)
                 throw std::runtime_error("incomplete growth output");
+            split_births(s);
             s.next_id += 2 * n;
             candidates += n;
         } else {
@@ -147,6 +154,10 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
                     {"group_width", backend->group_width},
                     {"dispatches", backend->dispatches},
                     {"kernel", s.grow ? "double_live" : "swap_middle"}}}};
+    if (lineage) {
+        trace["manifest_version"] = 2;
+        trace["lineage"] = job.value("lineage_truncated", false) ? "truncated" : "complete";
+    }
     Json result = {{"protocol", 1},
                    {"run_id", job.at("run_id")},
                    {"attempt_id", job.at("attempt_id")},

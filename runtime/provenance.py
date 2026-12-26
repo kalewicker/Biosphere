@@ -310,6 +310,8 @@ def build(binary, campaign, selector, parents, until=None):
         checkpoint = file_id(out / f"{until}.{kind}")
         require(checkpoint == evidence["sha256"][str(until)], "parent checkpoint mismatch")
         source.update(through=until, checkpoint=checkpoint)
+    if kind == "hg" and evidence["rule"] == "double_live":
+        source["lineage"] = evidence.get("lineage", "truncated")
     graph.sources.append(source)
     if kind == "hg":
         end = (
@@ -449,6 +451,10 @@ def execute(args):
         "sources": graph.sources,
         "recorder": file_id(binary),
     }
+    if graph.sources[-1].get("lineage") == "complete":
+        from .lineage import correspondence
+
+        data["birth_ids"] = correspondence(graph.events)
     data["sha256"] = digest(data)
     payload = encode(data) + "\n"
     with args.export.open("x") as f:

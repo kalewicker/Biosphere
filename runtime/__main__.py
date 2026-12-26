@@ -13,6 +13,14 @@ def main():
     parser = argparse.ArgumentParser(prog="biosphere project")
     parser.add_argument("--bin", type=Path, required=True, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="action", required=True)
+    lineage = sub.add_parser("lineage", help="compare H2 births and keyed draws after suppression")
+    lineage.add_argument("campaign", type=Path)
+    lineage.add_argument("--run")
+    lineage.add_argument("--batch", type=int, required=True)
+    lineage.add_argument("--through", type=int, required=True)
+    lineage.add_argument("--keep", type=int, default=4096)
+    lineage.add_argument("--suppress", help="admitted birth ID at the next batch")
+    lineage.add_argument("--export", type=Path, required=True)
     trace = sub.add_parser("trace", help="replay a bounded native CPU campaign with provenance")
     trace.add_argument("campaign", type=Path)
     trace.add_argument("--run", help="run ID or unique treatment")
@@ -147,7 +155,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "regulation":
+        if action == "lineage":
+            from .lineage import execute
+
+            result = execute(args)
+        elif action == "regulation":
             from .regulation import execute
 
             result = execute(args)

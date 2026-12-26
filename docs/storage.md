@@ -15,7 +15,7 @@ Native dry runs include a `storage` estimate. Life accounts for retained
 snapshots and rolling checkpoint space. Gray–Scott counts coincident samples
 and checkpoints once. Ordered rewrites allow for all candidate pairs and
 decisions. Growth uses the edge cap. The projection includes 4 KiB per
-manifest. Project follow-ups also budget for pinned source copies and
+manifest plus 35 bytes per potential live edge for H2 birth IDs. Project follow-ups also budget for pinned source copies and
 expanded arms or edge caps.
 
 Native tasks default to at least 16 MiB per attempt, with 2 MiB overhead

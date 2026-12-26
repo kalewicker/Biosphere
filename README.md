@@ -4,6 +4,8 @@ Biosphere is a local artificial life experiment runner in early development. Its
 
 See the [consolidated gates and causal baseline](docs/baseline.md) for the current M00–M09 and E01–E13 assessment, reproducible state hashes and sham comparisons.
 
+[H2 birth identities and paired draws](protocols/rng-v2.md) persist growing-edge identities across restores and compare priority draws after suppressing one birth.
+
 The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness fixes, hardware evidence and remaining implementation work. See [storage limits and recovery](docs/storage.md) for disk planning, writer statistics and full-volume tests.
 
 ## Build and run

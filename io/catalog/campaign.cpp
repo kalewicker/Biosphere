@@ -60,6 +60,9 @@ Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
     if (lock.contains("checkpoint_protocol") &&
         (expected.at("profile") == "life" || expected.at("profile") == "field"))
         expected["checkpoint_protocol"] = 1;
+    if (lock.contains("birth_protocol") && expected.at("profile") == "hypergraph" &&
+        expected.at("recipe").at("model").at("parameters").at("rule") == "double_live")
+        expected["birth_protocol"] = 2;
     expected["recipe_sha256"] = digest(original);
     if (!lock.contains("fork") && expected.at("profile") != "external" && lock.contains("restore"))
         expected["restore"] = lock.at("restore");
@@ -89,6 +92,17 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         }
         if (lock.contains("checkpoint_protocol"))
             input["checkpoint_protocol"] = lock.at("checkpoint_protocol");
+        if (lock.contains("birth_protocol")) {
+            input["birth_protocol"] = 2;
+            if (lock.contains("restore")) {
+                auto &restore = lock.at("restore");
+                if (restore.contains("parent_birth_sha256"))
+                    input["parent_birth_sha256"] = restore.at("parent_birth_sha256")
+                                                        .at(identity.at("run_id").get<std::string>());
+                else
+                    input["lineage_truncated"] = true;
+            }
+        }
         input["model"] = model;
         input["record"] = lock.at("recipe").at("record");
         input["stop"] = lock.at("recipe").at("execution").at("stop").at("at");
@@ -391,6 +405,9 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
 
     if (lock.at("profile") == "life" || lock.at("profile") == "field")
         lock["checkpoint_protocol"] = 1;
+    if (lock.at("profile") == "hypergraph" &&
+        lock.at("recipe").at("model").at("parameters").at("rule") == "double_live")
+        lock["birth_protocol"] = 2;
     lock["binary_sha256"] = binary_id(binary);
     lock["recipe_sha256"] = digest(source);
     std::random_device rd;
@@ -557,6 +574,15 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
         auto dir = parent / "runs" / run / "attempts/1";
         auto &model = origin.at("models").at(job.at("model_sha256").get<std::string>());
         auto target = edge_cap ? lock.at("jobs")[0].at("run_id").get<std::string>() : run;
+        if (origin.contains("birth_protocol")) {
+            auto entries = generations(dir, origin);
+            auto entry = std::find_if(entries.begin(), entries.end(),
+                                      [tick](const Json &e) { return position(e) == tick; });
+            if (entry == entries.end() || entry->value("version", 0) != 2)
+                throw std::runtime_error("invalid requested checkpoint manifest");
+            if (entry->at("lineage") == "complete")
+                extra["parent_birth_sha256"][target] = entry->at("birth_sha256");
+        }
         if (latest) {
             hashes[target] = extra.at("sources").at(run).at("sha256");
             continue;

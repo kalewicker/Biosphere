@@ -74,7 +74,15 @@ Json manifest(const Json &job, Format format, uint32_t step, const std::string &
                   {"model_sha256", digest(job.at("model").dump())},
                   {"bytes", bytes.size()},
                   {"sha256", digest(bytes)}};
-    // Preserve the original E03 hypergraph wire format.
+    if (format == Format::graph && job.contains("birth_protocol")) {
+        if (job.at("birth_protocol") != 2 ||
+            job.at("model").at("parameters").at("rule") != "double_live")
+            throw std::runtime_error("invalid birth protocol");
+        entry["version"] = 2;
+        entry["lineage"] = job.value("lineage_truncated", false) ? "truncated" : "complete";
+        entry["birth_ids"] = hypergraph::decode(job.at("model"), step, bytes).births;
+        entry["birth_sha256"] = digest(entry.at("birth_ids").dump());
+    }
     if (format == Format::graph)
         entry["batch"] = step;
     else {
@@ -86,7 +94,8 @@ Json manifest(const Json &job, Format format, uint32_t step, const std::string &
 } // namespace
 
 std::string commit(const fs::path &output, const Json &job, Format format, uint32_t step,
-                   const std::string &bytes, Hook hook, bool protective) {
+                   const std::string &bytes, Hook hook, bool protective,
+                   const std::vector<std::string> *births) {
     fs::create_directories(output);
     auto key = std::to_string(step);
     for (auto ext : {suffix(format), ".manifest.json"}) {
@@ -94,8 +103,12 @@ std::string commit(const fs::path &output, const Json &job, Format format, uint3
         if (fs::exists(fs::symlink_status(path)))
             throw std::runtime_error("cannot publish existing checkpoint " + path.string());
     }
-    validate(format, job.at("model"), step, bytes);
+    // Protocol 2 reconstructs and validates the frontier in manifest().
+    if (format != Format::graph || !job.contains("birth_protocol"))
+        validate(format, job.at("model"), step, bytes);
     auto entry = manifest(job, format, step, bytes);
+    if (births && entry.at("birth_ids") != *births)
+        throw std::runtime_error("H2 lineage does not match checkpoint");
     if (protective)
         entry["protective"] = true;
     File directory(output, O_RDONLY | O_DIRECTORY);
@@ -129,7 +142,7 @@ Json verified(const fs::path &output, const Json &job, Format format) {
         try {
             if (!fs::is_regular_file(fs::symlink_status(path)))
                 continue;
-            auto raw = read(path, 4096);
+            auto raw = read(path, job.contains("birth_protocol") ? 4096 + 35 * 4096 : 4096);
             auto bytes = read(output / (key + suffix(format)),
                               format == Format::graph ? 28 + 16 * 4096 : 16 * 1024 * 1024 + 28);
             auto entry = manifest(job, format, step, bytes);
@@ -137,7 +150,9 @@ Json verified(const fs::path &output, const Json &job, Format format) {
                 entry["protective"] = true;
             if (raw != entry.dump() + "\n")
                 continue;
-            validate(format, job.at("model"), step, bytes);
+            if (format != Format::graph || !job.contains("birth_protocol"))
+                validate(format, job.at("model"), step, bytes);
+            entry.erase("birth_ids"); // Keep only the commitment in the catalog.
             entry["manifest_sha256"] = digest(raw);
             entries.push_back(entry);
         } catch (const std::runtime_error &) {

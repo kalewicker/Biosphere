@@ -154,7 +154,7 @@ Json project(const Json &plan) {
     auto jobs = plan.at("jobs").size();
     uint64_t stop = recipe.at("execution").at("stop").at("at"),
              period = record.at("checkpoint_every");
-    uint64_t frame = 0, files = 0, log = 0, commits = 0;
+    uint64_t frame = 0, files = 0, log = 0, commits = 0, manifest = 4096;
     Json result = Json::object();
     if (plan.at("profile") == "life") {
         result = life::storage_plan(recipe, jobs);
@@ -177,15 +177,17 @@ Json project(const Json &plan) {
         frame = 28 + 16 * (grow ? p.at("edge_cap").get<uint64_t>() : n);
         // Every ordered pair may appear once among candidates and once
         // among winners/losers. IDs are unsigned 32-bit decimal numbers.
-        if (!grow)
+        if (grow)
+            manifest += 35 * p.at("edge_cap").get<uint64_t>();
+        else
             log = 128 + 48 * n * n;
         commits = files = jobs * (2 + stop / period);
     }
     result["frame_bytes_upper_bound"] = frame;
     result["snapshot_bytes_upper_bound"] = frame * files;
     result["decision_bytes_upper_bound"] = log * jobs * stop;
-    result["manifest_bytes_upper_bound"] = 4096 * commits;
-    result["projected_bytes"] = frame * files + log * jobs * stop + 4096 * commits;
+    result["manifest_bytes_upper_bound"] = manifest * commits;
+    result["projected_bytes"] = frame * files + log * jobs * stop + manifest * commits;
     result["writer_capacity_bytes"] = capacity_for(std::max(frame, log));
     return result;
 }

@@ -164,8 +164,19 @@ with tempfile.TemporaryDirectory() as directory:
     growth["model"]["parameters"]["edge_cap"] = 40
     fresh, full = run("fresh", growth)
     assert fresh["sha256"]["5"] == child["sha256"]["5"]
+    # The host must publish the same event identities on each forced backend.
+    continued = tmp / "child" / child["path"] / "output"
+    assert json.loads((full / "1.manifest.json").read_bytes())["birth_ids"] == [
+        "c93179f4af648cb54b05be65bf8c1c70", "45eb29225fa4e6cfc13d9138a611570b"]
     for t in range(6):
         n = 2**t
+        marker = f"{t}.manifest.json"
+        births = json.loads((full / marker).read_bytes())["birth_ids"]
+        assert len(set(births)) == n
+        if t <= 4:
+            assert json.loads((out / marker).read_bytes())["birth_ids"] == births
+        if t >= 4:
+            assert json.loads((continued / marker).read_bytes())["birth_ids"] == births
         assert (full / f"{t}.hg").read_bytes() == snapshot(
             {i: [0, 1, 2] for i in range(n, 2*n)}, t, n-1, True)
     growth["model"]["initial"]["edges"][0]["id"] = 2**32-3

@@ -13,7 +13,7 @@ profiles outside that diagnostic.
 
 | Path | Identity today | Implication for comparing branches |
 | --- | --- | --- |
-| [Growing hypergraph](../compute/cpu/hypergraph.cpp) | Each output edge receives the next integer in traversal order. The [checkpoint](../io/checkpoint/hypergraph.cpp) retains the next unused ID. Competing swaps preserve edge IDs. | A restored allocator repeats the sequence for identical histories. Different births can consume the same local number across branches |
+| [Growing hypergraph](../compute/cpu/hypergraph.cpp) | H2 keeps an allocator handle and a [128-bit birth ID](../protocols/rng-v2.md) per edge. H1 swaps preserve handles. | Match H2 branches by birth ID. Local numbers can repeat across histories |
 | [Life](../compute/cpu/life.cpp) and [Gray–Scott](../compute/cpu/field.cpp) | Coordinates index sites in state buffers | A new live cell has a site, with no separate persistent ID for this lifetime |
 | [Neural units](../engines/neural/model.py) | Numbered slots can be reactivated | Slot identity alone cannot distinguish two activations |
 | [Detected specimens](../science/specimens/detectors.py) | Detector name, frame and ordinal identify detections. Overlap links observations over time | These links are inferences by the detector |
@@ -76,6 +76,12 @@ Other uses of the word sham have narrower meanings.
   between policies and exposure histories.
 * [Discovery](../discovery/e07.py) compares an unedited control with the
   full parent suffix. It has no extra sham journal. Gray–Scott restore,
-  H1 conflict replay, H2 capacity continuation and neural checkpoint
+  H1 conflict replay, ordinary H2 capacity continuation and neural checkpoint
   continuation also lack a separate no-op edit arm. Their replay tests
   cannot qualify an exact sham fork.
+
+The [H2 lineage experiment](../protocols/rng-v2.md) adds a separate
+sham for the logical birth and priority trajectory. It validates a
+suppression request without applying it. Candidate records and live
+IDs agree exactly with the control. This check covers the derived
+experiment and leaves native device state outside the sham comparison.

@@ -2,6 +2,8 @@
 
 See the [consolidated gates and causal baseline](baseline.md) for the current M00–M09 and E01–E13 assessment, reproducible state hashes and sham comparisons.
 
+[H2 birth identities and paired draws](../protocols/rng-v2.md) persist growing-edge identities across restores and compare priority draws after suppressing one birth.
+
 See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, release blockers and reproduced recipe issues. These rows describe individual fixtures.
 
 ## Position in the original plan

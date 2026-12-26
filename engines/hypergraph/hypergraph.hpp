@@ -5,9 +5,12 @@
 namespace biosphere::hypergraph {
 struct State {
     Edges edges;
+    // H2 only. Same order as edges, independent of allocator handles.
+    std::vector<std::string> births;
     uint32_t batch = 0, next_id = 0, rewrites = 0;
     bool grow = false;
 };
+void split_births(State &state);
 State initial(const Json &model);
 std::string snapshot(const State &state);
 State decode(const Json &model, uint32_t batch, const std::string &bytes);

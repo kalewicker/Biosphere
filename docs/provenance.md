@@ -105,3 +105,11 @@ ordered pair tests per swap study. Native worker limits still apply. Use
 a completed CPU attempt or an edge-capacity stop. The command refuses
 ambiguous runs, missing ancestry, incompatible comparisons and existing
 exports. Keep generated traces in ignored local storage.
+
+## Persistent growth identities
+
+For complete H2 v2 runs, trace exports add a top-level `birth_ids` map
+from replay lifetime IDs to persistent 128-bit checkpoint identities.
+The v1 event list and its correspondence rules stay unchanged. Each
+growth source reports its lineage status. Use [project lineage](../protocols/rng-v2.md)
+to compare counterfactual priorities for shared output slots.

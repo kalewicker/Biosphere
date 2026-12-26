@@ -66,3 +66,25 @@ Both recovered checkpoints match the control byte for byte. The contract also co
 - The [directed graph view](../engines/graph/view.hpp) accepts binary arcs. For triples, explicitly choose `Projection::first_to_last` to expose a → c and discard b. The view preserves parallel edges and shares source indexing with the CPU matcher. Projection leaves the simulation state untouched.
 
 The [contract](../tests/contract/hypergraph.py) checks decisions against an independent serial oracle and compares canonical bytes at every tested batch. See the [CPU](../benchmarks/receipts/hypergraph-cpu-arm64.json) and [Metal](../benchmarks/receipts/hypergraph-metal-m1-pro.json) receipts. The hardware test also imports CPU batch 1 into the device worker and device batch 1 into the CPU worker. It verifies the imported bytes before the next commit and compares batch 2 with the destination’s uninterrupted output. This worker test leaves the CLI’s required campaign placement unchanged. The M1 Pro passed both directions. The full four-backend matrix remains open.
+
+## H2 checkpoint manifest v2
+
+New growth campaigns set `birth_protocol` to 2. The host maintains
+an ordered vector of [event-derived birth IDs](rng-v2.md) next to the
+device-compatible edge buffer. Handle allocation and the `BSHGRF01`
+scientific state bytes are unchanged. H1 continues to use v1 manifests.
+
+An H2 v2 manifest adds `birth_ids` in serialized edge order, their compact
+JSON digest `birth_sha256`, and `lineage` (`complete` or `truncated`).
+The host reconstructs the unique binary tree from the single initial
+edge and batch before it commits the live vector. Recovery checks the
+same canonical record, so reordering the list and updating its digest
+invalidates that generation. Catalogs keep the digest and lineage status.
+A complete restore pins the parent birth digest, reconstructs the IDs
+and verifies them before dispatch. Increasing the cap preserves identity.
+
+A v1 source can still be inspected and resumed. Its child marks the
+reconstructed lineage truncated and carries this status forward. The
+paired experiment requires complete evidence. Historical snapshots
+remain untouched. The reconstruction depends on the exact H2 topology
+and cannot be reused for arbitrary edits or unequal branching.

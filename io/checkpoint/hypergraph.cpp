@@ -1,11 +1,28 @@
 #include "engines/hypergraph/hypergraph.hpp"
 #include <algorithm>
+#include <set>
 namespace biosphere::hypergraph {
+void split_births(State &s) {
+    std::vector<std::string> children;
+    children.reserve(2 * s.births.size());
+    for (const auto &parent : s.births) {
+        // double_live consumes its immutable input once (version 0, repeat 0).
+        auto event = digest(Json::array({"double_live.v1", parent, 0, 0}).dump());
+        for (int slot : {0, 1})
+            children.push_back(digest(Json::array({"birth.v2", event, slot}).dump()).substr(0, 32));
+    }
+    if (std::set<std::string>(children.begin(), children.end()).size() != children.size())
+        throw std::runtime_error("duplicate H2 birth");
+    s.births.swap(children);
+}
 State initial(const Json &model) {
     State s;
     s.grow = model.at("parameters").at("rule") == "double_live";
     for (auto &item : model.at("initial").at("edges")) {
         const auto &nodes = item.at("nodes");
+        if (s.grow)
+            s.births.push_back(digest(Json::array({"hypergraph.ordered.v1", "initial", 0, nodes})
+                                          .dump()).substr(0, 32));
         s.edges.push_back({item.at("id"), nodes.at(0), nodes.at(1), nodes.at(2)});
     }
     std::sort(s.edges.begin(), s.edges.end(), [](auto x, auto y) { return x.id < y.id; });
@@ -70,6 +87,11 @@ State decode(const Json &model, uint32_t batch, const std::string &bytes) {
         if (e.id != id || e.a != original.a || e.c != original.c || (s.grow && e.b != original.b))
             invalid();
         s.edges.push_back(e);
+    }
+    if (s.grow) {
+        s.births = std::move(base.births);
+        for (uint32_t i = 0; i < batch; ++i)
+            split_births(s);
     }
     return s;
 }
