@@ -166,6 +166,9 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME causal_baseline COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/benchmarks/baseline.py $<TARGET_FILE_DIR:biosphere>)
+    set_tests_properties(causal_baseline PROPERTIES TIMEOUT 180)
     add_test(NAME regulation COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/regulation.py $<TARGET_FILE:biosphere>)
     add_test(NAME organization COMMAND ${Python3_EXECUTABLE}

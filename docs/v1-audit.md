@@ -1,5 +1,7 @@
 # Biosphere v1.0 readiness audit
 
+See the [consolidated gates and causal baseline](baseline.md) for the current M00–M09 and E01–E13 assessment, reproducible state hashes and sham comparisons.
+
 **Decision — v0.1 and v1.0 remain unqualified.** The strongest reusable path is
 a headless run, saved evidence, report reconstruction and a matched Life fork.
 The four-backend exchange requirement already blocks v0.1. Later experiments

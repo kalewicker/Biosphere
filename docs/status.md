@@ -1,5 +1,7 @@
 # Implementation status
 
+See the [consolidated gates and causal baseline](baseline.md) for the current M00–M09 and E01–E13 assessment, reproducible state hashes and sham comparisons.
+
 See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, release blockers and reproduced recipe issues. These rows describe individual fixtures.
 
 ## Position in the original plan

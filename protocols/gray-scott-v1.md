@@ -62,6 +62,13 @@ The [independent calibration](../tests/fixtures/field_calibration.py) compared e
 abs(observed - reference) <= 2e-6 + 2e-5 * abs(reference)
 ```
 
+At step 16, the periodic 9 × 7 grid has distinct horizontal and vertical neighbors of (4, 3). The frozen FP64 reference gives the following values.
+
+| Coordinates | u | v |
+|---|---|---|
+| (3, 3) and (5, 3) | 0.9896217607094575 | 0.004107126823827932 |
+| (4, 2) and (4, 4) | 0.9894411906162633 | 0.0041162470107962805 |
+
 On the M1 Pro, the [CPU](../benchmarks/receipts/field-cpu-arm64.json) and [Metal](../benchmarks/receipts/field-metal-m1-pro.json) workers both passed. The largest absolute error at step 16 was 1.36e-7 at (1, 0) in u. The two implementations first differed at step 2. Their maximum absolute difference across all steps was 5.96e-8. Same-backend restores reproduced all 13 saved frames from steps 4 through 16 byte for byte. Direct CPU-to-Metal and Metal-to-CPU worker tests imported step 4 exactly and passed the final numerical comparison. These two diagnostic imports bypass campaign placement and do not qualify the full E02 matrix.
 
 F2 covers equilibrium, a corner perturbation wrapping along both axes, custom coefficients, unclipped finite output, deliberate overflow and invalid parameters. The suite also checks damaged snapshots and reindexing. Run `ctest --preset cpu-dev -R field --output-on-failure` for CPU and the hardware suite for the selected device.

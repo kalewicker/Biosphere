@@ -52,3 +52,30 @@ The [neural sham repair](../engines/neural/study.py) has different
 semantics. It gives an intact model additional training to control for
 repair work. Its performance can change. Exact replay of a no-op fork
 is a profile-specific contract.
+
+The [dense CPU audit](baseline.md#what-the-causal-checks-establish)
+checks the E05 journal separately from simulation identity. The sham
+forwards the old semantic version. Its extra event shifts producer
+indices, while the 4,851 aligned initialization and update IDs agree.
+This comparison does not cover GPU event IDs.
+
+Other uses of the word sham have narrower meanings.
+
+* [Cell and object attribution](../runtime/attribution.py) compare the
+  replayed Life frames after writing the existing values for each
+  candidate group. [Organization](../runtime/organization.py) repeats
+  this check against the baseline for that initial context. Identical
+  frames under the same detector give the same observations. Track
+  correspondence across a real edit remains an inference.
+* [Replication](../runtime/replication.py) and [factorial designs](../runtime/factorial.py)
+  use the environment comparison above. The factorial sham evaluates
+  the joint schedule. Each comparison is conditional on its source.
+* [Regulation](../runtime/regulation.py) uses a challenge-free schedule
+  for each policy. The matched open-loop command replay must reproduce
+  the corresponding closed-loop sham trial. This permits differences
+  between policies and exposure histories.
+* [Discovery](../discovery/e07.py) compares an unedited control with the
+  full parent suffix. It has no extra sham journal. Gray–Scott restore,
+  H1 conflict replay, H2 capacity continuation and neural checkpoint
+  continuation also lack a separate no-op edit arm. Their replay tests
+  cannot qualify an exact sham fork.
