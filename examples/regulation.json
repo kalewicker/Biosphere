@@ -1,0 +1,12 @@
+{
+  "schema": "biosphere.regulation.v1",
+  "reserve": 5,
+  "hold": 3,
+  "prime": [[2, -4]],
+  "challenges": {
+    "depletion": [[2, -4]],
+    "repeated": [[2, -4], [14, -4]],
+    "sustained": [[2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1]],
+    "surplus": [[2, 4]]
+  }
+}

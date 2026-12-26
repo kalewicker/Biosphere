@@ -20,12 +20,14 @@ edits against a chosen Life cell outcome. [Object attribution](object-attributio
 applies E10 detection and tracking to each replay. Track continuity remains
 an inference from observed overlap. [Organization assays](organization.md)
 compare internal damage with exterior perturbations and one-time isolation.
+[Regulation experiments](regulation.md) test explicit feedback and exposure memory in the E08 world.
 
 ## Evidence by workstream
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
-| [Causal organization](organization.md) | Periodic Life member effects, joint damage, sustained recovery, site replacement and initial context dependence | Repeated interventions, regulatory mechanisms and cross-history validation |
+| [Active regulation](regulation.md) | E08 resource stores, matched command replays, repeated challenges, memory transfer and reset, exact accounting | Acquired controllers, energetic costs of sensing and cross-world validation |
+| [Causal organization](organization.md) | Periodic Life member effects, joint damage, sustained recovery, site replacement and initial context dependence | Repeated Life interventions and cross-history validation |
 | [Object attribution](object-attribution.md) | Periodic Life components, gliders and beacons. Presence, continuity, structural recovery and ambiguous links | Other detectors and engines, reproduction and cross-history effects |
 | [Counterfactual attribution](attribution.md) | Trace-selected Life cells, matched controls, pair interactions and minimal flips | Other engines, multi-tick edits and replicated attribution |
 | [Computational provenance](provenance.md) | Life and field cells, edge splits and competing batches, replay checks, bidirectional slices and branch correspondence | Finer arbitration dependencies, other engines, accelerators and Studio |

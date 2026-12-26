@@ -105,6 +105,16 @@ biosphere project trace campaigns/organization --run torus --export build/block.
 biosphere project organization build/block.json 420 --at 0 --pairs --export build/block-results.json
 ```
 
+## Test active regulation and recovery
+
+[Compare delayed feedback, command replay and exposure memory](docs/regulation.md)
+under repeated withdrawals, sustained pressure and surplus. Open the local HTML report to compare store trajectories and recovery windows.
+
+```sh
+biosphere project regulation examples/regulation.json \
+    --export build/reg-results.json --html build/reg-report.html
+```
+
 ## Run a Gray–Scott field
 
 ```sh

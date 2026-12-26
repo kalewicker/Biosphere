@@ -99,7 +99,7 @@ ranks alternative batches by expected reduction in estimation error after cost.
 [Portfolio planning](portfolio.md) extends this to competing questions.
 [CPU provenance replay](provenance.md) implements part of M08 with bounded dependency slices and matched birth identities. [Life attribution](attribution.md) tests binary edits within one trajectory. [Object attribution](object-attribution.md) measures E10 pattern presence, unique overlap tracks and structural recovery.
 [Organization assays](organization.md) compare damage recovery across
-initial contexts in periodic Life. See [coverage limits](causal-readiness.md). Independent population sampling
+initial contexts in periodic Life. [Active regulation](regulation.md) tests an explicit store controller in E08. See [coverage limits](causal-readiness.md). Independent population sampling
 and validation across multiple studies remain open.
 
 ## Recommended order of work

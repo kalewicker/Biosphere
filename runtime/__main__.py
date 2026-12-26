@@ -74,6 +74,14 @@ def main():
     organization.add_argument("--expect-plan")
     organization.add_argument("--export", type=Path)
     organization.set_defaults(endpoint="structure", members_only=True, sites=None, live_only=False)
+    regulation = sub.add_parser(
+        "regulation", help="test delayed feedback, store regulation and memory in E08"
+    )
+    regulation.add_argument("config", type=Path)
+    regulation.add_argument("--preview", action="store_true")
+    regulation.add_argument("--expect-plan")
+    regulation.add_argument("--export", type=Path)
+    regulation.add_argument("--html", type=Path, help="write a standalone trajectory comparison")
     discover = sub.add_parser("discover")
     discover.add_argument("paths", type=Path, nargs="+")
     discover.add_argument(
@@ -139,7 +147,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "organization":
+        if action == "regulation":
+            from .regulation import execute
+
+            result = execute(args)
+        elif action == "organization":
             from .organization import execute
 
             result = execute(args)

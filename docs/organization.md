@@ -6,6 +6,8 @@ differently to damage. This diagnostic tests that possibility on a
 member removals, the return of a damaged structure and the consequences
 of clearing its surroundings at one tick.
 
+For explicit feedback and memory ablations in the E08 resource world, see [active regulation](regulation.md).
+
 ## Run the block experiment
 
 Start with fresh output paths and the CPU binaries on PATH.
