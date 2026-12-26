@@ -49,6 +49,16 @@ class Cpu final : public Backend {
 #endif
                     continue;
                 }
+#ifdef BIOSPHERE_TRACE
+                auto &edit = trace::intervention;
+                if (edit.dispatch == dispatches && edit.left == old[i].id && edit.right == old[j].id) {
+                    edit.found = true;
+                    if (edit.apply) {
+                        trace::record("suppressed", old[i].id, old[j].id);
+                        continue;
+                    }
+                }
+#endif
                 if (claimed[i] || claimed[j]) {
 #ifdef BIOSPHERE_TRACE
                     trace::record(claimed[i] ? "blocked_left" : "blocked_right", old[i].id,

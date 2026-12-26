@@ -28,8 +28,9 @@ its source. Life records neighbor and self reads, including fixed boundary
 constants. Gray–Scott records the five input cells for each pair of
 outputs. Growth records each split. Competing swaps record ordered
 tests and claims in a single batch event, including failed matches.
-Dependencies within that batch remain coarse. Sparse source frames
-allow verification only at observed points.
+The [durable recorder](event-recording.md) separately resolves each
+ordered candidate, its reads, its writes and the winners holding its
+inputs. Sparse source frames allow verification only at observed points.
 
 ## Does a sham fork reproduce its parent?
 
@@ -76,9 +77,14 @@ Other uses of the word sham have narrower meanings.
   between policies and exposure histories.
 * [Discovery](../discovery/e07.py) compares an unedited control with the
   full parent suffix. It has no extra sham journal. Gray–Scott restore,
-  H1 conflict replay, ordinary H2 capacity continuation and neural checkpoint
-  continuation also lack a separate no-op edit arm. Their replay tests
-  cannot qualify an exact sham fork.
+  H2 capacity continuation and neural checkpoint continuation also
+  lack a separate no-op edit arm. Their replay tests cannot qualify
+  an exact sham fork.
+* The [H1 suppression experiment](event-recording.md) recognizes a
+  selected winner in the sham and lets it claim both inputs. Native
+  scientific files must match the source. The recorder also checks
+  the sham decisions and edge values against independent arbitration
+  within the window. Writer telemetry is excluded.
 
 The [H2 lineage experiment](../protocols/rng-v2.md) adds a separate
 sham for the logical birth and priority trajectory. It validates a

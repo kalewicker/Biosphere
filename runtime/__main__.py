@@ -13,6 +13,27 @@ def main():
     parser = argparse.ArgumentParser(prog="biosphere project")
     parser.add_argument("--bin", type=Path, required=True, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="action", required=True)
+    record = sub.add_parser("record", help="durably record a verified CPU replay window")
+    record.add_argument("campaign", type=Path)
+    record.add_argument("--run")
+    record.add_argument("--parent", type=Path, action="append", default=[])
+    record.add_argument("--start", type=int, help="retained checkpoint")
+    record.add_argument("--through", type=int)
+    record.add_argument("--level", choices=("window", "births"), default="window")
+    record.add_argument("--suppress", type=int, nargs=3, metavar=("BATCH", "LEFT", "RIGHT"))
+    record.add_argument("--keep", type=int, help="include H2 paired priority experiment")
+    record.add_argument("--budget-bytes", type=int, default=32 * 1024 * 1024)
+    events = sub.add_parser("events", help="verify an event archive and read a segment")
+    events.add_argument("recording", type=Path)
+    events.add_argument("--at", type=int)
+    events.add_argument(
+        "--pair",
+        type=int,
+        nargs=2,
+        metavar=("LEFT", "RIGHT"),
+        help="resolve an H1 candidate and its rivals at this batch",
+    )
+    events.add_argument("--expect", help="expected recording head digest")
     lineage = sub.add_parser("lineage", help="compare H2 births and keyed draws after suppression")
     lineage.add_argument("campaign", type=Path)
     lineage.add_argument("--run")
@@ -155,7 +176,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "lineage":
+        if action in ("record", "events"):
+            from .recording import execute
+
+            result = execute(args)
+        elif action == "lineage":
             from .lineage import execute
 
             result = execute(args)

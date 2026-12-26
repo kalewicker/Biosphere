@@ -67,6 +67,10 @@ Both recovered checkpoints match the control byte for byte. The contract also co
 
 The [contract](../tests/contract/hypergraph.py) checks decisions against an independent serial oracle and compares canonical bytes at every tested batch. See the [CPU](../benchmarks/receipts/hypergraph-cpu-arm64.json) and [Metal](../benchmarks/receipts/hypergraph-metal-m1-pro.json) receipts. The hardware test also imports CPU batch 1 into the device worker and device batch 1 into the CPU worker. It verifies the imported bytes before the next commit and compares batch 2 with the destination’s uninterrupted output. This worker test leaves the CLI’s required campaign placement unchanged. The M1 Pro passed both directions. The full four-backend matrix remains open.
 
+## H1 candidate diagnostics
+
+[CPU event recording](../docs/event-recording.md) resolves left and right blockers, preserves failed tests and checks a single winner suppression against an exact sham replay. H1 ordering, checkpoints and the existing batch trace are unchanged.
+
 ## H2 checkpoint manifest v2
 
 New growth campaigns set `birth_protocol` to 2. The host maintains

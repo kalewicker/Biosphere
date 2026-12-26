@@ -5,6 +5,8 @@ writes supplied this update? Which events and newborns have the same
 computational history in another run? A dependency shows that a value was
 read. Use [counterfactual attribution](attribution.md) to test which individual or paired Life edits change an outcome.
 
+Use [durable event recording](event-recording.md) for indexed windows, individual H1 candidates, explicit rivals and native suppression experiments. The trace format described here retains batch-level H1 dependencies.
+
 ## Trace a matched Life fork
 
 From the repository root, with the built binaries on PATH, use fresh

@@ -8,6 +8,8 @@ See the [consolidated gates and causal baseline](docs/baseline.md) for the curre
 
 The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness fixes, hardware evidence and remaining implementation work. See [storage limits and recovery](docs/storage.md) for disk planning, writer statistics and full-volume tests.
 
+[Durable CPU event recordings](docs/event-recording.md) show which ordered rewrites competed for an edge and test what changes when a winning rewrite is suppressed.
+
 ## Build and run
 
 Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables campaign projects and the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.

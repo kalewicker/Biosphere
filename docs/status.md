@@ -30,11 +30,12 @@ compare internal damage with exterior perturbations and one-time isolation.
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Durable event recording](event-recording.md) | Checkpoint windows, H1 rival claims and native suppression, Life and field reads, H2 births and paired priorities, crash recovery | Device, coupled, neural and third-party recordings remain open |
 | [Active regulation](regulation.md) | E08 resource stores, matched command replays, repeated challenges, memory transfer and reset, exact accounting | Acquired controllers, energetic costs of sensing and cross-world validation |
 | [Causal organization](organization.md) | Periodic Life member effects, joint damage, sustained recovery, site replacement and initial context dependence | Repeated Life interventions and cross-history validation |
 | [Object attribution](object-attribution.md) | Periodic Life components, gliders and beacons. Presence, continuity, structural recovery and ambiguous links | Other detectors and engines, reproduction and cross-history effects |
 | [Counterfactual attribution](attribution.md) | Trace-selected Life cells, matched controls, pair interactions and minimal flips | Other engines, multi-tick edits and replicated attribution |
-| [Computational provenance](provenance.md) | Life and field cells, edge splits and competing batches, replay checks, bidirectional slices and branch correspondence | Finer arbitration dependencies, other engines, accelerators and Studio |
+| [Computational provenance](provenance.md) | Life and field cells, edge splits and competing batches, replay checks, bidirectional slices and branch correspondence | Cross-engine event queries, accelerators and Studio |
 | [Storage](storage.md) | Bounded native writers, project admission, checkpoint protection, gap reporting and three CPU full-volume recovery cases | Other filesystems, accelerators under exhaustion and cross-host accounting |
 | [Campaign projects](project.md) | One local queue, immutable submissions, admission, reconnect, project catalogs and reports across native studies, external batch and E05–E11 profiles | Workflow-boundary controls, estimated reservations and local CPU E11 only. Remote pooling and Studio remain open |
 | [Correctness follow-up](../protocols/life-v1.md) | [Five audit cases](../benchmarks/receipts/correctness-cpu-arm64.json) addressed. Paired Life reports, CSV/Parquet, rolling checkpoints and CPU preflight | Life endpoint tables only. Additional endpoint exports remain open |

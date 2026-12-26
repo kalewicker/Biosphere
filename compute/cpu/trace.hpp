@@ -6,6 +6,12 @@
 #include <iostream>
 
 namespace biosphere::trace {
+// Only the diagnostic binary can remove a match before arbitration.
+struct Intervention {
+    uint32_t dispatch = 0, left = 0, right = 0;
+    bool apply = false, found = false;
+};
+inline Intervention intervention;
 // One serial worker per process. A line ends at each write or arbitration decision.
 template <class... T> void record(const char *op, T... values) {
     std::cout << op;

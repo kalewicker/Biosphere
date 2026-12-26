@@ -166,6 +166,8 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME event_recording COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/event_recording.py $<TARGET_FILE:biosphere>)
     add_test(NAME lineage COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/lineage.py $<TARGET_FILE:biosphere>)
     add_test(NAME causal_baseline COMMAND ${Python3_EXECUTABLE}
