@@ -6,7 +6,10 @@ measured effect answer different questions. Keep their evidence separate.
 
 ## How are new objects identified?
 
-There is no shared birth-event identity scheme.
+[CPU provenance replay](provenance.md) gives live cell lifetimes and
+growing edges a birth identity derived from a creating event and its
+output ordinal. The table describes the underlying storage and the
+profiles outside that diagnostic.
 
 | Path | Identity today | Implication for comparing branches |
 | --- | --- | --- |
@@ -16,27 +19,17 @@ There is no shared birth-event identity scheme.
 | [Detected specimens](../science/specimens/detectors.py) | Detector name, frame and ordinal identify detections. Overlap links observations over time | These links are inferences by the detector |
 | [Coupled transfers](../engines/coupled/world.py) | Arm, tick, agent and port identify a ledger entry | Transfer identity applies to a recorded exchange |
 
-For a feature that needs birth provenance, preserve existing local IDs
-for storage and replay. Record the creating event and output ordinal
-separately. Decide how to represent common history before the fork and
-how to match corresponding events after it. A branch-local counter alone
-cannot answer either question.
-
 ## Can we reconstruct every update's inputs and outputs?
 
-The native CPU kernels do not emit complete per-update read and write
-sets. Life samples neighbors and writes the next grid. Gray–Scott calls
-the field stencil and swaps buffers. The [hypergraph worker](../engines/hypergraph/hypergraph.cpp)
-records candidate pairs and conflict decisions for competing rewrites.
-Those entries identify participating edges but omit some dependencies,
-including unsuccessful searches and arbitration reads. State diffs also
-miss reads and writes that preserve the value.
-
-For a bounded causal slice, a useful first test would trace a small CPU
-world over a specified interval, identify the producer of each input
-version, preserve no-op writes and mark unknown inputs and dropped
-records. Verify that enabling tracing leaves the state trajectory unchanged.
-The current engines do not provide this facility.
+Ordinary workers retain trajectory evidence. For small CPU campaigns,
+the [trace command](provenance.md) replays the native kernels in a
+separate process and compares every reproduced scientific artifact with
+its source. Life records neighbor and self reads, including fixed boundary
+constants. Gray–Scott records the five input cells for each pair of
+outputs. Growth records each split. Competing swaps record ordered
+tests and claims in a single batch event, including failed matches.
+Dependencies within that batch remain coarse. Sparse source frames
+allow verification only at observed points.
 
 ## Does a sham fork reproduce its parent?
 

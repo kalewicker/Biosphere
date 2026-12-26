@@ -97,7 +97,7 @@ withholds that design under explicit stress and completion checks. [Sequential p
 now screen remaining budgets before launching another batch. [Adaptive allocation](allocation.md)
 ranks alternative batches by expected reduction in estimation error after cost.
 [Portfolio planning](portfolio.md) extends this to competing questions.
-[Identity and replay coverage](causal-readiness.md) identifies gaps in M08 causal instrumentation. Independent population sampling
+[CPU provenance replay](provenance.md) implements part of M08 with bounded dependency slices and matched birth identities. See [coverage limits](causal-readiness.md). Independent population sampling
 and validation across multiple studies remain open.
 
 ## Recommended order of work
@@ -250,7 +250,7 @@ experiment already passes locally.
 | M05 · v0.2 | Fork journals, viewer plan export and E05 | Add service, common CLI/Python commands and Studio. A user must inspect, branch, edit, compare and save without invoking the CLI. Reattach after closing Studio. |
 | M06 · v0.3 | Offline measures and the [E07 archive](../discovery/archive.py) | Expose queryable instruments, search and validation cohorts through the common runner. Reproduce policy receipts after interruption, including blocked descendants and all exclusions. |
 | M07 · v0.4 | E08 and E09 controls | Add typed multi-clock composition, remaining physical, computational and evolutionary packs and K4 coverage. Replay ledger and held-out learning controls on qualified targets. |
-| M08 · v0.5 | Specimen cards and [lease queue](../distributed/queue.py) | Complete Museum, Atlas, causal tools, recursive and symbolic packs, K5 and real E11. Reopen an arbitrary recorded specimen, reproduce its context comparison and submit a randomized follow-up. |
+| M08 · v0.5 | Specimen cards, [CPU traces](provenance.md) and [lease queue](../distributed/queue.py) | Complete Museum, Atlas, causal tools, recursive and symbolic packs, K5 and real E11. Reopen an arbitrary recorded specimen, reproduce its context comparison and submit a randomized follow-up. |
 | M09 · v1.0 | C ABI, historical export and release harness | Add mesh, K6, Windows, full operation inventory, E12/E13, clean installations and promotion evidence below. |
 
 ### Shared infrastructure before more model-specific runners

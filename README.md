@@ -73,6 +73,13 @@ biosphere replay campaigns/branches campaigns/replay
 
 Compare an unchanged glider, a sham write and a single-cell removal from the same tick-12 checkpoint. The [branching guide](protocols/life-fork-v1.md) covers choosing a cell in the viewer, checking the journal and replaying a fork with the original parent offline.
 
+[Trace CPU dependencies](docs/provenance.md) to compare event identities, follow a newborn cell or edge through a restore, and separate changed ancestry from changed values. For example, follow the tick-12 intervention forward in the example above.
+
+```sh
+biosphere project trace campaigns/branches --run intervention --parent campaigns/life --export build/edit.json
+biosphere project slice build/edit.json 1287 --direction forward
+```
+
 ## Run a Gray–Scott field
 
 ```sh

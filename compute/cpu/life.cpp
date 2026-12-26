@@ -1,4 +1,5 @@
 #include "compute/api/life.hpp"
+#include "compute/cpu/trace.hpp"
 #include <algorithm>
 #include <numeric>
 #include <stdexcept>
@@ -13,12 +14,20 @@ class Cpu final : public Backend {
     std::vector<uint8_t> current, next;
     unsigned sample(int64_t x, int64_t y) const {
         if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) {
-            if (grid.boundary == Boundary::fixed_zero)
+            if (grid.boundary == Boundary::fixed_zero) {
+#ifdef BIOSPHERE_TRACE
+                std::cout << "-1 ";
+#endif
                 return 0;
+            }
             x = (x + grid.width) % grid.width;
             y = (y + grid.height) % grid.height;
         }
+#ifdef BIOSPHERE_TRACE
+        return trace::Reads<uint8_t>{current.data()}[y * grid.width + x];
+#else
         return current[y * grid.width + x];
+#endif
     }
 
   public:
@@ -31,6 +40,10 @@ class Cpu final : public Backend {
             throw std::invalid_argument("invalid Life grid");
         current.assign(initial.begin(), initial.end());
         next.resize(initial.size());
+#ifdef BIOSPHERE_TRACE
+        for (auto cell : current)
+            trace::record("init", unsigned(cell));
+#endif
     }
     std::string_view name() const override { return "cpu"; }
     std::span<const uint8_t> cells() const override { return current; }
@@ -52,6 +65,9 @@ class Cpu final : public Backend {
                             neighbors += sample(x + dx, y + dy);
                 auto i = y * grid.width + x;
                 next[i] = ((current[i] ? survival : birth) >> neighbors) & 1u;
+#ifdef BIOSPHERE_TRACE
+                trace::record("life", i, unsigned(next[i]));
+#endif
             }
         }
         current.swap(next);

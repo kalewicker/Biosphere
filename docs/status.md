@@ -13,13 +13,15 @@ partial demonstrations and open release requirements, including
 heterogeneous execution, installers and endurance testing.
 
 For M08, see [identity, update dependencies and sham replay](causal-readiness.md).
-E05 verifies matched trajectories. E10 tracks observations. Neither
-supplies a common birth-event identity or per-update dependency log.
+[CPU provenance replay](provenance.md) now supports bounded dependency
+slices and event-derived identities across restores and E05 Life forks.
+E10 specimen tracking remains a separate inference from observations.
 
 ## Evidence by workstream
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Computational provenance](provenance.md) | Life and field cells, edge splits and competing batches, replay checks, bidirectional slices and branch correspondence | Finer arbitration dependencies, other engines, accelerators and Studio |
 | [Storage](storage.md) | Bounded native writers, project admission, checkpoint protection, gap reporting and three CPU full-volume recovery cases | Other filesystems, accelerators under exhaustion and cross-host accounting |
 | [Campaign projects](project.md) | One local queue, immutable submissions, admission, reconnect, project catalogs and reports across native studies, external batch and E05–E11 profiles | Workflow-boundary controls, estimated reservations and local CPU E11 only. Remote pooling and Studio remain open |
 | [Correctness follow-up](../protocols/life-v1.md) | [Five audit cases](../benchmarks/receipts/correctness-cpu-arm64.json) addressed. Paired Life reports, CSV/Parquet, rolling checkpoints and CPU preflight | Life endpoint tables only. Additional endpoint exports remain open |

@@ -13,6 +13,18 @@ def main():
     parser = argparse.ArgumentParser(prog="biosphere project")
     parser.add_argument("--bin", type=Path, required=True, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="action", required=True)
+    trace = sub.add_parser("trace", help="replay a bounded native CPU campaign with provenance")
+    trace.add_argument("campaign", type=Path)
+    trace.add_argument("--run", help="run ID or unique treatment")
+    trace.add_argument("--parent", type=Path, action="append", default=[])
+    trace.add_argument("--export", type=Path, required=True)
+    query = sub.add_parser("slice", help="follow producer or consumer dependencies")
+    query.add_argument("trace", type=Path)
+    query.add_argument("event", help="event ID or zero-based index")
+    query.add_argument("--direction", choices=("forward", "backward"), default="backward")
+    compare = sub.add_parser("correspond", help="align updates and births across two traces")
+    compare.add_argument("left", type=Path)
+    compare.add_argument("right", type=Path)
     discover = sub.add_parser("discover")
     discover.add_argument("paths", type=Path, nargs="+")
     discover.add_argument(
@@ -78,7 +90,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "discover":
+        if action in ("trace", "slice", "correspond"):
+            from .provenance import execute
+
+            result = execute(args)
+        elif action == "discover":
             from .extensions import discover as providers
 
             registry = providers(args.bin, args.paths)
@@ -153,6 +169,7 @@ def main():
         return code
     except (
         ValueError,
+        IndexError,
         KeyError,
         TypeError,
         OSError,

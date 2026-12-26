@@ -24,6 +24,10 @@ target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS protocols/study-v1.schema.json)
 file(READ protocols/study-v1.schema.json STUDY_SCHEMA)
 configure_file(cmake/schema.hpp.in schema.hpp @ONLY)
+add_executable(biosphere-trace apps/cli/trace.cpp compute/cpu/life.cpp
+               compute/cpu/field.cpp compute/cpu/hypergraph.cpp)
+target_compile_definitions(biosphere-trace PRIVATE BIOSPHERE_TRACE)
+target_link_libraries(biosphere-trace PRIVATE biosphere_core)
 add_executable(biosphere-life apps/cli/life_worker.cpp)
 target_link_libraries(biosphere-life PRIVATE biosphere_core)
 set_source_files_properties(compute/cpu/field.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
@@ -40,7 +44,8 @@ foreach(asset IN ITEMS CMakeLists.txt rule.json engine/manifest.json engine/plug
                        observer/manifest.json observer/plugin.c)
   configure_file(sdk/templates/${asset} sdk-templates/${asset} COPYONLY)
 endforeach()
-install(TARGETS biosphere biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
+add_dependencies(biosphere biosphere-trace)
+install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
         RUNTIME DESTINATION bin)
 install(FILES examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
@@ -52,7 +57,7 @@ target_link_libraries(biosphere PRIVATE biosphere_core ${CMAKE_DL_LIBS})
 add_executable(seed-square tests/fixtures/seed_square.cpp)
 install(TARGETS seed-square RUNTIME DESTINATION libexec/biosphere)
 target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
-foreach(target IN ITEMS biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square)
+foreach(target IN ITEMS biosphere biosphere-trace biosphere-neural biosphere-rules biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square)
   target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endforeach()
 if(BUILD_TESTING)
@@ -161,6 +166,8 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME provenance COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/provenance.py $<TARGET_FILE:biosphere>)
     add_test(NAME portfolio COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/portfolio.py $<TARGET_FILE:biosphere>)
     set_tests_properties(portfolio PROPERTIES TIMEOUT 240)

@@ -15,7 +15,12 @@ struct Rates {
 __device__
 #endif
     inline Cell
-    update_field(FIELD_SOURCE const Cell *src, unsigned i, unsigned w, unsigned h, Rates rates) {
+    update_field(FIELD_SOURCE const Cell *data, unsigned i, unsigned w, unsigned h, Rates rates) {
+#ifdef BIOSPHERE_TRACE
+    trace::Reads<Cell> src{data};
+#else
+    FIELD_SOURCE const Cell *src = data;
+#endif
     const unsigned x = i % w, y = i / w;
     const Cell c = src[i];
     const Cell l = src[y * w + (x + w - 1) % w], r = src[y * w + (x + 1) % w];

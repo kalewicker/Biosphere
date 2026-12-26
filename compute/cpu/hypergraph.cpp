@@ -1,5 +1,6 @@
-#include "compute/api/hypergraph.hpp"
 #include "compute/api/adjacency.hpp"
+#include "compute/api/hypergraph.hpp"
+#include "compute/cpu/trace.hpp"
 #include <algorithm>
 #include <array>
 namespace biosphere::hypergraph {
@@ -23,6 +24,9 @@ class Cpu final : public Backend {
         Batch batch;
         if (grow) {
             for (auto edge : old) {
+#ifdef BIOSPHERE_TRACE
+                trace::record("split", edge.id, next, next + 1, edge.a, edge.b, edge.c);
+#endif
                 for (int k = 0; k < 2; ++k) {
                     edge.id = next++;
                     batch.output.push_back(edge);
@@ -39,18 +43,33 @@ class Cpu final : public Backend {
         std::vector<bool> claimed(n);
         for (size_t i = 0; i < n; ++i) {
             for (auto j : adjacency.outgoing(old[i].c)) {
-                if (!matches(old[i], old[j]))
+                if (!matches(old[i], old[j])) {
+#ifdef BIOSPHERE_TRACE
+                    trace::record("miss", old[i].id, old[j].id);
+#endif
                     continue;
+                }
                 if (claimed[i] || claimed[j]) {
+#ifdef BIOSPHERE_TRACE
+                    trace::record(claimed[i] ? "blocked_left" : "blocked_right", old[i].id,
+                                  old[j].id);
+#endif
                     batch.marks[i * n + j] = rejected;
                     continue;
                 }
+#ifdef BIOSPHERE_TRACE
+                trace::record("accept", old[i].id, old[j].id);
+#endif
                 batch.marks[i * n + j] = accepted;
                 claimed[i] = claimed[j] = true;
                 batch.output[i].b = old[j].b;
                 batch.output[j].b = old[i].b;
             }
         }
+#ifdef BIOSPHERE_TRACE
+        for (auto edge : batch.output)
+            trace::record("edge", edge.id, edge.a, edge.b, edge.c);
+#endif
         return batch;
     }
 };
