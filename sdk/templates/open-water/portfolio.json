@@ -1,0 +1,30 @@
+{
+  "horizon": 2,
+  "max_ticks": 441,
+  "tick_price": 2e-05,
+  "questions": [
+    {
+      "id": "fast",
+      "weight": 1,
+      "manifest": "replicated.json",
+      "designs": [
+        "short-expansion.json",
+        "design.json"
+      ],
+      "term": "paired",
+      "effect_scale": 1,
+      "effect_weight": 0.5
+    },
+    {
+      "id": "slow",
+      "weight": 0.35,
+      "manifest": "replicated.json",
+      "designs": [
+        "slow-pilot.json"
+      ],
+      "term": "paired",
+      "effect_scale": 1,
+      "effect_weight": 0.5
+    }
+  ]
+}

@@ -148,6 +148,20 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "journal mismatch" in call("reindex", fork, code=2)
     assert "journal mismatch" in call("replay", fork, tmp / "bad", code=2)
     assert not (tmp / "bad").exists()
+    # Compare every sham frame directly with a dense parent, including the fork tick.
+    dense, branches = tmp / "dense", tmp / "dense-fork"
+    recipe.write_text(recipe.read_text().replace("every: 4, reducer: snapshot", "every: 1, reducer: snapshot"))
+    call("run", recipe, dense)
+    call("fork", dense, PLAN, branches)
+    matched = check(branches, plan)
+    assert matched["comparison"]["parent_grids_checked"] == 37
+    source = next(r for r in summary(dense)["runs"] if r["run_id"] == matched["restore"]["parent_run"])
+    sham = matched["runs"][1]
+    assert source["run_id"] != sham["run_id"]
+    for tick in range(plan["tick"], 49):
+        frame = f"output/{tick}.life"
+        assert (dense / source["source"] / frame).read_bytes() == (branches / sham["source"] / frame).read_bytes()
+
     receipt = dict(test="E05", backend=BACKEND, plan=plan, comparison=doc["comparison"],
                    final_counts=[r["value"] for r in doc["runs"]],
                    final_sha256=[t["sha256"]["48"] for t in doc["life"]],

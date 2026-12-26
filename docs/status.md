@@ -2,6 +2,22 @@
 
 See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, release blockers and reproduced recipe issues. These rows describe individual fixtures.
 
+## Position in the original plan
+
+The project has bounded demonstrations through E13. The first release
+gate, M04 (v0.1), remains open. M00 and M03 still need physical NVIDIA
+and AMD verification, including the four-backend E02 exchange matrix.
+The recent design and [portfolio](portfolio.md) work extends M06
+campaign policies. M05 still needs the Studio workflow. M07–M09 have
+partial demonstrations and open release requirements, including
+heterogeneous execution, installers and endurance testing.
+
+For M08, see [identity, update dependencies and sham replay](causal-readiness.md).
+E05 verifies matched trajectories. E10 tracks observations. Neither
+supplies a common birth-event identity or per-update dependency log.
+
+## Evidence by workstream
+
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
 | [Storage](storage.md) | Bounded native writers, project admission, checkpoint protection, gap reporting and three CPU full-volume recovery cases | Other filesystems, accelerators under exhaustion and cross-host accounting |
@@ -31,6 +47,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 | [Robust design](robust.md) | Single-founder omissions, injected zeros and reversals, simultaneous completion limits and conservative admission | Sensitivity to specified alternatives only. Requires independent founder completion within strata |
 | [Sequential pilots](sequential.md) | Registered batches, cumulative evidence, review-adjusted error budgets, futility screening and held-out export | Fixed order by default. Decisions concern design admission only |
 | [Adaptive allocation](allocation.md) | Costed information gain, evidence-dependent batch choice and error budgets across affordable subsets | One-step selection within a protocol. Independent repeated measurements are hypothetical |
+| [Portfolios](portfolio.md) | Shared budgets across research questions, adaptive lookahead, fixed and greedy comparisons | Three paired decisions or two with factorial tasks. Model-based exploratory planning |
 | [Factorial experiments](factorial.md) | Two factors, four cells per founder, fixed baseline groups, six Holm-adjusted tests per cohort and recovery between cohorts | Local CPU, one endpoint. Four-founder example cannot reach the adjusted threshold |
 | [Replicated experiments](replication.md) | Six founder pairs, scheduled edits, exact randomization test, shift interval and recovery | One endpoint and up to 12 pairs per local CPU task. Sampling assumptions remain with the experimenter |
 | [Environment forks](environment-forks.md) | Matched checkpoint replay, sham validation, exact contrasts and native grid effects on a Python sandpile | One action or flow amount per local CPU fork |

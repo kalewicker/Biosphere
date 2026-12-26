@@ -95,7 +95,9 @@ and scores predictions against disjoint held-out studies. The open-water
 fixture exposes an overconfident prediction. [Robust planning](robust.md)
 withholds that design under explicit stress and completion checks. [Sequential pilots](sequential.md)
 now screen remaining budgets before launching another batch. [Adaptive allocation](allocation.md)
-ranks alternative batches by expected reduction in estimation error after cost. Independent population sampling
+ranks alternative batches by expected reduction in estimation error after cost.
+[Portfolio planning](portfolio.md) extends this to competing questions.
+[Identity and replay coverage](causal-readiness.md) identifies gaps in M08 causal instrumentation. Independent population sampling
 and validation across multiple studies remain open.
 
 ## Recommended order of work

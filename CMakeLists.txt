@@ -161,6 +161,9 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME portfolio COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/portfolio.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(portfolio PROPERTIES TIMEOUT 240)
     add_test(NAME allocation COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/allocation.py $<TARGET_FILE:biosphere>)
     set_tests_properties(allocation PROPERTIES TIMEOUT 240)

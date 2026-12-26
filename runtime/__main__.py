@@ -34,6 +34,12 @@ def main():
     power.add_argument(
         "--export", type=Path, help="write the report and any qualifying design to a new directory"
     )
+    portfolio = sub.add_parser(
+        "portfolio", help="compare fixed, greedy and multi-step pilot schedules"
+    )
+    portfolio.add_argument("project", type=Path)
+    portfolio.add_argument("config", type=Path)
+    portfolio.add_argument("--preview", action="store_true")
     sequence = sub.add_parser("sequence", help="register a bounded pilot expansion")
     sequence.add_argument("project", type=Path)
     sequence.add_argument("config", type=Path)
@@ -82,6 +88,10 @@ def main():
                 if (not args.kind or info["kind"] == args.kind)
                 and set(args.capability) <= set(info["capabilities"])
             ]
+        elif action == "portfolio":
+            from .portfolio import register
+
+            result = register(Project(args.project, args.bin), args.config, args.preview)
         elif action in ("sequence", "advance"):
             from .sequential import advance, register
 

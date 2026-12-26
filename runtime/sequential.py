@@ -239,6 +239,11 @@ def advance(project, export=None):
                 all(t["state"] in ("completed", "failed") for t in state.tasks.values()),
                 "finish the registered pilot batch first",
             )
+        if state.sequence["method"] == "portfolio.v1":
+            from . import portfolio
+
+            require(export is None, "exploratory portfolios have no held-out export")
+            return portfolio.advance(project, state, keys)
         reg, plans, inputs = compile_sequence(project.binary, Path(state.sequence["config"]))
         require(digest(reg) == digest(state.sequence), "registered sequence inputs changed")
         if not keys:
