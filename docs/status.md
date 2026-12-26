@@ -30,6 +30,7 @@ compare internal damage with exterior perturbations and one-time isolation.
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Complexity measurement](complexity.md) | Dependency paths, rival effects, Life component removals, H2 copying, persistent track statistics and per-level counts | Additional type detectors, replicated inference and independent calibration |
 | [Durable event recording](event-recording.md) | Checkpoint windows, H1 rival claims and native suppression, Life and field reads, H2 births and paired priorities, crash recovery | Device, coupled, neural and third-party recordings remain open |
 | [Active regulation](regulation.md) | E08 resource stores, matched command replays, repeated challenges, memory transfer and reset, exact accounting | Acquired controllers, energetic costs of sensing and cross-world validation |
 | [Causal organization](organization.md) | Periodic Life member effects, joint damage, sustained recovery, site replacement and initial context dependence | Repeated Life interventions and cross-history validation |

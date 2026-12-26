@@ -13,6 +13,17 @@ def main():
     parser = argparse.ArgumentParser(prog="biosphere project")
     parser.add_argument("--bin", type=Path, required=True, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="action", required=True)
+    complexity = sub.add_parser(
+        "complexity", help="measure computational depth, persistent novelty and structural reuse"
+    )
+    complexity.add_argument("recording", type=Path)
+    complexity.add_argument("--expect", help="expected recording head digest")
+    complexity.add_argument(
+        "--survival", type=int, default=2, help="consecutive intervals required for confirmation"
+    )
+    complexity.add_argument(
+        "--export", type=Path, help="write full report to a new file and print a summary"
+    )
     record = sub.add_parser("record", help="durably record a verified CPU replay window")
     record.add_argument("campaign", type=Path)
     record.add_argument("--run")
@@ -176,7 +187,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action in ("record", "events"):
+        if action == "complexity":
+            from .complexity import execute
+
+            result = execute(args)
+        elif action in ("record", "events"):
             from .recording import execute
 
             result = execute(args)

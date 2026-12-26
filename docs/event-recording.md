@@ -98,6 +98,8 @@ archive size but does not remove the source replay cost.
   the seed and each draw gives domain, birth key, index and word.
   Native deterministic updates consume no random numbers.
 
+Run [complexity measurements](complexity.md) on a complete window to recover a longest dependency path, compare H1 suppression outcomes and measure structural persistence for Life or H2.
+
 ## Recovery and storage
 
 Each attempt can have several `events/<plan digest>.sqlite` archives.

@@ -137,11 +137,23 @@ def persist(path, plan, layers, budget):
             return {"path": str(path), **inspect(db)}
 
 
-def load(path, at=None, expected=None):
+@contextmanager
+def verified(path, expected=None, at=None):
+    """Keep checksum verification and any subsequent scan in one read transaction."""
     require(path.is_file() and not path.is_symlink(), "expected a recording file")
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("BEGIN")
         report = inspect(db, at)
         require(expected is None or report["head"] == expected, "recording digest mismatch")
+
+        def rows():
+            for (body,) in db.execute("SELECT body FROM segments ORDER BY tick"):
+                yield json.loads(body)
+
+        yield report, rows()
+
+
+def load(path, at=None, expected=None):
+    with verified(path, expected, at) as (report, _):
         return report

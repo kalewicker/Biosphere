@@ -10,6 +10,8 @@ The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness
 
 [Durable CPU event recordings](docs/event-recording.md) show which ordered rewrites competed for an edge and test what changes when a winning rewrite is suppressed.
 
+[Complexity measurements](docs/complexity.md) separate long dependency chains from constructive reuse and persistent novelty. The two-precursor Life example includes removal controls.
+
 ## Build and run
 
 Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables campaign projects and the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.

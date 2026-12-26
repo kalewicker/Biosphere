@@ -1,0 +1,43 @@
+schema_version: 1
+study:
+  id: construction_probe
+  question: "Do two starting components jointly form a persistent four-cell tub?"
+  mode: diagnostic
+  primary_endpoint: final_live_count
+model:
+  engine: biosphere.lattice.life
+  version: "0.1.0"
+  parameters:
+    width: 11
+    height: 9
+    boundary: periodic
+  initial:
+    kind: live_cells_xy
+    cells: [[2, 2], [3, 2], [4, 3], [2, 4], [4, 4]]
+treatments:
+  - id: torus
+    set: {"/model/parameters/boundary": periodic}
+  - id: wall
+    set: {"/model/parameters/boundary": fixed_zero}
+replication:
+  seeds: [17]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  numeric_mode: reference
+  stop: {clock: tick, at: 4}
+  max_workers: 1
+  budget_per_run: {wall_seconds: 120, host_mib: 512, device_mib: 128}
+record:
+  initial: true
+  checkpoint_every: 1
+  keep: [initial, latest, pinned]
+  observations:
+    - {id: live_count, source: observe.grid_u8, every: 1, reducer: sum_u32}
+    - {id: state, source: observe.grid_u8, every: 1, reducer: snapshot}
+analysis:
+  endpoints:
+    - {id: final_live_count, series: live_count, at: 4}
+  compare: [torus, wall]
+  outputs: [markdown, parquet, csv]
