@@ -8,7 +8,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-The [supplemental review](supplemental.md) covers all nine documents. The S-series is paused. [SYS03](project.md#offline-project-lifecycle) adds durable project identities and offline duplication. [SYS04–SYS06](recipes.md) cover typed recipe overrides, journal reconstruction and external batch execution. Next is SYS07 for equal-time ordering, queue restore and quiescence.
+The [supplemental review](supplemental.md) covers all nine documents. The S-series is paused. [SYS03](project.md#offline-project-lifecycle) adds durable project identities and offline duplication. [SYS04–SYS06](recipes.md) cover typed recipe overrides, journal reconstruction and external batch execution. [SYS07](environments.md#clock-and-event-queue) adds deterministic event dispatch and checkpointed pending work to coupled environments. Next is SYS08 for random domains and independence from observer sampling and thread count.
 
 ## Position in the original plan
 

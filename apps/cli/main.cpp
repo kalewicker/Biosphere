@@ -84,10 +84,15 @@ int main(int argc, char **argv) {
         } else if (command == "plan" && argc >= 3) {
             RecipeOptions options(argc, argv, 3, command);
             auto plan = compile(read(argv[2]), RecipeUse::study, options.overrides);
-            if (plan.at("profile") != "external")
+            if (plan.at("profile") != "external") {
                 select_worker(plan, worker_dir());
-            if (plan.at("profile") != "external")
                 plan["storage"] = storage::project(plan);
+                const auto &stop = plan.at("recipe").at("execution").at("stop");
+                plan["clock"] = {{"unit", stop.at("clock")},
+                                 {"origin", 0},
+                                 {"order", Json::array({"logical_time"})},
+                                 {"stop_boundary", "committed_" + stop.at("clock").get<std::string>()}};
+            }
             std::cout << plan.dump() << '\n';
         } else if (command == "run" && argc >= 4) {
             RecipeOptions options(argc, argv, 4, command);

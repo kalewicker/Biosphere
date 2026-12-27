@@ -139,7 +139,13 @@ with tempfile.TemporaryDirectory() as directory:
     check("duplicates", {**initial, 11: initial[10], 21: initial[20]})
     check("hub", {0: [0, 1, 2], **{i: [2, i+2, i+200] for i in range(1, 128)}})
     check("shared", {8: [0, 1, 2], 3: [2, 3, 4], 7: [0, 5, 6], 2: [6, 7, 8]})
-    check("none", {5: [0, 1, 2], 6: [2, 1, 3], 7: [2, 3, 0], 8: [2, 0, 4]})
+    quiet = check("none", {5: [0, 1, 2], 6: [2, 1, 3], 7: [2, 3, 0], 8: [2, 0, 4]}, 128)
+    assert quiet["attempted_batches"] == 1 and quiet["checkpoints"] == [0]
+    assert quiet["accepted"] == quiet["candidates"] == quiet["committed_batches"] == 0
+    call("restore", tmp / "none", 0, tmp / "still")
+    restored = trace(tmp / "still")
+    assert restored["stop_reason"] == "quiescence" and restored["attempted_batches"] == 1
+    assert restored["sha256"] == quiet["sha256"]
     check("empty", {})
     for bad in ([dict(id=1, nodes=[0, 1])], [dict(id=1, nodes=[0, 1, 2])]*2,
                 [dict(id=2**32-1, nodes=[0, 1, 2])]):

@@ -45,6 +45,51 @@ The second task restores tick 5, when the source and pump clocks are
 `attempts[0].report.runs[0]` for the initial port values, inventory,
 integer series and exchange trace.
 
+## Clock and event queue
+
+Each new environment plan describes the clock in `plugin.clock`. Tick 0
+is the initial state. Events have a four-part key ordered by increasing
+logical time, phase, process ID and event sequence. Numeric fields are
+unsigned 64-bit integers. The stable process ID for an engine is its
+case-sensitive ASCII instance name. Sequence numbers count local updates
+starting at 1. Neither arrival order nor host time participates in a tie.
+
+For example, the tick 5 checkpoint in the reservoir study contains these
+pending events. The first exchange after restore records the same list
+under `events`.
+
+| Logical time | Phase | Process ID | Sequence |
+|---:|---:|---|---:|
+| 6 | 0 | settle | 6 |
+| 6 | 1 | fast | 3 |
+| 6 | 1 | slow | 2 |
+| 6 | 1 | source | 6 |
+| 6 | 2 | commit | 6 |
+
+Settlement reads the previous tick. Each due engine advances once on
+its private settled state. An idle engine still receives transfers and
+can expose observations. Only a complete tick may be checkpointed.
+Changing a checkpoint period leaves the event order unchanged.
+
+The [queue](../runtime/clock.py) stores at most 65,536 distinct keys.
+An environment keeps only the next settlement, next commit and next
+update of each engine within the horizon. Its versioned queue snapshot
+contains the last dispatched key and sorted pending keys. Engine state
+and controller memory remain in the same checkpoint. Restore rejects
+duplicates, keys at or before the last dispatch, unsorted snapshots and
+schedules inconsistent with the declared periods. An older periodic
+descriptor without a queue version can reconstruct the schedule from
+its committed tick. New descriptors require the saved queue. The new
+descriptor participates in study identity and queue contents contribute
+to state digests.
+
+For synchronous native studies, `biosphere plan` exposes `clock` with
+origin 0 and a committed tick (Life), step (Gray–Scott) or batch
+([ordered hypergraph](../protocols/hypergraph-v1.md)) as the legal stop
+boundary. A match search that finds no legal rewrite ends in quiescence
+without advancing the batch clock. A periodic environment that drains
+its scheduled work at the requested horizon has reached its normal end.
+
 ## Assemble a project
 
 List the engines and couplers in the project's `extensions`. Each entry
@@ -109,7 +154,7 @@ Implement three functions in one Python module. The
 3. Advance engines whose period divides the global tick. The engine
    receives its local update number. Check each instance's inventory
    separately for each unit. Internal moves between accounts are allowed.
-4. Publish all worlds, clocks and ports together at checkpoint boundaries
+4. Publish all worlds, clocks, pending events and ports together at checkpoint boundaries
    and at the horizon. The coordinator recomputes transfers and checks
    clocks, stocks, signals and recorded measurements before publication.
 

@@ -258,7 +258,8 @@ def execute_one(t, out, source, lease, binary, aid):
         if prior is not None and len(entries) == len(prior["checkpoints"]):
             reason = prior["attempts"][0]["reason"]
             break
-        if not path.exists():
+        existing = path.exists()
+        if not existing:
             require(prior is None, "missing committed plugin checkpoint")
             estimate = plugin.get("segment_bytes", plugin["state_bytes"] + 16384)
             if (
@@ -295,6 +296,10 @@ def execute_one(t, out, source, lease, binary, aid):
             body["predecessor"] == digest(previous) and body["first"] == first,
             "disconnected plugin checkpoint",
         )
+        if environment and existing:
+            from .environment import verify_clock
+
+            verify_clock(plugin, body, first, step)
         if native:
             views.extend(body["views"][1:] if entries else body["views"])
         if environment and not entries:

@@ -33,6 +33,13 @@ def audit(run):
     for t, event in enumerate(run["exchanges"], 1):
         assert event["tick"] == t
         assert event["clocks"] == {"source": t, "fast": t // 2, "slow": t // 3}
+        expected = [[t, 0, "settle", t]]
+        if t % 2 == 0:
+            expected.append([t, 1, "fast", t // 2])
+        if t % 3 == 0:
+            expected.append([t, 1, "slow", t // 3])
+        expected.extend([[t, 1, "source", t], [t, 2, "commit", t]])
+        assert event["events"] == expected
         demand = [min(2, 4 - x) if enabled else 0 for x in inlet]
         enabled = reserve + outlet > 0
         assert event["signals"] == {
@@ -87,6 +94,12 @@ with TemporaryDirectory() as work:
     assert [x["id"] for x in found] == ["water.intake", "water.valve"]
     plan = call("plan", project)["tasks"][0]
     assert plan["host_mib"] == 256
+    assert plan["plugin"]["clock"]["order"] == [
+        "logical_time",
+        "phase",
+        "process_id",
+        "event_sequence",
+    ]
     root = tmp / "control"
     call("submit", root, project)
     result = call("run", root)["tasks"]["water/loop"]
@@ -99,6 +112,10 @@ with TemporaryDirectory() as work:
     assert suffix["exchanges"] == full["exchanges"][5:]
     assert suffix["series"] == {k: v[5:] for k, v in full["series"].items()}
     out = root / "attempts" / result["selected"] / "result"
+    saved = json.loads((out / "5.json").read_bytes())["body"]["state"]["queue"]
+    assert saved["last"] == [5, 2, "commit", 5]
+    assert saved["pending"] == suffix["exchanges"][0]["events"]
+    assert json.loads((out / "24.json").read_bytes())["body"]["state"]["queue"]["pending"] == []
     with closing(sqlite3.connect(root / "catalog.sqlite")) as db:
         assert db.execute("SELECT count(*) FROM transfers").fetchone() == (86,)
         assert db.execute("SELECT count(*) FROM exchanges").fetchone() == (43,)

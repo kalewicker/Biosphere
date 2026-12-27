@@ -284,6 +284,8 @@ def compile_document(path, binary, doc, existing=None):
                 require(result.returncode == 0, result.stderr.decode(errors="replace")[:1024])
                 plan = json.loads(result.stdout)
             t["profile"] = plan["profile"]
+            if "clock" in plan:
+                t["clock"] = plan["clock"]
             t["study"] = plan["study_sha256"]
             t["jobs"] = plan["jobs"]
             if plan["profile"] == "hypergraph":
@@ -334,6 +336,8 @@ def compile_document(path, binary, doc, existing=None):
                 host, disk = parent["host_mib"], parent["disk_mib"]
             elif kind != "observe":
                 require(parent["kind"] != "fork", "fork outputs support observation only")
+                if "clock" in parent:
+                    t["clock"] = parent["clock"]
                 if "cap" in parent:
                     t["cap"] = parent["cap"]
                 base = parent.get("storage")

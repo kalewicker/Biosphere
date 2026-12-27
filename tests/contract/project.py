@@ -41,6 +41,9 @@ def mixed(tmp):
     example = EXAMPLES / "project.json"
     plan = call("plan", example)
     assert [t["profile"] for t in plan["tasks"][:2]] == ["life", "external"]
+    tasks = {task["key"]: task for task in plan["tasks"]}
+    assert tasks["mixed/life"]["clock"] == tasks["mixed/edit"]["clock"]
+    assert "clock" not in tasks["mixed/external"]
     first = call("submit", root, example)
     assert first == call("submit", root, example)
     call("pause", root)

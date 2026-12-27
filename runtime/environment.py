@@ -7,10 +7,20 @@ import sys
 from pathlib import Path
 
 from . import assembly, flows
+from .clock import Event, EventQueue
 from .composition import call, copy
 from .exchange import clear, inspect, totals, validate_ports
 from .extensions import invoke, resolve
 from .plan import MIB, digest, encode, file_id, integer, name, require, unique
+
+CLOCK = {
+    "unit": "tick",
+    "origin": 0,
+    "order": list(Event._fields),
+    "phases": ["settle", "advance", "commit"],
+    "stop_boundary": "committed_tick",
+    "queue_version": 1,
+}
 
 
 def descriptor(path, data):
@@ -144,6 +154,7 @@ def plan(binary, t, registry, selector):
         "api": "biosphere.environment.v1",
         "providers": providers,
         "periods": periods,
+        "clock": CLOCK,
         "ports": ports,
         "stop": stop,
         "checkpoint_every": every,
@@ -169,15 +180,68 @@ def clocks(plugin, tick):
     return {key: tick // period for key, period in plugin["periods"].items()}
 
 
+def scheduled(plugin, tick):
+    # At a commit boundary only the next occurrence of each process is pending.
+    pending = []
+    if tick < plugin["stop"]:
+        pending.extend([[tick + 1, 0, "settle", tick + 1], [tick + 1, 2, "commit", tick + 1]])
+        for key, period in plugin["periods"].items():
+            sequence = tick // period + 1
+            if sequence * period <= plugin["stop"]:
+                pending.append([sequence * period, 1, key, sequence])
+    return {
+        "version": 1,
+        "last": [tick, 2, "commit", tick] if tick else None,
+        "pending": sorted(pending),
+    }
+
+
+def restore_queue(plugin, state, tick):
+    require(
+        encode(state["tick"]) == encode(tick)
+        and encode(state["clocks"]) == encode(clocks(plugin, tick)),
+        "incoherent environment clocks",
+    )
+    expected = scheduled(plugin, tick)
+    if "clock" not in plugin:
+        # Legacy periodic worlds had no explicit pending work in their state.
+        require("queue" not in state, "unexpected queue on legacy clock")
+        return EventQueue.restore(expected)
+    require(encode(plugin["clock"]) == encode(CLOCK), "unknown environment clock")
+    queue = EventQueue.restore(state.get("queue"))
+    require(queue.snapshot() == expected, "incoherent pending events")
+    return queue
+
+
+def verify_clock(plugin, reply, first, last):
+    """Validate new segments and already published intervals on journal recovery."""
+    state = reply["state"]
+    restore_queue(plugin, state, last)
+    require(
+        encode([item["tick"] for item in reply["exchanges"]])
+        == encode(list(range(first + 1, last + 1))),
+        "invalid exchange interval",
+    )
+    for event in reply["exchanges"]:
+        if "clock" in plugin:
+            tick = event["tick"]
+            due = [
+                [tick, 1, key, tick // period]
+                for key, period in sorted(plugin["periods"].items())
+                if tick % period == 0
+            ]
+            order = [[tick, 0, "settle", tick], *due, [tick, 2, "commit", tick]]
+            require(encode(event.get("events")) == encode(order), "invalid clock trace")
+
+
 def verify_interval(plugin, reply, first, last, previous):
     """Check the recorded exchange against the prior checkpoint independently of provider code."""
     state = reply["state"]
     require(
-        state["tick"] == last
-        and state["clocks"] == clocks(plugin, last)
-        and set(state["worlds"]) == set(plugin["periods"]),
+        set(state["worlds"]) == set(plugin["periods"]),
         "incoherent environment checkpoint",
     )
+    verify_clock(plugin, reply, first, last)
     baseline = previous["state"] if previous else state
     prior = baseline["ports"]
     spent = baseline.get("spent", {})
@@ -337,8 +401,21 @@ def check_actions(ports, node, expected):
     return check
 
 
-def step(plugin, nodes, state):
+def step(plugin, nodes, state, queue):
     tick = state["tick"] + 1
+    order = []
+
+    def dispatch(period):
+        event = queue.dispatch()
+        require(event.logical_time == tick, "unexpected event time")
+        order.append(list(event))
+        if tick + period <= plugin["stop"]:
+            queue.schedule(
+                Event(tick + period, event.phase, event.process_id, event.event_sequence + 1)
+            )
+        return event
+
+    require(dispatch(1) == Event(tick, 0, "settle", tick), "missing settlement")
     ports = plugin["ports"]
     signals, changes, expected, rows = clear(plugin, state["ports"])
     if "flows" in plugin:
@@ -350,17 +427,19 @@ def step(plugin, nodes, state):
     }
     stocks, _ = inspect(ports, expose(nodes, staged))
     require(stocks == expected, "coupler did not apply exact settlement")
-    local = clocks(plugin, tick)
+    local = state["clocks"].copy()
     probe = plugin.get("probes", {}).get(str(tick), {})
     receipt = None
     if probe.get("tick") == tick and "flow" in probe["edit"]:
         receipt = dict(probe, candidate=probe["edit"]["amount"])
     worlds, children, records = {}, {}, {}
-    for key, node in nodes.items():
-        due = local[key] != state["clocks"][key]
+
+    def sample(key, due):
+        nonlocal receipt
+        node = nodes[key]
         if node.child is None:
             worlds[key] = node.advance(staged[key], local[key], due)
-            continue
+            return
         memory = state["assemblies"][key]["memory"]
         check = check_actions(ports, node, expected)
         worlds[key], child, decision = node.child.sample(
@@ -374,10 +453,23 @@ def step(plugin, nodes, state):
             "measurements": child["measurements"],
             "memory_sha256": digest(child["memory"]),
         }
+
+    while (pending := queue.peek()) and pending.logical_time == tick and pending.phase == 1:
+        key = pending.process_id
+        event = dispatch(plugin["periods"][key])
+        local[key] = event.event_sequence
+        sample(key, True)
+    # Idle nodes still expose their settled inputs and observer measurements.
+    for key in nodes:
+        if key not in worlds:
+            sample(key, False)
+    require(dispatch(1) == Event(tick, 2, "commit", tick), "missing commit")
     values = expose(nodes, worlds)
     stocks, _ = inspect(ports, values)
     require(totals(ports, stocks) == totals(ports, expected), "engine resource imbalance")
     result = {"worlds": worlds, "ports": values, "clocks": local, "tick": tick}
+    if "clock" in plugin:
+        result["queue"] = queue.snapshot()
     if children:
         result["assemblies"] = children
     if "flows" in plugin:
@@ -390,6 +482,8 @@ def step(plugin, nodes, state):
         "ports": values,
         "state_sha256": digest(result),
     }
+    if "clock" in plugin:
+        event["events"] = order
     if receipt:
         event["probe"] = receipt
     if children:
@@ -409,6 +503,7 @@ def run(payload):
     first = request["first"]
     if "state" in request:
         state = request["state"]
+        queue = restore_queue(plugin, state, first)
         for key, node in nodes.items():
             if node.child is not None:
                 child = state["assemblies"][key]
@@ -427,9 +522,7 @@ def run(payload):
                     "native restore mismatch",
                 )
         require(
-            state["tick"] == first
-            and state["clocks"] == clocks(plugin, first)
-            and digest(expose(nodes, state["worlds"])) == digest(state["ports"]),
+            digest(expose(nodes, state["worlds"])) == digest(state["ports"]),
             "environment restore mismatch",
         )
     else:
@@ -446,6 +539,9 @@ def run(payload):
             "ports": expose(nodes, worlds),
             "clocks": clocks(plugin, 0),
         }
+        if "clock" in plugin:
+            state["queue"] = scheduled(plugin, 0)
+        queue = restore_queue(plugin, state, 0)
         if children:
             state["assemblies"] = children
         if "flows" in plugin:
@@ -455,7 +551,7 @@ def run(payload):
     events = []
     for tick in range(first, request["last"] + 1):
         if tick > first:
-            state, event = step(plugin, nodes, state)
+            state, event = step(plugin, nodes, state, queue)
             events.append(event)
         for key, values in series.items():
             if "/@observer/" in key:

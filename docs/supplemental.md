@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS06. The bundled master plan
+and updated through SYS07. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -23,7 +23,7 @@ proposals remain separate from the public engineering assessment.
 
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
-| Product runtime and distribution | 6 | 15 | 3 | 4 |
+| Product runtime and distribution | 7 | 14 | 3 | 4 |
 | Studio and interaction | 0 | 9 | 0 | 10 |
 | Rendering | 0 | 4 | 0 | 5 |
 | Substrates | 1 | 7 | 3 | 5 |
@@ -32,7 +32,7 @@ proposals remain separate from the public engineering assessment.
 | Instruments | 2 | 10 | 0 | 1 |
 | Discovery | 1 | 8 | 0 | 2 |
 | Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **11** | **67** | **6** | **37** |
+| Required through v1.0 | **12** | **66** | **6** | **37** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -49,8 +49,9 @@ missing device runs. The counts measure rows, not effort.
    covers offline identity and copying. [SYS04–06](recipes.md) cover
    relocated trial identities, journal reconstruction and batch imports.
    Keep the installed CLI and legacy graph replay as regression checks.
-2. **Provide the shared runtime contracts.** SYS07–10 and RUL01 need
-   common ordering, random domains, resumable pending work, checked
+2. **Provide the shared runtime contracts.** [SYS07](environments.md#clock-and-event-queue)
+   orders pending events through restore. SYS08–10 and RUL01 need
+   random domains, integrated state snapshots, checked
    leases and normalized rules. Existing CPU engines, the [SDK](sdk.md)
    and [event recording](event-recording.md) supply fixtures.
 3. **Make the first live desktop workflow possible.** SYS12 and SYS18
