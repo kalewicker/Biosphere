@@ -92,7 +92,10 @@ def execute(binary, t, folder, source, lease, recover):
             require((out / "study.lock.json").is_file(), "interrupted before study lock")
             code = invoke(cli, "resume", out, *engine)
         elif kind == "study":
-            code = invoke(cli, "run", data, out, *engine, *override_args(t.get("overrides", {})))
+            pin = ["--placement-lock", json.dumps(t["placement"])] if "placement" in t else []
+            code = invoke(
+                cli, "run", data, out, *engine, *pin, *override_args(t.get("overrides", {}))
+            )
         elif kind == "fork":
             code = invoke(cli, "fork", source, data, out)
         else:

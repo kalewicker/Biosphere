@@ -167,7 +167,19 @@
               ]
             },
             "placement": {
-              "const": "require"
+              "enum": ["require", "prefer", "auto"]
+            },
+            "alternatives": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {"enum": ["cpu", "metal", "cuda", "rocm"]}
+            },
+            "required_operations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {"type": "string", "minLength": 1, "maxLength": 80}
             },
             "max_workers": {
               "const": 1
@@ -717,7 +729,19 @@
               ]
             },
             "placement": {
-              "const": "require"
+              "enum": ["require", "prefer", "auto"]
+            },
+            "alternatives": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {"enum": ["cpu", "metal", "cuda", "rocm"]}
+            },
+            "required_operations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {"type": "string", "minLength": 1, "maxLength": 80}
             },
             "max_workers": {
               "const": 1
@@ -939,7 +963,19 @@
               ]
             },
             "placement": {
-              "const": "require"
+              "enum": ["require", "prefer", "auto"]
+            },
+            "alternatives": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {"enum": ["cpu", "metal", "cuda", "rocm"]}
+            },
+            "required_operations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {"type": "string", "minLength": 1, "maxLength": 80}
             },
             "max_workers": {
               "const": 1

@@ -24,6 +24,11 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
        << "` · [recipe](../study.yaml) · [lock](../study.lock.json) · [data](summary.json)";
     if (lock.at("profile") == "life")
         export_life(root / "reports", lock.at("recipe"), summary, md);
+    if (summary.contains("placement")) {
+        const auto &placement = summary.at("placement");
+        md << "\n\nPlacement policy `" << text(placement.at("policy")) << "` chose `"
+           << text(placement.at("backend")) << "` (" << text(placement.at("reason")) << ").";
+    }
     md << "\n\n"
        << (native ? std::string(graph   ? "Ordered hypergraph with required backend `"
                                 : field ? "Gray–Scott FP32 with required backend `"

@@ -26,13 +26,21 @@ static biosphere::fs::path worker_dir() {
 struct RecipeOptions {
     biosphere::Json overrides = biosphere::Json::object();
     biosphere::fs::path engine;
+    biosphere::Json placement;
     RecipeOptions(int argc, char **argv, int first, std::string_view command) {
         bool dry = false;
         for (int i = first; i < argc; ++i) {
             std::string_view option(argv[i]);
             if (option == "--dry-run" && command == "plan" && !dry) {
                 dry = true;
-            } else if (option == "--engine" && command == "run" && engine.empty() && i + 1 < argc) {
+            } else if (option == "--placement-lock" && (command == "run" || command == "plan") &&
+                       engine.empty() &&
+                       placement.is_null() && i + 1 < argc) {
+                placement = biosphere::parse_json(argv[++i]);
+                if (!placement.is_object())
+                    throw std::runtime_error("invalid placement lock");
+            } else if (option == "--engine" && command == "run" && engine.empty() &&
+                       placement.is_null() && i + 1 < argc) {
                 engine = argv[++i];
                 if (engine.empty())
                     throw std::runtime_error("empty engine path");
@@ -85,6 +93,8 @@ int main(int argc, char **argv) {
             RecipeOptions options(argc, argv, 3, command);
             auto plan = compile(read(argv[2]), RecipeUse::study, options.overrides);
             if (plan.at("profile") != "external") {
+                if (!options.placement.is_null())
+                    plan["placement"] = options.placement;
                 select_worker(plan, worker_dir());
                 plan["storage"] = storage::project(plan);
                 const auto &stop = plan.at("recipe").at("execution").at("stop");
@@ -98,7 +108,8 @@ int main(int argc, char **argv) {
             RecipeOptions options(argc, argv, 4, command);
             if (!options.engine.empty())
                 return run(argv[2], argv[3], options.engine, options.overrides) ? 0 : 1;
-            return run_native(argv[2], argv[3], worker_dir(), {}, 0, 0, options.overrides) ? 0 : 1;
+            return run_native(argv[2], argv[3], worker_dir(), {}, 0, 0, options.overrides,
+                              options.placement) ? 0 : 1;
         } else if (command == "fork" && argc == 5) {
             return fork_life(argv[2], argv[3], argv[4], worker_dir()) ? 0 : 1;
         } else if (command == "replay" && argc == 4) {

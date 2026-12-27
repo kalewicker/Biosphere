@@ -1,4 +1,5 @@
 // Test executable only. The production worker has no fault-injection switch.
+#include "apps/cli/probe.hpp"
 #include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
 #include "engines/lattice/life.hpp"
@@ -12,8 +13,15 @@
 #include <thread>
 
 int main(int argc, char **argv) {
-    if (argc == 5 && std::string_view(argv[1]) == "--preflight")
-        return std::string_view(argv[2]) == "cpu" ? 0 : 2;
+    if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
+        if (std::string_view(argv[2]) != "cpu")
+            return 2;
+        // Test double for the CPU writers linked below.
+        return biosphere::Probe{}.report("cpu", "host CPU",
+                                         {"readback", "lattice.life.step.v1",
+                                          "lattice.life.count.v1", "field.gray_scott.step.v1",
+                                          "swap_middle", "double_live"});
+    }
     if (argc != 3 || !std::getenv("E03_PHASE"))
         return 2;
     using namespace biosphere;

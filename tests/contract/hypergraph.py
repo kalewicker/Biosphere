@@ -97,6 +97,10 @@ def cross_restore(source, destination, binary, expected):
     data = (source / "1.hg").read_bytes()
     (folder / "restore.hg").write_bytes(data)
     job = json.loads((source.parent / "input.json").read_text())
+    # The new job is bound to the destination campaign's device and receipt.
+    target = json.loads((expected.parent / "input.json").read_text())
+    job["device"] = target["device"]
+    job["placement_sha256"] = target["placement_sha256"]
     job.update(backend=destination, binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
                restore=dict(tick=1, sha256=hashlib.sha256(data).hexdigest()))
     request = folder / "input.json"

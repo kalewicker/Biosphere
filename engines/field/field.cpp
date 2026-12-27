@@ -45,6 +45,8 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                        p.at("x").get<size_t>()) = {p.at("u"), p.at("v")};
     }
     auto backend = create(grid, initial);
+    if (job.contains("device") && job.at("device") != backend->device)
+        throw std::runtime_error("pinned device mismatch");
     if (backend->name != job.at("backend").get<std::string>())
         throw std::runtime_error("required field backend mismatch");
     Json centers = Json::array(), frames = Json::array(), checkpoints = Json::array(),

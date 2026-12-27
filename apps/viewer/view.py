@@ -1,5 +1,6 @@
 """Read native Biosphere recordings without opening the catalog or taking the campaign lease."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
@@ -8,6 +9,8 @@ from pathlib import Path
 import struct
 import tempfile
 import time
+
+from preview import PreviewRing
 
 TEMPLATE = Path(__file__).with_name("viewer.html")
 EXT = {"life": "life", "field": "field", "hypergraph": "hg"}
@@ -104,17 +107,30 @@ def collect(root, lock, summary, cache=None):
         runs.append(dict(name=job["treatment"], seed=job["seed"], forkable=forkable, pre=pre,
                          frames=frames, start=trace.get("start", 0),
                          counts=trace.get("counts", []), reason=trace.get("stop_reason")))
-    return dict(kind=kind, study=lock["recipe"]["study"], backend=lock["recipe"]["execution"]["backend"],
+    return dict(kind=kind, study=lock["recipe"]["study"],
+                backend=lock.get("placement", lock["recipe"]["execution"])["backend"],
                 fork=lock.get("fork", {}).get("plan") if complete else None,
                 runs=runs, comparison=(summary or {}).get("comparison"), recorded=complete)
 
 
-def write_page(path, data):
+def render(data):
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
-    page = TEMPLATE.read_text().replace("__DATA__", payload)
-    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False, encoding="utf-8") as f:
+    return TEMPLATE.read_text().replace("__DATA__", payload).encode("utf-8")
+
+
+def write_page(path, page):
+    with tempfile.NamedTemporaryFile("wb", dir=path.parent, delete=False) as f:
         f.write(page)
     os.replace(f.name, path)
+
+
+def display(dest, ring):
+    while (lease := ring.acquire()) is not None:
+        try:
+            write_page(dest, ring.read(lease))
+        finally:
+            ring.release(lease)
+        print("Preview generation", lease.generation, flush=True)
 
 
 def main():
@@ -129,24 +145,34 @@ def main():
         parser.error("choose a new .html file outside the campaign")
     report = root / "reports/summary.json"
     if args.follow:
-        write_page(dest, dict(recorded=False, runs=[]))
+        write_page(dest, render(dict(recorded=False, runs=[])))
         print("Waiting for campaign", flush=True)
         previous = None
         cache = {}
         lock = None
-        while not report.exists():
-            if (root / "study.lock.json").exists():
-                if lock is None:
-                    lock = json.loads((root / "study.lock.json").read_bytes())
-                data = collect(root, lock, None, cache)
-                if data != previous and any(r["frames"] for r in data["runs"]):
-                    write_page(dest, data)
-                    previous = data
-                    print("Preview", sum(len(r["frames"]) for r in data["runs"]), flush=True)
-            time.sleep(0.005 if previous is None else 0.05)
+        ring = PreviewRing()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            reader = pool.submit(display, dest, ring)
+            try:
+                while not report.exists():
+                    if reader.done():
+                        reader.result()
+                    if (root / "study.lock.json").exists():
+                        if lock is None:
+                            lock = json.loads((root / "study.lock.json").read_bytes())
+                        data = collect(root, lock, None, cache)
+                        if data != previous and any(r["frames"] for r in data["runs"]):
+                            ring.publish(render(data))
+                            previous = data
+                    time.sleep(0.005 if previous is None else 0.05)
+            finally:
+                ring.close()
+            reader.result()
+        print("Preview pages", json.dumps(dict(offered=ring.offered, dropped=ring.dropped,
+                                               consumed=ring.consumed)))
     lock = json.loads((root / "study.lock.json").read_bytes())
     data = collect(root, lock, json.loads(report.read_bytes()))
-    write_page(dest, data)
+    write_page(dest, render(data))
     print("Recorded", sum(len(r["frames"]) for r in data["runs"]), "frames")
 
 

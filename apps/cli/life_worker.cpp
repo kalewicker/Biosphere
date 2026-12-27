@@ -1,3 +1,4 @@
+#include "probe.hpp"
 #ifndef BIOSPHERE_ACCELERATOR
 #include "counterfactual.hpp"
 #endif
@@ -30,6 +31,7 @@ int main(int argc, char **argv) {
             return 0;
         }
         if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
+            biosphere::Probe probe;
             Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
                       static_cast<uint32_t>(std::stoul(argv[4])), Boundary::fixed_zero};
             if (grid.width < 3 || grid.height < 3 || grid.size() > 16 * 1024 * 1024)
@@ -44,7 +46,8 @@ int main(int argc, char **argv) {
             if (backend->count() != 4 || backend->cells()[grid.width + 1] != 1 ||
                 backend->receipt().steps != 1)
                 return 1;
-            return 0;
+            return probe.report(argv[2], backend->receipt().device,
+                                {"lattice.life.step.v1", "lattice.life.count.v1", "readback"});
         }
         if (argc != 3)
             return 2;

@@ -48,6 +48,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
             throw std::runtime_error("checkpoint past horizon");
     }
     auto backend = factory();
+    if (job.contains("device") && job.at("device") != backend->device)
+        throw std::runtime_error("pinned device mismatch");
     if (backend->name != job.at("backend").get<std::string>())
         throw std::runtime_error("required backend mismatch");
     auto start = s.batch;

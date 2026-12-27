@@ -59,6 +59,11 @@ Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
                         : compile(original, use, lock.value("overrides", Json::object()));
     for (auto field : {"binary_sha256", "campaign_id"})
         expected[field] = lock.at(field);
+    if (lock.contains("placement") && expected.at("profile") != "external") {
+        verify_placement(lock);
+        expected["placement"] = lock.at("placement");
+    } else if (expected.at("recipe").at("execution").at("placement") != "require")
+        throw std::runtime_error("missing placement receipt");
     if (lock.contains("checkpoint_protocol") &&
         (expected.at("profile") == "life" || expected.at("profile") == "field"))
         expected["checkpoint_protocol"] = 1;
@@ -83,8 +88,13 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
     auto start = dir / "execution.json", end = dir / "outcome.json";
     auto input = identity;
     if (lock.at("profile") != "external") {
-        auto backend = lock.at("recipe").at("execution").at("backend");
-        // Preserve the byte representation of existing CPU attempt inputs.
+        auto backend = lock.contains("placement") ? lock.at("placement").at("backend")
+                                                  : lock.at("recipe").at("execution").at("backend");
+        if (lock.contains("placement")) {
+            input["placement_sha256"] = lock.at("placement").at("sha256");
+            input["device"] = lock.at("placement").at("device");
+        }
+        // Legacy CPU Life inputs omit the backend key.
         if (lock.at("profile") != "life" || backend != "cpu")
             input["backend"] = backend;
         if (lock.contains("fork")) {
@@ -423,6 +433,10 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
         if (lock.contains("restore"))
             summary["restore"] = lock.at("restore");
         summary["backend"] = execution.at("backend");
+        if (lock.contains("placement")) {
+            summary["placement"] = lock.at("placement");
+            summary["backend"] = lock.at("placement").at("backend");
+        }
         if (lock.at("profile") == "hypergraph") {
             summary["stopped"] = stopped;
             hypergraph::summarize(root, summary);
@@ -461,6 +475,8 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         lock.at("recipe").at("model").at("parameters").at("rule") == "double_live")
         lock["birth_protocol"] = 2;
     lock["binary_sha256"] = binary_id(binary);
+    if (lock.contains("placement"))
+        verify_placement(lock);
     lock["recipe_sha256"] = digest(source);
     std::random_device rd;
     lock["campaign_id"] =
@@ -558,7 +574,10 @@ bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path
         obs["every"] = 1;
     Json source = {{"life_fork_v1", plan}, {"study", recipe}, {"reference", reference}};
     auto lock = life::fork_lock(source);
-    return create(source.dump() + "\n", lock, root, select_worker(lock, worker), parent);
+    if (origin.contains("placement"))
+        lock["placement"] = origin.at("placement");
+    auto provider = select_worker(lock, worker);
+    return create(source.dump() + "\n", lock, root, provider, parent);
 }
 
 bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &worker) {
@@ -580,7 +599,10 @@ bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &w
     auto raw = read(pinned, 16 * 1024 * 1024 + 28);
     if (digest(raw) != source.at("reference").at("checkpoint_sha256").get<std::string>())
         throw std::runtime_error("corrupt pinned fork checkpoint");
-    return create(source.dump() + "\n", lock, root, select_worker(lock, worker), parent, &raw);
+    if (origin.contains("placement"))
+        lock["placement"] = origin.at("placement");
+    auto selected = select_worker(lock, worker);
+    return create(source.dump() + "\n", lock, root, selected, parent, &raw);
 }
 
 bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary,
@@ -592,13 +614,17 @@ bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary,
     return create(source, lock, root, binary);
 }
 bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
-                const fs::path &parent, int tick, int edge_cap, const Json &overrides) {
+                const fs::path &parent, int tick, int edge_cap, const Json &overrides,
+                const Json &placement) {
     if (parent.empty()) {
         auto source = read(recipe);
         auto lock = compile(source, RecipeUse::study, overrides);
         if (lock.at("profile") == "external")
             throw std::runtime_error("external study requires --engine");
-        return create(source, lock, root, select_worker(lock, worker));
+        if (!placement.is_null())
+            lock["placement"] = placement;
+        auto selected = select_worker(lock, worker);
+        return create(source, lock, root, selected);
     }
     Lease lease(parent);
     auto origin = open_lock(parent);
@@ -606,7 +632,6 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
     auto lock = compile(source, RecipeUse::study, origin.value("overrides", Json::object()));
     if (lock.at("profile") == "external")
         throw std::runtime_error("external study requires --engine");
-    auto selected = select_worker(lock, worker);
     if (origin.at("study_sha256") != lock.at("study_sha256"))
         throw std::runtime_error("parent study mismatch");
     Json extra = Json::object();
@@ -623,6 +648,15 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
         source = child.dump(2) + "\n";
         lock = compile(source);
     }
+    // A strict restore is a new campaign on the explicitly requested backend.
+    // Record its predecessor so a replacement build is visible in the lineage.
+    if (origin.contains("placement") && origin.at("placement").at("policy") != "require")
+        lock["placement"] = origin.at("placement");
+    auto selected = select_worker(lock, worker);
+    if (origin.contains("placement") &&
+        origin.at("placement").at("device") != lock.at("placement").at("device"))
+        throw std::runtime_error("pinned device mismatch");
+    extra["parent_binary_sha256"] = origin.at("binary_sha256");
     auto hashes = Json::object();
     const bool latest = tick == -1;
     if (latest)
@@ -680,7 +714,11 @@ bool resume_native(const fs::path &root, const fs::path &directory) {
     auto lock = open_lock(root, RecipeUse::study);
     if (lock.at("profile") == "external")
         throw std::runtime_error("external resume requires --engine");
+    // Preflight legacy campaigns without extending their historical input schema.
+    const bool legacy = !lock.contains("placement");
     auto worker = select_worker(lock, directory);
+    if (legacy)
+        lock.erase("placement");
     if (binary_id(worker) != lock.at("binary_sha256").get<std::string>())
         throw std::runtime_error("native worker changed");
     // Reconcile committed attempts and run only untouched jobs. An interrupted

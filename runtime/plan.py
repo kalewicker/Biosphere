@@ -271,6 +271,9 @@ def compile_document(path, binary, doc, existing=None):
             args = override_args(item.get("overrides", {}))
             if args:
                 t["overrides"] = item["overrides"]
+            previous = (existing or {}).get(t["key"], {})
+            if previous.get("placement") and previous.get("input") == t["input"]:
+                args = [*args, "--placement-lock", json.dumps(previous["placement"])]
             # Compile the captured bytes, even if the original is concurrently edited.
             with tempfile.TemporaryDirectory() as tmp:
                 frozen = Path(tmp) / "study.yaml"
@@ -279,7 +282,7 @@ def compile_document(path, binary, doc, existing=None):
                     [binary / "biosphere", "plan", frozen, "--dry-run", *args],
                     capture_output=True,
                     check=False,
-                    timeout=60,
+                    timeout=130,
                 )
                 require(result.returncode == 0, result.stderr.decode(errors="replace")[:1024])
                 plan = json.loads(result.stdout)
@@ -295,6 +298,9 @@ def compile_document(path, binary, doc, existing=None):
             identity.append(t["study"])
             execution = plan["recipe"]["execution"]
             t["backend"] = execution["backend"]
+            if "placement" in plan:
+                t["placement"] = plan["placement"]
+                t["backend"] = t["placement"]["backend"]
             budget = execution["budget_per_run"]
             host = budget.get("host_mib", host)
             if t["backend"] != "cpu":

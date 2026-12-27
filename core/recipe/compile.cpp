@@ -181,6 +181,13 @@ Json compile(const std::string &recipe, RecipeUse use, const Json &overrides) {
     apply_overrides(doc, overrides);
     if (!overrides.empty())
         check(doc, schema.at("$defs").at(profile), schema, "");
+    const auto &execution = doc.at("execution");
+    if (execution.contains("alternatives")) {
+        require(execution.at("placement") != "require", "require forbids alternatives");
+        std::set<Json> pool{execution.at("backend")};
+        for (const auto &entry : execution.at("alternatives"))
+            require(pool.insert(entry).second, "duplicate placement provider");
+    }
     std::set<std::string> ids;
     for (auto &t : doc.at("treatments"))
         require(ids.insert(t.at("id").get<std::string>()).second, "duplicate treatment");

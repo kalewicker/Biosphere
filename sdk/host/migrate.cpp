@@ -32,6 +32,10 @@ struct Archive {
         plan["recipe_sha256"] = digest(recipe);
         if (lock.contains("checkpoint_protocol"))
             plan["checkpoint_protocol"] = 1;
+        if (lock.contains("placement")) {
+            verify_placement(lock);
+            plan["placement"] = lock.at("placement");
+        }
         check(plan == lock, "legacy execution lock mismatch");
         auto summary = load("reports/summary.json");
         check(summary.at("campaign_id") == lock.at("campaign_id") &&

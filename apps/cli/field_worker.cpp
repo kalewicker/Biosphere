@@ -1,3 +1,4 @@
+#include "probe.hpp"
 #include "engines/field/field.hpp"
 #include "io/storage/writer.hpp"
 #include <cmath>
@@ -11,6 +12,7 @@ int main(int argc, char **argv) {
 #endif
     try {
         if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
+            biosphere::Probe probe;
             Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
                       static_cast<uint32_t>(std::stoul(argv[4]))};
             if (grid.width < 3 || grid.height < 3 || grid.size() > 1024 * 1024)
@@ -21,11 +23,12 @@ int main(int argc, char **argv) {
             if (backend->name != argv[2])
                 return 1;
             auto cells = backend->step();
-            return std::abs(cells[0].u - 0.80625f) < 2e-6f &&
-                           std::abs(cells[grid.width - 1].v - 0.02f) < 2e-6f &&
-                           backend->completed == 1
-                       ? 0
-                       : 1;
+            if (!(std::abs(cells[0].u - 0.80625f) < 2e-6f &&
+                  std::abs(cells[grid.width - 1].v - 0.02f) < 2e-6f &&
+                  backend->completed == 1))
+                return 1;
+            return probe.report(argv[2], backend->device,
+                                {"field.gray_scott.step.v1", "readback"});
         }
         if (argc != 3)
             return 2;

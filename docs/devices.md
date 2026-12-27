@@ -56,3 +56,49 @@ The [Linux compile checks](https://github.com/kalewicker/Biosphere/actions/runs/
 ## Checkpoint interoperability
 
 The [E02 harness](../protocols/e02.md) runs as part of the hardware suite for each configured backend. The M1 Pro passed all 12 CPU and Metal combinations. Each Linux GPU still needs its native worker runs and artifact exchanges with the other hosts.
+
+## Native placement receipts
+
+Life, Gray–Scott and ordered hypergraph recipes can set the following
+fields under `execution` alongside their existing budgets and stop rules.
+
+```yaml
+  backend: metal
+  placement: auto
+  alternatives: [cpu]
+  required_operations: [readback]
+```
+
+* `require` checks only the requested backend and rejects alternatives.
+* `prefer` tries the backend then each explicit alternative in order.
+* `auto` probes the same pool and picks the lowest elapsed probe time.
+  Ties follow declaration order. Without alternatives the pool has one entry.
+
+All three require the engine's operations when the optional
+`required_operations` list is omitted. Life checks step, count and
+readback. Gray–Scott checks a step and readback. Ordered hypergraphs
+require the chosen rewrite and readback. Unsupported requirements,
+insufficient device buffer budget, a missing executable or a failed
+probe disqualify a candidate. Host scheduling, control, file I/O and
+offline analysis cannot satisfy a device operation.
+
+The calibration is one elapsed sample inside each worker, including setup,
+data movement and result checks. Life and Gray–Scott use the requested
+grid size. The graph probe runs competition and growth on three edges.
+This is a selection heuristic. It cannot predict full campaign throughput
+or establish physical device qualification. Separate dry runs may rank
+providers differently. Hybrid multi-process placement remains open.
+
+Inspect `placement` in the plan, `study.lock.json` or `reports/summary.json`
+for the pool results, reason, device name, worker digest and operation list.
+A standalone run plans afresh unless passed `--placement-lock` with the
+plan's placement object as one JSON argument. Project submission saves
+the decision for resource admission and passes it to execution. Each
+attempt binds the receipt digest. Resume and fork recheck the pinned
+provider, binary and device name without ranking again. Restore does the
+same for auto and prefer. A new strict restore campaign requalifies its
+requested backend and checks the original device name. Its restore
+record includes the parent binary digest so a changed build is visible. A device
+name cannot distinguish two identical cards. A failed attempt never
+switches backend. Reindex checks the recorded decision offline. Older
+strict locks retain their original backend and input format.

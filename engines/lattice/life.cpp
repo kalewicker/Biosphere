@@ -105,6 +105,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
     }
     auto backend = create(grid, initial);
     std::vector<uint8_t>().swap(initial); // Free staging before checkpoint readback.
+    if (job.contains("device") && job.at("device") != backend->receipt().device)
+        throw std::runtime_error("pinned device mismatch");
     if (backend->name() != job.value("backend", "cpu"))
         throw std::runtime_error("required backend mismatch");
     Json counts = Json::array(), frames = Json::array(), checkpoints = Json::array(),

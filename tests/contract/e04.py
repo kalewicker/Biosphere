@@ -59,7 +59,9 @@ with tempfile.TemporaryDirectory() as directory:
         call(CLI, "run", LIFE, attached)
         stdout, stderr = viewer.communicate(timeout=15)
         assert viewer.returncode == 0 and "Recorded 26 frames" in stdout, (stdout, stderr)
-        assert "Preview " in stdout, "viewer received no frames before report publication"
+        pages = json.loads(stdout.split("Preview pages ")[1].splitlines()[0])
+        assert pages["offered"] == pages["consumed"] + pages["dropped"]
+        assert pages["consumed"] > 0 and "Preview generation" in stdout, "viewer received no frames before report publication"
     finally:
         if viewer.poll() is None:
             viewer.kill()

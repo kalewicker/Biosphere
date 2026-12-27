@@ -158,6 +158,8 @@ if(BUILD_TESTING)
                ${PROJECT_SOURCE_DIR}/tests/contract/e05.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(fork_e05_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)
     endif()
+    add_test(NAME preview_ring COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/preview_ring.py)
     add_test(NAME viewer_e04 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e04.py $<TARGET_FILE:biosphere>
              ${PROJECT_BINARY_DIR}/viewer-e04.json)
@@ -250,6 +252,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(project_runtime PROPERTIES TIMEOUT 180)
     if(BIOSPHERE_PROBE)
+      add_test(NAME placement_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+               ${PROJECT_SOURCE_DIR}/tests/contract/placement.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
+      set_tests_properties(placement_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 240 LABELS hardware)
       add_test(NAME project_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
                ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(project_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 120 LABELS hardware)
@@ -259,6 +264,8 @@ if(BUILD_TESTING)
     set_tests_properties(experimental_correctness PROPERTIES TIMEOUT 90)
     add_test(NAME life_restore COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/life.py $<TARGET_FILE:biosphere> $<TARGET_FILE:biosphere-life>)
+    add_test(NAME device_placement COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/placement.py
+             $<TARGET_FILE:biosphere>)
     add_test(NAME recipe_overrides COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/recipes.py
              $<TARGET_FILE:biosphere> $<TARGET_FILE:seed-square>)
     add_test(NAME contracts COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/check.py

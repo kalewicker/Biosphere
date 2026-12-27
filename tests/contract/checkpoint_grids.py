@@ -46,6 +46,8 @@ def check_child(parent, child, expected, reference, ext, stop):
     lineage = report["restore"]
     assert lineage["selection"] == "latest" and lineage["tick"] == expected
     assert lineage["parent"] == summary(parent)["campaign_id"]
+    assert lineage["parent_binary_sha256"] == summary(parent)["placement"]["binary_sha256"]
+    assert report["placement"]["binary_sha256"] == sha(CLI.with_name("biosphere-" + ext))
     assert report["completed"] == len(reference) == len(lineage["sources"])
     for run, output in outputs(child).items():
         src = outputs(parent)[run]

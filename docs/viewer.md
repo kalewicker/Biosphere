@@ -36,6 +36,23 @@ In another terminal, launch the study.
 build/cpu-dev/biosphere run examples/life.yaml campaigns/boundary
 ```
 
+### Preview lifetime
+
+Only `--follow` starts a [preview ring](../apps/viewer/preview.py). The
+producer offers immutable HTML pages of at most 16 MiB each to three
+slots. The file writer holds a slot until atomic replacement completes.
+A newer page can supersede an unclaimed page. If every slot is leased,
+the producer drops the incoming page. Reads and releases check the
+ring, slot and generation. Closing the ring wakes waiting readers and
+lets the writer finish the last pending page before final export.
+
+The viewer prints offered, consumed and dropped page counts. They
+describe viewer updates, not simulation steps or browser refreshes.
+The [delayed-reader test](../tests/contract/preview_ring.py) saturates
+all slots and checks old leases after reuse. The ring covers host
+memory within the viewer process. Device fences and cross-process
+shared buffers remain outside this fixture.
+
 The reader follows published files without taking the campaign lease or opening SQLite. It replaces the separate HTML file atomically. The browser refreshes once a second during preview, so a short run can finish between refreshes. Life previews show scheduled grid observations so the viewer never depends on a retiring checkpoint-only file. Other profiles may include checkpoint-only times. Once the report arrives, the reader verifies the terminal evidence and frame digests, writes the recorded page and exits. The recorded timeline uses the declared observations for grids and the checkpoint list for hypergraphs. Closing the browser or interrupting the reader leaves the runner independent. If a campaign never publishes a report, stop the waiting reader with Ctrl+C.
 
 This initial viewer supports small native recordings with completed or stopped attempts. It limits the combined source frame bytes to 2,000,000. It requires a trusted campaign directory and a modern JavaScript-enabled browser. High-throughput streaming and the 1024 × 1024 performance target remain untested.
