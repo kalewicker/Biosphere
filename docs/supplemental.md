@@ -1,0 +1,84 @@
+# Supplemental product backlog
+
+The S-series is paused after [S05](coexistence-s05.md). Keep the
+receipts as regression evidence. Product work now follows the
+[capability index](supplemental.csv). The first user journey is to
+open a local project, run an existing example or imported executable,
+follow progress, close the viewer and reconnect to the same work.
+
+## Baseline and scope
+
+This is a repository assessment against the 21 December 2026 revision
+1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
+and including the SYS03 work in this change. The bundled master plan
+has the same SHA-256 as the [original audit](v1-audit.md). The Life
+study, reference generator and frozen outputs already match the
+checkout byte for byte. The bundle's separate teaching verifier is
+outside the product runtime.
+
+The CSV retains the source IDs, names, target gates and prerequisites.
+Each required row has an assessment and a next check or implementation
+task. Evidence paths are relative to the repository root. The original
+proposals remain separate from the public engineering assessment.
+
+| Area | Implemented | Partial | Hardware | Gap |
+|---|---:|---:|---:|---:|
+| Product runtime and distribution | 4 | 17 | 3 | 4 |
+| Studio and interaction | 0 | 9 | 0 | 10 |
+| Rendering | 0 | 4 | 0 | 5 |
+| Substrates | 1 | 7 | 3 | 5 |
+| Rules | 0 | 6 | 0 | 3 |
+| Evolution and learning | 1 | 3 | 0 | 6 |
+| Instruments | 2 | 10 | 0 | 1 |
+| Discovery | 1 | 8 | 0 | 2 |
+| Example library | 0 | 5 | 0 | 1 |
+| Required through v1.0 | **9** | **69** | **6** | **37** |
+
+**Implemented** means an implementation and relevant fixture exist at
+the named scope. It does not certify a release, close dependencies or
+claim independent verification. **Partial** identifies reusable code
+with a remaining requirement or acceptance gap. **Hardware** identifies
+a primary blocker in physical backend evidence. **Gap** means no
+matching end-to-end capability was located. Six **Later** extensions
+are outside the denominator. Several capabilities depend on the same
+missing device runs. The counts measure rows, not effort.
+
+## Implementation order
+
+1. **Finish the M01 project workflow.** [SYS03](project.md#offline-project-lifecycle)
+   adds an offline identity and a safe copy operation. Next exercise
+   SYS04 through both clients with conflicting overrides and two
+   treatments × three seeds before and after relocation. Keep the
+   [E01 recovery](../tests/contract/check.py) and [legacy adapter](../tests/contract/bs008.py)
+   as controls. SYS06 already rejects absent output. Its specific
+   `missing_output` diagnostic differs from the proposed
+   `invalid_output` category. Preserve that detail when aligning them.
+2. **Provide the shared runtime contracts.** SYS07–10 and RUL01 need
+   common ordering, random domains, resumable pending work, checked
+   leases and normalized rules. Existing CPU engines, the [SDK](sdk.md)
+   and [event recording](event-recording.md) supply fixtures.
+3. **Make the first live desktop workflow possible.** SYS12 and SYS18
+   need bounded previews and sequenced external progress. Build UI01,
+   UI02 and REN01–03 against these and project identity. The existing
+   [HTML viewer](viewer.md) is useful for replay. It cannot currently
+   provide Qt Studio attachment, live editing or reconnection.
+   Package the first LIB01 cards from existing examples.
+4. **Qualify the first release.** Run the physical [device checks](devices.md)
+   and [checkpoint matrix](../protocols/e02.md) as hosts become
+   available. Continue the M04 recovery, reporting, metrics and campaign
+   checks in parallel. M04 remains open. The later model, editor,
+   evolution, discovery and library work stays in the index.
+
+## Checking the index
+
+```sh
+python3 scripts/supplemental.py
+python3 scripts/supplemental.py --bundle /path/to/biosphere_specifications.zip
+```
+
+The first command checks all 127 IDs, prerequisites, gate ordering,
+cycles and evidence paths, then counts coverage by group and gate.
+CTest runs this offline. The optional second command checks the frozen
+source register digest, each mapping and the three existing fixtures
+without executing code from the archive. Review acceptance evidence
+before changing coverage. A valid index alone cannot establish behavior.

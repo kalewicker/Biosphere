@@ -6,6 +6,10 @@ See the [consolidated gates and causal baseline](baseline.md) for the current M0
 
 See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, release blockers and reproduced recipe issues. These rows describe individual fixtures.
 
+## Current product work
+
+The [supplemental review](supplemental.md) covers all nine documents. The S-series is paused. [SYS03](project.md#offline-project-lifecycle) adds durable project identities and offline duplication. Next is SYS04 recipe validation and stable expansion across relocation.
+
 ## Position in the original plan
 
 The project has bounded demonstrations through E13. The first release

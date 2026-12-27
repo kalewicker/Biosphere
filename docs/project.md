@@ -56,6 +56,53 @@ print(lab.inspect("mixed/external")["attempts"][0]["report"]["runs"])
 lab.report(rebuild=True)
 ```
 
+## Offline project lifecycle
+
+Start in a new directory with the CLI on PATH. A first submission
+can still create a project directly.
+
+```sh
+biosphere project create campaigns/lab --name "Boundary study"
+biosphere project open campaigns/lab
+biosphere project submit campaigns/lab examples/project.json
+biosphere project duplicate campaigns/lab campaigns/second --name "Second study"
+biosphere project rename campaigns/second "Alternate analysis"
+biosphere project archive campaigns/second
+biosphere project open campaigns/second
+biosphere project unarchive campaigns/second
+```
+
+`open` returns a stable project ID, display name, archive flag, source,
+journal head and task and attempt counts. An empty project has no
+resource limits until the first submission. A legacy project gets its
+first identity on opening or editing its metadata. The metadata lives in
+a separate SQLite table. Rename changes the display name only. Archive
+marks a project for filtering in listings. It keeps the files in place
+and does not pause jobs or prevent explicit access.
+
+`duplicate` takes the scheduler lease and a journal transaction. It
+backs up SQLite, copies ordinary files and checks recorded result
+digests before publishing to a new directory. The new project starts
+unarchived with its own ID and the original ID and journal head as its
+source. Task, campaign, attempt and experiment IDs remain intact.
+The copies can then diverge. A copied attempt is the same historical
+observation and contributes no independent replicate.
+
+Use an idle project with no unfinished running attempts. Recover a
+crashed run before copying. Choose a fresh destination outside the
+project, with space for a full copy. Symbolic links and special files
+in the copied content are rejected. External workers, plugins and build
+dependencies remain external. A file manager copy preserves the original
+ID, so use `duplicate` for a distinct project. The desktop Recents list,
+collision handling for manual copies and portable plugin bundling remain
+separate work.
+
+Python callers can use `Project.create(name)`, `open()`, `duplicate(path, name)`,
+`rename(name)`, `archive()` and `archive(False)` on a project instance.
+Existing studies use the same scheduler and verification paths. Queued
+work still requires its pinned runtime. Keep the matching build when
+upgrading.
+
 ## Manifest contract
 
 Use [extension discovery](extensions.md) for optional project-local C and Python providers. Discovery and planning can run trusted code.

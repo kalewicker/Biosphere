@@ -12,6 +12,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from . import lifecycle
 from .adapters import checked, execute
 from .plan import MIB, compile_plan, digest, encode, require
 
@@ -195,8 +196,40 @@ class Project:
         self.root = Path(root).resolve()
         self.binary = Path(binary).resolve()
 
+    def create(self, name=None):
+        metadata = lifecycle.identity(self.root.name if name is None else name)
+        with self.transaction(create=True, allow_empty=True) as s:
+            require(not s.tip and lifecycle.read(s.db) is None, "project already exists")
+            lifecycle.save(s.db, metadata)
+            return lifecycle.describe(metadata, s)
+
+    def _metadata(self, **updates):
+        with self.transaction(allow_empty=True) as s:
+            metadata = lifecycle.read(s.db)
+            if metadata is None:
+                # Assign legacy projects their first ID without rewriting events.
+                metadata = lifecycle.identity(self.root.name)
+                lifecycle.save(s.db, metadata)
+            if updates:
+                metadata.update(updates)
+                lifecycle.save(s.db, metadata)
+            return lifecycle.describe(metadata, s)
+
+    def open(self):
+        return self._metadata()
+
+    def rename(self, name):
+        return self._metadata(name=lifecycle.title(name))
+
+    def archive(self, archived=True):
+        require(type(archived) is bool, "invalid archive flag")
+        return self._metadata(archived=archived)
+
+    def duplicate(self, destination, name=None):
+        return lifecycle.duplicate(self, destination, name)
+
     @contextmanager
-    def transaction(self, create=False):
+    def transaction(self, create=False, allow_empty=False):
         path = self.root / "journal.sqlite"
         if create:
             if not path.exists():
@@ -219,7 +252,15 @@ class Project:
                 db.execute("CREATE TABLE head(checksum TEXT NOT NULL)")
                 db.execute("INSERT INTO head VALUES('')")
             state = State(db)
-            require(create or state.batches or state.sequence, "empty project")
+            if create and not allow_empty and lifecycle.read(db) is None:
+                lifecycle.save(db, lifecycle.identity(self.root.name))
+            require(
+                create
+                or state.batches
+                or state.sequence
+                or (allow_empty and lifecycle.read(db) is not None),
+                "empty project",
+            )
             yield state
 
     @contextmanager
@@ -235,7 +276,7 @@ class Project:
     def plan(self, manifest):
         existing = {}
         if (self.root / "journal.sqlite").is_file():
-            with self.transaction() as s:
+            with self.transaction(allow_empty=True) as s:
                 existing = s.tasks
         plan = compile_plan(manifest, self.binary, existing)
         if existing:
@@ -263,7 +304,16 @@ class Project:
             return s.status()
 
     def status(self):
-        with self.transaction() as s:
+        with self.transaction(allow_empty=True) as s:
+            if not s.tip:
+                return {
+                    "head": "",
+                    "paused": False,
+                    "limits": None,
+                    "reserved_mib": 0,
+                    "budget_warning": False,
+                    "tasks": {},
+                }
             return s.status()
 
     def storage(self):

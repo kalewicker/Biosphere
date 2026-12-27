@@ -1,0 +1,128 @@
+id,capability,gate,requires,coverage,evidence,follow_up
+SYS01,Reproducible build,M00,-,Implemented,scripts/clean.py,Repeat clean builds on each supported host
+SYS02,Accelerator probes,M00,SYS01,Hardware,docs/devices.md,Run CUDA and HIP probes on physical hosts
+SYS03,Project lifecycle,M01,SYS01,Implemented,tests/contract/lifecycle.py,Collect independent installed-host evidence and support Studio recents
+SYS04,Recipe compiler,M01,SYS03,Partial,tests/contract/check.py,Add override collision and relocated two-by-three expansion fixture
+SYS05,Attempt journal,M01,SYS04,Implemented,tests/contract/check.py,Retain E01 interruption and reindex coverage
+SYS06,Batch adapter,M01,SYS05,Partial,tests/contract/bs008.py,Resolve missing_output versus invalid_output taxonomy with the existing negative fixture
+SYS07,Clock and event queue,M02,SYS04,Partial,protocols/hypergraph-v1.md,Generalize batch ordering to an equal-time queue with pending events
+SYS08,Random domains,M02,SYS07,Partial,protocols/rng-v2.md,Check observer and thread independence across engines
+SYS09,State snapshots,M02,SYS08,Partial,tests/contract/composition.py,Restore a pending queue alongside live edits and counters
+SYS10,Native extension ABI,M02,SYS07,Partial,sdk/include/biosphere.h,Exercise stale lease rejection from a separate C consumer
+SYS11,Device placement,M03,SYS02 SYS10,Partial,core/placement.cpp,Persist automatic selection rationale and per-operation refusal
+SYS12,Buffer lifetime,M03,SYS11,Gap,-,Add generation-checked preview leases and delayed-consumer tests
+SYS13,Portable state,M03,SYS11 SYS09,Hardware,protocols/e02.md,Complete the 36 missing device routes
+SYS14,Atomic recovery,M04,SYS05 SYS09,Partial,tests/contract/checkpoint_grids.py,Inject faults at every manifest and catalog boundary
+SYS15,Resource envelope,M04,SYS14,Partial,docs/storage.md,Combine edge-cap and exhaustion recovery across supported storage targets
+SYS16,Indexed evidence,M04,SYS05,Partial,tests/contract/correctness.py,Extend endpoint exports to general indexed segments and missingness
+SYS17,Consolidated reporting,M04,SYS16,Partial,runtime/catalog.py,Reconcile all censoring states and validate every report link
+SYS18,Live external adapter,M04,SYS06 SYS07,Gap,-,Add sequenced progress on a channel separate from logs
+SYS19,External state and commands,M05,SYS18 SYS14,Gap,-,Add capability negotiation and idempotent external edits
+SYS20,Python and CLI,M05,SYS10 SYS17,Partial,runtime/__main__.py,Test override parity across Python and native CLI
+SYS21,External process ports,M07,SYS19,Gap,-,Add a barrier protocol for external process ports
+SYS22,Remote leases,M08,SYS05 SYS11,Partial,tests/contract/e11.py,Verify charging for both late and accepted attempts
+SYS23,Out-of-tree SDK,M09,SYS10 SYS20,Implemented,tests/contract/e12.py,Repeat out-of-tree engine observer and rule tests on clean hosts
+SYS24,Migration and export,M09,SYS14 SYS16,Partial,docs/sdk.md,Exercise plugin-free report access and pinned artifact relocation
+SYS25,Offline distribution,M09,SYS23 SYS24,Partial,docs/clean.md,Verify packaged removal preserves offline projects
+SYS26,Hardware qualification,M09,SYS13 SYS22,Hardware,docs/devices.md,Collect missing driver and operation receipts
+SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Complete endurance and benchmark matrix with raw measurements
+SYS28,Documentation,M09,SYS25,Partial,README.md,Collect installed walkthrough evidence from new users
+UI01,Home and reconnect,M04,SYS03,Gap,-,Connect Studio Home to active project attempts and catch-up data
+UI02,Basic laboratory,M04,SYS18,Partial,docs/viewer.md,Integrate three read-only viewers into a desktop laboratory
+UI03,Builder forms,M05,UI01,Gap,-,Build lossless draft editing for canonical and dormant fields
+UI04,Validation and diff,M05,UI03,Gap,-,Link validation failures to draft fields and prevent dispatch
+UI05,Controls and inspector,M05,UI02,Partial,docs/viewer.md,Separate live controls from recorded playback and add exact inspection
+UI06,Selection and brush,M05,UI05,Partial,protocols/life-fork-v1.md,Extend single-cell edits to journaled region tools
+UI07,Timeline,M05,UI05 SYS09,Partial,tests/contract/e04.py,Distinguish sampled and replayed states on an interactive timeline
+UI08,Branch comparison,M05,UI07,Partial,tests/contract/e05.py,Add an in-app comparison and non-destructive undo workflow
+UI09,Experiment queue,M05,UI01,Partial,runtime/project.py,Add stable-ID selection and batch actions to the queue UI
+UI10,Analysis,M05,UI07,Gap,-,Add linked brushing and unit-preserving export
+UI11,Visual-only mode,M05,UI06,Gap,-,Add persistent layouts and visual editing without observers
+UI12,Museum basics,M05,UI08,Partial,docs/specimens-e10.md,Connect specimen replay to a compatible target picker
+UI13,Rule workspace,M06,UI04,Gap,-,Implement synchronized text and graphical rule editing
+UI14,Process builder,M07,UI04,Partial,docs/environments.md,Connect typed validation to a process graph editor
+UI15,Organism editor,M07,UI06,Gap,-,Build connected body and heredity editing
+UI16,Museum context,M08,UI12,Partial,docs/specimens-e10.md,Add three-context comparison and dependency refusal
+UI17,Atlas,M08,UI10,Gap,-,Build Atlas neighborhood and random-control workflow
+UI18,Accessibility and layout,M09,UI10,Gap,-,Exercise keyboard layout recovery and scaled desktop navigation
+UI19,Research notebook,M09,UI01,Gap,-,Store research notes against immutable evidence identities
+REN01,Preview transport,M04,SYS12,Partial,tests/contract/e04.py,Measure frame drops under delayed readers and compare all samples
+REN02,Raster tiles,M04,REN01,Partial,apps/viewer/view.py,Add raw seam picking and tiled zoom to grid and field views
+REN03,Graph views,M04,REN01,Partial,tests/contract/graph_view.cpp,Verify interactive layout changes cannot mutate the graph
+REN04,Overlays and picking,M05,REN02,Gap,-,Add generation-bound asynchronous overlay picking
+REN05,Plots and differences,M05,REN01,Partial,apps/viewer/view.py,Preserve outliers gaps and incompatible units under resampling
+REN06,Bodies and connections,M07,REN04,Gap,-,Add separately selectable body flux and weight layers
+REN07,Nested and causal views,M08,REN03,Gap,-,Render recursive cycles and incomplete causal histories
+REN08,3D and volume view,M09,REN04,Gap,-,Implement volume picking and mesh clipping
+REN09,Capture and performance,M09,REN05,Gap,-,Add timestamped capture and measured interactive latency
+SUB01,Lattice,M03,SYS11,Hardware,protocols/life-v1.md,Qualify both lattice fixtures on remaining devices
+SUB02,Field,M03,SYS11,Hardware,protocols/gray-scott-v1.md,Complete full-field bounds on CUDA and HIP
+SUB03,Graph,M03,SYS11,Partial,tests/contract/graph_view.cpp,Exercise graph dynamics and relabeling beyond incidence display
+SUB04,Hypergraph,M03,SYS11,Hardware,protocols/hypergraph-v1.md,Finish device parity for tiled and untiled competition
+SUB05,Particle,M07,SYS11,Gap,-,Implement periodic particle neighbor and force oracle
+SUB06,Agent,M07,SYS11,Partial,tests/contract/e08.py,Validate arbitrary synchronous agent permutations and duplicate requests
+SUB07,Abstract chemistry,M07,SYS11,Partial,docs/chemistry.md,Generalize chain conservation to declared reaction matrices
+SUB08,Virtual machine,M07,SYS11,Gap,-,Implement bounded virtual machine with copy and fault fixtures
+SUB09,Neural,M07,SYS11,Partial,tests/contract/e09.py,Add a minimal hand-calculated two-unit case
+SUB10,Recursive,M08,SYS11,Gap,-,Restore recursive references with shared identities
+SUB11,Mesh,M09,SYS11,Gap,-,Implement mesh dynamics and degeneracy checks
+SUB12,Symbolic,M08,SYS11,Gap,-,Implement quota-limited symbolic reductions
+SUB13,Coupling and clocks,M07,SUB02 SUB06,Partial,tests/contract/environment.py,Exercise exact half-share and interrupted exchange together
+SUB14,Conservation,M07,SUB13,Implemented,tests/contract/environment.py,Recheck open flow ledger and injected imbalance
+SUB15,Dynamic subworlds,M08,SUB10 SUB13,Partial,docs/open-systems.md,Support dynamic creation and retirement with pending traffic
+SUB16,New substrate contract,M09,SUB11 SUB12,Partial,docs/extensions.md,Require examples and device evidence for every family
+RUL01,Static rule tables,M02,SYS07,Partial,sdk/host/rule.hpp,Add normalized static tables with binding and conflict rejection
+RUL02,Portable expressions,M05,SUB01,Partial,tests/contract/e12.py,Generalize bounded portable rules and qualify all providers
+RUL03,Dynamic edits,M05,RUL02,Partial,docs/composition.md,Version and restore the law itself alongside state edits
+RUL04,Rewriting,M06,RUL02 SUB04,Partial,tests/contract/hypergraph.py,Extend deterministic greedy fixtures to general rule replacement
+RUL05,Regional laws,M06,RUL03,Gap,-,Implement recorded spatial precedence and timed overrides
+RUL06,Mixed dynamics,M07,RUL04 SUB13,Partial,docs/environments.md,Add stochastic and numeric coupling conflict tests
+RUL07,Higher-order laws,M08,RUL04,Gap,-,Enforce generated-law lifetime and next-batch activation
+RUL08,Rule ancestry,M08,RUL07,Gap,-,Persist parent and rejection records for inherited rules
+RUL09,Conformance,M09,RUL02,Partial,docs/sdk.md,Complete instruction-level invalid and exhaustion matrix
+EVO01,Encodings and mutation,M07,SUB06,Gap,-,Add indirect and variable genome mutation replay
+EVO02,Inheritance,M07,EVO01,Gap,-,Separate sexual inheritance transfer and environmental state
+EVO03,Selection,M07,EVO01,Gap,-,Compare ecological and explicit selection against a matched null
+EVO04,Population history,M07,EVO02,Partial,runtime/lineage.py,Add population birth death and transfer histories
+EVO05,Learning,M07,SUB09,Implemented,tests/contract/e09.py,Repeat E09 oracle learning freeze and reset checks
+EVO06,Development,M07,EVO05,Partial,docs/neural-e09.md,Test growth and prune replay with delayed signals in flight
+EVO07,Evaluation,M07,EVO05,Partial,docs/neural-e09.md,Add inherited-state controls to retention and lesion designs
+EVO08,Collective reproduction,M08,EVO04,Gap,-,Establish group reproduction and merger attribution fixtures
+EVO09,Mind development,M08,EVO06,Gap,-,Match embodied and isolated learning exposure
+EVO10,Model interoperability,M09,EVO07,Gap,-,Negotiate learning capabilities and reset semantics across plugins
+MET01,Observation contract,M04,SYS16,Partial,protocols/measurements-v1.md,Match online and replayed series metadata and missingness
+MET02,State and cost,M04,MET01,Partial,docs/storage.md,Reconcile committed work with per-device timing and memory
+MET03,Structural diversity,M06,MET01,Implemented,tests/contract/e06.py,Retain seven histogram and unknown-label cases
+MET04,Information,M06,MET01,Partial,science/measurements/histograms.py,Add predictive information on known sequence fixtures
+MET05,Dynamics,M06,MET01,Partial,science/measurements/campaign.py,Add random-motion controls for translated recurrence
+MET06,Persistent novelty,M06,MET03,Partial,science/measurements/construction.py,Check renaming invariance across structural detectors
+MET07,Resources,M07,MET02 SUB14,Implemented,tests/contract/open_environment.py,Retain independent residual and hidden-credit tests
+MET08,Ecology,M07,EVO04,Gap,-,Add ecological origin and immigration accounting
+MET09,Cognition,M07,EVO07,Partial,docs/neural-e09.md,Hand-check forgetting and failed adaptation costs
+MET10,Emergent structures,M08,MET05,Partial,tests/contract/e10.py,Verify replacement through competing identities and reunion
+MET11,Causal inference,M08,MET10,Partial,docs/attribution.md,Present correlation separately from dependency and intervention
+MET12,Complexity across models,M08,MET04,Partial,docs/complexity.md,Validate size-matched controls across incompatible model axes
+MET13,Standalone analysis SDK,M09,MET01,Partial,science/measurements/__main__.py,Package a standalone engine-free report reader
+DIS01,Campaign planning,M04,SYS04,Partial,runtime/plan.py,Add resumable bounded random and grid generation
+DIS02,Paired interventions,M05,DIS01 UI08,Partial,tests/contract/environment_fork.py,Explicitly test missing-parent blocking for all branch forms
+DIS03,Evaluator,M06,MET03,Partial,science/measurements/regimes.py,Cover every evaluator abstention and action precondition
+DIS04,Search algorithms,M06,DIS01,Partial,discovery/e07.py,Unify algorithm continuation across the five proposed methods
+DIS05,Archive,M06,DIS04,Partial,discovery/archive.py,Add descriptor-version isolation and stable tie tests
+DIS06,Controller,M06,DIS03 DIS05,Partial,docs/composition.md,Separate operator review authority from bounded automation
+DIS07,Independent validation,M06,DIS06,Implemented,tests/contract/e07.py,Retain E07 selection restart and 432-trial reconciliation
+DIS08,Agent API,M06,SYS20,Gap,-,Expose scoped proposal and execution permissions
+DIS09,Curiosity and learned features,M08,DIS05,Gap,-,Compare goal proposals against random and cosmetic controls
+DIS10,Distributed policy,M08,DIS06 SYS22,Partial,tests/contract/e11.py,Bind late and duplicate results to a single policy decision
+DIS11,Budget accounting,M09,DIS10,Partial,docs/portfolio.md,Reconcile lease expiry and stop costs across local and distributed work
+LIB01,Starter gallery,M04,SYS17,Partial,examples/project.json,Package examples and deliberate failure as navigable cards
+LIB02,Guided tutorials,M05,UI08,Gap,-,Ship a guided no-code preservation and comparison walkthrough
+LIB03,Hybrid examples,M07,SUB13,Partial,examples/coupled-e08.json,Expose all resource ablations through one reusable recipe
+LIB04,Research templates,M08,DIS07,Partial,docs/replication.md,Provide reusable null exploration and held-out template manifests
+LIB05,Catalog completeness,M09,SUB16 LIB04,Partial,examples/project.json,Enforce headless and interactive coverage for each substrate
+LIB06,Portable exchange,M09,LIB05,Partial,docs/extensions.md,Validate asset locks and diagnostics after template relocation
+EXT01,Split a single universe across machines,Later,SYS22,Later,-,Distributed single-world partitioning
+EXT02,Speculative rollback,Later,SYS14,Later,-,Speculative scheduling and rollback
+EXT03,Collaborative editing,Later,UI19,Later,-,Conflict handling for shared edits
+EXT04,Public registry,Later,SYS23,Later,-,Public plugin registry
+EXT05,Specialized model variants,Later,SUB16,Later,-,Specialized model packs
+EXT06,Additional cognitive solvers,Later,EVO10,Later,-,Additional cognitive solvers

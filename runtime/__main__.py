@@ -188,6 +188,22 @@ def main():
     plan = sub.add_parser("plan")
     plan.add_argument("manifest", type=Path)
     plan.add_argument("--project", type=Path)
+    for name, description in (
+        ("create", "create an empty offline project"),
+        ("open", "read project identity and source"),
+        ("duplicate", "copy an idle project into a new directory"),
+        ("rename", "change the display name"),
+        ("archive", "mark archived without deleting data"),
+        ("unarchive", "restore to active listings"),
+    ):
+        cmd = sub.add_parser(name, help=description)
+        cmd.add_argument("project", type=Path)
+        if name == "duplicate":
+            cmd.add_argument("destination", type=Path)
+        if name in ("create", "duplicate"):
+            cmd.add_argument("--name")
+        if name == "rename":
+            cmd.add_argument("name")
     for name in (
         "submit",
         "inspect",
@@ -314,7 +330,17 @@ def main():
                 task.pop("engine", None)
         else:
             project = Project(args.project, args.bin)
-            if action == "submit":
+            if action == "create":
+                result = project.create(args.name)
+            elif action == "open":
+                result = project.open()
+            elif action == "duplicate":
+                result = project.duplicate(args.destination, args.name)
+            elif action == "rename":
+                result = project.rename(args.name)
+            elif action in ("archive", "unarchive"):
+                result = project.archive(action == "archive")
+            elif action == "submit":
                 result = project.submit(args.manifest)
             elif action in ("run", "resume"):
                 if args.limit is not None:

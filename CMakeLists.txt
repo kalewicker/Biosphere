@@ -235,6 +235,10 @@ if(BUILD_TESTING)
     add_test(NAME plugin_project COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/plugin_project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(plugin_project PROPERTIES TIMEOUT 90)
+    add_test(NAME supplemental_register COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/scripts/supplemental.py)
+    add_test(NAME project_lifecycle COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/lifecycle.py $<TARGET_FILE:biosphere>)
     add_test(NAME project_runtime COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(project_runtime PROPERTIES TIMEOUT 180)
