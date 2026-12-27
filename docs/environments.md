@@ -3,7 +3,8 @@
 Use a project study to connect two to eight CPU SDK engines. A Python
 coupler translates each engine's state into named signals and resource
 accounts. Engines can run at different rates. They share one exchange
-clock, one attempt and one checkpoint history.
+clock, one attempt and one checkpoint history. [State snapshots](state-snapshots.md)
+include scheduled parameter changes and the counters used to select them.
 
 Use trusted providers. Discovery, planning and execution can run code
 with your account's permissions. See [extension discovery](extensions.md)

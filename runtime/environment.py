@@ -6,7 +6,7 @@ import runpy
 import sys
 from pathlib import Path
 
-from . import assembly, flows
+from . import assembly, flows, parameter_edits
 from .clock import Event, EventQueue
 from .composition import call, copy
 from .exchange import clear, inspect, totals, validate_ports
@@ -53,7 +53,8 @@ def plan(binary, t, registry, selector):
     recipe = json.loads(t["input"], object_pairs_hook=unique)
     require(
         isinstance(recipe, dict)
-        and set(recipe) - {"flows"} == {"stop", "checkpoint_every", "config", "links"}
+        and set(recipe) - {"flows", "parameter_edits"}
+        == {"stop", "checkpoint_every", "config", "links"}
         and isinstance(recipe["config"], dict)
         and set(recipe["config"]) == set(nodes),
         "invalid environment recipe",
@@ -65,7 +66,7 @@ def plan(binary, t, registry, selector):
     providers, paths, periods, ports, metrics = {}, {}, {}, {}, {}
     assemblies = {}
     host = 64
-    size = 32768
+    size = 32768 + (32768 if "parameter_edits" in recipe else 0)
     for alias, node in nodes.items():
         name(alias)
         require(
@@ -163,6 +164,9 @@ def plan(binary, t, registry, selector):
         "state_bytes": size,
         "segment_bytes": segment,
     }
+    if "parameter_edits" in recipe:
+        parameter_edits.validate(recipe["parameter_edits"], providers, stop)
+        plugin["parameter_edits"] = recipe["parameter_edits"]
     if boundary:
         plugin["flows"] = boundary
     if assemblies:
@@ -217,6 +221,7 @@ def verify_clock(plugin, reply, first, last):
     """Validate new segments and already published intervals on journal recovery."""
     state = reply["state"]
     restore_queue(plugin, state, last)
+    parameter_edits.verify(plugin, state, last, reply["exchanges"])
     require(
         encode([item["tick"] for item in reply["exchanges"]])
         == encode(list(range(first + 1, last + 1))),
@@ -234,13 +239,32 @@ def verify_clock(plugin, reply, first, last):
             require(encode(event.get("events")) == encode(order), "invalid clock trace")
 
 
+def validate_snapshot(plugin, state):
+    fields = {"tick", "clocks", "worlds", "ports"}
+    for option, key in (
+        ("clock", "queue"),
+        ("assemblies", "assemblies"),
+        ("flows", "spent"),
+        ("parameter_edits", "parameters"),
+    ):
+        if option in plugin:
+            fields.add(key)
+    require(
+        set(state) == fields
+        and set(state["worlds"]) == set(plugin["periods"])
+        and set(state.get("assemblies", {})) == set(plugin.get("assemblies", {}))
+        and set(state.get("spent", {})) == set(plugin.get("flows", {}))
+        and len(encode(state)) <= plugin["state_bytes"],
+        "incoherent environment checkpoint",
+    )
+
+
 def verify_interval(plugin, reply, first, last, previous):
     """Check the recorded exchange against the prior checkpoint independently of provider code."""
     state = reply["state"]
-    require(
-        set(state["worlds"]) == set(plugin["periods"]),
-        "incoherent environment checkpoint",
-    )
+    validate_snapshot(plugin, state)
+    if previous is not None and first == last:
+        require(digest(state) == digest(previous["state"]), "restored snapshot mismatch")
     verify_clock(plugin, reply, first, last)
     baseline = previous["state"] if previous else state
     prior = baseline["ports"]
@@ -339,6 +363,15 @@ class Node:
             and callable(self.adapter["apply"]),
             "invalid coupler " + key,
         )
+
+    def set_parameters(self, values):
+        updated = {**self.params, **values}
+        require(
+            len(encode(updated)) <= 4096
+            and self.adapter["validate"](copy(self.config), copy(updated)) is True,
+            "invalid coupler parameter for " + self.key,
+        )
+        self.params = updated
 
     def grid(self, **fields):
         request = Path("grid.json")
@@ -464,10 +497,23 @@ def step(plugin, nodes, state, queue):
         if key not in worlds:
             sample(key, False)
     require(dispatch(1) == Event(tick, 2, "commit", tick), "missing commit")
+    edit = None
+    if "parameter_edits" in plugin:
+        parameters, edit = parameter_edits.advance(
+            plugin["parameter_edits"], state["parameters"], tick
+        )
+        if edit:
+            before, _ = inspect(ports, expose(nodes, worlds))
+            alias, key = edit["target"].split("/")
+            nodes[alias].set_parameters({key: edit["after"]})
     values = expose(nodes, worlds)
     stocks, _ = inspect(ports, values)
+    if edit:
+        require(stocks == before, "parameter edit changed stocks")
     require(totals(ports, stocks) == totals(ports, expected), "engine resource imbalance")
     result = {"worlds": worlds, "ports": values, "clocks": local, "tick": tick}
+    if "parameter_edits" in plugin:
+        result["parameters"] = parameters
     if "clock" in plugin:
         result["queue"] = queue.snapshot()
     if children:
@@ -484,6 +530,8 @@ def step(plugin, nodes, state, queue):
     }
     if "clock" in plugin:
         event["events"] = order
+    if edit:
+        event["parameter_edit"] = edit
     if receipt:
         event["probe"] = receipt
     if children:
@@ -499,11 +547,17 @@ def run(payload):
     request = payload["request"]
     nodes = {key: Node(payload, key) for key in sorted(plugin["periods"])}
     if "first" not in request:
+        if "parameter_edits" in plugin:
+            parameter_edits.preflight(plugin, nodes)
         return {"valid": True}
     first = request["first"]
     if "state" in request:
         state = request["state"]
+        validate_snapshot(plugin, state)
         queue = restore_queue(plugin, state, first)
+        parameter_edits.verify(plugin, state, first)
+        if "parameter_edits" in plugin:
+            parameter_edits.install(nodes, state["parameters"])
         for key, node in nodes.items():
             if node.child is not None:
                 child = state["assemblies"][key]
@@ -539,6 +593,8 @@ def run(payload):
             "ports": expose(nodes, worlds),
             "clocks": clocks(plugin, 0),
         }
+        if "parameter_edits" in plugin:
+            state["parameters"] = parameter_edits.initial(plugin)
         if "clock" in plugin:
             state["queue"] = scheduled(plugin, 0)
         queue = restore_queue(plugin, state, 0)

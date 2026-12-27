@@ -74,6 +74,8 @@ if(BUILD_TESTING)
   set_tests_properties(unknown_command PROPERTIES WILL_FAIL TRUE)
   find_package(Python3 3.10 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME state_snapshots COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/state_snapshots.py
+             $<TARGET_FILE:biosphere>)
     add_test(NAME random_domains COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/random_domains.py)
     add_test(NAME clock_queue COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/clock.py
              $<TARGET_FILE:biosphere>)

@@ -246,6 +246,8 @@ def execute_one(t, out, source, lease, binary, aid):
         path = source / f"{start}.json"
         require(file_id(path) == restore["manifest_sha256"], "changed plugin source")
         previous = checkpoint(path, restore["run_id"], restore["attempt_id"], start)
+        if environment:
+            require(digest(previous["state"]) == restore["sha256"], "changed environment snapshot")
     samples = []
     entries = []
     reason = ""
@@ -297,9 +299,9 @@ def execute_one(t, out, source, lease, binary, aid):
             "disconnected plugin checkpoint",
         )
         if environment and existing:
-            from .environment import verify_clock
+            from .environment import verify_interval
 
-            verify_clock(plugin, body, first, step)
+            verify_interval(plugin, body, first, step, previous)
         if native:
             views.extend(body["views"][1:] if entries else body["views"])
         if environment and not entries:

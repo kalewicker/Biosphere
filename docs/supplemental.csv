@@ -7,7 +7,7 @@ SYS05,Attempt journal,M01,SYS04,Implemented,tests/contract/check.py,Retain E01 c
 SYS06,Batch adapter,M01,SYS05,Implemented,tests/contract/bs008.py,Repeat pinned legacy replay and exit-zero missing result checks on installed hosts
 SYS07,Clock and event queue,M02,SYS04,Implemented,tests/contract/clock.py,Keep environment restore and no-match hypergraph checks alongside queue permutations
 SYS08,Random domains,M02,SYS07,Implemented,tests/contract/random_domains.py,Keep CPU domain vectors and H2 thread and observer comparisons for future device checks
-SYS09,State snapshots,M02,SYS08,Partial,tests/contract/composition.py,Restore a pending queue alongside live edits and counters
+SYS09,State snapshots,M02,SYS08,Implemented,tests/contract/state_snapshots.py,Retain the uninterrupted digest and corruption tests through device and publication work
 SYS10,Native extension ABI,M02,SYS07,Partial,sdk/include/biosphere.h,Exercise stale lease rejection from a separate C consumer
 SYS11,Device placement,M03,SYS02 SYS10,Partial,core/placement.cpp,Persist automatic selection rationale and per-operation refusal
 SYS12,Buffer lifetime,M03,SYS11,Gap,-,Add generation-checked preview leases and delayed-consumer tests
