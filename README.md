@@ -26,6 +26,8 @@ The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness
 
 [S03 compartments and persistence](docs/compartments-s03.md) tests boundary permeability across 336 trajectories and traces where level-three precursors were born and joined.
 
+[S04 selective exchange](docs/exchange-s04.md) separates whole-chain movement from boundary reactions and traces why level-three types never overlapped in 288 worlds.
+
 ## Build and run
 
 Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables campaign projects and the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.

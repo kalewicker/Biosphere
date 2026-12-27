@@ -167,6 +167,7 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME exchange_s04 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/exchange.py)
     add_test(NAME compartments_s03 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/compartments.py)
     add_test(NAME transport_s02 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/transport.py)
     add_test(NAME scaling_s01 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/scaling.py)
