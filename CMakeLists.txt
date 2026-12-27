@@ -167,6 +167,7 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME scaling_s01 COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/scaling.py)
     add_test(NAME chemistry COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/chemistry.py $<TARGET_FILE:biosphere>)
     set_tests_properties(chemistry PROPERTIES TIMEOUT 120)

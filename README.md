@@ -20,6 +20,8 @@ The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness
 
 [Spatial minimal chemistry](docs/chemistry.md) tracks conserved atoms, local heat and reversible assembly. Run `biosphere project chemistry` for paired local and shuffled worlds.
 
+[S01 scaling and saturation](docs/scaling-s01.md) reports 192 paired chemistry trajectories, with the registered decisions and a replayable receipt.
+
 ## Build and run
 
 Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables campaign projects and the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.

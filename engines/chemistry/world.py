@@ -155,7 +155,19 @@ def audit(state, atoms):
 
 
 def layers(p):
-    p = parameters(**p)
+    yield from _evolve(parameters(**p))
+
+
+def scaling_layers(seed, side, shuffled):
+    """S01 extends the census horizon without changing the archive limits."""
+    integer(seed, 0)
+    require(type(side) is int and side in (4, 8, 16) and type(shuffled) is bool, "invalid S01 arm")
+    yield from _evolve(
+        {"seed": seed, "side": side, "stock": 9 * side**2 // 16, "steps": 384, "shuffled": shuffled}
+    )
+
+
+def _evolve(p):
     n = p["side"] ** 2
     events = list(initial(p))
     state = apply(events, n)

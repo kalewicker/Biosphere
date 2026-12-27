@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 425" role="img" aria-labelledby="title desc">
+<title id="title">Local chemistry across five observation times</title>
+<desc id="desc">The largest grids approach level two by tick 96. Their mean cumulative number of novel types rises from 102 to 291 between ticks 96 and 384.</desc>
+<rect width="1000" height="425" fill="#f7f8fa"/>
+<g font-family="system-ui,sans-serif" fill="#203344" font-size="15">
+<text x="32" y="40" font-size="24" text-anchor="start" font-weight="700">S01   /   Local spatial chemistry</text>
+<circle cx="644" cy="33" r="6" fill="#9e5100"/>
+<text x="658" y="39" font-size="16" text-anchor="start" font-weight="600">4 × 4</text>
+<circle cx="754" cy="33" r="6" fill="#007769"/>
+<text x="768" y="39" font-size="16" text-anchor="start" font-weight="600">8 × 8</text>
+<circle cx="864" cy="33" r="6" fill="#3e54bb"/>
+<text x="878" y="39" font-size="16" text-anchor="start" font-weight="600">16 × 16</text>
+<text x="74" y="91" font-size="19" text-anchor="start" font-weight="600">Maximum confirmed level</text>
+<text x="60" y="339" font-size="14" text-anchor="end" font-weight="400">0</text>
+<path d="M74 334h390" stroke="#c6d1dc"/>
+<text x="60" y="285" font-size="14" text-anchor="end" font-weight="400">0.5</text>
+<path d="M74 280h390" stroke="#c6d1dc"/>
+<text x="60" y="231" font-size="14" text-anchor="end" font-weight="400">1</text>
+<path d="M74 226h390" stroke="#c6d1dc"/>
+<text x="60" y="177" font-size="14" text-anchor="end" font-weight="400">1.5</text>
+<path d="M74 172h390" stroke="#c6d1dc"/>
+<text x="60" y="123" font-size="14" text-anchor="end" font-weight="400">2</text>
+<path d="M74 118h390" stroke="#c6d1dc"/>
+<polyline points="74.0,249.62 171.5,232.75 269.0,212.5 366.5,205.75 464.0,199.0" fill="none" stroke="#9e5100" stroke-width="3"/>
+<text x="74.0" y="362" font-size="15" text-anchor="middle" font-weight="400">24</text>
+<circle cx="74.0" cy="249.62" r="4" fill="#9e5100"><title>0.781</title></circle>
+<text x="171.5" y="362" font-size="15" text-anchor="middle" font-weight="400">48</text>
+<circle cx="171.5" cy="232.75" r="4" fill="#9e5100"><title>0.938</title></circle>
+<text x="269.0" y="362" font-size="15" text-anchor="middle" font-weight="400">96</text>
+<circle cx="269.0" cy="212.5" r="4" fill="#9e5100"><title>1.125</title></circle>
+<text x="366.5" y="362" font-size="15" text-anchor="middle" font-weight="400">192</text>
+<circle cx="366.5" cy="205.75" r="4" fill="#9e5100"><title>1.188</title></circle>
+<text x="464.0" y="362" font-size="15" text-anchor="middle" font-weight="400">384</text>
+<circle cx="464.0" cy="199.0" r="4" fill="#9e5100"><title>1.250</title></circle>
+<polyline points="74.0,222.62 171.5,205.75 269.0,168.62 366.5,151.75 464.0,128.12" fill="none" stroke="#007769" stroke-width="3"/>
+<circle cx="74.0" cy="222.62" r="4" fill="#007769"><title>1.031</title></circle>
+<circle cx="171.5" cy="205.75" r="4" fill="#007769"><title>1.188</title></circle>
+<circle cx="269.0" cy="168.62" r="4" fill="#007769"><title>1.531</title></circle>
+<circle cx="366.5" cy="151.75" r="4" fill="#007769"><title>1.688</title></circle>
+<circle cx="464.0" cy="128.12" r="4" fill="#007769"><title>1.906</title></circle>
+<polyline points="74.0,182.12 171.5,134.88 269.0,124.75 366.5,121.38 464.0,118.0" fill="none" stroke="#3e54bb" stroke-width="3"/>
+<circle cx="74.0" cy="182.12" r="4" fill="#3e54bb"><title>1.406</title></circle>
+<circle cx="171.5" cy="134.88" r="4" fill="#3e54bb"><title>1.844</title></circle>
+<circle cx="269.0" cy="124.75" r="4" fill="#3e54bb"><title>1.938</title></circle>
+<circle cx="366.5" cy="121.38" r="4" fill="#3e54bb"><title>1.969</title></circle>
+<circle cx="464.0" cy="118.0" r="4" fill="#3e54bb"><title>2.000</title></circle>
+<text x="564" y="91" font-size="19" text-anchor="start" font-weight="600">Persistent novel types</text>
+<text x="550" y="339" font-size="14" text-anchor="end" font-weight="400">0</text>
+<path d="M564 334h390" stroke="#c6d1dc"/>
+<text x="550" y="285" font-size="14" text-anchor="end" font-weight="400">75</text>
+<path d="M564 280h390" stroke="#c6d1dc"/>
+<text x="550" y="231" font-size="14" text-anchor="end" font-weight="400">150</text>
+<path d="M564 226h390" stroke="#c6d1dc"/>
+<text x="550" y="177" font-size="14" text-anchor="end" font-weight="400">225</text>
+<path d="M564 172h390" stroke="#c6d1dc"/>
+<text x="550" y="123" font-size="14" text-anchor="end" font-weight="400">300</text>
+<path d="M564 118h390" stroke="#c6d1dc"/>
+<polyline points="564.0,330.69 661.5,329.14 759.0,326.37 856.5,321.94 954.0,314.9" fill="none" stroke="#9e5100" stroke-width="3"/>
+<text x="564.0" y="362" font-size="15" text-anchor="middle" font-weight="400">24</text>
+<circle cx="564.0" cy="330.69" r="4" fill="#9e5100"><title>4.594</title></circle>
+<text x="661.5" y="362" font-size="15" text-anchor="middle" font-weight="400">48</text>
+<circle cx="661.5" cy="329.14" r="4" fill="#9e5100"><title>6.750</title></circle>
+<text x="759.0" y="362" font-size="15" text-anchor="middle" font-weight="400">96</text>
+<circle cx="759.0" cy="326.37" r="4" fill="#9e5100"><title>10.594</title></circle>
+<text x="856.5" y="362" font-size="15" text-anchor="middle" font-weight="400">192</text>
+<circle cx="856.5" cy="321.94" r="4" fill="#9e5100"><title>16.750</title></circle>
+<text x="954.0" y="362" font-size="15" text-anchor="middle" font-weight="400">384</text>
+<circle cx="954.0" cy="314.9" r="4" fill="#9e5100"><title>26.531</title></circle>
+<polyline points="564.0,323.15 661.5,316.92 759.0,307.63 856.5,291.14 954.0,264.7" fill="none" stroke="#007769" stroke-width="3"/>
+<circle cx="564.0" cy="323.15" r="4" fill="#007769"><title>15.062</title></circle>
+<circle cx="661.5" cy="316.92" r="4" fill="#007769"><title>23.719</title></circle>
+<circle cx="759.0" cy="307.63" r="4" fill="#007769"><title>36.625</title></circle>
+<circle cx="856.5" cy="291.14" r="4" fill="#007769"><title>59.531</title></circle>
+<circle cx="954.0" cy="264.7" r="4" fill="#007769"><title>96.250</title></circle>
+<polyline points="564.0,307.05 661.5,289.34 759.0,260.81 856.5,211.31 954.0,124.79" fill="none" stroke="#3e54bb" stroke-width="3"/>
+<circle cx="564.0" cy="307.05" r="4" fill="#3e54bb"><title>37.438</title></circle>
+<circle cx="661.5" cy="289.34" r="4" fill="#3e54bb"><title>62.031</title></circle>
+<circle cx="759.0" cy="260.81" r="4" fill="#3e54bb"><title>101.656</title></circle>
+<circle cx="856.5" cy="211.31" r="4" fill="#3e54bb"><title>170.406</title></circle>
+<circle cx="954.0" cy="124.79" r="4" fill="#3e54bb"><title>290.562</title></circle>
+<text x="500" y="402" font-size="15" text-anchor="middle" font-weight="400">Tick (doubling intervals)    ·    Means across 32 seeds per grid size</text>
+</g></svg>

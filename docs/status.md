@@ -31,6 +31,7 @@ compare internal damage with exterior perturbations and one-time isolation.
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
 | [Clean build](clean.md) | Isolated tracked sources, full test roster, relocatable install, file inventory and build versus install replays | Cross-host qualification and signed releases |
+| [S01 scaling](scaling-s01.md) | 192 completed and replayed trajectories. One late depth gain in 32 large local worlds, no material endpoint gain from side 8 to 16 | Test encounter constraints and energy transport separately |
 | [Spatial chemistry](chemistry.md) | Exact atom and energy checks, event replay, persistent chain types and six local versus shuffled pairs | Separate heat and encounter effects, spatial interventions and wider calibration |
 | [Combination search](combination.md) | Split assembler recovered from 96 configurations, short-to-long rank calibration and six paired confirmations | Other substrates, provider discovery and independent confirmation of volume controls |
 | [Plateau diagnosis](autopsy.md) | Four planted faults confirmed on fresh parents, hidden timer unexplained, intact control growing, campaign replay | Wider interventions, additional substrates and independent validation |
