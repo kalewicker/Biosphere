@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="416" viewBox="0 0 960 416" role="img" aria-labelledby="title desc">
+<title id="title">Two level-three types overlap for 21 clocks</title>
+<desc id="desc">Seed 5106, chamber A. Green shading marks overlap on ticks 64–71, 75 and 78–89. The bridge opens after tick 96 in the delayed arm.</desc>
+<rect width="960" height="416" rx="10" fill="#f6f8fa"/>
+<g font-family="system-ui,sans-serif" fill="#162e44" font-size="14">
+<text x="24" y="36" font-weight="700" font-size="23" text-anchor="start">Two level-three types coexist for 21 clocks</text>
+<text x="24" y="63" font-weight="400" font-size="14" text-anchor="start">Seed 5106 · Isolated chamber A · Each bar tracks one molecule of a confirmed type.</text>
+<text x="24" y="101" font-weight="600" font-size="14" text-anchor="start">Chain</text>
+<text x="845" y="101" font-weight="600" font-size="14" text-anchor="start">Ticks</text>
+<text x="162.0" y="101" font-weight="500" font-size="13" text-anchor="middle">40</text>
+<path d="M162.0 110v207" stroke="#d5dde5"/>
+<text x="272.0" y="101" font-weight="500" font-size="13" text-anchor="middle">60</text>
+<path d="M272.0 110v207" stroke="#d5dde5"/>
+<text x="382.0" y="101" font-weight="500" font-size="13" text-anchor="middle">80</text>
+<path d="M382.0 110v207" stroke="#d5dde5"/>
+<text x="492.0" y="101" font-weight="500" font-size="13" text-anchor="middle">100</text>
+<path d="M492.0 110v207" stroke="#d5dde5"/>
+<text x="602.0" y="101" font-weight="500" font-size="13" text-anchor="middle">120</text>
+<path d="M602.0 110v207" stroke="#d5dde5"/>
+<text x="712.0" y="101" font-weight="500" font-size="13" text-anchor="middle">140</text>
+<path d="M712.0 110v207" stroke="#d5dde5"/>
+<text x="822.0" y="101" font-weight="500" font-size="13" text-anchor="middle">160</text>
+<path d="M822.0 110v207" stroke="#d5dde5"/>
+<rect x="294.0" y="110" width="44.0" height="207" fill="#b5e5cc"/>
+<rect x="354.5" y="110" width="5.5" height="207" fill="#b5e5cc"/>
+<rect x="371.0" y="110" width="66.0" height="207" fill="#b5e5cc"/>
+<text x="24" y="135" font-weight="600" font-size="14" text-anchor="start">28 atoms</text>
+<text x="845" y="135" font-weight="400" font-size="14" text-anchor="start">47–71</text>
+<rect x="200.5" y="121" width="137.5" height="18" fill="#1c5898"/>
+<text x="24" y="169" font-weight="600" font-size="14" text-anchor="start">46 atoms</text>
+<text x="845" y="169" font-weight="400" font-size="14" text-anchor="start">64–89</text>
+<rect x="294.0" y="155" width="143.0" height="18" fill="#1c5898"/>
+<text x="24" y="203" font-weight="600" font-size="14" text-anchor="start">28 atoms · copy</text>
+<text x="845" y="203" font-weight="400" font-size="14" text-anchor="start">75</text>
+<rect x="354.5" y="189" width="5.5" height="18" fill="#1c5898"/>
+<text x="24" y="237" font-weight="600" font-size="14" text-anchor="start">30 atoms</text>
+<text x="845" y="237" font-weight="400" font-size="14" text-anchor="start">78–109</text>
+<rect x="371.0" y="223" width="176.0" height="18" fill="#1c5898"/>
+<text x="24" y="271" font-weight="600" font-size="14" text-anchor="start">31 atoms</text>
+<text x="845" y="271" font-weight="400" font-size="14" text-anchor="start">112–125</text>
+<rect x="558.0" y="257" width="77.0" height="18" fill="#1c5898"/>
+<text x="24" y="305" font-weight="600" font-size="14" text-anchor="start">32 atoms</text>
+<text x="845" y="305" font-weight="400" font-size="14" text-anchor="start">128–147</text>
+<rect x="646.0" y="291" width="110.0" height="18" fill="#1c5898"/>
+<path d="M475.5 110v207" stroke="#ad4900" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="24" y="353" font-weight="500" font-size="14" text-anchor="start">Green bands mark overlap. The dashed line marks the first connected tick in the delayed arm.</text>
+<text x="24" y="382" font-weight="400" font-size="14" text-anchor="start">Both arms share this history through tick 96. Only the isolated arm is shown thereafter.</text>
+</g></svg>

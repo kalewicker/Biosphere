@@ -31,7 +31,8 @@ compare internal damage with exterior perturbations and one-time isolation.
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
 | [Clean build](clean.md) | Isolated tracked sources, full test roster, relocatable install, file inventory and build versus install replays | Cross-host qualification and signed releases |
-| [S04 exchange](exchange-s04.md) | With reactions confined to tiles, exchange raised level-three success from 0 to 11 of 48 worlds. No concurrent level-three types in 288 trajectories | Test simultaneous precursor production and retention |
+| [S05 coexistence](coexistence-s05.md) | One seed supported simultaneous level-three types in a single chamber. Neither registered comparison passed | Test independent production with chamber-local scoring |
+| [S04 exchange](exchange-s04.md) | With reactions confined to tiles, exchange raised level-three success from 0 to 11 of 48 worlds. No concurrent level-three types in 288 trajectories | See S05 for coexistence and capacity tests |
 | [S03 compartments](compartments-s03.md) | 26 of 336 trajectories reached level three. Sealed tiles retained precursors but never brought distinct level-two types together. Neither registered comparison passed | See S04 for separate transport and bonding controls |
 | [S02 transport](transport-s02.md) | Level three in 19 of 256 trajectories including one local control. No factor passed both registered thresholds | Fresh-seed interaction test in S03 did not confirm the effect |
 | [S01 scaling](scaling-s01.md) | 192 completed and replayed trajectories. One late depth gain in 32 large local worlds, no material endpoint gain from side 8 to 16 | See S02 for transport and encounters |
