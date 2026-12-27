@@ -30,6 +30,8 @@ struct Archive {
         plan["campaign_id"] = lock.at("campaign_id");
         plan["binary_sha256"] = lock.at("binary_sha256");
         plan["recipe_sha256"] = digest(recipe);
+        if (lock.contains("sample_protocol"))
+            plan["sample_protocol"] = 1;
         if (lock.contains("checkpoint_protocol"))
             plan["checkpoint_protocol"] = 1;
         if (lock.contains("placement")) {

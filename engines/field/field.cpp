@@ -53,6 +53,7 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
          hashes = Json::object();
     const auto frame = grid.size() * sizeof(Cell) + header_size;
     storage::Writer writer(output, frame, storage::policy());
+    const auto manifest = storage::field_manifest_bytes(stop);
     for (uint32_t step = start; step <= stop; ++step) {
         auto cells = step == start ? std::span<const Cell>(initial) : backend->step();
         if (cells.size() != grid.size())
@@ -73,14 +74,14 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
             frames.push_back(step);
         if (save)
             checkpoints.push_back(step);
-        bool protect = step < stop && writer.pressure(frame, frame + 8192);
+        bool protect = step < stop && writer.pressure(frame, frame + 4096 + manifest);
         if (sample || save || protect) {
             auto bytes = snapshot(grid, step, cells);
             if (save || protect) {
                 writer.drain();
                 hashes[std::to_string(step)] = checkpoint::commit(
-                    output, job, checkpoint::Format::field, step, bytes, hook, !save);
-                writer.committed(frame);
+                    output, job, checkpoint::Format::field, step, bytes, centers, hook, !save);
+                writer.committed(frame + manifest - 4096);
                 if (protect)
                     writer.finish(true);
             } else {

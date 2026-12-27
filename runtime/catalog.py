@@ -1,6 +1,7 @@
 """Disposable project views. Keep workflow units distinct from scientific replicates."""
 
 import json
+import os
 import sqlite3
 import subprocess
 import tempfile
@@ -344,4 +345,12 @@ def publish(root, binary, snapshot, lease, rebuild):
         (staging / "summary.md").write_text("\n".join(lines) + "\n")
         (root / "reports").mkdir(exist_ok=True)
         for name in ("catalog.sqlite", "reports/summary.md", "reports/summary.json"):
-            (staging / Path(name).name).replace(root / name)
+            source = staging / Path(name).name
+            with source.open("rb") as stream:
+                os.fsync(stream.fileno())
+            source.replace(root / name)
+            directory = os.open((root / name).parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)

@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 and RUL01. The bundled master plan
+and updated through SYS12 plus SYS14 and RUL01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -23,7 +23,7 @@ proposals remain separate from the public engineering assessment.
 
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
-| Product runtime and distribution | 12 | 10 | 3 | 3 |
+| Product runtime and distribution | 13 | 9 | 3 | 3 |
 | Studio and interaction | 0 | 9 | 0 | 10 |
 | Rendering | 0 | 4 | 0 | 5 |
 | Substrates | 1 | 7 | 3 | 5 |
@@ -32,7 +32,7 @@ proposals remain separate from the public engineering assessment.
 | Instruments | 2 | 10 | 0 | 1 |
 | Discovery | 1 | 8 | 0 | 2 |
 | Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **18** | **61** | **6** | **36** |
+| Required through v1.0 | **19** | **60** | **6** | **36** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -66,8 +66,9 @@ missing device runs. The counts measure rows, not effort.
    Package the first LIB01 cards from existing examples.
 4. **Qualify the first release.** Run the physical [device checks](devices.md)
    and [checkpoint matrix](../protocols/e02.md) as hosts become
-   available. Continue the M04 recovery, reporting, metrics and campaign
-   checks in parallel. M04 remains open. The later model, editor,
+   available. [SYS14](../protocols/checkpoint-recovery.md#measurement-recovery)
+   checks recovery of committed samples. Continue the M04 resource,
+   reporting, metrics and campaign checks in parallel. M04 remains open. The later model, editor,
    evolution, discovery and library work stays in the index.
 
 ## Checking the index

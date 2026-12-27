@@ -97,6 +97,13 @@ if(BUILD_TESTING)
     endif()
     add_executable(e03-writer tests/contract/e03_writer.cpp)
     target_link_libraries(e03-writer PRIVATE biosphere_core)
+    add_test(NAME environment_recovery COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/environment_recovery.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(environment_recovery PROPERTIES TIMEOUT 120)
+    add_test(NAME atomic_recovery COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/atomic_recovery.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:e03-writer>)
+    set_tests_properties(atomic_recovery PROPERTIES TIMEOUT 120)
     add_test(NAME checkpoint_grids COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/checkpoint_grids.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer>)

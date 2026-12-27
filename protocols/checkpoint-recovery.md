@@ -66,11 +66,61 @@ If evidence has changed since the project recorded its digest, investigate
 the changed source separately. The project does not accept a new digest on
 reindex.
 
+## Measurement recovery
+
+New native attempts use `sample_protocol` version 1. Each committed
+manifest carries a digest and the attempt's measurements from its first
+logical step through that checkpoint, inclusive. Life stores population
+counts, Gray–Scott stores the two center channels and ordered hypergraphs
+store live edge counts. These profiles have bounded horizons of at most
+256 grid updates or 128 rewrite batches. The field storage projection
+includes room for the growing JSON array. This format is specific to
+these short native series.
+
+On recovery the host checks coverage, value types, the sample digest
+and the boundary measurement against the decoded state. Completed and
+stopped attempts also supply terminal evidence for comparison. A child
+copies only the parent measurements strictly before the selected step
+into its restore lock. Its worker measures the restored state once and
+advances from there. Repeated restores carry the inherited history
+forward. Forks start a distinct series at the edit. Older campaigns
+without committed samples can still supply a state, with measurement
+coverage starting at the new attempt.
+
+Inspect `sample_streams` in `reports/summary.json` for the inclusive
+range, inherited count, values and source manifest digest. In the
+campaign catalog the high-water mark references the exact checkpoint
+and commits with its samples in one SQLite transaction. This query
+includes recovery evidence from failed attempts, which remain excluded
+from selected scientific results.
+
+```sql
+SELECT a.run_id, a.state, a.selected, w.series, w.first, w.last,
+       w.inherited, count(*) AS observations
+FROM sample_streams w JOIN samples s USING (attempt_id)
+JOIN attempts a USING (attempt_id)
+GROUP BY w.attempt_id;
+```
+
 ## Fault coverage and limits
 
 ```sh
-ctest --preset cpu-dev -R 'checkpoint_grids|checkpoint_e03' --output-on-failure
+ctest --preset cpu-dev -R 'atomic_recovery|environment_recovery|checkpoint_grids|checkpoint_e03' --output-on-failure
 ```
+
+The [native crash matrix](../tests/contract/atomic_recovery.py) interrupts
+each engine at six points per file for both payload and manifest. It
+covers open, partial write, complete write, synced staging, rename and
+directory sync. It also kills the indexer at ten transaction boundaries
+per engine. The reopened database must contain either the previous
+generation or the complete replacement. Recovery with the catalog and
+report removed must reproduce the uninterrupted samples and final bytes.
+The [environment fixture](../tests/contract/environment_recovery.py) kills
+the project host during checkpoint staging, rename and durable publication
+and on both sides of catalog replacement. Resume and reindex must preserve
+the original attempt, event history, values and final state. The project
+catalog and separate report files are individually replaceable views.
+Rebuild them from the journal after an interrupted publication.
 
 The [grid tests](../tests/contract/checkpoint_grids.py) use a test executable
 linked to the production writer. They kill the process after data staging,

@@ -12,6 +12,11 @@ struct Pressure : std::runtime_error {
 };
 int failure(const std::exception &error);
 Json project(const Json &plan);
+// Two finite FP32 channels serialized as JSON numbers at each logical step.
+constexpr uint64_t field_manifest_bytes(uint64_t stop) {
+    auto bytes = 1024 + 56 * (stop + 1);
+    return bytes < 4096 ? 4096 : bytes;
+}
 
 // One producer, one consumer. The byte and item limits include the active write.
 // Checkpoints are synchronous barriers, never queued behind an unbounded trace.

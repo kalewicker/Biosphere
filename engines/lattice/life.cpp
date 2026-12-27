@@ -130,7 +130,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
         if (save || protect) {
             writer.drain();
             hash =
-                checkpoint::commit(output, job, checkpoint::Format::life, tick, bytes, hook, !save);
+                checkpoint::commit(output, job, checkpoint::Format::life, tick, bytes, counts, hook, !save);
             writer.committed(frame,
                              rolling < 0 ? 0 : 4096 + (schedule.observe(rolling) ? 0 : frame));
             if (protect)

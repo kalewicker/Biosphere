@@ -2,7 +2,9 @@
 #include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
 #include "engines/lattice/life.hpp"
+#include <algorithm>
 #include <cerrno>
+#include <cmath>
 #include <fcntl.h>
 #include <system_error>
 #include <unistd.h>
@@ -30,16 +32,23 @@ void promote(const fs::path &path, const std::string &bytes, File &directory, ui
              Hook hook, bool marker) {
     auto tmp = fs::path(path.string() + ".tmp");
     File file(tmp, O_CREAT | O_EXCL | O_WRONLY);
+    if (hook)
+        hook(batch, marker ? Phase::manifest_open : Phase::data_open);
     size_t offset = 0;
     while (offset < bytes.size()) {
-        auto n = write(file.fd, bytes.data() + offset, bytes.size() - offset);
+        auto length = hook && !offset && bytes.size() > 1 ? bytes.size() / 2 : bytes.size() - offset;
+        auto n = write(file.fd, bytes.data() + offset, length);
         if (n < 0 && errno == EINTR)
             continue;
         if (n <= 0)
             throw std::system_error(n < 0 ? errno : EIO, std::generic_category(),
                                     "checkpoint write");
         offset += n;
+        if (hook && offset < bytes.size())
+            hook(batch, marker ? Phase::manifest_partial : Phase::data_partial);
     }
+    if (hook)
+        hook(batch, marker ? Phase::manifest_written : Phase::data_written);
     file.flush();
     if (read(tmp, bytes.size()) != bytes)
         throw std::runtime_error("checkpoint readback mismatch");
@@ -48,6 +57,8 @@ void promote(const fs::path &path, const std::string &bytes, File &directory, ui
     if (hook)
         hook(batch, marker ? Phase::manifest_staged : Phase::data_staged);
     fs::rename(tmp, path);
+    if (hook)
+        hook(batch, marker ? Phase::manifest_renamed : Phase::data_renamed);
     directory.flush();
     if (hook)
         hook(batch, marker ? Phase::committed : Phase::data_published);
@@ -64,6 +75,43 @@ void validate(Format format, const Json &model, uint32_t step, const std::string
         field::decode(field::grid_of(model), step, bytes);
     else
         hypergraph::decode(model, step, bytes);
+}
+
+// The bounded native profiles measure once per committed logical step. Keep the
+// entire local prefix so rolling retention never strands a measurement segment.
+void attach_samples(Json &entry, const Json &job, Format format, uint32_t step,
+                    const Json &samples, const std::string &bytes) {
+    if (!job.contains("sample_protocol"))
+        return;
+    uint32_t start = job.contains("restore") ? job.at("restore").at("tick").get<uint32_t>() : 0;
+    if (job.at("sample_protocol") != 1 || start > step || !samples.is_array() ||
+        samples.size() != step - start + 1)
+        throw std::runtime_error("invalid sample coverage");
+    for (const auto &value : samples) {
+        if (format == Format::field) {
+            if (!value.is_array() || value.size() != 2 || !value[0].is_number() ||
+                !value[1].is_number() || !std::isfinite(value[0].get<float>()) ||
+                !std::isfinite(value[1].get<float>()))
+                throw std::runtime_error("invalid field sample");
+        } else if (!value.is_number_unsigned() || value > 16 * 1024 * 1024)
+            throw std::runtime_error("invalid population sample");
+    }
+    const auto &model = job.at("model");
+    Json boundary;
+    if (format == Format::field) {
+        auto grid = field::grid_of(model);
+        auto cells = field::decode(grid, step, bytes);
+        auto center = cells[(grid.height / 2) * grid.width + grid.width / 2];
+        boundary = {center.u, center.v};
+    } else if (format == Format::life) {
+        auto cells = life::decode(life::grid_of(model), step, bytes);
+        boundary = std::count(cells.begin(), cells.end(), uint8_t{1});
+    } else
+        boundary = hypergraph::decode(model, step, bytes).edges.size();
+    if (samples.back() != boundary)
+        throw std::runtime_error("sample disagrees with checkpoint");
+    entry["samples"] = samples;
+    entry["sample_sha256"] = digest(samples.dump());
 }
 
 Json manifest(const Json &job, Format format, uint32_t step, const std::string &bytes) {
@@ -94,7 +142,7 @@ Json manifest(const Json &job, Format format, uint32_t step, const std::string &
 } // namespace
 
 std::string commit(const fs::path &output, const Json &job, Format format, uint32_t step,
-                   const std::string &bytes, Hook hook, bool protective,
+                   const std::string &bytes, const Json &samples, Hook hook, bool protective,
                    const std::vector<std::string> *births) {
     fs::create_directories(output);
     auto key = std::to_string(step);
@@ -107,6 +155,7 @@ std::string commit(const fs::path &output, const Json &job, Format format, uint3
     if (format != Format::graph || !job.contains("birth_protocol"))
         validate(format, job.at("model"), step, bytes);
     auto entry = manifest(job, format, step, bytes);
+    attach_samples(entry, job, format, step, samples, bytes);
     if (births && entry.at("birth_ids") != *births)
         throw std::runtime_error("H2 lineage does not match checkpoint");
     if (protective)
@@ -142,19 +191,29 @@ Json verified(const fs::path &output, const Json &job, Format format) {
         try {
             if (!fs::is_regular_file(fs::symlink_status(path)))
                 continue;
-            auto raw = read(path, job.contains("birth_protocol") ? 4096 + 35 * 4096 : 4096);
+            auto limit = format == Format::field ? 16384 : 4096;
+            auto raw = read(path, job.contains("birth_protocol") ? 4096 + 35 * 4096 : limit);
             auto bytes = read(output / (key + suffix(format)),
                               format == Format::graph ? 28 + 16 * 4096 : 16 * 1024 * 1024 + 28);
             auto entry = manifest(job, format, step, bytes);
+            if (job.contains("sample_protocol")) {
+                auto document = parse_json(raw);
+                if (!document.contains("samples"))
+                    continue;
+                attach_samples(entry, job, format, step, document.at("samples"), bytes);
+            }
             if (format != Format::graph && step != first && step != stop && step % period)
                 entry["protective"] = true;
             if (raw != entry.dump() + "\n")
                 continue;
             if (format != Format::graph || !job.contains("birth_protocol"))
                 validate(format, job.at("model"), step, bytes);
+            entry.erase("samples");
             entry.erase("birth_ids"); // Keep only the commitment in the catalog.
             entry["manifest_sha256"] = digest(raw);
             entries.push_back(entry);
+        } catch (const Json::exception &) {
+            // A torn generation may be syntactically invalid.
         } catch (const std::runtime_error &) {
             // Invalid generations cannot supersede earlier commits.
         }

@@ -162,6 +162,7 @@ Json project(const Json &plan) {
         files = result.at("snapshot_bytes_upper_bound").get<uint64_t>() / frame;
         commits = result.at("retained_checkpoints").size() * jobs + 2;
     } else if (plan.at("profile") == "field") {
+        manifest = field_manifest_bytes(stop);
         frame = 36 + 8ull * p.at("width").get<uint64_t>() * p.at("height").get<uint64_t>();
         uint64_t every = record.at("snapshot_every");
         for (uint64_t t = 0; t <= stop; ++t) {

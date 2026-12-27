@@ -4,6 +4,7 @@
 #include "engines/hypergraph/hypergraph.hpp"
 #include "engines/lattice/life.hpp"
 #include "io/storage/writer.hpp"
+#include "io/catalog/catalog.hpp"
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
@@ -21,6 +22,14 @@ int main(int argc, char **argv) {
                                          {"readback", "lattice.life.step.v1",
                                           "lattice.life.count.v1", "field.gray_scott.step.v1",
                                           "swap_middle", "double_live"});
+    }
+    if (argc == 4 && std::string_view(argv[1]) == "--index" && std::getenv("E03_PHASE")) {
+        auto summary = biosphere::parse_json(biosphere::read(argv[3], 64 * 1024 * 1024));
+        biosphere::index(argv[2], summary, [](std::string_view stage) {
+            if (stage == std::getenv("E03_PHASE"))
+                std::raise(SIGKILL);
+        });
+        return 0;
     }
     if (argc != 3 || !std::getenv("E03_PHASE"))
         return 2;
@@ -49,7 +58,15 @@ int main(int argc, char **argv) {
             if (setrlimit(RLIMIT_FSIZE, &limit))
                 std::exit(4);
         }
-        if ((phase == Phase::data_staged && requested == "staged") ||
+        if ((phase == Phase::data_open && requested == "data_open") ||
+            (phase == Phase::data_partial && requested == "data_partial") ||
+            (phase == Phase::data_written && requested == "data_written") ||
+            (phase == Phase::data_renamed && requested == "data_renamed") ||
+            (phase == Phase::manifest_open && requested == "manifest_open") ||
+            (phase == Phase::manifest_partial && requested == "manifest_partial") ||
+            (phase == Phase::manifest_written && requested == "manifest_written") ||
+            (phase == Phase::manifest_renamed && requested == "manifest_renamed") ||
+            (phase == Phase::data_staged && requested == "staged") ||
             (phase == Phase::data_published && requested == "data") ||
             (phase == Phase::manifest_staged && requested == "before") ||
             (phase == Phase::committed && requested == "after"))

@@ -3,7 +3,11 @@
 #include <sqlite3.h>
 
 namespace biosphere {
-void index(const fs::path &path, const Json &summary) {
+void index(const fs::path &path, const Json &summary, IndexHook hook) {
+    auto stage = [hook](std::string_view name) {
+        if (hook)
+            hook(name);
+    };
     sqlite3 *raw = nullptr;
     int rc = sqlite3_open(path.c_str(), &raw);
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
@@ -14,8 +18,14 @@ void index(const fs::path &path, const Json &summary) {
     check(rc);
     check(sqlite3_exec(raw, R"sql(
         PRAGMA journal_mode=WAL;
+        PRAGMA synchronous=FULL;
         PRAGMA foreign_keys=ON;
         BEGIN IMMEDIATE;
+    )sql", nullptr, nullptr, nullptr));
+    stage("begin");
+    check(sqlite3_exec(raw, R"sql(
+        DROP TABLE IF EXISTS samples;
+        DROP TABLE IF EXISTS sample_streams;
         DROP TABLE IF EXISTS branches;
         DROP TABLE IF EXISTS checkpoints;
         DROP TABLE IF EXISTS attempts;
@@ -28,7 +38,18 @@ void index(const fs::path &path, const Json &summary) {
                               UNIQUE(run_id,ordinal));
         CREATE TABLE checkpoints(attempt_id TEXT NOT NULL REFERENCES attempts, batch INTEGER NOT NULL,
                                  manifest_sha256 TEXT NOT NULL, sha256 TEXT NOT NULL,
-                                 PRIMARY KEY(attempt_id,batch));
+                                 PRIMARY KEY(attempt_id,batch),
+                                 UNIQUE(attempt_id,batch,manifest_sha256));
+        CREATE TABLE sample_streams(
+            attempt_id TEXT PRIMARY KEY REFERENCES attempts, series TEXT NOT NULL,
+            first INTEGER NOT NULL CHECK(first>=0), last INTEGER NOT NULL CHECK(last>=first),
+            inherited INTEGER NOT NULL CHECK(inherited BETWEEN 0 AND last-first),
+            manifest_sha256 TEXT NOT NULL,
+            FOREIGN KEY(attempt_id,last,manifest_sha256)
+                REFERENCES checkpoints(attempt_id,batch,manifest_sha256));
+        CREATE TABLE samples(
+            attempt_id TEXT NOT NULL REFERENCES sample_streams, step INTEGER NOT NULL,
+            value_json TEXT NOT NULL, PRIMARY KEY(attempt_id,step));
         CREATE TABLE branches(run_id TEXT PRIMARY KEY REFERENCES runs, parent_campaign TEXT NOT NULL,
                               parent_run TEXT NOT NULL, parent_attempt TEXT NOT NULL, tick INTEGER NOT NULL,
                               role TEXT NOT NULL, commands TEXT NOT NULL, pre_sha256 TEXT NOT NULL,
@@ -36,6 +57,7 @@ void index(const fs::path &path, const Json &summary) {
         CREATE UNIQUE INDEX one_result ON attempts(run_id) WHERE selected=1;
     )sql",
                        nullptr, nullptr, nullptr));
+    stage("schema");
     auto load = [&](const char *sql, const Json &rows) {
         sqlite3_stmt *s = nullptr;
         check(sqlite3_prepare_v2(raw, sql, -1, &s, nullptr));
@@ -48,21 +70,38 @@ void index(const fs::path &path, const Json &summary) {
     load(R"sql(INSERT INTO runs SELECT value->>'run_id',value->>'seed',value->>'treatment',
             value->>'state' FROM json_each(?))sql",
          summary.at("runs"));
+    stage("runs");
     load(R"sql(INSERT INTO attempts SELECT value->>'attempt_id',value->>'run_id',value->>'ordinal',
             value->>'state',value->>'reason',value->>'selected',value->>'value',value->>'path',value->>'detail'
             FROM json_each(?))sql",
          summary.at("attempts"));
+    stage("attempts");
     if (summary.contains("fork"))
         load(R"sql(INSERT INTO branches SELECT value->>'run_id',value->>'$.journal.parent_campaign',
             value->>'$.journal.parent_run',value->>'$.journal.parent_attempt',value->>'$.journal.tick',
             value->>'$.journal.role',value->'$.journal.commands',value->>'$.journal.pre_intervention.sha256',
             value->>'$.journal.post_intervention.sha256' FROM json_each(?))sql",
              summary.at("life"));
+    stage("branches");
     if (summary.contains("checkpoints"))
         load(
             R"sql(INSERT INTO checkpoints SELECT value->>'attempt_id',coalesce(value->>'batch',value->>'step'),
             value->>'manifest_sha256',value->>'sha256' FROM json_each(?))sql",
             summary.at("checkpoints"));
+    stage("checkpoints");
+    if (summary.contains("sample_streams")) {
+        auto &streams = summary.at("sample_streams");
+        load(R"sql(INSERT INTO sample_streams SELECT value->>'attempt_id',value->>'series',
+             value->>'first',value->>'last',value->>'inherited',value->>'manifest_sha256'
+             FROM json_each(?))sql", streams);
+        stage("watermarks");
+        load(R"sql(INSERT INTO samples SELECT s.value->>'attempt_id',
+             (s.value->>'first') + v.key, json_quote(v.value)
+             FROM json_each(?) AS s, json_each(s.value,'$.values') AS v)sql", streams);
+        stage("samples");
+    }
+    stage("before_commit");
     check(sqlite3_exec(raw, "COMMIT", nullptr, nullptr, nullptr));
+    stage("committed");
 }
 } // namespace biosphere

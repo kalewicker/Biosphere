@@ -359,7 +359,8 @@ def compile_document(path, binary, doc, existing=None):
                     )
                     snapshots = (snapshots + base["runs"] - 1) // base["runs"] + 1
                     decisions = base["decision_bytes_upper_bound"] // base["runs"]
-                    manifests = base["manifest_bytes_upper_bound"] // base["runs"] + 4096
+                    extra_manifest = 16384 if parent["profile"] == "field" else 4096
+                    manifests = base["manifest_bytes_upper_bound"] // base["runs"] + extra_manifest
                     if "cap" in parent:
                         # A growth continuation may raise the capacity of each birth manifest.
                         manifests = max(manifests, snapshots * (4096 + 35 * ((frame - 28) // 16)))

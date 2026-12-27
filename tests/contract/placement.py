@@ -104,12 +104,13 @@ with TemporaryDirectory() as folder:
     call("run", EXAMPLES / "life.yaml", legacy)
     for file in [legacy / "study.lock.json", *legacy.glob("runs/*/attempts/1/input.json")]:
         obj = read(file)
-        for key in ("placement", "placement_sha256", "device"):
+        for key in ("placement", "placement_sha256", "device", "sample_protocol"):
             obj.pop(key, None)
         file.write_text(json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n")
         if file.name == "input.json":
             for marker in (file.parent / "output").glob("*.manifest.json"):
                 entry = read(marker)
+                del entry["samples"], entry["sample_sha256"]
                 entry["job_sha256"] = hashlib.sha256(file.read_bytes().rstrip()).hexdigest()
                 marker.write_text(json.dumps(entry, sort_keys=True, separators=(",", ":")) + "\n")
     call("reindex", legacy)

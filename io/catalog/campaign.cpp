@@ -64,6 +64,8 @@ Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
         expected["placement"] = lock.at("placement");
     } else if (expected.at("recipe").at("execution").at("placement") != "require")
         throw std::runtime_error("missing placement receipt");
+    if (lock.contains("sample_protocol") && expected.at("profile") != "external")
+        expected["sample_protocol"] = 1;
     if (lock.contains("checkpoint_protocol") &&
         (expected.at("profile") == "life" || expected.at("profile") == "field"))
         expected["checkpoint_protocol"] = 1;
@@ -101,6 +103,12 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
             for (auto &job : lock.at("jobs"))
                 if (job.at("run_id") == identity.at("run_id"))
                     input["branch"] = job.at("branch");
+        }
+        if (lock.contains("sample_protocol")) {
+            input["sample_protocol"] = 1;
+            if (lock.contains("restore") && lock.at("restore").contains("prefixes"))
+                input["prefix_sha256"] = digest(lock.at("restore").at("prefixes")
+                                                    .at(identity.at("run_id").get<std::string>()).dump());
         }
         if (lock.contains("checkpoint_protocol"))
             input["checkpoint_protocol"] = lock.at("checkpoint_protocol");
@@ -250,9 +258,78 @@ int position(const Json &entry) {
     return entry.at(entry.contains("batch") ? "batch" : "step").get<int>();
 }
 
-void require_commit(const fs::path &dir, const Json &origin, int tick, const Json &hash) {
+// A restored attempt owns the boundary observation. Only the strict parent
+// prefix is inherited. A fork starts a new series at the intervention.
+Json inherited(const Json &lock, const std::string &run) {
+    if (lock.contains("restore") && lock.at("restore").contains("prefixes"))
+        return lock.at("restore").at("prefixes").at(run);
+    return Json::array();
+}
+
+Json local_samples(const fs::path &dir, const Json &entry) {
+    auto marker = dir / "output" / (std::to_string(position(entry)) + ".manifest.json");
+    auto bytes = read(marker, 4096 + 35 * 4096);
+    if (digest(bytes) != entry.at("manifest_sha256").get<std::string>())
+        throw std::runtime_error("measurement manifest changed");
+    return parse_json(bytes).at("samples");
+}
+
+const char *sample_series(const Json &lock) {
+    if (lock.at("profile") == "life")
+        return "counts";
+    return lock.at("profile") == "field" ? "centers" : "live_counts";
+}
+
+bool agrees(const Json &lock, const Json &trace, const Json &entry) {
+    if (!lock.contains("sample_protocol"))
+        return true;
+    auto length = position(entry) - trace.at("start").get<int>() + 1;
+    const auto &values = trace.at(sample_series(lock));
+    if (length <= 0 || static_cast<size_t>(length) > values.size())
+        return false;
+    return digest(Json(values.begin(), values.begin() + length).dump()) ==
+           entry.at("sample_sha256").get<std::string>();
+}
+
+void measure(const fs::path &root, const Json &lock, Json &summary) {
+    auto &streams = summary["sample_streams"] = Json::array();
+    const auto *series = sample_series(lock);
+    for (const auto &attempt : summary.at("attempts")) {
+        auto dir = root / attempt.at("path").get<std::string>();
+        Json trace;
+        if (attempt.at("state") == "completed" || attempt.at("state") == "stopped")
+            trace = evidence(dir, attempt);
+        const Json *latest = nullptr;
+        for (const auto &entry : summary.at("checkpoints")) {
+            if (entry.at("attempt_id") != attempt.at("attempt_id"))
+                continue;
+            if (!trace.is_null() && !agrees(lock, trace, entry))
+                throw std::runtime_error("committed observations disagree with evidence");
+            if (!latest || position(entry) > position(*latest))
+                latest = &entry;
+        }
+        if (!latest)
+            continue;
+        auto local = local_samples(dir, *latest);
+        if (!trace.is_null() && trace.at(series) != local)
+            throw std::runtime_error("incomplete committed observations");
+        auto values = inherited(lock, attempt.at("run_id").get<std::string>());
+        const auto split = values.size();
+        values.insert(values.end(), local.begin(), local.end());
+        int last = position(*latest);
+        if (values.size() > static_cast<size_t>(last + 1))
+            throw std::runtime_error("overlapping measurement prefix");
+        streams.push_back({{"attempt_id", attempt.at("attempt_id")}, {"series", series},
+                           {"first", last + 1 - static_cast<int>(values.size())}, {"last", last},
+                           {"inherited", split}, {"manifest_sha256", latest->at("manifest_sha256")},
+                           {"values", std::move(values)}});
+    }
+}
+
+void require_commit(const fs::path &dir, const Json &origin, int tick, const Json &trace) {
     for (const auto &entry : generations(dir, origin))
-        if (position(entry) == tick && entry.at("sha256") == hash)
+        if (position(entry) == tick && entry.at("sha256") == trace.at("sha256").at(std::to_string(tick)) &&
+            agrees(origin, trace, entry))
             return;
     throw std::runtime_error("invalid requested checkpoint manifest");
 }
@@ -276,7 +353,8 @@ int latest_common(const fs::path &parent, const Json &origin, Json &extra) {
             if (!trace.is_null()) {
                 const auto &saved = trace.at("checkpoints");
                 if (std::find(saved.begin(), saved.end(), step) == saved.end() ||
-                    trace.at("sha256").at(std::to_string(step)) != entry.at("sha256"))
+                    trace.at("sha256").at(std::to_string(step)) != entry.at("sha256") ||
+                    !agrees(origin, trace, entry))
                     continue;
             }
             candidates[step][run] = entry;
@@ -452,6 +530,8 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
     }
     if (lock.contains("checkpoint_protocol"))
         checkpoint::catalog(root, summary, format_of(lock));
+    if (lock.contains("sample_protocol"))
+        measure(root, lock, summary);
     if (inspection) {
         *inspection = std::move(summary);
         return !failed && !pending && !stopped;
@@ -474,6 +554,8 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
     if (lock.at("profile") == "hypergraph" &&
         lock.at("recipe").at("model").at("parameters").at("rule") == "double_live")
         lock["birth_protocol"] = 2;
+    if (lock.at("profile") != "external")
+        lock["sample_protocol"] = 1;
     lock["binary_sha256"] = binary_id(binary);
     if (lock.contains("placement"))
         verify_placement(lock);
@@ -530,7 +612,7 @@ bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path
     if (std::find(saved.begin(), saved.end(), tick) == saved.end())
         throw std::runtime_error("no committed checkpoint at tick " + std::to_string(tick));
     if (origin.contains("checkpoint_protocol"))
-        require_commit(dir, origin, tick, trace.at("sha256").at(std::to_string(tick)));
+        require_commit(dir, origin, tick, trace);
     auto grid = life::grid_of(model);
     auto hashes = Json::object();
     for (auto &[key, hash] : trace.at("sha256").items()) {
@@ -666,16 +748,30 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
         auto dir = parent / "runs" / run / "attempts/1";
         auto &model = origin.at("models").at(job.at("model_sha256").get<std::string>());
         auto target = edge_cap ? lock.at("jobs")[0].at("run_id").get<std::string>() : run;
-        if (origin.contains("birth_protocol")) {
-            auto entries = generations(dir, origin);
-            auto entry = std::find_if(entries.begin(), entries.end(),
-                                      [tick](const Json &e) { return position(e) == tick; });
-            if (entry == entries.end() || entry->value("version", 0) != 2)
-                throw std::runtime_error("invalid requested checkpoint manifest");
-            if (entry->at("lineage") == "complete")
-                extra["parent_birth_sha256"][target] = entry->at("birth_sha256");
-        }
+        auto inherit = [&] {
+            if (origin.contains("sample_protocol") || origin.contains("birth_protocol")) {
+                auto entries = generations(dir, origin);
+                auto entry = std::find_if(entries.begin(), entries.end(),
+                                          [tick](const Json &e) { return position(e) == tick; });
+                if (entry == entries.end() ||
+                    (origin.contains("birth_protocol") && entry->value("version", 0) != 2))
+                    throw std::runtime_error("invalid requested checkpoint manifest");
+                if (latest && entry->at("manifest_sha256") !=
+                                  extra.at("sources").at(run).at("manifest_sha256"))
+                    throw std::runtime_error("checkpoint changed during selection");
+                if (origin.contains("sample_protocol")) {
+                    auto prefix = inherited(origin, run);
+                    auto local = local_samples(dir, *entry);
+                    prefix.insert(prefix.end(), local.begin(), local.end() - 1);
+                    extra["prefixes"][target] = std::move(prefix);
+                    extra["sample_manifests"][target] = entry->at("manifest_sha256");
+                }
+                if (origin.contains("birth_protocol") && entry->at("lineage") == "complete")
+                    extra["parent_birth_sha256"][target] = entry->at("birth_sha256");
+            }
+        };
         if (latest) {
+            inherit();
             hashes[target] = extra.at("sources").at(run).at("sha256");
             continue;
         }
@@ -690,19 +786,20 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
             throw std::runtime_error("no checkpoint at tick " + std::to_string(tick));
         auto hash = trace.at("sha256").at(std::to_string(tick)).get<std::string>();
         if (origin.at("profile") == "hypergraph" && trace.contains("manifest_version"))
-            require_commit(dir, origin, tick, hash);
+            require_commit(dir, origin, tick, trace);
         auto bytes =
             read(dir / "output" / (std::to_string(tick) + extension(lock)), 16 * 1024 * 1024 + 28);
         if (digest(bytes) != hash)
             throw std::runtime_error("checkpoint digest mismatch");
         if (origin.contains("checkpoint_protocol"))
-            require_commit(dir, origin, tick, hash);
+            require_commit(dir, origin, tick, trace);
         if (lock.at("profile") == "hypergraph")
             hypergraph::decode(model, tick, bytes);
         else if (lock.at("profile") == "field")
             field::decode(field::grid_of(model), tick, bytes);
         else
             life::decode(life::grid_of(model), tick, bytes);
+        inherit();
         hashes[target] = hash;
     }
     lock["restore"] = {{"parent", origin.at("campaign_id")}, {"tick", tick}, {"hashes", hashes}};
