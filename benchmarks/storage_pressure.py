@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,18 +28,19 @@ def run(*args, expected=0):
     return proc.stdout
 
 
-def fill(volume):
+def fill(volume, image_mib=64):
     require(
-        volume.is_mount()
+        image_mib in (64, 256)
+        and volume.is_mount()
         and volume.stat().st_dev != volume.parent.stat().st_dev
-        and 0 < shutil.disk_usage(volume).total <= 64 * MIB,
+        and 0 < shutil.disk_usage(volume).total <= image_mib * MIB,
         "refusing to fill a non-isolated volume",
     )
     with (volume / "filler").open("xb", buffering=0) as stream:
         require(os.fstat(stream.fileno()).st_dev == volume.stat().st_dev, "wrong filesystem")
         for chunk in (MIB, 4096, 1):
             data = b"x" * chunk
-            while stream.tell() < 65 * MIB:
+            while stream.tell() < (image_mib + 1) * MIB:
                 try:
                     require(stream.write(data) > 0, "zero-byte write")
                 except OSError as exc:
@@ -150,11 +152,10 @@ def exercise(folder, volume, binary, profile, filename, step, endpoint):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("binary", type=Path)
-    parser.add_argument("receipt", type=Path)
-    args = parser.parse_args()
+@contextmanager
+def isolated_volume(filesystem="HFS+"):
+    require(filesystem in ("HFS+", "APFS"), "unknown pressure filesystem")
+    image_mib = 64 if filesystem == "HFS+" else 256
     require(sys.platform == "darwin", "requires macOS hdiutil")
     with tempfile.TemporaryDirectory(prefix="biosphere-pressure-") as tmp:
         folder = Path(tmp).resolve()
@@ -165,29 +166,38 @@ def main():
             "hdiutil",
             "create",
             "-size",
-            "64m",
+            f"{image_mib}m",
             "-type",
             "UDIF",
             "-fs",
-            "HFS+",
+            filesystem,
             "-volname",
             "BiospherePressure",
             image,
         )
         run("hdiutil", "attach", "-nobrowse", "-noautoopen", "-mountpoint", volume, image)
         try:
-            receipt = {
-                "cases": [
-                    exercise(folder, volume, args.binary.resolve(), *case)
-                    for case in [
-                        ("field", "gray-scott.yaml", 4, "16.field"),
-                        ("life", "life.yaml", 12, "48.life"),
-                        ("hypergraph", "growth.yaml", 2, "5.hg"),
-                    ]
-                ]
-            }
+            yield folder, volume, image_mib
         finally:
             run("hdiutil", "detach", volume)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("receipt", type=Path)
+    args = parser.parse_args()
+    with isolated_volume() as (folder, volume, _):
+        receipt = {
+            "cases": [
+                exercise(folder, volume, args.binary.resolve(), *case)
+                for case in [
+                    ("field", "gray-scott.yaml", 4, "16.field"),
+                    ("life", "life.yaml", 12, "48.life"),
+                    ("hypergraph", "growth.yaml", 2, "5.hg"),
+                ]
+            ]
+        }
     args.receipt.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     print(json.dumps(receipt))
 

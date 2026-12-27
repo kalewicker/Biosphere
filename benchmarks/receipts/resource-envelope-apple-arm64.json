@@ -1,0 +1,300 @@
+{
+  "runs": [
+    {
+      "backend": "cpu",
+      "cases": [
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "SIGKILL",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "worker_signal",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "EFBIG",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "ENOSPC",
+          "filler_bytes": 259559424,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": true,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        }
+      ],
+      "child_cap": 40,
+      "device": "host CPU",
+      "filesystem": "APFS",
+      "image_mib": 256,
+      "parent_cap": 20,
+      "parent_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "schema": "resource-envelope.v1",
+      "test_worker_sha256": "817d2d2843adef41180b02956cd5dbedee973511b6727ed746e5562b9bee09fe",
+      "worker_sha256": "c4809d4dcb39ed9f601ca4a2f669fece5db4cb873bea972a7949a3bc7460f971"
+    },
+    {
+      "backend": "cpu",
+      "cases": [
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "SIGKILL",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "worker_signal",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "EFBIG",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "ENOSPC",
+          "filler_bytes": 64163840,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        }
+      ],
+      "child_cap": 40,
+      "device": "host CPU",
+      "filesystem": "HFS+",
+      "image_mib": 64,
+      "parent_cap": 20,
+      "parent_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "schema": "resource-envelope.v1",
+      "test_worker_sha256": "817d2d2843adef41180b02956cd5dbedee973511b6727ed746e5562b9bee09fe",
+      "worker_sha256": "c4809d4dcb39ed9f601ca4a2f669fece5db4cb873bea972a7949a3bc7460f971"
+    },
+    {
+      "backend": "metal",
+      "cases": [
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "SIGKILL",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "worker_signal",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "EFBIG",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "ENOSPC",
+          "filler_bytes": 259588096,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": true,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        }
+      ],
+      "child_cap": 40,
+      "device": "Apple M1 Pro",
+      "filesystem": "APFS",
+      "image_mib": 256,
+      "parent_cap": 20,
+      "parent_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "schema": "resource-envelope.v1",
+      "test_worker_sha256": "1b7e4cc66da581913300b5ee7699ba6f2c9441dba0a8b9bb28347703ce5f83cd",
+      "worker_sha256": "abd9c61958d085f531ddbec964954456b0dc79d4e775a84c14549ac267a5bbe6"
+    },
+    {
+      "backend": "metal",
+      "cases": [
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "SIGKILL",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "worker_signal",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "EFBIG",
+          "filler_bytes": 0,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        },
+        {
+          "birth_sha256": "24a543d33739b6d0d60b82c844e93ab42d1294d42ae0c98bb83497dcefae50cc",
+          "fault": "ENOSPC",
+          "filler_bytes": 64163840,
+          "final_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+          "publication_deferred": false,
+          "reason": "storage_exhausted",
+          "recovered_batch": 4,
+          "samples": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            32
+          ],
+          "selected": false
+        }
+      ],
+      "child_cap": 40,
+      "device": "Apple M1 Pro",
+      "filesystem": "HFS+",
+      "image_mib": 64,
+      "parent_cap": 20,
+      "parent_counts": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "schema": "resource-envelope.v1",
+      "test_worker_sha256": "1b7e4cc66da581913300b5ee7699ba6f2c9441dba0a8b9bb28347703ce5f83cd",
+      "worker_sha256": "abd9c61958d085f531ddbec964954456b0dc79d4e775a84c14549ac267a5bbe6"
+    }
+  ]
+}

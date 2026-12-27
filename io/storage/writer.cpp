@@ -118,9 +118,9 @@ bool Writer::pressure(uint64_t next, uint64_t recovery) {
            fs::space(output).available < floor + pending + next + recovery;
 }
 
-void Writer::committed(uint64_t bytes, uint64_t retired) {
+void Writer::committed(uint64_t bytes, uint64_t retired, uint64_t manifest) {
     payload += bytes;
-    retained = retained + bytes + 4096 - retired;
+    retained = retained + bytes + manifest - retired;
 }
 
 void Writer::finish(bool stopped) {

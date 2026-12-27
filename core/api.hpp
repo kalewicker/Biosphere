@@ -1,11 +1,15 @@
 #pragma once
 #include <filesystem>
 #include <nlohmann/json.hpp>
+#include <stdexcept>
 #include <string>
 
 namespace biosphere {
 namespace fs = std::filesystem;
 using Json = nlohmann::json;
+struct PublicationError : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
 std::string read(const fs::path &path, size_t limit = 1024 * 1024);
 void publish(const fs::path &path, const std::string &data);
 std::string digest(const std::string &bytes);

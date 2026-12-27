@@ -66,7 +66,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
         hashes[key] =
             checkpoint::commit(output, job, checkpoint::Format::graph, s.batch, bytes, counts, hook,
                                false, lineage ? &s.births : nullptr);
-        writer.committed(bytes.size() + (lineage ? 35 * s.births.size() : 0));
+        writer.committed(bytes.size(), 0, 4096 + (lineage ? 35 * s.births.size() : 0));
         checkpoints.push_back(s.batch);
     };
     save();

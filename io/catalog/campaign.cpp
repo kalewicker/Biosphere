@@ -536,8 +536,18 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
         *inspection = std::move(summary);
         return !failed && !pending && !stopped;
     }
-    index(root / "catalog.sqlite", summary);
-    render(root, lock, summary);
+    // The attempt journal and committed checkpoints are authoritative. In
+    // particular, a full volume may still reject the derived SQLite WAL
+    // after the terminal reserve has been released and the outcome saved.
+    try {
+        index(root / "catalog.sqlite", summary);
+        render(root, lock, summary);
+    } catch (const std::exception &error) {
+        throw PublicationError(std::string("catalog or report publication failed: ") +
+                               error.what() +
+                               ". Resolve the storage error and run biosphere reindex " +
+                               root.string());
+    }
     std::cout << completed << " completed, " << failed << " failed, " << pending << " pending, "
               << stopped << " stopped, " << attempts.size() << " attempts\n"
               << (root / "reports/summary.md").string() << '\n';

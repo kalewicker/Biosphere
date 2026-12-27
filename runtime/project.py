@@ -13,7 +13,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 
 from . import lifecycle
-from .adapters import checked, execute
+from .adapters import PublicationDeferred, checked, execute
 from .plan import MIB, compile_plan, digest, encode, require
 
 
@@ -368,6 +368,10 @@ class Project:
                 source = self.root / "attempts" / a["id"] / "result"
                 checked(source, parent, a)
             outcome = execute(self.binary, t, folder, source, lease, recover)
+        except PublicationDeferred:
+            # Leave the launch open. The next drain reconciles the engine
+            # journal, including any failed attempt, before selecting children.
+            raise
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             outcome = {"state": "failed", "reason": str(exc)[:1024]}
         with self.transaction() as s:

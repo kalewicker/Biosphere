@@ -1,6 +1,7 @@
 #include "core/api.hpp"
 #include "io/storage/writer.hpp"
 #include "sdk/host/cli.hpp"
+#include <cstdlib>
 #include <iostream>
 #include <string_view>
 #include <unistd.h>
@@ -155,6 +156,10 @@ int main(int argc, char **argv) {
             return command == "--help" ? 0 : 2;
         }
         return 0;
+    } catch (const PublicationError &e) {
+        std::cerr << "biosphere: " << e.what() << '\n';
+        // Only project adapters distinguish publication from execution failure.
+        return std::getenv("BIOSPHERE_PROJECT_ADAPTER") ? 76 : 2;
     } catch (const std::exception &e) {
         std::cerr << "biosphere: " << e.what() << '\n';
         return 2;

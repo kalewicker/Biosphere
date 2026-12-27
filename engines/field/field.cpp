@@ -81,7 +81,7 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                 writer.drain();
                 hashes[std::to_string(step)] = checkpoint::commit(
                     output, job, checkpoint::Format::field, step, bytes, centers, hook, !save);
-                writer.committed(frame + manifest - 4096);
+                writer.committed(frame, 0, manifest);
                 if (protect)
                     writer.finish(true);
             } else {

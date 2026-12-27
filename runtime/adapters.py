@@ -18,6 +18,10 @@ from .plan import (
 )
 
 
+class PublicationDeferred(ValueError):
+    """The native journal is ready for reconciliation under the same attempt."""
+
+
 def read_json(path):
     return json.loads(path.read_bytes())
 
@@ -87,6 +91,7 @@ def execute(binary, t, folder, source, lease, recover):
 
         code = plugin.execute(t, folder, source, lease, binary)
     elif kind in NATIVE:
+        env["BIOSPHERE_PROJECT_ADAPTER"] = "1"
         engine = ["--engine", executable(binary, t["engine"])] if "engine" in t else []
         if recover:
             require((out / "study.lock.json").is_file(), "interrupted before study lock")
@@ -101,6 +106,11 @@ def execute(binary, t, folder, source, lease, recover):
         else:
             extra = ["--edge-cap", str(t["edge_cap"])] if "edge_cap" in t else []
             code = invoke(cli, "restore", source, str(t["step"]), out, *extra)
+        if code == 76:
+            raise PublicationDeferred(
+                f"Publication interrupted for {t['key']}. See {folder / 'stderr.log'}. "
+                "Resolve the storage error and use biosphere project resume."
+            )
     else:
         module = MODULES[kind][0]
         cmd = [sys.executable, "-I", "-B", ROOT / "runtime/entry.py", "--module", module]

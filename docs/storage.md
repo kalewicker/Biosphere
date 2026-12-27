@@ -14,8 +14,9 @@ biosphere project storage campaigns/lab
 Native dry runs include a `storage` estimate. Life accounts for retained
 snapshots and rolling checkpoint space. Gray–Scott counts coincident samples
 and checkpoints once. Ordered rewrites allow for all candidate pairs and
-decisions. Growth uses the edge cap. The projection includes 4 KiB per
-manifest plus 35 bytes per potential live edge for H2 birth IDs. Project follow-ups also budget for pinned source copies and
+decisions. Growth uses the edge cap. Manifest allowances start at 4 KiB.
+H2 adds 35 bytes per potential live edge for birth IDs. Gray–Scott uses
+the larger of 4 KiB and 1,024 bytes plus 56 bytes per center sample. Project follow-ups also budget for pinned source copies and
 expanded arms or edge caps.
 
 Native tasks default to at least 16 MiB per attempt, with 2 MiB overhead
@@ -97,5 +98,50 @@ records one unselected ENOSPC failure per case.
 | Ordered hypergraph growth | Batch 2 | 4 | 1 |
 
 Life kept its second treatment pending until space returned. This exercise
-covers local CPU workers on that filesystem. Accelerator exhaustion, other
-filesystems, power failure and multi-host coordination remain unqualified.
+covers local CPU workers on that filesystem. The combined H2 check below also exercises Metal.
+
+## Capacity and full-volume recovery
+
+The [SYS15 harness](../benchmarks/resource_envelope.py) starts the growth
+example with an edge cap of 20. The parent stops with 16 live edges at
+batch four. A new child raises the cap to 40. A test-only worker using
+the same device implementation interrupts batch five after the state
+payload reaches disk and before the manifest commits. The harness tests
+worker death, a 32-byte file limit and, on an isolated image, a full
+filesystem. Only the first two run in ordinary CTest.
+
+```sh
+ctest --preset cpu-dev -R 'resource_envelope|publication_recovery' --output-on-failure
+ctest --preset macos-metal -R resource_envelope_metal --output-on-failure
+# Optional macOS runs mount a fresh bounded image for each invocation.
+for fs in APFS HFS+; do
+  python3 benchmarks/resource_envelope.py build/cpu-dev cpu "build/cpu-$fs.json" --filesystem "$fs"
+  python3 benchmarks/resource_envelope.py build/macos-metal metal "build/metal-$fs.json" --filesystem "$fs"
+done
+```
+
+The [Apple arm64 receipts](../benchmarks/receipts/resource-envelope-apple-arm64.json)
+cover 12 cases. All kept the failed attempt unselected and recovered
+from batch four. All six samples, the final state bytes and the birth
+identity digest matched uninterrupted growth. The full-volume cases
+checked the failure record and batch-four digest before freeing space.
+
+| Filesystem | Image size | CPU and Metal results when full |
+| --- | ---: | --- |
+| HFS+ | 64 MiB | Both wrote the outcome and published the catalog. |
+| APFS | 256 MiB | Both saved the outcome. Catalog publication needed free space and a later reindex. |
+
+The first APFS test exposed an unhandled SQLite publication failure.
+The CLI now identifies the failed publication and gives recovery instructions.
+On a standalone campaign, free space and run `biosphere reindex DIR`.
+Exit status 1 is expected when the recovered journal contains a failed
+attempt. Use `biosphere restore DIR latest CHILD` to continue separately.
+For managed studies, use `biosphere project resume PROJECT` after resolving
+the error. The scheduler keeps the original attempt open until it can
+reconcile the engine journal. The [project test](../tests/contract/publication_recovery.py)
+blocks the catalog for both completed and failed workers, then checks
+that recovery preserves their terminal records and attempt identities.
+
+These fixtures cover storage exhaustion on this Mac. They do not qualify
+GPU memory exhaustion, other filesystems, power failure, CUDA, ROCm or
+multi-host coordination.

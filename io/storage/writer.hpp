@@ -49,7 +49,7 @@ class Writer {
     void enqueue(const fs::path &path, std::string bytes);
     void drain();
     bool pressure(uint64_t next, uint64_t recovery);
-    void committed(uint64_t bytes, uint64_t retired = 0);
+    void committed(uint64_t bytes, uint64_t retired = 0, uint64_t manifest = 4096);
     void finish(bool stopped = false);
 };
 Json policy();

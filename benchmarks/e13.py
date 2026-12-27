@@ -204,6 +204,7 @@ def exercise(args, tmp, receipt):
     error = run(cli, "reindex", crash, pressure=True)
     require(
         ("disk" in error.lower() or "i/o" in error.lower())
+        and "biosphere reindex" in error
         and reports(crash) == saved
         and records(crash) == original,
         error,
