@@ -24,6 +24,8 @@ The [v1.0 readiness audit](docs/v1-audit.md) maps the release gates, correctness
 
 Use macOS or Linux with a C++20 compiler, CMake 3.25+, Ninja, SQLite 3.38+ with JSON support, and OpenSSL development files. Python 3.10+ enables campaign projects and the integration and lint tests. The CPU build has no GUI or GPU SDK dependency.
 
+For a fresh build, full test run and verified installation, run `python3 scripts/clean.py` from a Git checkout. It installs under `dist/cpu-release`. Use `python3 scripts/clean.py --verify` to check the installed files and replay the controls. The [clean build guide](docs/clean.md) covers prerequisites, local dependency archives and the reproducibility receipt.
+
 The first configure downloads hash-pinned yaml-cpp 0.8.0 and nlohmann/json 3.12.0. For offline builds with both packages installed, add `-DBIOSPHERE_SYSTEM_DEPS=ON` to the configure command. If Ninja is missing, a local option is `uv pip install --target build/tools ninja` followed by `export PATH="$PWD/build/tools/bin:$PATH"`.
 
 ```sh

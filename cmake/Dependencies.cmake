@@ -1,5 +1,9 @@
 include(FetchContent)
 option(BIOSPHERE_SYSTEM_DEPS "Use installed JSON and YAML packages without downloading" OFF)
+set(BIOSPHERE_ARCHIVES "" CACHE PATH "Directory of local, hash-pinned dependency archives")
+if(BIOSPHERE_ARCHIVES AND BIOSPHERE_SYSTEM_DEPS)
+  message(FATAL_ERROR "Choose local archives or system packages, not both")
+endif()
 if(BIOSPHERE_SYSTEM_DEPS)
   find_package(nlohmann_json 3.11 REQUIRED)
   find_package(yaml-cpp 0.8 REQUIRED)
@@ -8,12 +12,25 @@ else()
   set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
   set(YAML_CPP_BUILD_CONTRIB OFF CACHE BOOL "" FORCE)
+  set(json_url "https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0")
+  set(yaml_url "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/refs/tags/0.8.0")
+  if(BIOSPHERE_ARCHIVES)
+    set(json_url "${BIOSPHERE_ARCHIVES}/json-3.12.0.tar.gz")
+    set(yaml_url "${BIOSPHERE_ARCHIVES}/yaml-cpp-0.8.0.tar.gz")
+    foreach(archive IN ITEMS "${json_url}" "${yaml_url}")
+      if(NOT EXISTS "${archive}")
+        message(FATAL_ERROR "Missing offline dependency: ${archive}")
+      endif()
+    endforeach()
+  endif()
+  set(json_hash 4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187)
+  set(yaml_hash fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16)
   FetchContent_Declare(json
-    URL https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.12.0
-    URL_HASH SHA256=4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187)
+    URL "${json_url}"
+    URL_HASH SHA256=${json_hash})
   FetchContent_Declare(yaml-cpp
-    URL https://codeload.github.com/jbeder/yaml-cpp/tar.gz/refs/tags/0.8.0
-    URL_HASH SHA256=fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16)
+    URL "${yaml_url}"
+    URL_HASH SHA256=${yaml_hash})
   # yaml-cpp 0.8 still declares compatibility with pre-3.5 CMake.
   set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
   FetchContent_MakeAvailable(json yaml-cpp)
@@ -23,3 +40,6 @@ find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 if(NOT TARGET SQLite3::SQLite3)
   add_library(SQLite3::SQLite3 ALIAS SQLite::SQLite3)
 endif()
+
+# Capture the versions resolved by CMake, independent of the install prefix.
+configure_file(cmake/build-info.json.in build-info.json @ONLY)

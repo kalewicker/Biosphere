@@ -74,6 +74,7 @@ if(BUILD_TESTING)
   set_tests_properties(unknown_command PROPERTIES WILL_FAIL TRUE)
   find_package(Python3 3.10 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME clean_workflow COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/clean.py)
     add_test(NAME lint COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/lint.py)
     add_test(NAME bs008_recorded COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/bs008.py $<TARGET_FILE:biosphere>)

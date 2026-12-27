@@ -1,0 +1,13 @@
+{
+  "biosphere": "@PROJECT_VERSION@-dev",
+  "compiler": "@CMAKE_CXX_COMPILER_ID@ @CMAKE_CXX_COMPILER_VERSION@",
+  "cmake": "@CMAKE_VERSION@",
+  "platform": "@CMAKE_SYSTEM_NAME@",
+  "processor": "@CMAKE_SYSTEM_PROCESSOR@",
+  "build_type": "@CMAKE_BUILD_TYPE@",
+  "probe": "@BIOSPHERE_PROBE@",
+  "sqlite": "@SQLite3_VERSION@",
+  "json_archive_sha256": "@json_hash@",
+  "yaml_archive_sha256": "@yaml_hash@",
+  "openssl": "@OPENSSL_VERSION@"
+}

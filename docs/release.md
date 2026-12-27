@@ -4,6 +4,8 @@
 successful run checks a particular package, device and time budget. No run
 authorizes promotion to 1.0.
 
+For a fresh local installation from source, see the [clean build and replay procedure](clean.md).
+
 ## Install and remove a development archive
 
 Follow the [build prerequisites](../README.md#build-and-run). Use the matching
@@ -24,8 +26,8 @@ tar -xzf build/cpu-release/Biosphere-*-cpu.tar.gz -C "$prefix" --strip-component
 ```
 
 Expect two completed runs and final counts 5 and 4. The CLI, workers, examples,
-E01 fixture and SDK travel together. The Python research tools and viewer
-still run from the checkout. To uninstall, remove only the extracted prefix.
+E01 fixture and SDK travel together. The Python project runtime and its workflow modules ship with the CLI.
+The viewer and standalone benchmark scripts still use the checkout. To uninstall, remove only the extracted prefix.
 Retain the separate study directory and any original worker binaries needed
 for exact continuation. The CLI uses local files without sign-in.
 
