@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS09. The bundled master plan
+and updated through SYS10 and RUL01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -23,16 +23,16 @@ proposals remain separate from the public engineering assessment.
 
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
-| Product runtime and distribution | 9 | 12 | 3 | 4 |
+| Product runtime and distribution | 10 | 11 | 3 | 4 |
 | Studio and interaction | 0 | 9 | 0 | 10 |
 | Rendering | 0 | 4 | 0 | 5 |
 | Substrates | 1 | 7 | 3 | 5 |
-| Rules | 0 | 6 | 0 | 3 |
+| Rules | 1 | 5 | 0 | 3 |
 | Evolution and learning | 1 | 3 | 0 | 6 |
 | Instruments | 2 | 10 | 0 | 1 |
 | Discovery | 1 | 8 | 0 | 2 |
 | Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **14** | **64** | **6** | **37** |
+| Required through v1.0 | **16** | **62** | **6** | **37** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -53,8 +53,10 @@ missing device runs. The counts measure rows, not effort.
    orders pending events through restore. [SYS08](../protocols/rng-v1.md)
    isolates CPU draws from scheduling and sampling. [SYS09](state-snapshots.md)
    restores pending events, changed parameters and live counters together.
-   SYS10 and RUL01 need checked leases and normalized rules. Existing CPU engines, the [SDK](sdk.md)
-   and [event recording](event-recording.md) supply fixtures.
+   [SYS10](sdk.md#checked-read-leases) checks native lease lifetimes.
+   [RUL01](sdk.md#static-rule-tables) normalizes finite grid tables.
+   Next address SYS11 operation coverage and automatic placement receipts,
+   retaining separate physical qualification under SYS02 and SYS13.
 3. **Make the first live desktop workflow possible.** SYS12 and SYS18
    need bounded previews and sequenced external progress. Build UI01,
    UI02 and REN01–03 against these and project identity. The existing

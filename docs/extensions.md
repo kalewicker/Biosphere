@@ -68,7 +68,7 @@ a required subset. There is no automatic fallback by registration order.
 
 | Role | API | Required capabilities | Data |
 | --- | --- | --- | --- |
-| C engine | `biosphere.c.v1` | `checkpoint`, `state_view` | ABI 1.1 save and restore, 16 × 16 periodic binary grid |
+| C engine | `biosphere.c.v1` | `checkpoint`, `state_view`, `checked_read` (1.2) | ABI 1.1 save and restore, 16 × 16 periodic binary grid |
 | C observer | `biosphere.c.v1` | `integer_series` | ABI 1.0 prefix accepted, unsigned 64-bit measurement |
 | Python engine | `biosphere.engine.v1` | `checkpoint`, `integer_series` | JSON state and signed 64-bit measurement |
 

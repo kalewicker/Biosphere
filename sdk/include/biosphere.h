@@ -5,10 +5,10 @@
 extern "C" {
 #endif
 
-/* ABI 1.0 prefix with an optional 1.1 checkpoint extension. All calls synchronous.
- * No pointer crosses an allocator boundary. Views expire at release_view. */
+/* ABI 1.0 prefix, 1.1 checkpoints and 1.2 checked read leases. All calls synchronous.
+ * No pointer crosses an allocator boundary. Views expire on release. */
 #define BIO_MAJOR 1u
-#define BIO_MINOR 1u
+#define BIO_MINOR 2u
 #define BIO_ENGINE 1u
 #define BIO_OBSERVER 2u
 #define BIO_OK 0
@@ -17,6 +17,10 @@ extern "C" {
 #define BIO_BUSY 3
 #define BIO_BUDGET 4
 #define BIO_NOMEM 5
+#define BIO_STALE 6
+
+/* Opaque nonzero token scoped to a live world and loaded module. */
+typedef uint64_t BioLease;
 
 typedef struct {
     uint32_t size, major, minor;
@@ -52,6 +56,12 @@ typedef struct {
     /* Optional in 1.1. Only restore into the creating rule profile. */
     int32_t (*save)(void *, BioSnapshot *);
     int32_t (*restore)(void *, const BioSnapshot *);
+    /* Required for engines declaring 1.2. Serialize calls per world.
+     * A lease pins the world until end_read. Never cache cells past release.
+     * A stale token cannot acquire cells or release another borrow. */
+    int32_t (*begin_read)(void *, BioLease *);
+    int32_t (*read_view)(void *, BioLease, BioView *);
+    int32_t (*end_read)(void *, BioLease);
 } BioPlugin;
 
 typedef int32_t (*BioQuery)(const BioHost *, const BioPlugin **);

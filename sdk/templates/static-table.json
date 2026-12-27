@@ -1,0 +1,15 @@
+{
+  "schema": "static-table.v1",
+  "width": 16,
+  "height": 16,
+  "boundary": "periodic",
+  "steps": 16,
+  "cells": [[6,6],[7,6],[8,6],[6,7],[8,7],[7,8],[0,15],[0,0],[0,1]],
+  "bindings": {"alive": "self.alive", "n": "moore8.count"},
+  "default": false,
+  "entries": [
+    {"when": {"n": 3}, "emit": true},
+    {"when": {"n": 2}, "emit": {"var": "alive"}},
+    {"when": {"alive": false, "n": 6}, "emit": true}
+  ]
+}

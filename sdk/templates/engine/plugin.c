@@ -1,11 +1,13 @@
 #include "step.h"
 #include <biosphere.h>
 #include <string.h>
+#include <stdatomic.h>
 #define ID "example.torus"
 typedef struct {
     BioRule rule;
     BioSnapshot state;
     int borrowed;
+    BioLease lease;
 } World;
 
 static int32_t validate(const BioRule *r) {
@@ -19,7 +21,8 @@ static int32_t validate(const BioRule *r) {
 }
 
 static int32_t create(const BioHost *host, const BioRule *rule, void **out) {
-    if (!out || validate(rule))
+    if (!host || host->size < sizeof(*host) || host->major != BIO_MAJOR ||
+        !host->allocate || !host->deallocate || !out || validate(rule))
         return BIO_INVALID;
     World *w = host->allocate(sizeof(World));
     if (!w)
@@ -29,6 +32,7 @@ static int32_t create(const BioHost *host, const BioRule *rule, void **out) {
     w->state.tick = 0;
     memcpy(w->state.cells, rule->initial, 256);
     w->borrowed = 0;
+    w->lease = 0;
     *out = w;
     return BIO_OK;
 }
@@ -60,7 +64,7 @@ static int32_t acquire(void *ptr, BioView *view) {
 }
 static int32_t release(void *ptr) {
     World *w = ptr;
-    if (!w->borrowed)
+    if (!w->borrowed || w->lease)
         return BIO_INVALID;
     w->borrowed = 0;
     return BIO_OK;
@@ -87,11 +91,55 @@ static int32_t restore(void *ptr, const BioSnapshot *s) {
     w->state = *s;
     return BIO_OK;
 }
+/* A module-wide sequence prevents token reuse across instances, including
+ * when the allocator recycles an address. Exhaustion never wraps to zero. */
+static _Atomic(BioLease) issued = 0;
+
+static int32_t begin_read(void *ptr, BioLease *out) {
+    World *w = ptr;
+    if (!w || !out)
+        return BIO_INVALID;
+    if (w->borrowed)
+        return BIO_BUSY;
+    BioLease previous = atomic_load(&issued);
+    do {
+        if (previous == UINT64_MAX)
+            return BIO_BUDGET;
+    } while (!atomic_compare_exchange_weak(&issued, &previous, previous + 1));
+    w->borrowed = 1;
+    *out = w->lease = previous + 1;
+    return BIO_OK;
+}
+
+static int32_t read_view(void *ptr, BioLease token, BioView *out) {
+    World *w = ptr;
+    if (!w || !out || out->size < sizeof(*out))
+        return BIO_INVALID;
+    if (!token || token != w->lease) {
+        out->cells = NULL;
+        return BIO_STALE;
+    }
+    *out = (BioView){sizeof(*out), 16, 16, 16, w->state.tick, w->state.cells};
+    return BIO_OK;
+}
+
+static int32_t end_read(void *ptr, BioLease token) {
+    World *w = ptr;
+    if (!w)
+        return BIO_INVALID;
+    if (!token || token != w->lease)
+        return BIO_STALE;
+    w->lease = 0;
+    w->borrowed = 0;
+    return BIO_OK;
+}
+
 int32_t bio_plugin_query(const BioHost *h, const BioPlugin **out) {
-    static const BioPlugin plugin = {sizeof(BioPlugin), 1,        1,      BIO_ENGINE, ID,
-                                     sizeof(ID) - 1,    validate, create, advance,    acquire,
-                                     release,           destroy,  NULL,   save,       restore};
-    if (!h || !out || h->size < sizeof(*h) || h->major != 1 || h->minor < 1)
+    static const BioPlugin plugin = {
+        sizeof(BioPlugin), BIO_MAJOR, 2, BIO_ENGINE, ID, sizeof(ID) - 1,
+        validate, create, advance, acquire, release, destroy, NULL, save, restore,
+        begin_read, read_view, end_read};
+    if (!h || !out || h->size < sizeof(*h) || h->major != BIO_MAJOR || h->minor < 2)
         return BIO_UNSUPPORTED;
     *out = &plugin;
     return BIO_OK;

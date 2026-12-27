@@ -53,9 +53,12 @@ struct Plugin {
         else
             check(p->observe, "missing observer operation");
         if (checkpoint)
-            check(kind == BIO_ENGINE && p->minor >= 1 && p->size >= sizeof(BioPlugin) && p->save &&
-                      p->restore,
+            check(kind == BIO_ENGINE && p->minor >= 1 && p->size >= offsetof(BioPlugin, begin_read) &&
+                      p->save && p->restore,
                   "checkpoint extension unsupported");
+        if (kind == BIO_ENGINE && p->minor >= 2)
+            check(p->size >= sizeof(BioPlugin) && p->begin_read && p->read_view && p->end_read,
+                  "missing checked read operations");
         manifest["binary_sha256"] = file_digest(dir / "plugin.so");
     }
 };
@@ -72,15 +75,29 @@ struct World {
     Json sample(unsigned tick, const BioPlugin *observer) {
         BioView view{};
         view.size = sizeof(view);
-        check(p->acquire_view(ptr, &view) == BIO_OK, "view failed");
         struct Release {
             World &world;
-            bool held = true;
+            BioLease token = 0;
+            bool held = false;
+            int32_t close() {
+                held = false;
+                return world.p->minor >= 2 ? world.p->end_read(world.ptr, token)
+                                           : world.p->release_view(world.ptr);
+            }
             ~Release() {
                 if (held)
-                    world.p->release_view(world.ptr);
+                    close();
             }
         } release{*this};
+        if (p->minor >= 2) {
+            check(p->begin_read(ptr, &release.token) == BIO_OK, "begin read failed");
+            release.held = true;
+            check(release.token && p->read_view(ptr, release.token, &view) == BIO_OK,
+                  "checked view failed");
+        } else {
+            check(p->acquire_view(ptr, &view) == BIO_OK, "view failed");
+            release.held = true;
+        }
         check(view.size >= sizeof(view) && view.tick == tick && view.width == 16 &&
                   view.height == 16 && view.stride == 16 && view.cells,
               "invalid leased view");
@@ -97,8 +114,7 @@ struct World {
                   "observer failed or modified its view");
             row["value"] = value;
         }
-        release.held = false;
-        check(p->release_view(ptr) == BIO_OK, "view release failed");
+        check(release.close() == BIO_OK, "view release failed");
         return row;
     }
     void advance(unsigned tick) {
@@ -212,6 +228,22 @@ Json exercise(const Plugin &plugin, bool benchmark) {
             check(plugin.p->acquire_view(world.ptr, &view) == BIO_OK, "acquire contract");
             check(plugin.p->advance_until(world.ptr, 1, 1) == BIO_BUSY, "view lease contract");
             check(plugin.p->release_view(world.ptr) == BIO_OK, "release contract");
+            if (plugin.p->minor >= 2) {
+                BioLease old = 0, current = 0;
+                auto p = plugin.p;
+                check(p->begin_read(world.ptr, &old) == BIO_OK && old &&
+                          p->end_read(world.ptr, old) == BIO_OK &&
+                          p->begin_read(world.ptr, &current) == BIO_OK && current && current != old,
+                      "lease generation contract");
+                view.cells = nullptr;
+                check(p->read_view(world.ptr, old, &view) == BIO_STALE && !view.cells &&
+                          p->end_read(world.ptr, old) == BIO_STALE &&
+                          p->release_view(world.ptr) != BIO_OK &&
+                          p->advance_until(world.ptr, 1, 1) == BIO_BUSY &&
+                          p->read_view(world.ptr, current, &view) == BIO_OK && view.cells &&
+                          p->end_read(world.ptr, current) == BIO_OK,
+                      "stale read lease contract");
+            }
             auto frames = execute(plugin, nullptr, rule);
             uint8_t vertical[256] = {};
             vertical[240] = vertical[0] = vertical[16] = 1;
@@ -269,6 +301,8 @@ int command(int argc, char **argv, const fs::path &bin) {
               "native plugin operation requires cpu; use sdk rule for portable placement");
         auto spec = parse_json(read(argv[5], 16384));
         auto rule = lower(spec);
+        if (spec.at("schema") == "static-table.v1")
+            spec = normalized(rule);
         Plugin engine(argv[3], BIO_ENGINE), observer(argv[4], BIO_OBSERVER);
         result = {{"schema", "sdk-run.v1"},
                   {"backend", "cpu"},
@@ -276,6 +310,11 @@ int command(int argc, char **argv, const fs::path &bin) {
                   {"observer", observer.manifest},
                   {"rule_sha256", digest(spec.dump())},
                   {"frames", execute(engine, &observer, rule)}};
+    } else if (op == "normalize" && argc == 4) {
+        auto rule = lower(parse_json(read(argv[3], 16384)));
+        auto canonical = normalized(rule);
+        result = {{"normalized", canonical}, {"rule_sha256", digest(canonical.dump())},
+                  {"birth_mask", rule.birth}, {"survival_mask", rule.survival}};
     } else if (op == "rule" && argc == 5) {
         const std::string backend = argv[4];
         check(backend == "cpu" || backend == "metal" || backend == "cuda" || backend == "rocm",
@@ -291,7 +330,7 @@ int command(int argc, char **argv, const fs::path &bin) {
     else
         throw std::runtime_error("sdk new engine|observer DIR | describe|check|bench PLUGIN | run "
                                  "ENGINE OBSERVER RULE cpu | "
-                                 "rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
+                                 "normalize RULE | rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
     std::cout << result.dump() << '\n';
     return 0;
 }

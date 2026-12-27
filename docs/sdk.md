@@ -32,10 +32,65 @@ Use a fresh plugin directory for each scaffold. Edit the engine's `step.h` for a
 ## Contract
 
 - The host reads a versioned manifest and calls the exported `bio_plugin_query` through a size-tagged C interface. The host checks descriptor size, major and minor versions, ID, role, required functions and state schema. The manifest defines the operation. Native engines in this profile implement `outer-totalistic.v1`. Observers consume `torus-u8.v1` and declare their own metric. The example measures the number of live/dead orthogonal edges.
-- The 1.0 prefix ends before `save`. Version 1.1 adds an optional pair of checkpoint functions. The sample observer advertises the smaller prefix and the engine exercises the extension. These are compatibility fixtures from the first release of this SDK. No earlier released native SDK binary was available.
+- The 1.0 prefix ends before `save`. Version 1.1 adds an optional pair of checkpoint functions. Version 1.2 adds checked engine leases. The sample observer advertises 1.0. The host also tests an engine advertising only the 1.1 prefix. These are compatibility fixtures built locally.
 - Allocate instance storage with the supplied host functions and release it exactly once in `destroy`. Return a status code at the C boundary. Advance to the requested tick within the provided step budget. Respect the read lease until release. A view is a synchronous, row-major 16 × 16 host byte grid with stride 16. The observer receives a temporary copy. The host checks for mutation before discarding it. Plugins must never retain the pointer.
 - An engine advertising checkpoint support must round-trip its tick and all 256 cells under the same rule. The host restores a fresh instance at the midpoint and compares every remaining frame and observer value. This fixed state schema excludes hidden mutable engine state.
 - A run emits one `sdk-run.v1` JSON document. Each frame has a tick and 256 row-major bits. Native runs include observation values and plugin manifests with binary digests. Compare the frame series across builds, since rebuilding a library can change its binary digest. The benchmark repeats the contract 256 times. Its elapsed time covers checks and instance handling and does not estimate large-world throughput.
+
+## Checked read leases
+
+ABI 1.2 engines provide three additional operations. Discovery advertises
+`checked_read` after validating the descriptor size and function pointers.
+The sample engine requires a 1.2 host. The current host still accepts
+earlier descriptors and uses their original view operations.
+
+1. Call `begin_read(world, &token)`. A successful call returns a nonzero
+   `BioLease`. A second borrow, advance, save or restore returns `BIO_BUSY`.
+2. Initialize `BioView.size` and pass the live token to
+   `read_view(world, token, &view)`. Consume the cells synchronously.
+3. Call `end_read(world, token)` exactly once and discard every pointer
+   to the borrowed cells. A delayed read or release returns `BIO_STALE`.
+   A failed release cannot clear a newer lease.
+
+Serialize operations on each world. Finish every borrow before destroying
+its world. Never dereference an expired pointer. A token is valid only in
+the issuing module while it stays loaded. Tokens are absent from
+checkpoints. The example allocates generations across live instances and
+fails on exhaustion. A restored tick cannot revive a released token.
+The [standalone C11 consumer](../tests/contract/lease_consumer.c) checks
+wrong versions, cross-world token use, restore, delayed release and
+balanced host allocations through the installed header.
+
+## Static rule tables
+
+The [static table example](../sdk/templates/static-table.json) encodes
+B36/S23 with three rows. Run these commands from the checkout with
+the CPU build on PATH.
+
+```sh
+biosphere sdk normalize sdk/templates/static-table.json
+biosphere sdk rule sdk/templates/static-table.json cpu
+```
+
+`static-table.v1` binds names to the Boolean `self.alive` and the integer
+`moore8.count` (0–8). Each input can be bound once. A row matches the
+conjunction of its `when` fields. Omitted fields are wildcards.
+`emit` accepts a Boolean or a reference such as `{"var":"alive"}` to a
+bound Boolean. The required Boolean `default` handles unmatched inputs.
+The compiler checks up to 64 entries against all 18 input combinations.
+Overlapping rows must agree for every shared input. Entry order cannot
+resolve a conflict.
+
+`sdk normalize` accepts either table schema and returns an executable
+`outer-totalistic.v1` specification, both masks and the SHA-256 of the
+canonical specification. Counts sort numerically and cells sort in
+row-major order. Grid dimensions, boundary, initial cells and steps
+participate in this digest. Static table executions use the same digest.
+Historical outer-totalistic executions keep their original source-based
+digest. Use normalization on both inputs for comparisons across schemas.
+The [compiler tests](../tests/contract/static_tables.py) exercise every
+input pair, conflicting wildcards, permutations and unbound variables.
+General expressions and runtime rule edits remain separate capabilities.
 
 ## Rule placement
 

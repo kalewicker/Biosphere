@@ -17,21 +17,13 @@ static int32_t observe(const BioView *v, uint64_t *value) {
 }
 
 int32_t bio_plugin_query(const BioHost *h, const BioPlugin **out) {
-    static const BioPlugin plugin = {offsetof(BioPlugin, save),
-                                     1,
-                                     0,
-                                     BIO_OBSERVER,
-                                     ID,
-                                     sizeof(ID) - 1,
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     NULL,
-                                     observe,
-                                     NULL,
-                                     NULL};
+    static const BioPlugin plugin = {.size = offsetof(BioPlugin, save),
+                                     .major = 1,
+                                     .minor = 0,
+                                     .kind = BIO_OBSERVER,
+                                     .id = ID,
+                                     .id_length = sizeof(ID) - 1,
+                                     .observe = observe};
     if (!h || !out || h->size < sizeof(*h) || h->major != 1)
         return BIO_UNSUPPORTED;
     *out = &plugin;

@@ -70,6 +70,8 @@ def discover(binary, paths):
             )
             engine = spec["kind"] == "engine"
             capabilities = ["state_view"] if engine else ["integer_series"]
+            if engine and spec["abi_minor"] >= 2:
+                capabilities.append("checked_read")
             if spec["checkpoint"]:
                 capabilities.append("checkpoint")
             info = {

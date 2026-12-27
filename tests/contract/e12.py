@@ -200,6 +200,9 @@ def project_sdk(cli, tmp, engine, observer, frames):
         project("discover", observer, engine, "--capability", "checkpoint")[0]["id"]
         == "independent.torus"
     )
+    assert [
+        e["id"] for e in project("discover", observer, engine, "--capability", "checked_read")
+    ] == ["independent.torus"]
     call(cli, "project", "discover", engine, engine, error="duplicate provider ID")
     example = json.loads((sand.parent / "native-project.json").read_text())
     task, restore = example["tasks"]
@@ -539,6 +542,45 @@ def acceptance(tmp):
     if TARGET != "cpu":
         return receipt
     engine, eb = plugin(cli, "engine", tmp, prefix)
+    consumer = tmp / "consumer"
+    call(
+        "cc",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        prefix / "include",
+        ROOT / "tests/contract/lease_consumer.c",
+        "-ldl",
+        "-o",
+        consumer,
+    )
+    call(consumer, engine / "plugin.so")
+    legacy = tmp / "old-engine"
+    legacy.mkdir()
+    manifest = json.loads((engine / "manifest.json").read_text())
+    compiler = [
+        "cc",
+        "-std=c11",
+        "-shared",
+        "-fPIC",
+        "-I",
+        prefix / "include",
+        "-I",
+        tmp / "engine",
+        ROOT / "tests/contract/lease_legacy.c",
+        "-o",
+        legacy / "plugin.so",
+    ]
+    # An ABI 1.2 claim requires both the longer descriptor and all three callbacks.
+    (legacy / "manifest.json").write_text(json.dumps(manifest))
+    for flags in ([], ["-DDECLARED_SIZE=sizeof(BioPlugin)"]):
+        call(*compiler, "-DDECLARED_MINOR=2", *flags)
+        call(cli, "sdk", "describe", legacy, error="missing checked read operations")
+    (legacy / "manifest.json").write_text(json.dumps(dict(manifest, abi_minor=1)))
+    call(*compiler)
+    assert sdk(cli, "check", legacy)["passed"]
     observer, ob = plugin(cli, "observer", tmp, prefix)
     for edit, error in (
         ({"steps": 25}, "steps"),
@@ -557,7 +599,13 @@ def acceptance(tmp):
     sample = sdk(cli, "run", engine, observer, tmp / "engine/rule.json", "cpu")
     assert sample["frames"] == frames and sample["rule_sha256"] == result["rule_sha256"]
     assert sample == sdk(cli, "run", engine, observer, RULE, "cpu")
-    assert sample["engine"]["abi_minor"] == 1 and sample["observer"]["abi_minor"] == 0
+    assert sample["engine"]["abi_minor"] == 2 and sample["observer"]["abi_minor"] == 0
+    table = prefix / "share/biosphere/sdk-templates/static-table.json"
+    normalized = sdk(cli, "normalize", table)
+    for module in (engine, legacy):
+        table_run = sdk(cli, "run", module, observer, table, "cpu")
+        assert table_run["frames"] == frames
+        assert table_run["rule_sha256"] == normalized["rule_sha256"]
     project_sdk(cli, tmp, engine, observer, frames)
     receipt.update(engine=eb, observer=ob, history_sha256=migrate(cli, tmp))
     return receipt
