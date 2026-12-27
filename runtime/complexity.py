@@ -205,6 +205,10 @@ def check_grid(params, engine, state, event):
 
 def analyze(plan, rows, survival):
     require(plan["level"] == "window", "full window required for dependency measurements")
+    if plan["engine"] == "chemistry":
+        from . import chemistry
+
+        return chemistry.analyze(plan, rows, survival)
     model = plan["origin"]["model"]
     engine = plan["engine"]
     params = model["parameters"]

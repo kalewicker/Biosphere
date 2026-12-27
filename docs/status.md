@@ -30,6 +30,7 @@ compare internal damage with exterior perturbations and one-time isolation.
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
+| [Spatial chemistry](chemistry.md) | Exact atom and energy checks, event replay, persistent chain types and six local versus shuffled pairs | Separate heat and encounter effects, spatial interventions and wider calibration |
 | [Combination search](combination.md) | Split assembler recovered from 96 configurations, short-to-long rank calibration and six paired confirmations | Other substrates, provider discovery and independent confirmation of volume controls |
 | [Plateau diagnosis](autopsy.md) | Four planted faults confirmed on fresh parents, hidden timer unexplained, intact control growing, campaign replay | Wider interventions, additional substrates and independent validation |
 | [Planted assembler](assembler.md) | Exact level, novelty, parent and event-depth recovery on 72 fixtures, five faults, split pair and a failing persistence control | General coupling search and calibration on other substrates |

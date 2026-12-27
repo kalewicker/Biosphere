@@ -15,6 +15,16 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     from engines.assembler.world import WORLDS
 
+    chemistry = sub.add_parser(
+        "chemistry", help="compare local and shuffled chains or run one lattice"
+    )
+    chemistry.add_argument("--seed", type=int, help="run one lattice instead of the panel")
+    chemistry.add_argument("--side", type=int, default=8)
+    chemistry.add_argument("--stock", type=int, default=36)
+    chemistry.add_argument("--steps", type=int, default=48)
+    chemistry.add_argument("--shuffled", action="store_true")
+    chemistry.add_argument("--record", type=Path, help="persist or resume a single event archive")
+    chemistry.add_argument("--export", type=Path, help="write the complete report to a new file")
     combination = sub.add_parser(
         "combination", help="screen and confirm split assembler connections"
     )
@@ -205,7 +215,11 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "combination":
+        if action == "chemistry":
+            from .chemistry import execute
+
+            result = execute(args)
+        elif action == "combination":
             from .combination_panel import execute
 
             result = execute(args.export)

@@ -1,6 +1,6 @@
 # Keep the same relative layout for Python modules and their frozen fixtures.
 file(GLOB_RECURSE project_modules CONFIGURE_DEPENDS RELATIVE "${PROJECT_SOURCE_DIR}"
-     runtime/*.py discovery/*.py distributed/*.py engines/assembler/*.py engines/coupled/*.py engines/neural/*.py
+     runtime/*.py discovery/*.py distributed/*.py engines/assembler/*.py engines/chemistry/*.py engines/coupled/*.py engines/neural/*.py
      science/measurements/*.py science/specimens/*.py)
 foreach(asset IN LISTS project_modules)
   get_filename_component(folder "${asset}" DIRECTORY)
@@ -14,6 +14,6 @@ foreach(asset IN ITEMS examples/discovery-e07.json examples/coupled-e08.json
   configure_file("${asset}" "project-runtime/${asset}" COPYONLY)
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
-install(FILES examples/combination.json examples/autopsy.json examples/project.json examples/life-fork.json examples/histograms.json
+install(FILES examples/chemistry.json examples/combination.json examples/autopsy.json examples/project.json examples/life-fork.json examples/histograms.json
         examples/growth.yaml DESTINATION share/biosphere/examples)
 install(FILES examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples/acceptance/E01)

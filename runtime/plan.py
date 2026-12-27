@@ -18,6 +18,7 @@ ASSEMBLER_ASSETS = [
     "science/measurements/regimes.py",
 ]
 MODULES = {
+    "chemistry": ("runtime.chemistry", [], [*ASSEMBLER_ASSETS, "engines/chemistry/world.py"]),
     "autopsy": ("runtime.autopsy_panel", [], ASSEMBLER_ASSETS),
     "combination": (
         "runtime.combination_panel",
@@ -385,7 +386,7 @@ def compile_document(path, binary, doc, existing=None):
         if kind in MODULES:
             identity.extend(file_id(ROOT / a) for a in MODULES[kind][2])
         require(
-            kind not in ("discovery", "distributed", "autopsy", "combination")
+            kind not in ("discovery", "distributed", "autopsy", "combination", "chemistry")
             or t["max_attempts"] == 1,
             "workflow owns retry policy",
         )
