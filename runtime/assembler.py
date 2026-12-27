@@ -21,14 +21,17 @@ ACTIVATION = {
 }
 
 
-def detect(history, survival):
+def detect(history, survival, *, horizon=TICKS):
     """Reconstruct censuses and observations without world, seed or truth."""
     depth = Depth()
     live = {}
     previous = {}
     identities = {}
     frames = []
-    require(len(history) == TICKS + 1, "incomplete assembler history")
+    require(
+        type(horizon) is int and 1 <= horizon <= TICKS and len(history) == horizon + 1,
+        "incomplete assembler history",
+    )
     for tick, events in enumerate(history):
         depth.add(tick, events, [])
         born = {}

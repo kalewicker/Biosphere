@@ -50,9 +50,14 @@ def simulate(world, seed, probability):
     return _run(world, seed, probability, None)
 
 
-def joiner(seed, probability, channel):
+def joiner(seed, probability, channel, *, horizon=TICKS):
     """A feed-driven reactor. A disconnected input provides empty batches."""
-    return _run("receiver", seed, probability, iter(channel))
+    return _run("receiver", seed, probability, iter(channel), horizon=horizon)
+
+
+def isolated_source(seed, channel, horizon):
+    """Keep output tokens in a non-joining inventory for a solo assay."""
+    return _run("maker", seed, 1, iter(channel), horizon=horizon)
 
 
 ACTIONS = ("capacity", "protection", "diversity", "throughput")
@@ -74,8 +79,9 @@ def start(world, seed, changes=()):
     return _run(world, seed, 1, None, changes=changes)
 
 
-def _run(world, seed, probability, channel, *, until=TICKS, state=None, changes=()):
+def _run(world, seed, probability, channel, *, until=None, state=None, changes=(), horizon=TICKS):
     integer(seed, 0)
+    integer(horizon, 1, TICKS)
     require(type(probability) in (int, float) and 0 <= probability <= 1, "invalid probability")
     require(len(changes) == len(set(changes)) and set(changes) <= set(ACTIONS), "invalid actions")
     capacity = (12 if world == "population" else 256) * (4 if "capacity" in changes else 1)
@@ -106,7 +112,7 @@ def _run(world, seed, probability, channel, *, until=TICKS, state=None, changes=
             ledger[eid] = {
                 "kind": token.kind,
                 "born": tick,
-                "end": TICKS + 1,
+                "end": horizon + 1,
                 "level": level,
                 "fed": fed,
                 "parents": parents,
@@ -122,7 +128,7 @@ def _run(world, seed, probability, channel, *, until=TICKS, state=None, changes=
         )
         stats[op] += 1
 
-    for tick in range(len(history), until + 1):
+    for tick in range(len(history), (horizon if until is None else until) + 1):
         events = []
         history.append(events)
         for key in list(live):
@@ -169,7 +175,7 @@ def _run(world, seed, probability, channel, *, until=TICKS, state=None, changes=
                 continue
             emit("feed" if tick else "init", [], token, 0)
         stats["peak"] = max(stats["peak"], len(live))
-    if until < TICKS:
+    if until is not None:
         return {"world": world, "seed": seed, "snapshot": (live, ledger, depths, history, stats)}
     end = object()
     require(channel is None or next(channel, end) is end, "extra feed batch")

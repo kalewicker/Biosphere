@@ -15,6 +15,10 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     from engines.assembler.world import WORLDS
 
+    combination = sub.add_parser(
+        "combination", help="screen and confirm split assembler connections"
+    )
+    combination.add_argument("--export", type=Path, help="write full evidence to a new file")
     autopsy = sub.add_parser("autopsy", help="run the blind assembler plateau benchmark")
     autopsy.add_argument("--export", type=Path, help="write full evidence to a new file")
     assembler = sub.add_parser(
@@ -201,7 +205,12 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "autopsy":
+        if action == "combination":
+            from .combination_panel import execute
+
+            result = execute(args.export)
+            code = int(not result["passed"])
+        elif action == "autopsy":
             from .autopsy_panel import execute
 
             result = execute(args.export)
