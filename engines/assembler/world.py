@@ -1,6 +1,7 @@
 """Finite planted construction worlds. Only the event stream goes to the detector."""
 
 from collections import Counter, defaultdict
+from copy import deepcopy
 from dataclasses import dataclass
 
 from runtime.plan import digest, integer, require
@@ -54,15 +55,38 @@ def joiner(seed, probability, channel):
     return _run("receiver", seed, probability, iter(channel))
 
 
-def _run(world, seed, probability, channel):
+ACTIONS = ("capacity", "protection", "diversity", "throughput")
+
+
+def checkpoint(world, seed, tick):
+    """Capture the complete post-census state, including scheduler phase."""
+    require(world in (*FAULTS, "intact"), "unsupported checkpoint world")
+    integer(tick, 0, TICKS - 1)
+    return _run(world, seed, 1, None, until=tick)
+
+
+def fork(state, changes=()):
+    return _run(state["world"], state["seed"], 1, None, state=state, changes=changes)
+
+
+def start(world, seed, changes=()):
+    require(world in (*FAULTS, "intact"), "unsupported assembler world")
+    return _run(world, seed, 1, None, changes=changes)
+
+
+def _run(world, seed, probability, channel, *, until=TICKS, state=None, changes=()):
     integer(seed, 0)
     require(type(probability) in (int, float) and 0 <= probability <= 1, "invalid probability")
-    live = {}
-    kinds = set()
-    ledger = {}
-    depths = {}
-    history = []
-    stats = Counter()
+    require(len(changes) == len(set(changes)) and set(changes) <= set(ACTIONS), "invalid actions")
+    capacity = (12 if world == "population" else 256) * (4 if "capacity" in changes else 1)
+    diversity = (10 if world == "types" else 256) * (4 if "diversity" in changes else 1)
+    decay = (0.50 if world == "decay" else 0.02) / (25 if "protection" in changes else 1)
+    stride = 16 if world == "scheduler" and "throughput" not in changes else 1
+    if state is None:
+        live, ledger, depths, history, stats = {}, {}, {}, [], Counter()
+    else:
+        live, ledger, depths, history, stats = deepcopy(state["snapshot"])
+    kinds = {item["kind"] for item in ledger.values()}
 
     def draw(channel, *keys):
         return int(digest([seed, tick, channel, *keys])[:13], 16) / 2**52
@@ -98,12 +122,12 @@ def _run(world, seed, probability, channel):
         )
         stats[op] += 1
 
-    for tick in range(TICKS + 1):
+    for tick in range(len(history), until + 1):
         events = []
         history.append(events)
         for key in list(live):
             roll = draw("decay", key)
-            if roll < (0.50 if world == "decay" else 0.02):
+            if roll < decay:
                 if roll >= 0.02:
                     stats["extra_decay"] += 1
                 emit("decay", [key])
@@ -113,13 +137,13 @@ def _run(world, seed, probability, channel):
                 if world == "timer" and tick >= 16:
                     stats["disabled"] += 1
                     continue
-                if world == "scheduler" and stats["offers"] % 16:
+                if stats["offers"] % stride:
                     stats["starved"] += 1
                     continue
                 if draw("join", a, b) >= probability:
                     continue
                 kind = digest(["pair", *sorted((live[a], live[b]))])
-                if world == "types" and kind not in kinds and len(kinds) >= 10:
+                if kind not in kinds and len(kinds) >= diversity:
                     stats["type_refused"] += 1
                     continue
                 child = Token(digest(["birth", seed, tick, a, b]), kind)
@@ -140,11 +164,13 @@ def _run(world, seed, probability, channel):
                 and token.kind in ATOMS,
                 "invalid or duplicate feed token",
             )
-            if world == "population" and len(live) >= 12:
+            if len(live) >= capacity:
                 stats["feed_refused"] += 1
                 continue
             emit("feed" if tick else "init", [], token, 0)
         stats["peak"] = max(stats["peak"], len(live))
+    if until < TICKS:
+        return {"world": world, "seed": seed, "snapshot": (live, ledger, depths, history, stats)}
     end = object()
     require(channel is None or next(channel, end) is end, "extra feed batch")
     return history, {"items": ledger, "depths": depths, "counters": dict(stats)}

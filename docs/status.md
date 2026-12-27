@@ -30,7 +30,8 @@ compare internal damage with exterior perturbations and one-time isolation.
 
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
-| [Planted assembler](assembler.md) | Exact level, novelty, parent and event-depth recovery on 72 fixtures, five faults, split pair and a failing persistence control | Blind plateau diagnosis, general coupling search and calibration on other substrates |
+| [Plateau diagnosis](autopsy.md) | Four planted faults confirmed on fresh parents, hidden timer unexplained, intact control growing, campaign replay | Wider interventions, additional substrates and independent validation |
+| [Planted assembler](assembler.md) | Exact level, novelty, parent and event-depth recovery on 72 fixtures, five faults, split pair and a failing persistence control | General coupling search and calibration on other substrates |
 | [Complexity measurement](complexity.md) | Dependency paths, rival effects, Life component removals, H2 copying, persistent track statistics and per-level counts | Additional type detectors, replicated inference and calibration on natural histories |
 | [Durable event recording](event-recording.md) | Checkpoint windows, H1 rival claims and native suppression, Life and field reads, H2 births and paired priorities, crash recovery | Device, coupled, neural and third-party recordings remain open |
 | [Active regulation](regulation.md) | E08 resource stores, matched command replays, repeated challenges, memory transfer and reset, exact accounting | Acquired controllers, energetic costs of sensing and cross-world validation |

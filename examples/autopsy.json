@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "plateau",
+  "limits": {"slots": 1, "host_mib": 256, "device_mib": 0, "disk_mib": 64},
+  "tasks": [{"id": "diagnose", "kind": "autopsy"}]
+}

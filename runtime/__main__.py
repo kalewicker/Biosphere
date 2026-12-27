@@ -15,6 +15,8 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     from engines.assembler.world import WORLDS
 
+    autopsy = sub.add_parser("autopsy", help="run the blind assembler plateau benchmark")
+    autopsy.add_argument("--export", type=Path, help="write full evidence to a new file")
     assembler = sub.add_parser(
         "assembler", help="calibrate construction measurements or inspect one planted world"
     )
@@ -199,7 +201,12 @@ def main():
     try:
         action = args.action
         code = 0
-        if action == "assembler":
+        if action == "autopsy":
+            from .autopsy_panel import execute
+
+            result = execute(args.export)
+            code = int(not result["passed"])
+        elif action == "assembler":
             from .assembler import execute
 
             result = execute(args)

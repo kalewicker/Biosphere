@@ -11,6 +11,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MIB = 1 << 20
 MODULES = {
+    "autopsy": (
+        "runtime.autopsy_panel",
+        [],
+        [
+            "engines/assembler/world.py",
+            "science/measurements/construction.py",
+            "science/measurements/__init__.py",
+            "science/measurements/histograms.py",
+            "science/measurements/regimes.py",
+        ],
+    ),
     "observe": ("science.measurements", [], []),
     "evaluate": ("science.measurements", [], []),
     "discovery": (
@@ -372,7 +383,7 @@ def compile_document(path, binary, doc, existing=None):
         if kind in MODULES:
             identity.extend(file_id(ROOT / a) for a in MODULES[kind][2])
         require(
-            kind not in ("discovery", "distributed") or t["max_attempts"] == 1,
+            kind not in ("discovery", "distributed", "autopsy") or t["max_attempts"] == 1,
             "workflow owns retry policy",
         )
         if "storage" in t:

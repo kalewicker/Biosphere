@@ -166,6 +166,9 @@ if(BUILD_TESTING)
     add_test(NAME power COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/power.py $<TARGET_FILE:biosphere>)
     set_tests_properties(power PROPERTIES TIMEOUT 240)
+    add_test(NAME autopsy COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/autopsy.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(autopsy PROPERTIES TIMEOUT 120)
     add_test(NAME assembler COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/assembler.py $<TARGET_FILE:biosphere>)
     add_test(NAME complexity COMMAND ${Python3_EXECUTABLE}
