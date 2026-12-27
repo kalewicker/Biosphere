@@ -31,7 +31,8 @@ compare internal damage with exterior perturbations and one-time isolation.
 | Ticket | Current evidence | Remaining work |
 |---|---|---|
 | [Clean build](clean.md) | Isolated tracked sources, full test roster, relocatable install, file inventory and build versus install replays | Cross-host qualification and signed releases |
-| [S02 transport](transport-s02.md) | Level three in 19 of 256 trajectories including one local control. No factor passed both registered thresholds | Test the cleavage and encounter interaction on fresh seeds |
+| [S03 compartments](compartments-s03.md) | 26 of 336 trajectories reached level three. Sealed tiles retained precursors but never brought distinct level-two types together. Neither registered comparison passed | Separate whole-chain exchange from cross-boundary reactions |
+| [S02 transport](transport-s02.md) | Level three in 19 of 256 trajectories including one local control. No factor passed both registered thresholds | Fresh-seed interaction test in S03 did not confirm the effect |
 | [S01 scaling](scaling-s01.md) | 192 completed and replayed trajectories. One late depth gain in 32 large local worlds, no material endpoint gain from side 8 to 16 | See S02 for transport and encounters |
 | [Spatial chemistry](chemistry.md) | Exact atom and energy checks, event replay, persistent chain types and six local versus shuffled pairs | Spatial interventions and wider calibration |
 | [Combination search](combination.md) | Split assembler recovered from 96 configurations, short-to-long rank calibration and six paired confirmations | Other substrates, provider discovery and independent confirmation of volume controls |
