@@ -79,6 +79,13 @@ def main():
     lineage.add_argument("--batch", type=int, required=True)
     lineage.add_argument("--through", type=int, required=True)
     lineage.add_argument("--keep", type=int, default=4096)
+    lineage.add_argument("--threads", type=int, default=1, help="CPU priority workers (1–32)")
+    lineage.add_argument(
+        "--observer-sample",
+        type=int,
+        default=0,
+        help="sample up to N live parents before each batch (0 disables)",
+    )
     lineage.add_argument("--suppress", help="admitted birth ID at the next batch")
     lineage.add_argument("--export", type=Path, required=True)
     trace = sub.add_parser("trace", help="replay a bounded native CPU campaign with provenance")

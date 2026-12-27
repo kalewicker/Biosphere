@@ -6,6 +6,9 @@ consumes no randomness. The optional CPU [lineage experiment](../runtime/lineage
 uses these identities for paired candidate selection. Its format is
 `biosphere.h2.lineage.v2`.
 
+See [SYS08](rng-v1.md) for threaded execution, observer sampling and the
+simulation digest used to compare the resulting exports.
+
 ## Run the experiment
 
 With a [CPU build](../README.md#build-and-run) on PATH, use fresh paths.

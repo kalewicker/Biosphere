@@ -1,6 +1,10 @@
 """Paired, CPU-only H2 continuations over verified native birth manifests."""
 
-from .event_rng import word
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+from functools import partial
+
+from .event_rng import Stream, word
 from .plan import digest, encode, integer, require
 
 DOMAIN = "h2.priority"
@@ -71,15 +75,19 @@ def source(args):
     return job["seed"], ref, frames
 
 
-def step(live, seed, keep, target=None, apply=False):
-    # The stored ordering can change. Only the parent identity and output slot
-    # identify a birth. Priorities, never positions, decide scarce admissions.
-    candidates = []
-    for parent in live:
-        for row in children(parent):
-            key = row["birth_id"]
-            row["priority"] = f"{word(seed, DOMAIN, key):016x}"
-            candidates.append(row)
+def priorities(seed, parent):
+    rows = list(children(parent))
+    for row in rows:
+        row["priority"] = f"{word(seed, DOMAIN, row['birth_id']):016x}"
+    return rows
+
+
+def step(live, seed, keep, target=None, apply=False, *, pool=None):
+    # Map retains native parent order for checkpoint comparison. Worker identity
+    # and completion order never enter the address or the admission sort.
+    dispatch = map if pool is None else pool.map
+    groups = dispatch(partial(priorities, seed), live)
+    candidates = [child for group in groups for child in group]
     require(len({c["birth_id"] for c in candidates}) == len(candidates), "duplicate candidate")
     if target is not None:
         require(any(c["birth_id"] == target for c in candidates), "unknown suppression target")
@@ -127,15 +135,41 @@ def compare(control, treated, initial):
     return shared
 
 
-def experiment(seed, frames, keep, suppress):
+def experiment(seed, frames, keep, suppress, *, threads=1, observer_sample=0):
+    integer(threads, 1, 32)
+    integer(observer_sample, 0, 4096)
+    executor = ThreadPoolExecutor(max_workers=threads) if threads > 1 else nullcontext()
+    with executor as pool:
+        return _experiment(seed, frames, keep, suppress, pool, observer_sample)
+
+
+def _experiment(seed, frames, keep, suppress, pool, observer_sample):
     start = min(frames)
     integer(keep, 1, 4096)
 
-    def arm(target=None, apply=False):
+    observer = Stream(seed, "h2", "observer")
+    observations = {}
+
+    def arm(label, target=None, apply=False):
         live = frames[start]
         rows = []
         for t in range(start + 1, max(frames) + 1):
-            live, candidates = step(live, seed, keep, target if t == start + 1 else None, apply)
+            if observer_sample:
+                # Read the pre-update frontier without reordering it or consuming a priority.
+                ranked = sorted((observer.word(t, birth), birth) for birth in live)
+                observations.setdefault(label, []).append(
+                    {
+                        "batch": t,
+                        "population": len(live),
+                        "sample": [
+                            {"birth_id": birth, "word": f"{raw:016x}"}
+                            for raw, birth in ranked[:observer_sample]
+                        ],
+                    }
+                )
+            live, candidates = step(
+                live, seed, keep, target if t == start + 1 else None, apply, pool=pool
+            )
             rows.append(
                 {
                     "batch": t,
@@ -146,17 +180,17 @@ def experiment(seed, frames, keep, suppress):
             )
         return rows
 
-    control = arm()
+    control = arm("control")
     admitted = [c["birth_id"] for c in control[0]["candidates"] if c["accepted"]]
     target = min(admitted) if suppress is None else suppress
     require(target in admitted, "suppress an admitted first-batch birth")
-    sham = arm(target)
-    treated = arm(target, True)
+    sham = arm("sham", target)
+    treated = arm("suppression", target, True)
     require(control == sham, "sham divergence")
     if keep >= len(frames[max(frames)]):
         for row in control:
             require(row["birth_sha256"] == digest(frames[row["batch"]]), "native lineage mismatch")
-    return {
+    result = {
         "seed": seed,
         "domain": DOMAIN,
         "keep": keep,
@@ -180,17 +214,42 @@ def experiment(seed, frames, keep, suppress):
         "suppression": treated,
     }
 
+    if observer_sample:
+        require(observations["control"] == observations["sham"], "observer sham divergence")
+        result["observations"] = observations
+    return result
+
 
 def execute(args):
     require(not args.export.exists(), "lineage export already exists")
     integer(args.batch, 0, 11)
     integer(args.through, 1, 12)
+    integer(args.threads, 1, 32)
+    integer(args.observer_sample, 0, 4096)
     seed, ref, frames = source(args)
-    result = experiment(seed, frames, args.keep, args.suppress)
+    result = experiment(
+        seed,
+        frames,
+        args.keep,
+        args.suppress,
+        threads=args.threads,
+        observer_sample=args.observer_sample,
+    )
+    result["simulation_sha256"] = digest({k: v for k, v in result.items() if k != "observations"})
+    result["execution"] = {
+        "threads": args.threads,
+        "observer_sample": args.observer_sample,
+        "generator": "rng.v2",
+        "observer_domain": "stream.observer",
+        "observer_process": "h2",
+        "address": "address.v1",
+    }
     result.update(format=FORMAT, source=ref)
     result["sha256"] = digest(result)
     with args.export.open("x", encoding="utf-8") as f:
         f.write(encode(result) + "\n")
     return {
-        k: v for k, v in result.items() if k not in ("initial", "control", "sham", "suppression")
+        k: v
+        for k, v in result.items()
+        if k not in ("initial", "control", "sham", "suppression", "observations")
     }

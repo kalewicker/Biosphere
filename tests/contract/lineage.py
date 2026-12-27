@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 from copy import deepcopy
+from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -155,6 +156,75 @@ with TemporaryDirectory() as directory:
     for x, y in [("plain", "shift"), ("limited", "continued")]:
         for arm in ("control", "suppression"):
             assert read(tmp / x)[arm] == read(tmp / y)[arm]
+    baseline = read(tmp / "limited")
+    assert baseline["simulation_sha256"] == (
+        "643c027a2e63603de929608033f8e7484c72628bd2d5e165fb1173b57abb4f7c"
+    )
+    for threads, sample in product((1, 2, 4), (0, 3, 4096)):
+        dest = tmp / f"sample-{threads}-{sample}"
+        call(
+            "project",
+            "lineage",
+            child,
+            "--batch",
+            3,
+            "--through",
+            5,
+            "--keep",
+            9,
+            "--threads",
+            threads,
+            "--observer-sample",
+            sample,
+            "--export",
+            dest,
+        )
+        report = read(dest)
+        seal = report.pop("sha256")
+        assert seal == digest(report)
+        assert report["execution"]["threads"] == threads
+        assert report["simulation_sha256"] == baseline["simulation_sha256"]
+        assert ("observations" in report) == bool(sample)
+        for arm in ("control", "sham", "suppression"):
+            assert report[arm] == baseline[arm]
+            live = report["initial"]
+            for i, row in enumerate(report[arm]):
+                for c in row["candidates"]:
+                    raw = digest(["rng.v2", report["seed"], "h2.priority", c["birth_id"], 0, 0])
+                    assert c["priority"] == raw[:16]
+                if sample:
+                    observed = report["observations"][arm][i]
+                    ranks = []
+                    for birth in live:
+                        address = digest(["address.v1", "h2", row["batch"], birth, 0])
+                        raw = digest(["rng.v2", report["seed"], "stream.observer", address, 0, 0])
+                        ranks.append((raw[:16], birth))
+                    assert observed["population"] == len(live)
+                    assert observed["sample"] == [
+                        {"birth_id": birth, "word": raw} for raw, birth in sorted(ranks)[:sample]
+                    ]
+                live = [c["birth_id"] for c in row["candidates"] if c["accepted"]]
+    for flag, value in [
+        ("--threads", 0),
+        ("--threads", 33),
+        ("--observer-sample", -1),
+        ("--observer-sample", 4097),
+    ]:
+        call(
+            "project",
+            "lineage",
+            full,
+            "--batch",
+            3,
+            "--through",
+            5,
+            flag,
+            value,
+            "--export",
+            tmp / "bad",
+            code=2,
+        )
+        assert not (tmp / "bad").exists()
     report = read(tmp / "plain")
     live = report["initial"]
     assert report["control"][1]["birth_sha256"] == manifest(full, 5)["birth_sha256"]
