@@ -10,6 +10,7 @@
 #include <iostream>
 #include <map>
 #include <random>
+#include <set>
 #include <sys/file.h>
 #include <sys/utsname.h>
 #include <unistd.h>
@@ -53,8 +54,9 @@ void save(const fs::path &file, const Json &record) {
 Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
     auto original = read(root / "study.yaml", 8 * 1024 * 1024);
     auto lock = parse_json(read(root / "study.lock.json", 64 * 1024 * 1024));
-    auto expected =
-        lock.contains("fork") ? life::fork_lock(parse_json(original)) : compile(original, use);
+    auto expected = lock.contains("fork")
+                        ? life::fork_lock(parse_json(original))
+                        : compile(original, use, lock.value("overrides", Json::object()));
     for (auto field : {"binary_sha256", "campaign_id"})
         expected[field] = lock.at(field);
     if (lock.contains("checkpoint_protocol") &&
@@ -173,6 +175,10 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
                 throw std::runtime_error("unknown hypergraph stop");
         }
         outcome["elapsed_ms"] = duration_cast<milliseconds>(steady_clock::now() - before).count();
+        if (!native && outcome.at("reason") == "missing_output") {
+            outcome["reason"] = "invalid_output";
+            outcome["detail"] = "missing_output";
+        }
         outcome["ended_ms"] = now_ms();
         outcome.update(identity);
         save(end, outcome);
@@ -281,11 +287,59 @@ int latest_common(const fs::path &parent, const Json &origin, Json &extra) {
     throw std::runtime_error("no valid committed checkpoint common to all runs");
 }
 
+bool retryable(const Json &a) {
+    return a.at("state") == "failed" &&
+           (a.at("reason") == "worker_signal" || a.at("reason") == "interrupted");
+}
+
+// Reconciliation stops at the first terminal trial. Check the entire directory
+// inventory first so a stray attempt cannot silently disappear from the index.
+void check_roster(const fs::path &root, const Json &lock, int limit) {
+    auto runs = root / "runs";
+    if (fs::is_symlink(runs))
+        throw std::runtime_error("unexpected link in attempt journal");
+    if (!fs::exists(runs))
+        return;
+    std::set<std::string> planned;
+    for (auto &job : lock.at("jobs"))
+        planned.insert(job.at("run_id").get<std::string>());
+    for (const auto &entry : fs::directory_iterator(runs)) {
+        if (!entry.is_directory())
+            continue;
+        if (entry.is_symlink() || !planned.contains(entry.path().filename().string()))
+            throw std::runtime_error("unexpected run in attempt journal");
+        auto folder = entry.path() / "attempts";
+        if (fs::is_symlink(folder))
+            throw std::runtime_error("unexpected link in attempt journal");
+        if (!fs::exists(folder))
+            continue;
+        std::set<std::string> ordinals;
+        for (const auto &item : fs::directory_iterator(folder))
+            if (item.is_directory())
+                ordinals.insert(item.path().filename().string());
+        if (ordinals.size() > static_cast<size_t>(limit))
+            throw std::runtime_error("attempt budget exceeded");
+        for (size_t n = 1; n <= ordinals.size(); ++n) {
+            auto dir = folder / std::to_string(n);
+            if (!ordinals.contains(std::to_string(n)) || fs::is_symlink(dir))
+                throw std::runtime_error("gap in attempt journal");
+        }
+        for (size_t n = 1; n < ordinals.size(); ++n) {
+            auto end = folder / std::to_string(n) / "outcome.json";
+            if (!fs::exists(end))
+                throw std::runtime_error("gap in attempt journal");
+            if (!retryable(parse_json(read(end))))
+                throw std::runtime_error("unexpected retry after terminal attempt");
+        }
+    }
+}
+
 bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
                Json *inspection = nullptr) {
     const auto &execution = lock.at("recipe").at("execution");
     int limit = execution.value("max_attempts", 1),
         timeout = execution.at("budget_per_run").at("wall_seconds");
+    check_roster(root, lock, limit);
     int started = 0, completed = 0, retried = 0, failed = 0, errors = 0, stopped = 0;
     auto runs = Json::array(), attempts = Json::array();
     bool exhausted = false;
@@ -297,9 +351,6 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
         for (int n = 1; n <= limit; ++n) {
             auto relative = fs::path("runs") / run / "attempts" / std::to_string(n);
             auto identity = attempt_identity(lock, job, n);
-            if (n < limit && fs::exists(root / relative.parent_path() / std::to_string(n + 1)) &&
-                !fs::exists(root / relative / "outcome.json"))
-                throw std::runtime_error("gap in attempt journal");
             // Do not consume another ordinal on a full volume. A later
             // explicit resume may pick up the still-untouched jobs.
             bool fresh =
@@ -345,8 +396,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
             }
             ++errors;
             // Only a crashed child or interrupted coordinator is eligible to retry.
-            if (n == limit ||
-                (a.at("reason") != "worker_signal" && a.at("reason") != "interrupted")) {
+            if (n == limit || !retryable(a)) {
                 job["state"] = "failed";
                 ++failed;
                 break;
@@ -367,6 +417,8 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
                     {"failed_attempts", errors},
                     {"runs", runs},
                     {"attempts", attempts}};
+    if (lock.contains("overrides"))
+        summary["overrides"] = lock.at("overrides");
     if (lock.at("profile") != "external") {
         if (lock.contains("restore"))
             summary["restore"] = lock.at("restore");
@@ -531,24 +583,30 @@ bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &w
     return create(source.dump() + "\n", lock, root, select_worker(lock, worker), parent, &raw);
 }
 
-bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary) {
+bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary,
+         const Json &overrides) {
     auto source = read(recipe);
-    auto lock = compile(source);
+    auto lock = compile(source, RecipeUse::study, overrides);
     if (lock.at("profile") != "external")
         throw std::runtime_error("Native runs use the built-in worker, omit --engine");
     return create(source, lock, root, binary);
 }
 bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
-                const fs::path &parent, int tick, int edge_cap) {
+                const fs::path &parent, int tick, int edge_cap, const Json &overrides) {
+    if (parent.empty()) {
+        auto source = read(recipe);
+        auto lock = compile(source, RecipeUse::study, overrides);
+        if (lock.at("profile") == "external")
+            throw std::runtime_error("external study requires --engine");
+        return create(source, lock, root, select_worker(lock, worker));
+    }
+    Lease lease(parent);
+    auto origin = open_lock(parent);
     auto source = read(recipe);
-    auto lock = compile(source);
+    auto lock = compile(source, RecipeUse::study, origin.value("overrides", Json::object()));
     if (lock.at("profile") == "external")
         throw std::runtime_error("external study requires --engine");
     auto selected = select_worker(lock, worker);
-    if (parent.empty())
-        return create(source, lock, root, selected);
-    Lease lease(parent);
-    auto origin = open_lock(parent);
     if (origin.at("study_sha256") != lock.at("study_sha256"))
         throw std::runtime_error("parent study mismatch");
     Json extra = Json::object();

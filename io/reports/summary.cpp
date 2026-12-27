@@ -213,6 +213,7 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
     for (auto &a : summary.at("attempts")) {
         auto dir = "../" + text(a.at("path")) + "/";
         md << "| " << a.at("seed") << " | " << a.at("ordinal") << " | " << text(a.at("reason"))
+           << (a.contains("detail") ? " (" + text(a.at("detail")) + ")" : "")
            << " | " << a.at("code") << " | " << a.at("elapsed_ms") << " | "
            << (a.at("selected") == true ? "yes" : "no") << " | [start](" << dir
            << "execution.json)";

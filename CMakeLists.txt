@@ -252,6 +252,8 @@ if(BUILD_TESTING)
     set_tests_properties(experimental_correctness PROPERTIES TIMEOUT 90)
     add_test(NAME life_restore COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/life.py $<TARGET_FILE:biosphere> $<TARGET_FILE:biosphere-life>)
+    add_test(NAME recipe_overrides COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/recipes.py
+             $<TARGET_FILE:biosphere> $<TARGET_FILE:seed-square>)
     add_test(NAME contracts COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/check.py
              $<TARGET_FILE:biosphere> $<TARGET_FILE:seed-square>)
     set_tests_properties(contracts PROPERTIES TIMEOUT 45)

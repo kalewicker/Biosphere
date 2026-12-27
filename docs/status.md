@@ -8,7 +8,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-The [supplemental review](supplemental.md) covers all nine documents. The S-series is paused. [SYS03](project.md#offline-project-lifecycle) adds durable project identities and offline duplication. Next is SYS04 recipe validation and stable expansion across relocation.
+The [supplemental review](supplemental.md) covers all nine documents. The S-series is paused. [SYS03](project.md#offline-project-lifecycle) adds durable project identities and offline duplication. [SYS04–SYS06](recipes.md) cover typed recipe overrides, journal reconstruction and external batch execution. Next is SYS07 for equal-time ordering, queue restore and quiescence.
 
 ## Position in the original plan
 

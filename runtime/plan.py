@@ -42,7 +42,7 @@ MODULES = {
     ),
 }
 FIELDS = {
-    "study": {"recipe", "engine", "plugin"},
+    "study": {"recipe", "engine", "plugin", "overrides"},
     "factorial": {"recipe", "plugin", "plan", "forecast"},
     "replicate": {"recipe", "plugin", "plan", "forecast"},
     "fork": {"source", "plan"},
@@ -155,6 +155,21 @@ def default_disk(projected, minimum=16):
     return max(minimum, 2 + (100 * projected + 85 * MIB - 1) // (85 * MIB))
 
 
+def override_args(values):
+    require(
+        isinstance(values, dict) and len(values) <= 128 and len(encode(values)) <= 65536,
+        "expected an override map within 64 KiB",
+    )
+    args = []
+    for pointer, value in values.items():
+        require(
+            isinstance(pointer, str) and "=" not in pointer and "\0" not in pointer,
+            "invalid override pointer",
+        )
+        args.extend(["--set", pointer + "=" + encode(value)])
+    return args
+
+
 def compile_plan(path, binary, existing=None):
     path = Path(path).resolve()
     doc = json.loads(read(path), object_pairs_hook=unique)
@@ -244,6 +259,7 @@ def compile_document(path, binary, doc, existing=None):
             )
             identity.append(t["study"])
         elif kind == "study" and "plugin" in item:
+            require("overrides" not in item, "plugin recipes do not accept study overrides")
             from . import plugin
 
             t["input"] = read(path.parent / item["recipe"])
@@ -252,12 +268,15 @@ def compile_document(path, binary, doc, existing=None):
         elif kind == "study":
             source = path.parent / item["recipe"]
             t["input"] = read(source)
+            args = override_args(item.get("overrides", {}))
+            if args:
+                t["overrides"] = item["overrides"]
             # Compile the captured bytes, even if the original is concurrently edited.
             with tempfile.TemporaryDirectory() as tmp:
                 frozen = Path(tmp) / "study.yaml"
                 frozen.write_text(t["input"])
                 result = subprocess.run(
-                    [binary / "biosphere", "plan", frozen, "--dry-run"],
+                    [binary / "biosphere", "plan", frozen, "--dry-run", *args],
                     capture_output=True,
                     check=False,
                     timeout=60,

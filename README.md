@@ -2,7 +2,7 @@
 
 Biosphere is a local artificial life experiment runner in early development. Its first working study launches an external simulator for three seeds, survives a worker crash, and keeps the failed attempt alongside the accepted results. You can rebuild the report without the simulator or the original SQLite index.
 
-The [supplemental product backlog](docs/supplemental.md) maps 127 capabilities to current evidence and gaps. Start with the [offline project commands](docs/project.md#offline-project-lifecycle). The S-series experiments are paused after S05.
+The [supplemental product backlog](docs/supplemental.md) maps 127 capabilities to current evidence and gaps. Start with the [offline project commands](docs/project.md#offline-project-lifecycle) and [recipe and recovery examples](docs/recipes.md). The S-series experiments are paused after S05.
 
 See the [consolidated gates and causal baseline](docs/baseline.md) for the current M00–M09 and E01–E13 assessment, reproducible state hashes and sham comparisons.
 

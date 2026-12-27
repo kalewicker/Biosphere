@@ -24,7 +24,7 @@ void index(const fs::path &path, const Json &summary) {
                           state TEXT NOT NULL, UNIQUE(seed,treatment));
         CREATE TABLE attempts(attempt_id TEXT PRIMARY KEY,run_id TEXT NOT NULL REFERENCES runs,
                               ordinal INTEGER NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
-                              selected INTEGER NOT NULL, value NUMERIC, path TEXT NOT NULL,
+                              selected INTEGER NOT NULL, value NUMERIC, path TEXT NOT NULL, detail TEXT,
                               UNIQUE(run_id,ordinal));
         CREATE TABLE checkpoints(attempt_id TEXT NOT NULL REFERENCES attempts, batch INTEGER NOT NULL,
                                  manifest_sha256 TEXT NOT NULL, sha256 TEXT NOT NULL,
@@ -49,7 +49,7 @@ void index(const fs::path &path, const Json &summary) {
             value->>'state' FROM json_each(?))sql",
          summary.at("runs"));
     load(R"sql(INSERT INTO attempts SELECT value->>'attempt_id',value->>'run_id',value->>'ordinal',
-            value->>'state',value->>'reason',value->>'selected',value->>'value',value->>'path'
+            value->>'state',value->>'reason',value->>'selected',value->>'value',value->>'path',value->>'detail'
             FROM json_each(?))sql",
          summary.at("attempts"));
     if (summary.contains("fork"))

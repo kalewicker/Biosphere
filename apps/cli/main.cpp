@@ -23,6 +23,35 @@ static biosphere::fs::path worker_dir() {
     return fs::canonical("/proc/self/exe").parent_path();
 #endif
 }
+struct RecipeOptions {
+    biosphere::Json overrides = biosphere::Json::object();
+    biosphere::fs::path engine;
+    RecipeOptions(int argc, char **argv, int first, std::string_view command) {
+        bool dry = false;
+        for (int i = first; i < argc; ++i) {
+            std::string_view option(argv[i]);
+            if (option == "--dry-run" && command == "plan" && !dry) {
+                dry = true;
+            } else if (option == "--engine" && command == "run" && engine.empty() && i + 1 < argc) {
+                engine = argv[++i];
+                if (engine.empty())
+                    throw std::runtime_error("empty engine path");
+            } else if (option == "--set" && i + 1 < argc) {
+                std::string spec(argv[++i]);
+                auto eq = spec.find('=');
+                if (eq == std::string::npos)
+                    throw std::runtime_error("expected --set /pointer=JSON");
+                auto key = spec.substr(0, eq);
+                if (overrides.contains(key))
+                    throw std::runtime_error("conflicting overrides: " + key);
+                overrides[key] = biosphere::parse_json(spec.substr(eq + 1));
+            } else {
+                throw std::runtime_error("invalid or incomplete recipe option: " + std::string(option));
+            }
+        }
+    }
+};
+
 int main(int argc, char **argv) {
     using namespace biosphere;
     const std::string_view command = argc > 1 ? argv[1] : "";
@@ -48,19 +77,23 @@ int main(int argc, char **argv) {
             return sdk::command(argc, argv, worker_dir());
         if (command == "version" && argc == 2)
             std::cout << "Biosphere " << BIOSPHERE_VERSION << '\n';
-        else if (command == "validate" && argc == 3) {
-            auto lock = compile(read(argv[2]));
+        else if (command == "validate" && argc >= 3) {
+            RecipeOptions options(argc, argv, 3, command);
+            auto lock = compile(read(argv[2]), RecipeUse::study, options.overrides);
             std::cout << "valid: " << lock.at("jobs").size() << " jobs\n";
-        } else if (command == "plan" &&
-                   (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--dry-run"))) {
-            auto plan = compile(read(argv[2]));
+        } else if (command == "plan" && argc >= 3) {
+            RecipeOptions options(argc, argv, 3, command);
+            auto plan = compile(read(argv[2]), RecipeUse::study, options.overrides);
             if (plan.at("profile") != "external")
                 select_worker(plan, worker_dir());
             if (plan.at("profile") != "external")
                 plan["storage"] = storage::project(plan);
             std::cout << plan.dump() << '\n';
-        } else if (command == "run" && argc == 4) {
-            return run_native(argv[2], argv[3], worker_dir()) ? 0 : 1;
+        } else if (command == "run" && argc >= 4) {
+            RecipeOptions options(argc, argv, 4, command);
+            if (!options.engine.empty())
+                return run(argv[2], argv[3], options.engine, options.overrides) ? 0 : 1;
+            return run_native(argv[2], argv[3], worker_dir(), {}, 0, 0, options.overrides) ? 0 : 1;
         } else if (command == "fork" && argc == 5) {
             return fork_life(argv[2], argv[3], argv[4], worker_dir()) ? 0 : 1;
         } else if (command == "replay" && argc == 4) {
@@ -85,8 +118,6 @@ int main(int argc, char **argv) {
                               tick, cap)
                        ? 0
                        : 1;
-        } else if (command == "run" && argc == 6 && std::string_view(argv[4]) == "--engine") {
-            return run(argv[2], argv[3], argv[5]) ? 0 : 1;
         } else if (command == "resume" && argc == 3) {
             return resume_native(argv[2], worker_dir()) ? 0 : 1;
         } else if (command == "resume" && argc == 5 && std::string_view(argv[3]) == "--engine") {
@@ -95,6 +126,7 @@ int main(int argc, char **argv) {
             return report(argv[2]) ? 0 : 1;
         } else {
             std::cerr << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
+                      << "       validate, plan and run accept repeated --set /pointer=JSON\n"
                       << "       biosphere sdk new|check|bench|run|rule|migrate|inspect ...\n"
                       << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere fork LIFE_CAMPAIGN PLAN.json NEW_CAMPAIGN\n"

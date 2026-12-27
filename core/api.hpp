@@ -13,12 +13,15 @@ std::string file_digest(const fs::path &path);
 Json parse_json(const std::string &data);
 Json evidence(const fs::path &dir, const Json &outcome);
 enum class RecipeUse { study, fork, historical };
-Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study);
+Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study,
+             const Json &overrides = Json::object());
 Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false);
-bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary);
+bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary,
+         const Json &overrides = Json::object());
 fs::path select_worker(const Json &lock, const fs::path &directory);
 bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
-                const fs::path &parent = {}, int tick = 0, int edge_cap = 0);
+                const fs::path &parent = {}, int tick = 0, int edge_cap = 0,
+                const Json &overrides = Json::object());
 bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path &root,
                const fs::path &worker);
 bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &worker);

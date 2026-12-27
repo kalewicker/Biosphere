@@ -2,9 +2,9 @@ id,capability,gate,requires,coverage,evidence,follow_up
 SYS01,Reproducible build,M00,-,Implemented,scripts/clean.py,Repeat clean builds on each supported host
 SYS02,Accelerator probes,M00,SYS01,Hardware,docs/devices.md,Run CUDA and HIP probes on physical hosts
 SYS03,Project lifecycle,M01,SYS01,Implemented,tests/contract/lifecycle.py,Collect independent installed-host evidence and support Studio recents
-SYS04,Recipe compiler,M01,SYS03,Partial,tests/contract/check.py,Add override collision and relocated two-by-three expansion fixture
-SYS05,Attempt journal,M01,SYS04,Implemented,tests/contract/check.py,Retain E01 interruption and reindex coverage
-SYS06,Batch adapter,M01,SYS05,Partial,tests/contract/bs008.py,Resolve missing_output versus invalid_output taxonomy with the existing negative fixture
+SYS04,Recipe compiler,M01,SYS03,Implemented,tests/contract/recipes.py,Retain relocated six-trial identity and conflict checks across clients
+SYS05,Attempt journal,M01,SYS04,Implemented,tests/contract/check.py,Retain E01 crash recovery and reject unplanned attempts on reindex
+SYS06,Batch adapter,M01,SYS05,Implemented,tests/contract/bs008.py,Repeat pinned legacy replay and exit-zero missing result checks on installed hosts
 SYS07,Clock and event queue,M02,SYS04,Partial,protocols/hypergraph-v1.md,Generalize batch ordering to an equal-time queue with pending events
 SYS08,Random domains,M02,SYS07,Partial,protocols/rng-v2.md,Check observer and thread independence across engines
 SYS09,State snapshots,M02,SYS08,Partial,tests/contract/composition.py,Restore a pending queue alongside live edits and counters

@@ -24,7 +24,7 @@ struct Archive {
     Json convert() {
         auto recipe = fetch("study.yaml");
         auto lock = load("study.lock.json");
-        auto plan = compile(recipe);
+        auto plan = compile(recipe, RecipeUse::study, lock.value("overrides", Json::object()));
         check(plan.at("study_sha256") == study && plan.at("profile") == "life",
               "unsupported migration profile: expected BS-009 Life CPU");
         plan["campaign_id"] = lock.at("campaign_id");

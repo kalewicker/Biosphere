@@ -131,8 +131,39 @@ void check_life(const Json &doc, const std::set<std::string> &ids) {
     for (auto &id : doc.at("analysis").at("compare"))
         require(ids.contains(id.get<std::string>()), "unknown comparison treatment");
 }
+// A treatment owns its writes. Neither the command line nor a project
+// submission may implicitly change their precedence.
+void apply_overrides(Json &doc, const Json &overrides) {
+    require(overrides.is_object() && overrides.size() <= 128 && overrides.dump().size() <= 65536,
+            "expected at most 128 overrides within 64 KiB");
+    std::set<std::string> writes;
+    for (const auto &t : doc.at("treatments"))
+        for (const auto &[path, _] : t.at("set").items())
+            writes.insert(path);
+    for (const auto &[path, value] : overrides.items()) {
+        require(path.starts_with("/model/parameters/") || path.starts_with("/model/initial/") ||
+                    path.starts_with("/execution/") || path.starts_with("/record/") ||
+                    path == "/replication/seeds" || path.starts_with("/replication/seeds/"),
+                "unsupported override path: " + path);
+        for (const auto &other : writes)
+            require(path != other && !path.starts_with(other + "/") &&
+                        !other.starts_with(path + "/"),
+                    "conflicting overrides: " + other + " and " + path);
+        writes.insert(path);
+    }
+    for (const auto &[path, value] : overrides.items()) {
+        Json::json_pointer pointer(path);
+        require(doc.contains(pointer), "missing override path: " + path);
+        auto &slot = doc.at(pointer);
+        require((slot.is_primitive() || path == "/replication/seeds") &&
+                    (slot.type() == value.type() ||
+                     (slot.is_number_integer() && value.is_number_integer())),
+                "override type change or unsupported container: " + path);
+        slot = value;
+    }
+}
 } // namespace
-Json compile(const std::string &recipe, RecipeUse use) {
+Json compile(const std::string &recipe, RecipeUse use, const Json &overrides) {
     auto docs = YAML::LoadAll(recipe);
     require(docs.size() == 1, "expected one YAML document");
     int remaining = 100000;
@@ -147,6 +178,9 @@ Json compile(const std::string &recipe, RecipeUse use) {
             "unknown engine plugin " + engine.dump());
     static const auto schema = Json::parse(study_schema);
     check(doc, schema.at("$defs").at(profile), schema, "");
+    apply_overrides(doc, overrides);
+    if (!overrides.empty())
+        check(doc, schema.at("$defs").at(profile), schema, "");
     std::set<std::string> ids;
     for (auto &t : doc.at("treatments"))
         require(ids.insert(t.at("id").get<std::string>()).second, "duplicate treatment");
@@ -234,6 +268,9 @@ Json compile(const std::string &recipe, RecipeUse use) {
     lock["study_sha256"] = id;
     for (auto &job : lock["jobs"])
         job["run_id"] = digest(id + job.dump());
+    // Provenance does not distinguish equivalent expanded recipes.
+    if (!overrides.empty())
+        lock["overrides"] = overrides;
     return lock;
 }
 } // namespace biosphere

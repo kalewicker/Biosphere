@@ -117,7 +117,7 @@ can also consume a resource-stopped source with verified evidence.
 
 | Kind | Inputs | Execution and evidence |
 | --- | --- | --- |
-| study | `recipe`, plus `engine` for external only | Native dry run and locked per-seed runner. Use `seed-square` for the packaged fixture or an executable path for a batch adapter. |
+| study | `recipe`, plus `engine` for external only | Optional [overrides](recipes.md) for ordinary study recipes. Native dry run and locked per-seed runner. Use `seed-square` for the packaged fixture or an executable path for a batch adapter. |
 | study | `recipe` and `plugin` | [Python engine](project-engines.md) or [native engine and observer](extensions.md) with checkpointed integer series. Planning runs trusted plugin code. |
 | study | `recipe` and `plugin.observers` | [Composable SDK study](composition.md) with named measurements, optional initialization, interventions and controller memory |
 | fork | `source`, `plan` | Life control, sham and edit from the selected checkpoint. The engine checks the cell precondition at execution. |

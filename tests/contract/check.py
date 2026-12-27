@@ -69,6 +69,8 @@ def recovery(tmp):
     assert [r["value"] for r in results["runs"]] == [1, 4, 9]
     assert [a["seed"] for a in results["attempts"]] == [1, 2, 2, 3]
     assert results["failed_attempts"] == results["retried"] == 1
+    assert [a["ordinal"] for a in results["attempts"]] == [1, 1, 2, 1]
+    assert len({a["attempt_id"] for a in results["attempts"]}) == 4
     crash = results["attempts"][1]
     assert (crash["reason"], crash["code"]) == ("worker_signal", signal.SIGKILL)
     assert "seed 2" in (root / crash["path"] / "logs/stderr.log").read_text()
@@ -89,6 +91,15 @@ def recovery(tmp):
     assert before == (summary.read_bytes(), md.read_bytes())
     assert "changed" in call("resume", root, "--engine", CLI, status=2)
     call("run", E01, root, "--engine", ENGINE, status=2)
+    attempts = (root / results["runs"][0]["source"]).parent
+    for extra, error in [(attempts / "2", "unexpected retry"),
+                         (attempts / "3", "gap in attempt journal"),
+                         (root / "runs/unknown", "unexpected run")]:
+        extra.mkdir()
+        message = call("reindex", root, status=2)
+        assert error in message, (extra, message)
+        extra.rmdir()
+        assert before == (summary.read_bytes(), md.read_bytes())
     start = root / crash["path"] / "execution.json"
     data = start.read_bytes()
     start.unlink()
@@ -107,7 +118,7 @@ def recipe(tmp, fault):
 
 def failures(tmp):
     for fault, reason in [("malformed", "invalid_output"), ("mismatch", "invalid_output"),
-                          ("duplicate", "invalid_output"), ("missing", "missing_output"),
+                          ("duplicate", "invalid_output"), ("missing", "invalid_output"),
                           ("timeout", "timeout"), ("exit", "nonzero_exit")]:
         root = tmp / fault
         call("run", recipe(tmp, fault), root, "--engine", ENGINE, status=1)
@@ -115,6 +126,25 @@ def failures(tmp):
         summary = load(root / "reports/summary.json")
         assert summary["failed"] == 1 and summary["completed"] == 2
         assert len(summary["attempts"]) == 3 and summary["attempts"][1]["reason"] == reason
+        if fault == "missing":
+            failed = summary["attempts"][1]
+            assert failed["detail"] == "missing_output"
+            outcome = root / failed["path"] / "outcome.json"
+            assert load(outcome)["detail"] == "missing_output"
+            assert "missing_output" in (root / "reports/summary.md").read_text()
+            call("reindex", root, status=1)
+            db = sqlite3.connect(root / "catalog.sqlite")
+            assert db.execute("select reason, detail, selected from attempts where state='failed'").fetchall() == [
+                ("invalid_output", "missing_output", 0)]
+            db.close()
+            # Recreate the pre-SYS06 manifest in this disposable fixture.
+            legacy = load(outcome)
+            legacy["reason"] = legacy.pop("detail")
+            outcome.write_text(json.dumps(legacy))
+            call("reindex", root, status=1)
+            historical = load(root / "reports/summary.json")["attempts"][1]
+            assert historical["reason"] == "missing_output" and "detail" not in historical
+            assert load(outcome) == legacy
         assert "value" not in summary["runs"][1]
         assert "| failed | missing |" in (root / "reports/summary.md").read_text()
 
