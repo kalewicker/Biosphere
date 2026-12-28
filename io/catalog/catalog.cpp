@@ -24,6 +24,7 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
     )sql", nullptr, nullptr, nullptr));
     stage("begin");
     check(sqlite3_exec(raw, R"sql(
+        DROP TABLE IF EXISTS segments;
         DROP TABLE IF EXISTS samples;
         DROP TABLE IF EXISTS sample_streams;
         DROP TABLE IF EXISTS branches;
@@ -36,6 +37,22 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
                               ordinal INTEGER NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
                               selected INTEGER NOT NULL, value NUMERIC, path TEXT NOT NULL, detail TEXT,
                               UNIQUE(run_id,ordinal));
+        CREATE TABLE segments(
+            attempt_id TEXT NOT NULL REFERENCES attempts, series TEXT NOT NULL,
+            first INTEGER NOT NULL CHECK(first>=0), last INTEGER NOT NULL CHECK(last>=first),
+            sequence_first INTEGER NOT NULL CHECK(sequence_first>=0), sequence_last INTEGER NOT NULL,
+            schema TEXT NOT NULL, sha256 TEXT NOT NULL UNIQUE, csv_sha256 TEXT NOT NULL,
+            rows INTEGER NOT NULL CHECK(rows BETWEEN 1 AND 64 AND rows=last-first+1
+                                       AND rows=sequence_last-sequence_first+1),
+            descriptor TEXT NOT NULL, PRIMARY KEY(attempt_id,series,first));
+        CREATE INDEX segment_range ON segments(last,first);
+        CREATE TRIGGER reject_segment_update BEFORE UPDATE ON segments
+        BEGIN SELECT RAISE(ABORT,'immutable segment descriptor'); END;
+        CREATE TRIGGER reject_overlap BEFORE INSERT ON segments WHEN EXISTS (
+            SELECT 1 FROM segments WHERE attempt_id=NEW.attempt_id AND series=NEW.series
+            AND ((first<=NEW.last AND last>=NEW.first) OR
+                 (sequence_first<=NEW.sequence_last AND sequence_last>=NEW.sequence_first)))
+        BEGIN SELECT RAISE(ABORT,'overlapping observation segments'); END;
         CREATE TABLE checkpoints(attempt_id TEXT NOT NULL REFERENCES attempts, batch INTEGER NOT NULL,
                                  manifest_sha256 TEXT NOT NULL, sha256 TEXT NOT NULL,
                                  PRIMARY KEY(attempt_id,batch),
@@ -99,6 +116,13 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
              (s.value->>'first') + v.key, json_quote(v.value)
              FROM json_each(?) AS s, json_each(s.value,'$.values') AS v)sql", streams);
         stage("samples");
+    }
+    if (summary.contains("segments")) {
+        load(R"sql(INSERT INTO segments SELECT value->>'attempt_id', value->>'series',
+             value->>'first',value->>'last',value->>'sequence_first',value->>'sequence_last',
+             value->>'schema',value->>'sha256',value->>'csv_sha256',value->>'rows',value
+             FROM json_each(?))sql", summary.at("segments"));
+        stage("segments");
     }
     stage("before_commit");
     check(sqlite3_exec(raw, "COMMIT", nullptr, nullptr, nullptr));

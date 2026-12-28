@@ -17,7 +17,7 @@ add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergr
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
-            engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/reports/summary.cpp io/reports/table.cpp)
+            engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/catalog/segments.cpp io/reports/summary.cpp io/reports/table.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})
 target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
                       PRIVATE yaml-cpp::yaml-cpp SQLite3::SQLite3 OpenSSL::Crypto Threads::Threads)
@@ -120,6 +120,8 @@ if(BUILD_TESTING)
     add_test(NAME environment_recovery COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/environment_recovery.py $<TARGET_FILE:biosphere>)
     set_tests_properties(environment_recovery PROPERTIES TIMEOUT 120)
+    add_test(NAME indexed_segments COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/segments.py $<TARGET_FILE:biosphere>)
     add_test(NAME atomic_recovery COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/atomic_recovery.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer>)

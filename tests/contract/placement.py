@@ -104,7 +104,7 @@ with TemporaryDirectory() as folder:
     call("run", EXAMPLES / "life.yaml", legacy)
     for file in [legacy / "study.lock.json", *legacy.glob("runs/*/attempts/1/input.json")]:
         obj = read(file)
-        for key in ("placement", "placement_sha256", "device", "sample_protocol"):
+        for key in ("placement", "placement_sha256", "device", "sample_protocol", "segment_protocol"):
             obj.pop(key, None)
         file.write_text(json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n")
         if file.name == "input.json":

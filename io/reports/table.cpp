@@ -1,6 +1,10 @@
 #include "io/catalog/catalog.hpp"
 #include <algorithm>
 #include <array>
+#include <bit>
+#include <cmath>
+#include <span>
+#include <limits>
 #include <sstream>
 
 namespace biosphere {
@@ -10,6 +14,8 @@ namespace {
 struct Column {
     const char *name;
     bool integer = false;
+    bool wide = false;
+    bool floating = false;
 };
 constexpr Column columns[] = {{"campaign_id"},
                               {"run_id"},
@@ -53,19 +59,19 @@ Json table(const Json &summary, const Json &study) {
     return rows;
 }
 
-std::string csv(const Json &rows) {
+std::string csv(const Json &rows, std::span<const Column> fields = columns) {
     std::ostringstream out;
-    for (auto &c : columns)
-        out << (&c == columns ? "" : ",") << c.name;
+    for (auto &c : fields)
+        out << (&c == fields.data() ? "" : ",") << c.name;
     out << '\n';
     for (const auto &row : rows) {
-        for (auto &c : columns) {
-            if (&c != columns)
+        for (auto &c : fields) {
+            if (&c != fields.data())
                 out << ',';
             if (!row.contains(c.name) || row.at(c.name).is_null())
                 continue;
             const auto &v = row.at(c.name);
-            out << (c.integer ? v.dump() : v.get<std::string>());
+            out << (c.integer || c.floating ? v.dump() : v.get<std::string>());
         }
         out << '\n';
     }
@@ -73,7 +79,7 @@ std::string csv(const Json &rows) {
 }
 
 // Parquet v1, one row group, one uncompressed PLAIN page per column.
-// This bounded writer supports only the optional UTF8 and INT32 fields above.
+// Bounded schema with optional UTF8, INT32, INT64 and DOUBLE fields.
 // Metadata uses Thrift compact protocol with ascending field IDs.
 void little32(std::string &out, uint32_t n) {
     for (unsigned shift = 0; shift < 32; shift += 8)
@@ -117,24 +123,25 @@ struct Compact {
     }
 };
 
-std::string parquet(const Json &rows) {
+std::string parquet(const Json &rows, std::span<const Column> fields = columns,
+                    Json *offsets = nullptr) {
     std::string file = "PAR1";
     Compact footer, root, group;
     footer.number(1, 1);
-    footer.list(2, std::size(columns) + 1, 12);
+    footer.list(2, fields.size() + 1, 12);
     root.field(4, 8);
-    root.text("life");
-    root.number(5, std::size(columns));
+    root.text(offsets ? "observations" : "life");
+    root.number(5, fields.size());
     footer.append(root);
-    group.list(1, std::size(columns), 12);
-    for (const auto &c : columns) {
-        unsigned type = c.integer ? 1 : 6; // INT32 or BYTE_ARRAY
+    group.list(1, fields.size(), 12);
+    for (const auto &c : fields) {
+        unsigned type = c.floating ? 5 : c.wide ? 2 : c.integer ? 1 : 6;
         Compact schema;
         schema.number(1, type);
         schema.number(3, 1); // OPTIONAL
         schema.field(4, 8);
         schema.text(c.name);
-        if (!c.integer)
+        if (type == 6)
             schema.number(6, 0); // UTF8
         footer.append(schema);
 
@@ -147,7 +154,12 @@ std::string parquet(const Json &rows) {
             if (!present)
                 continue;
             const auto &v = row.at(c.name);
-            if (c.integer) {
+            if (c.wide || c.floating) {
+                auto bits = c.floating ? std::bit_cast<uint64_t>(v.get<double>())
+                                       : std::bit_cast<uint64_t>(v.get<int64_t>());
+                little32(values, static_cast<uint32_t>(bits));
+                little32(values, static_cast<uint32_t>(bits >> 32));
+            } else if (c.integer) {
                 little32(values, v.get<uint32_t>());
             } else {
                 const auto &s = v.get_ref<const std::string &>();
@@ -170,6 +182,8 @@ std::string parquet(const Json &rows) {
         auto offset = file.size();
         file += page.bytes;
         file.push_back(0);
+        if (offsets)
+            offsets->push_back(file.size());
         file += body;
 
         Compact meta, chunk;
@@ -211,5 +225,108 @@ void export_life(const fs::path &dir, const Json &recipe, const Json &summary, s
         publish(dir / name, std::string_view(format) == "csv" ? csv(rows) : parquet(rows));
         md << " · [" << format << "](" << name << ")";
     }
+}
+
+namespace {
+auto observation_columns(bool floating) {
+    return std::array{Column{"run_id"}, Column{"attempt_id"}, Column{"series"},
+                      Column{"step", true}, Column{"selected", true}, Column{"inherited", true},
+                      Column{"valid", true}, Column{"value", !floating, !floating, floating},
+                      Column{"missing_reason"}};
+}
+
+// Only decode our own bounded, uncompressed page layout. Re-encoding checks
+// the complete schema, offsets, page headers, levels and footer before use.
+struct Cursor {
+    std::string_view data;
+    uint64_t number(size_t width) {
+        if (data.size() < width)
+            throw std::runtime_error("truncated segment");
+        uint64_t bits = 0;
+        for (size_t i = 0; i < width; ++i)
+            bits |= uint64_t(static_cast<unsigned char>(data[i])) << (8 * i);
+        data.remove_prefix(width);
+        return bits;
+    }
+    Json value(const Column &column) {
+        if (column.floating) {
+            auto v = std::bit_cast<double>(number(8));
+            if (!std::isfinite(v))
+                throw std::runtime_error("nonfinite segment value");
+            return v;
+        }
+        if (column.wide)
+            return std::bit_cast<int64_t>(number(8));
+        if (column.integer)
+            return number(4);
+        auto n = number(4);
+        if (n > 128 || n > data.size())
+            throw std::runtime_error("invalid segment string length");
+        std::string result(data.substr(0, n));
+        data.remove_prefix(n);
+        return result;
+    }
+};
+} // namespace
+
+Json read_segment(const fs::path &root, const Json &descriptor) {
+    const auto hash = descriptor.at("sha256").get<std::string>();
+    if (hash.size() != 64 || hash.find_first_not_of("0123456789abcdef") != std::string::npos ||
+        descriptor.at("schema") != "observations.v1" ||
+        (descriptor.at("type") != "int64" && descriptor.at("type") != "float64"))
+        throw std::runtime_error("invalid segment descriptor");
+    auto bytes = read(root / "segments" / (hash + ".parquet"), 128 * 1024);
+    if (digest(bytes) != hash)
+        throw std::runtime_error("corrupt Parquet segment");
+    auto n = descriptor.at("rows").get<size_t>();
+    if (!n || n > 64)
+        throw std::runtime_error("invalid segment size");
+    auto fields = observation_columns(descriptor.at("type") == "float64");
+    Json rows = Json::array();
+    for (size_t i = 0; i < n; ++i)
+        rows.push_back(Json::object());
+    for (size_t i = 0; i < fields.size(); ++i) {
+        auto start = descriptor.at("offsets").at(i).get<size_t>();
+        Cursor levels{std::string_view(bytes).substr(start)};
+        if (levels.number(4) != 2 * n || levels.data.size() < 2 * n)
+            throw std::runtime_error("invalid segment definition levels");
+        Cursor values{levels.data.substr(2 * n)};
+        for (auto &row : rows) {
+            auto level = levels.number(2);
+            auto &field = fields[i];
+            if (level == 258)
+                row[field.name] = values.value(field);
+            else if (level == 2)
+                row[field.name] = nullptr;
+            else
+                throw std::runtime_error("invalid segment presence bit");
+        }
+    }
+    Json offsets = Json::array();
+    if (parquet(rows, fields, &offsets) != bytes || offsets != descriptor.at("offsets"))
+        throw std::runtime_error("unsupported Parquet segment layout");
+    return rows;
+}
+
+Json write_segment(const fs::path &root, const Json &rows, bool floating) {
+    auto fields = observation_columns(floating);
+    Json offsets = Json::array();
+    auto binary = parquet(rows, fields, &offsets);
+    auto text = csv(rows, fields);
+    auto seal = [&](const std::string &data, const char *extension) {
+        auto hash = digest(data);
+        auto path = root / "segments" / (hash + extension);
+        if (!fs::exists(fs::symlink_status(path)))
+            publish(path, data);
+        if (read(path, 128 * 1024) != data)
+            throw std::runtime_error("corrupt immutable segment " + path.filename().string());
+        return hash;
+    };
+    return {{"schema", "observations.v1"}, {"type", floating ? "float64" : "int64"},
+            {"offsets", offsets}, {"sha256", seal(binary, ".parquet")},
+            {"csv_sha256", seal(text, ".csv")}, {"rows", rows.size()},
+            {"first", rows.front().at("step")}, {"last", rows.back().at("step")},
+            {"run_id", rows.front().at("run_id")}, {"attempt_id", rows.front().at("attempt_id")},
+            {"series", rows.front().at("series")}};
 }
 } // namespace biosphere

@@ -139,6 +139,29 @@ int main(int argc, char **argv) {
             return resume_native(argv[2], worker_dir()) ? 0 : 1;
         } else if (command == "resume" && argc == 5 && std::string_view(argv[3]) == "--engine") {
             return resume(argv[2], argv[4]) ? 0 : 1;
+        } else if (command == "query" && argc >= 5) {
+            auto time = [](std::string_view arg) {
+                int value = 0;
+                auto [end, error] = std::from_chars(arg.begin(), arg.end(), value);
+                if (error != std::errc{} || end != arg.end() || value < 0)
+                    throw std::runtime_error("invalid query time");
+                return value;
+            };
+            std::string run_id, series;
+            bool selected = false;
+            for (int i = 5; i < argc; ++i) {
+                std::string_view key(argv[i]);
+                if (key == "--selected" && !selected)
+                    selected = true;
+                else if (key == "--run" && run_id.empty() && i + 1 < argc && *argv[i + 1])
+                    run_id = argv[++i];
+                else if (key == "--series" && series.empty() && i + 1 < argc && *argv[i + 1])
+                    series = argv[++i];
+                else
+                    throw std::runtime_error("invalid query option");
+            }
+            std::cout << query(argv[2], time(argv[3]), time(argv[4]), run_id, series, selected).dump()
+                      << '\n';
         } else if ((command == "report" || command == "reindex") && argc == 3) {
             return report(argv[2]) ? 0 : 1;
         } else {
@@ -152,6 +175,7 @@ int main(int argc, char **argv) {
                          "[--edge-cap N]\n"
                       << "       biosphere project --help\n"
                       << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"
+                      << "       biosphere query CAMPAIGN FIRST LAST [--run ID] [--series NAME] [--selected]\n"
                       << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
             return command == "--help" ? 0 : 2;
         }

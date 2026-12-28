@@ -64,6 +64,8 @@ Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
         expected["placement"] = lock.at("placement");
     } else if (expected.at("recipe").at("execution").at("placement") != "require")
         throw std::runtime_error("missing placement receipt");
+    if (lock.contains("segment_protocol"))
+        expected["segment_protocol"] = 1;
     if (lock.contains("sample_protocol") && expected.at("profile") != "external")
         expected["sample_protocol"] = 1;
     if (lock.contains("checkpoint_protocol") &&
@@ -540,6 +542,8 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
     // particular, a full volume may still reject the derived SQLite WAL
     // after the terminal reserve has been released and the outcome saved.
     try {
+        if (lock.contains("segment_protocol"))
+            segment_evidence(root, lock, summary);
         index(root / "catalog.sqlite", summary);
         render(root, lock, summary);
     } catch (const std::exception &error) {
@@ -566,6 +570,7 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         lock["birth_protocol"] = 2;
     if (lock.at("profile") != "external")
         lock["sample_protocol"] = 1;
+    lock["segment_protocol"] = 1;
     lock["binary_sha256"] = binary_id(binary);
     if (lock.contains("placement"))
         verify_placement(lock);

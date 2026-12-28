@@ -348,6 +348,7 @@ def compile_document(path, binary, doc, existing=None):
                     t["cap"] = parent["cap"]
                 base = parent.get("storage")
                 if base:
+                    segments = base.get("segment_bytes_upper_bound", 0) // base["runs"]
                     runs = 3 if kind == "fork" else base["runs"]
                     frame = base["frame_bytes_upper_bound"]
                     if "edge_cap" in item:
@@ -371,7 +372,9 @@ def compile_document(path, binary, doc, existing=None):
                         "decision_bytes_upper_bound": runs * decisions,
                         "manifest_bytes_upper_bound": runs * manifests,
                         "pinned_bytes": runs * frame,
-                        "projected_bytes": runs * (frame * (snapshots + 1) + decisions + manifests),
+                        "segment_bytes_upper_bound": runs * segments,
+                        "projected_bytes": runs
+                        * (frame * (snapshots + 1) + decisions + manifests + segments),
                     }
                 for k in ("profile", "backend"):
                     t[k] = parent[k]
@@ -429,7 +432,11 @@ def compile_document(path, binary, doc, existing=None):
                 minimum,
             )
             t["writer_policy"] = {
-                "limit_bytes": (disk * MIB - t["storage"].get("pinned_bytes", 0))
+                "limit_bytes": (
+                    disk * MIB
+                    - t["storage"].get("pinned_bytes", 0)
+                    - t["storage"].get("segment_bytes_upper_bound", 0)
+                )
                 // t["storage"]["runs"],
                 "reserve_bytes": reserve * MIB,
                 "warn_percent": warn,

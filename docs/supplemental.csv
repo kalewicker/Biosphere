@@ -14,7 +14,7 @@ SYS12,Buffer lifetime,M03,SYS11,Implemented,tests/contract/preview_ring.py,Retai
 SYS13,Portable state,M03,SYS11 SYS09,Hardware,protocols/e02.md,Complete the 36 missing device routes
 SYS14,Atomic recovery,M04,SYS05 SYS09,Implemented,tests/contract/atomic_recovery.py,Retain native and environment crash matrices as new storage backends are added
 SYS15,Resource envelope,M04,SYS14,Implemented,benchmarks/resource_envelope.py,Repeat isolated volume recovery on additional deployment filesystems and device hosts
-SYS16,Indexed evidence,M04,SYS05,Partial,tests/contract/correctness.py,Extend endpoint exports to general indexed segments and missingness
+SYS16,Indexed evidence,M04,SYS05,Implemented,tests/contract/segments.py,Extend parity checks to new streams as they are added
 SYS17,Consolidated reporting,M04,SYS16,Partial,runtime/catalog.py,Reconcile all censoring states and validate every report link
 SYS18,Live external adapter,M04,SYS06 SYS07,Gap,-,Add sequenced progress on a channel separate from logs
 SYS19,External state and commands,M05,SYS18 SYS14,Gap,-,Add capability negotiation and idempotent external edits

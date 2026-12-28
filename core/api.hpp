@@ -33,4 +33,6 @@ bool replay_fork(const fs::path &parent, const fs::path &root, const fs::path &w
 bool resume_native(const fs::path &root, const fs::path &directory);
 bool resume(const fs::path &root, const fs::path &binary);
 bool report(const fs::path &root);
+Json query(const fs::path &root, int first, int last, const std::string &run,
+           const std::string &series, bool selected);
 } // namespace biosphere

@@ -188,7 +188,10 @@ Json project(const Json &plan) {
     result["snapshot_bytes_upper_bound"] = frame * files;
     result["decision_bytes_upper_bound"] = log * jobs * stop;
     result["manifest_bytes_upper_bound"] = manifest * commits;
-    result["projected_bytes"] = frame * files + log * jobs * stop + manifest * commits;
+    // Reserve both encodings for every 64-sample chunk, including step zero.
+    uint64_t segments = jobs * (plan.at("profile") == "field" ? 2 : 1) * (1 + stop / 64) * 65536;
+    result["segment_bytes_upper_bound"] = segments;
+    result["projected_bytes"] = segments + frame * files + log * jobs * stop + manifest * commits;
     result["writer_capacity_bytes"] = capacity_for(std::max(frame, log));
     return result;
 }

@@ -59,11 +59,12 @@ biosphere project run campaigns/lab
 cat campaigns/lab/reports/summary.md
 ```
 
-Use a fresh directory for every standalone campaign. [E01](examples/acceptance/E01/) should show three completed runs and four attempts. Look for signal 9 on seed 2 and one selected result per seed. Generated campaigns stay out of Git.
+See [indexed evidence](docs/evidence.md) for range queries and missing observations. Use a fresh directory for every standalone campaign. [E01](examples/acceptance/E01/) should show three completed runs and four attempts. Look for signal 9 on seed 2 and one selected result per seed. Generated campaigns stay out of Git.
 
 ```sh
 biosphere report campaigns/e01
 biosphere reindex campaigns/e01
+biosphere query campaigns/e01 0 0 --series square
 biosphere resume campaigns/e01 --engine "$PWD/build/cpu-dev/seed-square"
 ```
 

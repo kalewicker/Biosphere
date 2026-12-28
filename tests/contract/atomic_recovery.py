@@ -37,6 +37,7 @@ TRANSACTION = (
     "checkpoints",
     "watermarks",
     "samples",
+    "segments",
     "before_commit",
     "committed",
 )
@@ -71,6 +72,7 @@ def inspect(db_path):
                 "checkpoints",
                 "sample_streams",
                 "samples",
+                "segments",
             )
         }
 
