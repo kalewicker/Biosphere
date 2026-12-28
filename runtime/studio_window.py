@@ -172,6 +172,7 @@ class Home(W.QMainWindow):
         self.selected = None
         self.archived = False
         self.cards = []
+        self.labs = set()
         self.rows = []
         self.start_seq = {}
         self.pending = None
@@ -272,7 +273,10 @@ class Home(W.QMainWindow):
         self.stream.setAccessibleName("Task and worker attempt")
         self.stream.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.stream.currentIndexChanged.connect(lambda: self.guard(self.present))
-        self.detail.addWidget(self.stream)
+        controls = line(self.detail)
+        controls.addWidget(self.stream, 1)
+        self.lab_button = button("Laboratory", lambda: self.guard(self.laboratory), True)
+        controls.addWidget(self.lab_button)
         self.plot = Plot()
         self.detail.addWidget(self.plot, 1)
         self.catchup = label("", "tag", True)
@@ -469,7 +473,8 @@ class Home(W.QMainWindow):
         self.stream.clear()
         for r in self.rows:
             self.stream.addItem(
-                f"{r['task']}   ·   {r['attempt'][:10]}   /   {r['worker'][:10]}", r["stream"]
+                f"{r['treatment'] or r['task']}   ·   {r['attempt'][:10]}   /   {r['worker'][:10]}",
+                r["stream"],
             )
         index = self.stream.findData(previous) if previous else -1
         if self.pending:
@@ -496,10 +501,21 @@ class Home(W.QMainWindow):
         self.stream.blockSignals(False)
         self.present()
 
+    def laboratory(self):
+        from .laboratory import Laboratory
+
+        index = self.stream.currentIndex()
+        if 0 <= index < len(self.rows):
+            window = Laboratory(self.library, self.current(), self.rows[index])
+            self.labs.add(window)
+            window.destroyed.connect(lambda: self.labs.discard(window))
+            window.show()
+
     def present(self):
         self.stream.setVisible(bool(self.rows))
         index = self.stream.currentIndex()
         row = self.rows[index] if 0 <= index < len(self.rows) else None
+        self.lab_button.setVisible(row is not None)
         points = row["points"] if row else []
         self.plot.points = points
         self.plot.update()

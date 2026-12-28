@@ -89,3 +89,20 @@ Closing early fails the timing run. Replace `viewer` with `headless` to
 run without SDL2. The optional software renderer is for contract tests.
 This window is specific to the coupled workload and runs synchronously.
 The recorded campaign viewer above still operates independently.
+
+## Preview pressure and desktop rendering
+
+The [slow reader contract](../tests/contract/slow_preview.py) starts a
+second CPU Life campaign and feeds each of its 26 actual snapshot files
+through the same preview ring as the HTML viewer. The reader holds the
+first lease until the campaign exits. The other 25 publications compete
+for the pending slot. The test requires 24 replacements, immutable first
+and last frames, and agreement with a separate headless run on all 98
+measured counts and 26 frame digests. These are deliberately induced
+drops, independent of normal display speed. Run it with
+`ctest --preset cpu-dev -R slow_preview --output-on-failure`.
+
+[Studio Laboratory](studio.md#laboratory) reads verified native generations
+on demand with its own camera, exact raster inspection and draggable
+incidence layout. The ring test covers local CPU publication. It gives
+no throughput or device interoperability guarantee.

@@ -224,6 +224,9 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME preview_ring COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/preview_ring.py)
+    add_test(NAME slow_preview COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/slow_preview.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(slow_preview PROPERTIES TIMEOUT 90)
     add_test(NAME viewer_e04 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e04.py $<TARGET_FILE:biosphere>
              ${PROJECT_BINARY_DIR}/viewer-e04.json)

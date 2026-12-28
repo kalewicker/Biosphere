@@ -1030,9 +1030,30 @@ Json progress(const fs::path &root, bool samples) {
                         points.push_back({{"seq", points.size() + 1}, {"tick", start++},
                                           {"total", input.at("stop")}, {"value", value}});
                 }
+                // Live references come from committed generations. Once sealed, include
+                // retained observation frames between checkpoints as well.
+                Json frames = Json::object();
+                for (const auto &entry : valid)
+                    frames[std::to_string(position(entry))] = entry.at("sha256");
+                if (sealed) {
+                    auto outcome = attempt(dir, {}, identity, model, 0, lock);
+                    if (outcome.at("state") == "completed" || outcome.at("state") == "stopped") {
+                        auto trace = evidence(dir, outcome);
+                        auto key = lock.at("profile") == "hypergraph" ? "checkpoints" : "frames";
+                        for (const auto &tick : trace.at(key)) {
+                            auto name = std::to_string(tick.get<int>());
+                            const auto &hash = trace.at("sha256").at(name);
+                            if (frames.contains(name) && frames.at(name) != hash)
+                                throw std::runtime_error("checkpoint and frame digest disagree");
+                            frames[name] = hash;
+                        }
+                    }
+                }
                 result["attempts"].push_back(
                     {{"run_id", identity.at("run_id")}, {"attempt_id", identity.at("attempt_id")},
-                     {"ordinal", n}, {"sealed", sealed}, {"points", std::move(points)}});
+                     {"ordinal", n}, {"sealed", sealed}, {"points", std::move(points)},
+                     {"frames", std::move(frames)}, {"seed", job.at("seed")},
+                     {"treatment", job.at("treatment")}});
                 continue;
             }
             identity["adapter_level"] = level;

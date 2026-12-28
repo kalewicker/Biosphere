@@ -87,5 +87,54 @@ sample 2 at tick 3, latest tick 4 and current budget while another
 connection holds a write reservation. It also checks folder collisions,
 relinking, archive metadata and all three native sample streams. The Qt
 variant exercises Attach and starts a Life project from Home, closes the
-client and verifies completion. Integrated spatial viewers are the next
-laboratory milestone.
+client and verifies completion.
+
+## Laboratory
+
+Select a treatment or worker attempt in Home and choose **Laboratory**.
+Each window follows one attempt. Open another to compare views with
+independent cameras. Closing Home leaves those windows open. Closing the
+last window leaves the scheduler and workers running.
+
+**Follow latest** displays the newest available committed generation.
+Move the slider to review retained frames. **Play** advances only the
+local recording. As the worker publishes its outcome, retained observations
+between checkpoints become available. The clock gives the logical time
+and the position among available frames. There is no interpolation.
+The bottom line gives the SHA-256 of the displayed bytes.
+
+- **Life** shows live cells in teal. **Gray–Scott** starts on V. Choose
+  U or V to change the display channel. The color range clips to 0–1.
+  Click a cell for the original binary value or both unrounded FP32
+  channels and the separate display color.
+- Drag a raster to pan. Zoom with the wheel around the pointer or use
+  **+** and **−** around the center. A periodic boundary shows one faded
+  cell of neighboring copies. Picking a copy selects the canonical cell.
+  Fixed boundaries have no copies. The CPU renderer uses nearest sampling
+  with a cache of up to 256 visible 128 × 128 source tiles. Zoom in to
+  inspect individual cells. Small features can disappear in an overview.
+- **Ordered hypergraph** samples up to 12 edges using the recorded seed
+  and a coprime stride through the sorted edge slots. Circles are nodes,
+  squares are edges, and each triple has three numbered, colored pins.
+  Click an edge for the ordered tuple. **Directed • first → last** projects
+  each triple to an arrow from its first node to its last. Parallel lanes
+  and loops retain edge labels. Dragging a node or edge changes only the
+  layout. **Reset view** resets both layout and camera.
+- **External** attempts with progress but no native spatial representation
+  show a read-only table of sample number, tick, total and value.
+
+The reader binds each frame to the selected attempt and tick using
+`biosphere progress CAMPAIGN --samples`. Native previews use verified
+checkpoint manifests. Terminal observations use the evidence digest and
+the listed frame hashes. The reader checks bytes again before decoding,
+with a local limit of 16 MiB plus header per source frame. A missing or
+mismatched frame is reported. The client keeps at most one background
+read in flight per window and discards a result when the slider has
+moved. This is a CPU checkpoint viewer. Linked panes, live model editing,
+GPU texture sharing and large-world level of detail remain separate work.
+
+The installed Qt contract also runs at 150% display scale in macOS CI.
+It checks canonical seam picks after zoom, display channel indices against
+the source FP32 pair, playback, repeated pins, parallel lanes, loops and
+unchanged checkpoint bytes after dragging. The live worker exercise closes
+Home and the last Laboratory window before reopening the same attempt.

@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import sqlite3
+import struct
 import subprocess
 import sys
 import time
@@ -55,7 +56,12 @@ def client(tmp, reopen):
             assert "Tick 4 / 4" in w.catchup.text()
             if os.getenv("BIOSPHERE_STUDIO_CAPTURE"):
                 assert w.grab().save(os.environ["BIOSPHERE_STUDIO_CAPTURE"])
+        w.lab_button.click()
+        (lab,) = w.labs
+        assert lab.table.rowCount() == len(row["points"]) and "external" in lab.metadata.text()
         w.close()
+        assert lab.isVisible()
+        lab.close()
     else:
         if not reopen:
             lib.remember(project)
@@ -88,6 +94,133 @@ def launch_example(tmp):
     with patch.object(W.QMessageBox, "question", return_value=W.QMessageBox.Yes):
         w.action(entry, "Run queued tasks")
     w.close()
+
+
+def verify_frames(root, rows):
+    from runtime.frames import decode, frame_path, read_frame
+
+    for row in rows:
+        frames = [read_frame(root, row, int(t)) for t in sorted(row["frames"], key=int)]
+        first = frames[0]
+        assert first.tick == 0 and frames[-1].tick == row["points"][-1]["tick"]
+        if first.profile == "life":
+            assert len(frames) == 13 and first.pick(1, 0) == (1, 0, (1,))
+            if first.periodic:
+                assert first.pick(-0.1, 9.2) == first.pick(10, 0)
+            else:
+                assert first.pick(-0.1, 9.2) is None
+        elif first.profile == "field":
+            assert len(frames) == 17 and first.pick(4, 3) == (4, 3, (0.5, 0.25))
+            assert first.pick(9.25, -0.2) == first.pick(0, 6)
+        else:
+            assert len(frames) == 2 and first.edges[0] == (10, 0, 1, 2)
+        path = frame_path(root, row, 0)
+        bad = {**row, "frames": {"0": "0" * 64}}
+        try:
+            read_frame(root, bad, 0)
+        except ValueError as error:
+            assert "digest" in str(error)
+        else:
+            raise AssertionError("accepted changed frame")
+        assert path.read_bytes() == first.raw
+    # Tile boundary and odd last column.
+    raw = struct.pack("<8sIIIQ", b"BSLIFE01", 259, 3, 1, 0) + bytes(i % 2 for i in range(259 * 3))
+    wide = decode("life", raw, 0, 1)
+    assert wide.tile(256, 0, 3, 3, 0) == bytes([0, 1, 0, 1, 0, 1, 0, 1, 0])
+
+
+def laboratory(app, lib, root):
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtTest import QTest
+
+    from runtime.frames import decode, frame_path
+    from runtime.studio_window import Home
+
+    w = Home(lib, root)
+    w.show()
+
+    def process():
+        app.processEvents()
+        return w.rows
+
+    wait_for(process)
+    for i, row in enumerate(w.rows):
+        w.stream.setCurrentIndex(i)
+        w.lab_button.click()
+        lab = next(view for view in w.labs if view.isVisible())
+        assert lab.row["stream"] == row["stream"]
+        wait_for(lambda lab=lab, row=row: process() and lab.loaded == row["points"][-1]["tick"])
+        lab.slider.setValue(0)
+        wait_for(lambda lab=lab: process() and lab.loaded == 0)
+        canvas = lab.canvas
+        frame = canvas.frame
+
+        def screen(x, y, canvas=canvas):
+            center, scale = canvas.geometry_world()
+            return (canvas.origin() + (QPointF(x, y) - center) * scale).toPoint()
+
+        if frame.profile == "hypergraph":
+            before = frame_path(root, row, 0).read_bytes()
+            key = ("edge", 10)
+            a = canvas.positions[key]
+            start = screen(a.x(), a.y())
+            end = start + QPointF(25, -10).toPoint()
+            QTest.mousePress(canvas, Qt.LeftButton, pos=start)
+            QTest.mouseMove(canvas, end)
+            QTest.mouseRelease(canvas, Qt.LeftButton, pos=end)
+            assert canvas.selection == key and "0, 1, 2" in lab.info.text()
+            assert screen(canvas.positions[key].x(), canvas.positions[key].y()) == end
+            canvas.reset()
+            assert frame_path(root, row, 0).read_bytes() == before
+        else:
+            cell = (4, 3) if frame.profile == "field" else (1, 0)
+            anchor = screen(cell[0] + 0.5, cell[1] + 0.5)
+            canvas.magnify(2.75, QPointF(anchor))
+            QTest.mouseClick(canvas, Qt.LeftButton, pos=anchor)
+            assert canvas.selection == cell
+            if frame.profile == "field":
+                assert "U 0.5" in lab.info.text() and "V 0.25" in lab.info.text()
+                assert (
+                    lab.mode.currentText().startswith("V")
+                    and canvas.image(0, 0).pixelIndex(4, 3) == 64
+                )
+                lab.mode.setCurrentIndex(0)
+                assert "U 0.5" in lab.info.text() and canvas.image(0, 0).pixelIndex(4, 3) == 128
+                lab.mode.setCurrentIndex(1)
+            canvas.reset()
+            if frame.periodic:
+                anchor = screen(-0.5, frame.height + 0.5)
+                canvas.magnify(1.5, QPointF(anchor))
+                QTest.mouseClick(canvas, Qt.LeftButton, pos=anchor)
+                assert canvas.selection == (frame.width - 1, 0)
+                canvas.reset()
+        assert not lab.grab().isNull()
+        if os.getenv("BIOSPHERE_LAB_CAPTURE"):
+            assert lab.grab().save(
+                str(Path(os.environ["BIOSPHERE_LAB_CAPTURE"]) / (root.name + str(i) + ".png"))
+            )
+        if frame.profile == "hypergraph":
+            edges = [(1, 8, 8, 9), (2, 8, 7, 9), (3, 9, 8, 9)]
+            raw = struct.pack("<8s5I", b"BSHGRF01", 0, 0, 4, 0, len(edges)) + b"".join(
+                struct.pack("<4I", *e) for e in edges
+            )
+            canvas.display(decode("hypergraph", raw, 0, 17))
+            assert len(canvas.positions) == 6 and not canvas.grab().isNull()
+            assert len(canvas.links) == 9
+            assert canvas.links[1, 1].currentPosition() != canvas.links[1, 2].currentPosition()
+            lab.mode.setCurrentIndex(1)
+            assert not canvas.grab().isNull() and canvas.frame.raw == raw
+            assert len(canvas.links) == 3
+            assert canvas.links[1, 0].pointAtPercent(0.5) != canvas.links[2, 0].pointAtPercent(0.5)
+            assert canvas.links[3, 0].length() > 40
+            assert canvas.links[1, 0].pointAtPercent(0) == canvas.positions["node", 8]
+            assert canvas.links[1, 0].currentPosition() == canvas.positions["node", 9]
+        lab.play.click()
+        wait_for(lambda lab=lab: process() and lab.loaded != 0)
+        lab.close()
+        app.processEvents()
+    w.close()
+    app.processEvents()
 
 
 def exercise(tmp):
@@ -175,6 +308,10 @@ def exercise(tmp):
     p.archive()
     assert lib.refresh(entry)["archived"]
     p.archive(False)
+    if "--qt" in sys.argv:
+        from runtime.studio_window import W
+
+        app = W.QApplication([])
     for name, count in (("life", 49), ("gray-scott", 17), ("hypergraph", 2)):
         dest = tmp / name
         if name == "life" and "--qt" in sys.argv:
@@ -195,6 +332,9 @@ def exercise(tmp):
             name,
             [len(r["points"]) for r in rows],
         )
+        verify_frames(dest, rows)
+        if "--qt" in sys.argv:
+            laboratory(app, lib, dest)
 
 
 if sys.argv[2:3] in (["open"], ["reopen"], ["launch"]):

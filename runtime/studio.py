@@ -146,7 +146,7 @@ class Library:
             )
         return view
 
-    def streams(self, view, active_only=False):
+    def streams(self, view, active_only=False, only_attempt=None):
         rows = []
         for job in view["jobs"]:
             if job["profile"] not in {"external", "life", "field", "hypergraph"}:
@@ -154,6 +154,8 @@ class Library:
             if active_only and job["state"] != "running":
                 continue
             for attempt in job["attempts"][-1:] if active_only else job["attempts"]:
+                if only_attempt and attempt != only_attempt:
+                    continue
                 require(re.fullmatch("[a-f0-9]{64}", attempt), "Invalid attempt ID")
                 campaign = Path(view["path"]) / "attempts" / attempt / "result"
                 if not (campaign / "study.lock.json").is_file():
@@ -186,6 +188,11 @@ class Library:
                             "task": job["key"],
                             "attempt": attempt,
                             "worker": run["attempt_id"],
+                            "profile": job["profile"],
+                            "ordinal": run["ordinal"],
+                            "frames": run.get("frames", {}),
+                            "seed": run.get("seed"),
+                            "treatment": run.get("treatment"),
                             "run": run["run_id"],
                             "sealed": run["sealed"],
                             "points": points,

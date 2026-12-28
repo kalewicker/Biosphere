@@ -27,10 +27,11 @@ jobs:
         run: python3 scripts/clean.py cpu-dev --jobs 3
       - name: Verify the installed Python client outside the checkout import path
         run: python3 -I -B tests/contract/python_client.py dist/cpu-dev/bin/biosphere
-      - name: Reconnect Qt Studio to a running project
+      - name: Verify Qt Studio reconnect and Laboratory views
         if: runner.os == 'macOS'
         env:
           QT_QPA_PLATFORM: offscreen
+          QT_SCALE_FACTOR: "1.5"
         run: |
           python3 -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
           python3 -I -B tests/contract/studio.py dist/cpu-dev/bin/biosphere --qt

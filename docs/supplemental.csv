@@ -28,7 +28,7 @@ SYS26,Hardware qualification,M09,SYS13 SYS22,Hardware,benchmarks/qualification.p
 SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Extend B01–B08 to additional hosts and complete candidate endurance
 SYS28,Documentation,M09,SYS25,Partial,README.md,Collect installed walkthrough evidence from new users
 UI01,Home and reconnect,M04,SYS03,Implemented,docs/studio.md,Verify reconnect on additional desktops and add reference-only cloning
-UI02,Basic laboratory,M04,SYS18,Partial,docs/viewer.md,Integrate three read-only viewers into a desktop laboratory
+UI02,Basic laboratory,M04,SYS18,Implemented,docs/studio.md,Extend independent Laboratory windows to linked panes
 UI03,Builder forms,M05,UI01,Gap,-,Build lossless draft editing for canonical and dormant fields
 UI04,Validation and diff,M05,UI03,Gap,-,Link validation failures to draft fields and prevent dispatch
 UI05,Controls and inspector,M05,UI02,Partial,docs/viewer.md,Separate live controls from recorded playback and add exact inspection
@@ -46,9 +46,9 @@ UI16,Museum context,M08,UI12,Partial,docs/specimens-e10.md,Add three-context com
 UI17,Atlas,M08,UI10,Gap,-,Build Atlas neighborhood and random-control workflow
 UI18,Accessibility and layout,M09,UI10,Gap,-,Exercise keyboard layout recovery and scaled desktop navigation
 UI19,Research notebook,M09,UI01,Gap,-,Store research notes against immutable evidence identities
-REN01,Preview transport,M04,SYS12,Partial,tests/contract/e04.py,Measure frame drops under delayed readers and compare all samples
-REN02,Raster tiles,M04,REN01,Partial,apps/viewer/view.py,Add raw seam picking and tiled zoom to grid and field views
-REN03,Graph views,M04,REN01,Partial,tests/contract/graph_view.cpp,Verify interactive layout changes cannot mutate the graph
+REN01,Preview transport,M04,SYS12,Implemented,tests/contract/slow_preview.py,Qualify preview transport on physical device routes
+REN02,Raster tiles,M04,REN01,Implemented,runtime/viewport.py,Extend tiled CPU picking to aggregate overview layers
+REN03,Graph views,M04,REN01,Implemented,tests/contract/studio.py,Extend sampled incidence views to rewrite tracking
 REN04,Overlays and picking,M05,REN02,Gap,-,Add generation-bound asynchronous overlay picking
 REN05,Plots and differences,M05,REN01,Partial,apps/viewer/view.py,Preserve outliers gaps and incompatible units under resampling
 REN06,Bodies and connections,M07,REN04,Gap,-,Add separately selectable body flux and weight layers
