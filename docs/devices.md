@@ -3,9 +3,10 @@
 | Backend | Runner | Evidence |
 |---|---|---|
 | CPU | macOS arm64, Apple Clang 17 | CPU Life, Gray–Scott, hypergraph, recovery and external batch tests |
+| CPU | Ubuntu 24.04.5 LTS x86-64, Intel Xeon Platinum 8573C | [Installed reference operations](../benchmarks/receipts/hardware/linux-x86_64-cpu.json) |
 | Metal | Apple M1 Pro, macOS 15.8.3 | [Probe](../benchmarks/receipts/metal-m1-pro.json), [Life parity](../benchmarks/receipts/life-metal-m1-pro.json), [Gray–Scott](../benchmarks/receipts/field-metal-m1-pro.json) and [hypergraph](../benchmarks/receipts/hypergraph-metal-m1-pro.json) passed |
-| CUDA | NVIDIA Linux host needed | [NVIDIA 12.8.93 build passed](https://github.com/kalewicker/Biosphere/actions/runs/50554533976/job/155990846917) for SM 80. Execution untested |
-| ROCm | AMD Linux host needed | [HIP Clang 19 build passed](https://github.com/kalewicker/Biosphere/actions/runs/50554533976/job/155990846676) for gfx90a. Execution untested |
+| CUDA | NVIDIA Linux host needed | [NVIDIA 12.8.93 build passed](https://github.com/kalewicker/Biosphere/actions/runs/52240394170/job/161548291865) for SM 80. Execution untested |
+| ROCm | AMD Linux host needed | [HIP Clang 19 build passed](https://github.com/kalewicker/Biosphere/actions/runs/52240394170/job/161548292132) for gfx90a. Execution untested |
 
 The three optional probes have the same v1 contract. Dispatch five groups of 64 lanes, update the first 257 unsigned words in place from index i to 3i + 7, and leave 63 padded sentinel words untouched. The host checks every word after synchronization. Standard output carries a JSON receipt with the backend, operation, shape, status, detected device details and successful output or an error. Missing hardware and failures return nonzero. The check covers this operation only. No backend has release qualification.
 
@@ -150,8 +151,20 @@ every driver path.
 
 The [macOS CPU](../benchmarks/receipts/hardware/macos-arm64-cpu.json)
 and [Metal](../benchmarks/receipts/hardware/macos-arm64-metal.json)
-receipts come from the same M1 Pro package. To check all published rows,
-run the following.
+receipts come from the same M1 Pro package. The
+[Linux CPU receipt](../benchmarks/receipts/hardware/linux-x86_64-cpu.json)
+was collected by the [Ubuntu release build](https://github.com/kalewicker/Biosphere/actions/runs/52240394159/job/161548291671).
+All three runs used the same operation catalog and test vectors. They
+cover three of twelve platform and family checks. Several checks can
+depend on the same physical machine.
+
+The two CPU runs produced identical final Gray–Scott frame digests.
+The Metal digest differed. All three passed the per-cell F1 bounds
+at steps 1 and 16 with no nonfinite values. At step 16 each run's
+largest absolute error was approximately 1.36 × 10⁻⁷. This evidence
+supports bounded numerical replay across these devices.
+
+To check all published rows, run the following.
 
 ```sh
 python3 benchmarks/qualification.py matrix benchmarks/receipts/hardware/*.json --require-coverage

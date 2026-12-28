@@ -1,0 +1,491 @@
+{
+  "record": {
+    "backend": "cpu",
+    "binaries": {
+      "biosphere": "2b21c8db8d3d0e61288215c7760996d60752ae4b0e8e5a8e349f6b990c9fc16f",
+      "field": "3fc3212cbe51dbcf582bf9c3405cb294b19697bd3e9c9e6d5ca17eaba03ec31d",
+      "hypergraph": "408e274d35106b5bee15863443605f25e42b994df46795b46db5b2fd157e0f76",
+      "life": "ada72b3c4573ba5d816769ec8f09c55332377697a335e9219d0e12407fb63f6f"
+    },
+    "build": {
+      "biosphere": "0.1.0-dev",
+      "build_type": "Release",
+      "cmake": "3.31.6",
+      "compiler": "GNU 13.3.0",
+      "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+      "openssl": "3.0.13",
+      "platform": "Linux",
+      "probe": "",
+      "processor": "x86_64",
+      "sqlite": "3.45.1",
+      "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
+    },
+    "contract": {
+      "catalog": "432f9bbe376df6a9fe875309f7c39e1823160d168f7ff612762a563c949dce1d",
+      "vectors": {
+        "examples/gray-scott.yaml": "c48e2b793c6fb52328dc92667df4de4c6ea5f98832315f3a12fefcc0ecbbde42",
+        "examples/growth.yaml": "86d9f84df599408a703892c9e7af0208b194348276c39e34bfc5f53bc3c35cfb",
+        "examples/hypergraph.yaml": "3123a2fa5c7778015b168313d047949c35843138ca2ee88cb74299db73672ce6",
+        "examples/life.yaml": "3051f87fdbf65fcea4f312a4f77dd1e3a05fa266c33bdf7e9dd45bf0c6da68c0",
+        "tests/contract/field.py": "7bb11c2ce475176015237a1fc33a8ef8c6a65bdc091906175e31bd9dbc1a8003",
+        "tests/contract/hypergraph.py": "1c4417deeefb106b71d8018f1ae7f629f2309bca23f1b2be31a6f19f8a537711",
+        "tests/contract/life.py": "e0c929ac0517f6e8b031279ac2eb8038d7a7498864028ad5a41c7684614c9d8d",
+        "tests/fixtures/expected.json": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
+        "tests/fixtures/field_bounds.json": "d6badfd394ea0eabcb68efa77a061a1b4b3e6d1f1251672289845b73d47f8b28"
+      }
+    },
+    "date": "2026-12-28T06:35:12.021918+00:00",
+    "format": "biosphere.hardware.v1",
+    "host": {
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "kernel": "7.0.0-1020-azure",
+      "machine": "x86_64",
+      "os": "Ubuntu 24.04.5 LTS",
+      "system": "Linux"
+    },
+    "package_sha256": "49a0e4a4e847ab2e868af1ccf18cf3f4d5d992c26ed779323983925b733c5f50",
+    "plans": {
+      "double_live": {
+        "mode": "reference",
+        "placement": {
+          "backend": "cpu",
+          "binary_sha256": "408e274d35106b5bee15863443605f25e42b994df46795b46db5b2fd157e0f76",
+          "candidates": [
+            {
+              "backend": "cpu",
+              "binary_sha256": "408e274d35106b5bee15863443605f25e42b994df46795b46db5b2fd157e0f76",
+              "device": "host CPU",
+              "operations": [
+                "swap_middle",
+                "double_live",
+                "readback"
+              ],
+              "transfers": []
+            }
+          ],
+          "device": "host CPU",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "fixture_edges": 3,
+            "rule": "double_live"
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "double_live"
+          ],
+          "sha256": "869987aec3891964b435fc33ff83f1f39ff7df2b54650f64972a58f139348eb2"
+        }
+      },
+      "field": {
+        "mode": "reference",
+        "placement": {
+          "backend": "cpu",
+          "binary_sha256": "3fc3212cbe51dbcf582bf9c3405cb294b19697bd3e9c9e6d5ca17eaba03ec31d",
+          "candidates": [
+            {
+              "backend": "cpu",
+              "binary_sha256": "3fc3212cbe51dbcf582bf9c3405cb294b19697bd3e9c9e6d5ca17eaba03ec31d",
+              "device": "host CPU",
+              "operations": [
+                "field.gray_scott.step.v1",
+                "readback"
+              ],
+              "transfers": []
+            }
+          ],
+          "device": "host CPU",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "height": 7,
+            "width": 9
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "field.gray_scott.step.v1"
+          ],
+          "sha256": "0edb5524d007eb538e3a12f9663e06ab2b8b9adae9105e9f03868cb3d4a267df"
+        }
+      },
+      "life": {
+        "mode": "reference",
+        "placement": {
+          "backend": "cpu",
+          "binary_sha256": "ada72b3c4573ba5d816769ec8f09c55332377697a335e9219d0e12407fb63f6f",
+          "candidates": [
+            {
+              "backend": "cpu",
+              "binary_sha256": "ada72b3c4573ba5d816769ec8f09c55332377697a335e9219d0e12407fb63f6f",
+              "device": "host CPU",
+              "operations": [
+                "lattice.life.step.v1",
+                "lattice.life.count.v1",
+                "readback"
+              ],
+              "transfers": []
+            }
+          ],
+          "device": "host CPU",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "height": 9,
+            "width": 11
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "lattice.life.step.v1",
+            "lattice.life.count.v1"
+          ],
+          "sha256": "99794c3b5a6636ecaf1388ab036b457c3195b369e045b6c68697c4be6c350fd0"
+        }
+      },
+      "swap_middle": {
+        "mode": "reference",
+        "placement": {
+          "backend": "cpu",
+          "binary_sha256": "408e274d35106b5bee15863443605f25e42b994df46795b46db5b2fd157e0f76",
+          "candidates": [
+            {
+              "backend": "cpu",
+              "binary_sha256": "408e274d35106b5bee15863443605f25e42b994df46795b46db5b2fd157e0f76",
+              "device": "host CPU",
+              "operations": [
+                "swap_middle",
+                "double_live",
+                "readback"
+              ],
+              "transfers": []
+            }
+          ],
+          "device": "host CPU",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "fixture_edges": 3,
+            "rule": "swap_middle"
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "swap_middle"
+          ],
+          "sha256": "93dbf176d4635eaa57d07187ceeb013ea880744a7aceb69a7755566a330cf6ec"
+        }
+      }
+    },
+    "status": "passed",
+    "tests": {
+      "field": {
+        "backend": "cpu",
+        "bounds": {
+          "absolute": 2e-06,
+          "fixture": "F1",
+          "relative": 2e-05,
+          "steps": [
+            1,
+            16
+          ],
+          "values_per_step": 126
+        },
+        "f1": "passed",
+        "f2": "passed",
+        "final_sha256": "6a715be2e8b149c9ef83c5aba3a4596f1ba9b7b1a5d64363c9fe6fe48d4f2542",
+        "measurements": [
+          {
+            "first_violation": null,
+            "max_abs": 2.384185793236071e-08,
+            "max_abs_site": [
+              4,
+              3,
+              "u"
+            ],
+            "max_bound_fraction": 0.0019418707818212341,
+            "max_relative_nonzero": 6.087282876347416e-08,
+            "nonfinite": 0,
+            "step": 1,
+            "values": 126
+          },
+          {
+            "first_violation": null,
+            "max_abs": 1.3581679458862794e-07,
+            "max_abs_site": [
+              1,
+              0,
+              "u"
+            ],
+            "max_bound_fraction": 0.006190154756484116,
+            "max_relative_nonzero": 3.9102861300074954e-07,
+            "nonfinite": 0,
+            "step": 16,
+            "values": 126
+          }
+        ],
+        "oracle_sha256": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
+        "placement": {
+          "buffer_bytes": 1008,
+          "completed_steps": 16,
+          "device": "host CPU",
+          "group_width": 1,
+          "host": "initialization, finite checks, sampling and snapshots",
+          "kernel": "gray_scott",
+          "policy": "require",
+          "runtime": "C++20"
+        },
+        "restored_frames_exact": 13,
+        "worker_sha256": "3fc3212cbe51dbcf582bf9c3405cb294b19697bd3e9c9e6d5ca17eaba03ec31d"
+      },
+      "hypergraph": {
+        "accepted": [
+          [
+            10,
+            20
+          ],
+          [
+            40,
+            50
+          ]
+        ],
+        "backend": "cpu",
+        "chain_rounds": 0,
+        "growth": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "growth_placement": {
+          "device": "host CPU",
+          "dispatches": 4,
+          "group_width": 1,
+          "kernel": "double_live",
+          "policy": "require",
+          "runtime": "C++20"
+        },
+        "h1": {
+          "0": "6951cf3e9160b2f4a90ad336c75e47a585483967ce4a55e909f3fa02dcac1c6f",
+          "1": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915"
+        },
+        "placement": {
+          "device": "host CPU",
+          "dispatches": 1,
+          "group_width": 1,
+          "kernel": "swap_middle",
+          "policy": "require",
+          "runtime": "C++20"
+        },
+        "rejected": [
+          [
+            10,
+            30
+          ]
+        ],
+        "restored_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+        "worker_imports": [],
+        "worker_sha256": "408e274d35106b5bee15863443605f25e42b994df46795b46db5b2fd157e0f76"
+      },
+      "life": {
+        "backend": "cpu",
+        "cases": [
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 13,
+            "interval": 4,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 48,
+              "count_backend": "cpu",
+              "count_samples": 49,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 0,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 13,
+            "interval": 4,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 48,
+              "count_backend": "cpu",
+              "count_samples": 49,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 0,
+            "treatment": "wall"
+          },
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 10,
+            "interval": 4,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 36,
+              "count_backend": "cpu",
+              "count_samples": 37,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 12,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 10,
+            "interval": 4,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 36,
+              "count_backend": "cpu",
+              "count_samples": 37,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 12,
+            "treatment": "wall"
+          },
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 49,
+            "interval": 1,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 48,
+              "count_backend": "cpu",
+              "count_samples": 49,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 0,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 49,
+            "interval": 1,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 48,
+              "count_backend": "cpu",
+              "count_samples": 49,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 0,
+            "treatment": "wall"
+          },
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 37,
+            "interval": 1,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 36,
+              "count_backend": "cpu",
+              "count_samples": 37,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 12,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 37,
+            "interval": 1,
+            "placement": {
+              "architecture": "scalar",
+              "buffer_bytes": 198,
+              "completed_steps": 36,
+              "count_backend": "cpu",
+              "count_samples": 37,
+              "device": "host CPU",
+              "group_width": 1,
+              "groups": 99,
+              "kernel": "cpu_life",
+              "policy": "require",
+              "runtime": "C++20"
+            },
+            "start": 12,
+            "treatment": "wall"
+          }
+        ],
+        "oracle_sha256": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
+        "status": "passed",
+        "worker_sha256": "ada72b3c4573ba5d816769ec8f09c55332377697a335e9219d0e12407fb63f6f"
+      }
+    }
+  },
+  "sha256": "5499efa2e0ab25ca1c288b0f6e1ee48b527aaeda1e439671c9d1fada21637c29"
+}

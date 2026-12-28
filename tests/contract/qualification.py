@@ -21,14 +21,16 @@ for profile, fixture in q.FIXTURES.items():
 folder = ROOT / "benchmarks/receipts/hardware"
 cpu = folder / "macos-arm64-cpu.json"
 metal = folder / "macos-arm64-metal.json"
+linux = folder / "linux-x86_64-cpu.json"
 host = q.load(cpu)
 device = q.load(metal)
-report = q.matrix([host, device, device])
+report = q.matrix([host, device, device, q.load(linux)])
+assert report["coverage"]["Linux x86_64 scalar"]
 assert report["coverage"]["macOS arm64 scalar"] and report["coverage"]["Metal M1 Pro"]
 assert "Metal two families" in report["missing"]
-assert len(report["missing"]) == 10
+assert len(report["missing"]) == 9
 p = subprocess.run(
-    [sys.executable, q.__file__, "matrix", cpu, metal, "--require-coverage"],
+    [sys.executable, q.__file__, "matrix", cpu, metal, linux, "--require-coverage"],
     capture_output=True,
     check=False,
 )
