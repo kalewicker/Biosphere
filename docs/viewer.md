@@ -68,3 +68,24 @@ The [contract](../tests/contract/e04.py) starts an independent reader before lau
 Both treatments advance 48 ticks. Each produces 49 counts and 13 grids. The torus ends with five live cells and the wall with four. Counts first differ at tick 25. The next saved grids show the difference at tick 28. To inspect the changed sites at tick 25, record a denser trajectory.
 
 The invalid treatment replaces the wall boundary with `wrap`. Validation identifies the treatment, override path, supplied value and supported choices before creating the campaign directory.
+
+## Live transport window
+
+The [B07 benchmark](release.md#sys27-field-and-particle-transport) has a
+standalone SDL2 view. Configure a testing build with the SDL2 development
+package available. CMake accepts `-DSDL2_DIR=/path/to/lib/cmake/SDL2` if
+the package is outside its search path. Run a single CPU trajectory with
+
+```sh
+cmake --preset cpu-release
+cmake --build --preset cpu-release --target biosphere-transport
+build/cpu-release/biosphere-transport cpu viewer > build/transport-view.json
+```
+
+Teal brightness shows U from zero to one unit per cell, clipped above
+one. Orange markers brighten toward yellow as their loads increase.
+The window presents every committed exchange and closes at 180.
+Closing early fails the timing run. Replace `viewer` with `headless` to
+run without SDL2. The optional software renderer is for contract tests.
+This window is specific to the coupled workload and runs synchronously.
+The recorded campaign viewer above still operates independently.

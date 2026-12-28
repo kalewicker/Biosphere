@@ -1,3 +1,4 @@
+#include <cstring>
 #include "compute/api/field.hpp"
 #include "field_msl.hpp"
 #import <Foundation/Foundation.h>
@@ -55,6 +56,11 @@ class Metal final : public Backend {
             device = gpu.name.UTF8String;
             runtime = [NSProcessInfo processInfo].operatingSystemVersionString.UTF8String;
         }
+    }
+    void replace(std::span<const Cell> cells) override {
+        if (cells.size() != grid.size())
+            throw std::invalid_argument("field exchange shape mismatch");
+        std::memcpy(current.contents, cells.data(), cells.size_bytes());
     }
     std::span<const Cell> step() override {
         @autoreleasepool {

@@ -41,6 +41,7 @@ cmake --build --preset cpu-dev --target particle-test
 ctest --preset cpu-dev -R '^particle_cpu$' --output-on-failure
 ```
 
-This is a native library reference. Field exchange, viewer measurements,
-campaign placement, portable serialization and accelerator kernels remain
-separate integration work.
+The [B07 transport workload](release.md#sys27-field-and-particle-transport)
+couples this reference to CPU and Metal fields with an optional live
+viewer. Particle campaign placement, portable serialization and
+accelerator kernels remain separate integration work.

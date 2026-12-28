@@ -25,7 +25,7 @@ SYS23,Out-of-tree SDK,M09,SYS10 SYS20,Implemented,tests/contract/e12.py,Repeat o
 SYS24,Migration and export,M09,SYS14 SYS16,Implemented,tests/contract/offline_history.py,Repeat historical transfers across release hosts
 SYS25,Offline distribution,M09,SYS23 SYS24,Implemented,scripts/offline.py,Qualify signed native installers on release targets
 SYS26,Hardware qualification,M09,SYS13 SYS22,Hardware,benchmarks/qualification.py,Collect remaining GPU families and Windows device receipts
-SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Run B07–B08 and extend B01–B06 coverage and candidate endurance
+SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Run B08 and extend B01–B07 coverage and candidate endurance
 SYS28,Documentation,M09,SYS25,Partial,README.md,Collect installed walkthrough evidence from new users
 UI01,Home and reconnect,M04,SYS03,Gap,-,Connect Studio Home to active project attempts and catch-up data
 UI02,Basic laboratory,M04,SYS18,Partial,docs/viewer.md,Integrate three read-only viewers into a desktop laboratory
@@ -59,7 +59,7 @@ SUB01,Lattice,M03,SYS11,Hardware,protocols/life-v1.md,Qualify both lattice fixtu
 SUB02,Field,M03,SYS11,Hardware,protocols/gray-scott-v1.md,Complete full-field bounds on CUDA and HIP
 SUB03,Graph,M03,SYS11,Partial,tests/contract/graph_view.cpp,Exercise graph dynamics and relabeling beyond incidence display
 SUB04,Hypergraph,M03,SYS11,Hardware,protocols/hypergraph-v1.md,Finish device parity for tiled and untiled competition
-SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Integrate CPU particle reference with field exchange and viewer for B07
+SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Extend B07 to campaign placement and particle device kernels
 SUB06,Agent,M07,SYS11,Partial,tests/contract/e08.py,Validate arbitrary synchronous agent permutations and duplicate requests
 SUB07,Abstract chemistry,M07,SYS11,Partial,docs/chemistry.md,Generalize chain conservation to declared reaction matrices
 SUB08,Virtual machine,M07,SYS11,Gap,-,Implement bounded virtual machine with copy and fault fixtures
@@ -67,7 +67,7 @@ SUB09,Neural,M07,SYS11,Partial,tests/contract/e09.py,Add a minimal hand-calculat
 SUB10,Recursive,M08,SYS11,Implemented,docs/recursive.md,Extend ordered CPU reference to campaign placement and other providers
 SUB11,Mesh,M09,SYS11,Gap,-,Implement mesh dynamics and degeneracy checks
 SUB12,Symbolic,M08,SYS11,Gap,-,Implement quota-limited symbolic reductions
-SUB13,Coupling and clocks,M07,SUB02 SUB06,Partial,tests/contract/environment.py,Exercise exact half-share and interrupted exchange together
+SUB13,Coupling and clocks,M07,SUB02 SUB06,Implemented,tests/contract/environment_recovery.py,Repeat interrupted exchange across physical providers
 SUB14,Conservation,M07,SUB13,Implemented,tests/contract/environment.py,Recheck open flow ledger and injected imbalance
 SUB15,Dynamic subworlds,M08,SUB10 SUB13,Partial,docs/open-systems.md,Support dynamic creation and retirement with pending traffic
 SUB16,New substrate contract,M09,SUB11 SUB12,Partial,docs/extensions.md,Require examples and device evidence for every family

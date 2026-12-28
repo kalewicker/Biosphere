@@ -130,7 +130,7 @@ a 32² periodic tile. The odd grid uses its entire torus.
   include readback per step. These figures exclude input fixtures,
   reference data, allocator and driver overhead.
 
-SYS27 remains open for B07–B08, additional physical hosts, regression
+SYS27 remains open for B08, additional physical hosts, regression
 review and candidate endurance.
 
 ## SYS27 ordered rewrites
@@ -350,6 +350,70 @@ declines or pause or restore increases above 10% for investigation.
 ```sh
 python3 -B benchmarks/cadence.py build/macos-metal build/cadence-repeat.json \
   --accelerator metal --baseline benchmarks/receipts/cadence-m1-pro.json
+```
+
+## SYS27 field and particle transport
+
+[B07](../benchmarks/coupled.py) runs 180 exchanges of a closed
+128 × 128 FP32 resource field and 256 [FP64 particles](particles.md).
+The field uses the periodic Gray–Scott stencil in its diffusion-only
+limit with zero V, feed and kill. Each exchange advances the particles
+twice and the field once. Each particle deposits its previous load at
+its new position. Particles occupying the same unit square then split
+available U equally up to 0.75 units each. Settlement orders requests
+by stable ID and publishes a single replacement world. A failed proposal
+leaves the host state intact. The next attempt reloads the field from it.
+
+The [M1 Pro receipt](../benchmarks/receipts/coupled-m1-pro.json) contains
+one first run, one warm-up and six timed runs per mode and field backend,
+alternating which mode goes first. Every run starts a fresh process.
+Particles and settlement use CPU in both cases. SDL2 reported Metal for
+both live windows. Each viewer measurement covers 1,080 timed frames.
+
+| Field backend | Headless ms/exchange | Viewed ms/exchange | Frame median ms | Frame p95 ms | Frame p99 ms | Max absolute stock drift |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU | 0.839 | 16.597 | 14.570 | 15.774 | 21.700 | 5.50e-5 |
+| Metal | 1.113 | 16.388 | 14.066 | 15.484 | 16.176 | 5.40e-5 |
+
+Exchange time includes trajectory hashing and diagnostics. Raw compute
+times isolate motion, field input, synchronized update, readback and
+settlement. Each exchange copies 131,072 bytes into the field backend
+and the same amount back. Metal uses shared buffers, so those logical
+copies do not establish bus traffic. The live path additionally uploads
+a 65,536-byte texture and draws 256 markers. Frame latency measures the
+interval from committed state through the return of SDL_RenderPresent,
+including event handling and vsync waits. Physical scanout is unmeasured.
+The viewer blocks each step by design. This explains why these timings
+cannot predict asynchronous preview overhead.
+
+Of 8,192 starting units, the maximum absolute transfer residual was
+3.73e-8. There were 256 positive withdrawals at the first exchange,
+then 256 deposits and 256 withdrawals per exchange. The first exchange
+had 97 cells with competing requests exceeding supply. Total drift
+includes FP32 diffusion and settlement rounding. Runs fail above 0.01
+total drift or 0.0001 local settlement error.
+
+All runs within a backend matched at every exchange by state digest
+and ledger. The receipt retains one common ledger per backend and raw
+timings for every repetition. CPU and Metal digests differed. The
+[FP64 check](../tests/contract/transport_reference.cpp) recomputes
+diffusion and clearing along the measured particle path, checking every
+cell and load at every exchange against a 1e-5 absolute bound. Maximum
+errors were below 1.78e-7 for the field and 3.21e-8 for cargo. These
+reference checks ran separately after the baseline timing interval.
+
+Build with testing enabled and SDL2 discoverable by CMake. The live
+benchmark requires an accelerated renderer with vsync. The [viewer
+guide](viewer.md#live-transport-window) includes single-run commands.
+A matched repeat flags increases above 10% in median exchange time,
+median compute time or p95 frame latency. Use the same display settings
+and host for comparisons.
+
+```sh
+cmake --preset macos-metal
+cmake --build --preset macos-metal --parallel 4
+python3 -B benchmarks/coupled.py build/macos-metal build/b07-repeat.json \
+  --accelerator metal --baseline benchmarks/receipts/coupled-m1-pro.json
 ```
 
 ## Remaining gates

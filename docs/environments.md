@@ -175,6 +175,14 @@ reordered declarations, alternate checkpoint cadence and recovery after
 an engine creates stock. The [mixed SDK regression](../tests/contract/e12.py)
 feeds a native grid into a Python sandpile and checks mid-cycle replay.
 
+The [SUB13 interruption test](../tests/contract/environment_recovery.py)
+stops the coordinator after the first receiver prepares its 3/2 credit
+and before the second applies its share. The test runs this interval
+inside the disposable coordinator to interrupt both with one signal.
+Only tick zero may survive. Normal resume and catalog reindex must each
+reproduce the uninterrupted state, observations and 32 distinct transfer
+records, including both 3/2 acceptances against three units at tick one.
+
 ## Bounds
 
 This local profile supports 1–64 global ticks, up to 16 ticks per

@@ -1,4 +1,4 @@
-"""SYS14. Interrupt SYS09 environment publication without adding production fault switches."""
+"""SYS14 and SUB13. Interrupt a staged transfer or a checkpoint publication."""
 
 import json
 import os
@@ -22,7 +22,7 @@ def read(path):
 
 def interrupt(root, phase):
     sys.path.insert(0, str(CLI.parent / "project-runtime"))
-    from runtime import plugin
+    from runtime import composition, environment, plugin
     from runtime.project import Project
 
     publish, replace, sync = plugin.publish, Path.replace, os.fsync
@@ -33,6 +33,33 @@ def interrupt(root, phase):
         # terminates. Never let it cross the boundary under test.
         while True:
             signal.pause()
+
+    call = composition.call
+    apply = environment.Node.apply
+
+    def prepare(node, world, signals, changes):
+        proposed = apply(node, world, signals, changes)
+        assert node.key == "fast" and proposed["inlet"] == "3/2"
+        assert changes["source/outlet"] == -3
+        assert changes["fast/inlet"] == changes["slow/inlet"]
+        stop()
+
+    def segment(binary, task, request, lease=None):
+        if phase != "half_share" or request["last"] == 0:
+            return call(binary, task, request, lease)
+        # Execute this interval in the disposable coordinator so one SIGKILL
+        # takes down both parties while the first credit is still tentative.
+        assert request["first"] == 0
+        with patch.object(environment.Node, "apply", prepare):
+            return environment.run(
+                {
+                    "plugin": task["plugin"],
+                    "paths": task["engine"],
+                    "binary": str(binary),
+                    "request": request,
+                    "lease": lease,
+                }
+            )
 
     def sync_checkpoint(fd):
         sync(fd)
@@ -59,6 +86,7 @@ def interrupt(root, phase):
         return result
 
     with (
+        patch.object(composition, "call", segment),
         patch.object(plugin, "publish", publish_checkpoint),
         patch.object(Path, "replace", promote),
     ):
@@ -75,7 +103,14 @@ def project(*args):
 def inspect(root):
     (folder,) = (root / "attempts").glob("*/result")
     state = read(folder / "16.json")["body"]["state"]
-    series = read(folder / "outcome.json")["runs"][0]["series"]
+    run = read(folder / "outcome.json")["runs"][0]
+    series = run["series"]
+    rows = [
+        (e["tick"], r["source"], r["target"], r["unit"], r["requested"], r["accepted"])
+        for e in run["exchanges"]
+        for r in e["transfers"]
+    ]
+    assert len(rows) == len({(r[0], r[2]) for r in rows}) == 32
     with closing(sqlite3.connect(root / "catalog.sqlite")) as db:
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
         assert db.execute("SELECT head FROM snapshot").fetchone() == (
@@ -92,6 +127,9 @@ def inspect(root):
         assert db.execute("SELECT tick FROM exchanges ORDER BY tick").fetchall() == [
             (i,) for i in range(1, 17)
         ]
+        assert db.execute(
+            "SELECT tick,source,target,unit,requested,accepted FROM transfers ORDER BY tick,target"
+        ).fetchall() == sorted(rows, key=lambda r: (r[0], r[2]))
         observations = db.execute(
             "SELECT tick,name,value FROM measurements ORDER BY tick,name"
         ).fetchall()
@@ -100,7 +138,7 @@ def inspect(root):
             for name, values in series.items()
             for i, value in enumerate(values)
         )
-    return state, series, read(folder / "outcome.json")["runs"][0]["exchanges"]
+    return state, series, run["exchanges"]
 
 
 if len(sys.argv) > 2:
@@ -128,7 +166,11 @@ with TemporaryDirectory() as folder:
     project("submit", clean, manifest)
     project("run", clean)
     expected = inspect(clean)
-    for phase in ("staged", "renamed", "durable", "catalog_before", "catalog_after"):
+    first = expected[2][0]["transfers"]
+    assert [(row["source"], row["target"], row["requested"], row["accepted"]) for row in first] == [
+        ("source/outlet", target + "/inlet", "2", "3/2") for target in ("fast", "slow")
+    ]
+    for phase in ("half_share", "staged", "renamed", "durable", "catalog_before", "catalog_after"):
         root = tmp / phase
         project("submit", root, manifest)
         result = subprocess.run(
@@ -136,10 +178,16 @@ with TemporaryDirectory() as folder:
         )
         assert result.returncode == -signal.SIGKILL
         (output,) = (root / "attempts").glob("*/result")
-        assert (output / "10.json").exists() == (phase != "staged"), (phase, list(output.iterdir()))
+        assert (output / "10.json").exists() == (phase not in ("half_share", "staged")), (
+            phase,
+            list(output.iterdir()),
+        )
         if phase == "staged":
             assert read(output / "10.tmp")["body"]["step"] == 10
         pinned = {p: p.read_bytes() for p in output.glob("[0-9]*.json")}
+        if phase == "half_share":
+            assert {path.name for path in pinned} == {"0.json"}
+            assert not (output / "5.tmp").exists()
         project("resume", root)
         assert all(p.read_bytes() == content for p, content in pinned.items())
         assert inspect(root) == expected

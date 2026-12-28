@@ -21,6 +21,8 @@ struct Backend {
     std::string name, device, runtime;
     uint32_t group_width = 1, completed = 0;
     virtual ~Backend() = default;
+    // Install a settled exchange at an existing tick. Invalidates the last step span.
+    virtual void replace(std::span<const Cell> cells) = 0;
     virtual std::span<const Cell> step() = 0;
 };
 using Factory = std::unique_ptr<Backend>(Grid, std::span<const Cell>);

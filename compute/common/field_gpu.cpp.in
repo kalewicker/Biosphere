@@ -67,6 +67,12 @@ class Device final : public Backend {
         check(@api@StreamSynchronize(gpu.stream));
     }
 
+    void replace(std::span<const Cell> cells) override {
+        if (cells.size() != grid.size())
+            throw std::invalid_argument("field exchange shape mismatch");
+        check(@api@MemcpyAsync(gpu.current, cells.data(), cells.size_bytes(), @api@MemcpyHostToDevice, gpu.stream));
+        check(@api@StreamSynchronize(gpu.stream));
+    }
     std::span<const Cell> step() override {
         const unsigned groups = (grid.size() + group_width - 1) / group_width;
         gray_scott<<<groups, group_width, 0, gpu.stream>>>(gpu.current, gpu.next, grid.width, grid.height, grid.rates);

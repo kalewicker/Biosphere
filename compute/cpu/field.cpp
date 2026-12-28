@@ -1,3 +1,4 @@
+#include <stdexcept>
 #include "compute/api/field.hpp"
 #include "compute/cpu/trace.hpp"
 #include <vector>
@@ -18,6 +19,11 @@ class Cpu final : public Backend {
         name = "cpu";
         device = "host CPU";
         runtime = "C++20";
+    }
+    void replace(std::span<const Cell> cells) override {
+        if (cells.size() != grid.size())
+            throw std::invalid_argument("field exchange shape mismatch");
+        current.assign(cells.begin(), cells.end());
     }
     std::span<const Cell> step() override {
         for (uint32_t i = 0; i < grid.size(); ++i) {

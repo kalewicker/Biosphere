@@ -16,7 +16,7 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
+add_library(biosphere_core engines/coupled/transport.cpp engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
@@ -365,6 +365,41 @@ if(BIOSPHERE_PROBE)
   endif()
   if(BUILD_TESTING AND Python3_Interpreter_FOUND)
     resource_test(${BIOSPHERE_PROBE})
+  endif()
+endif()
+
+if(BUILD_TESTING)
+  find_package(SDL2 QUIET CONFIG)
+  function(transport_benchmark target)
+    add_executable(${target} benchmarks/transport.cpp)
+    target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic;-Werror>")
+    if(TARGET SDL2::SDL2)
+      target_compile_definitions(${target} PRIVATE BIOSPHERE_SDL)
+      target_link_libraries(${target} PRIVATE SDL2::SDL2)
+    endif()
+  endfunction()
+  add_executable(transport-reference tests/contract/transport_reference.cpp)
+  target_link_libraries(transport-reference PRIVATE biosphere_core)
+  add_test(NAME transport_reference COMMAND transport-reference cpu)
+  add_executable(coupled-transport-test tests/contract/coupled_transport.cpp)
+  target_link_libraries(coupled-transport-test PRIVATE biosphere_core)
+  add_test(NAME coupled_transport COMMAND coupled-transport-test)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME coupled_benchmark COMMAND ${Python3_EXECUTABLE} -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/coupled_benchmark.py
+             $<TARGET_FILE:biosphere-transport> $<$<TARGET_EXISTS:SDL2::SDL2>:sdl>
+             COMMAND_EXPAND_LISTS)
+  endif()
+  transport_benchmark(biosphere-transport)
+  target_link_libraries(biosphere-transport PRIVATE biosphere_core)
+  if(BIOSPHERE_PROBE)
+    add_executable(transport-reference-${BIOSPHERE_PROBE} tests/contract/transport_reference.cpp)
+    configure_accelerator(transport-reference-${BIOSPHERE_PROBE} field)
+    add_test(NAME transport_reference_${BIOSPHERE_PROBE}
+             COMMAND transport-reference-${BIOSPHERE_PROBE} ${BIOSPHERE_PROBE})
+    set_tests_properties(transport_reference_${BIOSPHERE_PROBE} PROPERTIES LABELS hardware TIMEOUT 90)
+    transport_benchmark(biosphere-transport-${BIOSPHERE_PROBE})
+    configure_accelerator(biosphere-transport-${BIOSPHERE_PROBE} field)
   endif()
 endif()
 
