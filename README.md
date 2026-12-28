@@ -51,6 +51,8 @@ cat campaigns/e01/reports/summary.md
 ```
 
 To schedule several studies together, use the [campaign project runtime](docs/project.md).
+The [Level 2 external adapter](docs/external-progress.md) streams time-stamped previews from an example random walk.
+
 The [mixed example](examples/project.json) includes the external worker, all three native engines, a Life intervention and measurements.
 
 ```sh

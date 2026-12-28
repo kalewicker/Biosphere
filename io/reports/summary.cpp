@@ -248,6 +248,11 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
            << " | " << a.at("code") << " | " << a.at("elapsed_ms") << " | "
            << (a.at("selected") == true ? "yes" : "no") << " | [start](" << dir
            << "execution.json)";
+        if (a.contains("progress") && !a.at("progress").is_null()) {
+            const auto &latest = a.at("progress").at("latest");
+            md << " [progress " << latest.at("tick") << "/" << latest.at("total") << "]("
+               << dir << "progress.json)";
+        }
         if (a.contains("evidence_sha256"))
             md << " [evidence](" << dir << "output/evidence.json)";
         for (auto name : {"outcome.json", "logs/stdout.log", "logs/stderr.log"})

@@ -1,7 +1,9 @@
 #include "core/api.hpp"
+#include "engines/external/live.hpp"
 #include <chrono>
 #include <csignal>
 #include <fcntl.h>
+#include <optional>
 #include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
@@ -44,15 +46,26 @@ Json collect(const fs::path &dir, bool field) {
     }
 }
 } // namespace
-Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool field) {
+Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool field,
+            const Json *live) {
     auto input = dir / "input.json", output = dir / "output";
     auto out = dir / "logs/stdout.log", err = dir / "logs/stderr.log";
     fs::create_directories(output);
     fs::create_directories(out.parent_path());
     auto deadline = steady_clock::now() + seconds(seconds_limit);
+    std::optional<external::Channel> channel;
+    std::string descriptor;
+    if (live) {
+        channel.emplace(dir, *live);
+        descriptor = std::to_string(channel->child_fd());
+    }
     auto pid = fork();
-    if (pid < 0)
-        return failure("fork_failed", errno);
+    if (pid < 0) {
+        auto failed = failure("fork_failed", errno);
+        if (live)
+            failed["progress"] = nullptr;
+        return failed;
+    }
     if (pid == 0) {
         if (setpgid(0, 0) != 0)
             _exit(126);
@@ -65,11 +78,26 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
         close(a);
         close(b);
         close(in);
+        if (channel)
+            channel->in_child();
         execl(binary.c_str(), binary.c_str(), input.c_str(), output.c_str(),
-              static_cast<char *>(nullptr));
+              live ? descriptor.c_str() : nullptr, static_cast<char *>(nullptr));
         _exit(127);
     }
+    if (channel)
+        channel->in_parent();
     int status = 0;
+    auto stop = [&] {
+        if (kill(-pid, SIGKILL) != 0)
+            kill(pid, SIGKILL);
+        while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+        }
+    };
+    auto finish = [&](Json outcome) {
+        if (channel)
+            outcome["progress"] = channel->receipt();
+        return outcome;
+    };
     for (;;) {
         auto done = waitpid(pid, &status, WNOHANG);
         if (done == pid)
@@ -80,20 +108,40 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
             throw std::system_error(errno, std::generic_category(), "waitpid");
         }
         if (steady_clock::now() >= deadline) {
-            if (kill(-pid, SIGKILL) != 0)
-                kill(pid, SIGKILL);
-            while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+            stop();
+            return finish(failure("timeout", SIGKILL));
+        }
+        if (channel) {
+            try {
+                channel->pump(false);
+            } catch (const std::system_error &) {
+                stop();
+                throw;
+            } catch (const std::exception &) {
+                stop();
+                return finish(failure("invalid_progress", SIGKILL));
             }
-            return failure("timeout", SIGKILL);
         }
         std::this_thread::sleep_for(milliseconds(5));
     }
+    if (channel) {
+        try {
+            channel->pump(true);
+        } catch (const std::system_error &) {
+            throw;
+        } catch (const std::exception &) {
+            return finish(failure("invalid_progress", WIFSIGNALED(status) ? WTERMSIG(status)
+                                                                        : WEXITSTATUS(status)));
+        }
+    }
     if (WIFSIGNALED(status))
-        return failure("worker_signal", WTERMSIG(status));
+        return finish(failure("worker_signal", WTERMSIG(status)));
     if (field && WEXITSTATUS(status) == 65)
         return failure("numerical_failure", 65);
     if (WEXITSTATUS(status) != 0)
-        return failure("nonzero_exit", WEXITSTATUS(status));
-    return collect(dir, field);
+        return finish(failure("nonzero_exit", WEXITSTATUS(status)));
+    if (channel && !channel->complete())
+        return finish(failure("invalid_progress", 0));
+    return finish(collect(dir, field));
 }
 } // namespace biosphere

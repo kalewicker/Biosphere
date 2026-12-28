@@ -406,6 +406,11 @@
             "engine": {
               "const": "biosphere.external.batch"
             },
+            "adapter_level": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
             "version": {
               "const": "0.1.0"
             },

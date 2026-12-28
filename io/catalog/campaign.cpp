@@ -1,3 +1,4 @@
+#include "engines/external/live.hpp"
 #include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
 #include "engines/lattice/fork.hpp"
@@ -90,7 +91,10 @@ Json attempt_identity(const Json &lock, const Json &job, int n) {
 Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
              int timeout, const Json &lock) {
     auto start = dir / "execution.json", end = dir / "outcome.json";
+    const bool live = model.value("adapter_level", 1) == 2;
     auto input = identity;
+    if (live)
+        input["adapter_level"] = 2;
     if (lock.at("profile") != "external") {
         auto backend = lock.contains("placement") ? lock.at("placement").at("backend")
                                                   : lock.at("recipe").at("execution").at("backend");
@@ -167,7 +171,8 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
             publish(dir / "input.json", input.dump() + "\n");
             save(start, execution);
             before = steady_clock::now();
-            outcome = launch(binary, dir, timeout, lock.at("profile") == "field");
+            outcome = launch(binary, dir, timeout, lock.at("profile") == "field",
+                             live ? &identity : nullptr);
         } catch (...) {
             if (native)
                 fs::remove(reserve);
@@ -215,6 +220,8 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
                      {"reason", "interrupted"},
                      {"code", nullptr},
                      {"elapsed_ms", nullptr}});
+        if (live)
+            lost["progress"] = external::receipt(external::read_progress(dir, identity));
         if (binary.empty())
             lost["state"] = "pending";
         else {
@@ -225,6 +232,13 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         return lost;
     }
     auto outcome = parse_json(read(end));
+    if (live) {
+        auto progress = external::receipt(external::read_progress(dir, identity));
+        if (progress != outcome.at("progress") ||
+            (outcome.at("state") == "completed" &&
+             (progress.is_null() || progress.at("latest").at("tick") != progress.at("latest").at("total"))))
+            throw std::runtime_error("external progress receipt mismatch");
+    }
     for (auto &[key, value] : identity.items())
         if (outcome.at(key) != value)
             throw std::runtime_error("attempt identity mismatch");
@@ -845,6 +859,42 @@ bool resume(const fs::path &root, const fs::path &binary) {
     if (lock.at("binary_sha256").get<std::string>() != binary_id(binary))
         throw std::runtime_error("engine binary changed");
     return reconcile(fs::absolute(root), lock, fs::canonical(binary));
+}
+Json progress(const fs::path &root) {
+    auto lock = open_lock(root);
+    if (lock.at("profile") != "external")
+        throw std::runtime_error("progress requires an external campaign");
+    auto &recipe = lock.at("recipe");
+    int level = recipe.at("model").value("adapter_level", 1);
+    Json result = {{"campaign_id", lock.at("campaign_id")}, {"adapter_level", level},
+                   {"available", level == 2}, {"attempts", Json::array()}};
+    if (level == 1)
+        return result;
+    int limit = recipe.at("execution").at("max_attempts");
+    check_roster(root, lock, limit);
+    for (const auto &job : lock.at("jobs")) {
+        for (int n = 1; n <= limit; ++n) {
+            auto dir = root / "runs" / job.at("run_id").get<std::string>() / "attempts" /
+                       std::to_string(n);
+            if (!fs::exists(dir / "execution.json"))
+                break;
+            auto identity = attempt_identity(lock, job, n);
+            // Read the terminal marker first. If absent this is only a live preview.
+            bool sealed = fs::exists(dir / "outcome.json");
+            auto journal = external::read_progress(dir, identity);
+            auto preview = external::receipt(journal);
+            if (sealed) {
+                auto outcome = parse_json(read(dir / "outcome.json"));
+                if (outcome.at("attempt_id") != identity.at("attempt_id") ||
+                    outcome.at("progress") != preview)
+                    throw std::runtime_error("external progress receipt mismatch");
+            }
+            result["attempts"].push_back({{"run_id", identity.at("run_id")},
+                                          {"attempt_id", identity.at("attempt_id")},
+                                          {"ordinal", n}, {"sealed", sealed}, {"progress", preview}});
+        }
+    }
+    return result;
 }
 bool report(const fs::path &root) {
     Lease lease(root);

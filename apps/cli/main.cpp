@@ -139,6 +139,8 @@ int main(int argc, char **argv) {
             return resume_native(argv[2], worker_dir()) ? 0 : 1;
         } else if (command == "resume" && argc == 5 && std::string_view(argv[3]) == "--engine") {
             return resume(argv[2], argv[4]) ? 0 : 1;
+        } else if (command == "progress" && argc == 3) {
+            std::cout << progress(argv[2]).dump() << '\n';
         } else if (command == "query" && argc >= 5) {
             auto time = [](std::string_view arg) {
                 int value = 0;
@@ -175,6 +177,7 @@ int main(int argc, char **argv) {
                          "[--edge-cap N]\n"
                       << "       biosphere project --help\n"
                       << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"
+                      << "       biosphere progress CAMPAIGN\n"
                       << "       biosphere query CAMPAIGN FIRST LAST [--run ID] [--series NAME] [--selected]\n"
                       << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
             return command == "--help" ? 0 : 2;

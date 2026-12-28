@@ -214,6 +214,7 @@ def main():
     for name in (
         "submit",
         "inspect",
+        "progress",
         "status",
         "storage",
         "run",
@@ -230,7 +231,7 @@ def main():
             cmd.add_argument("manifest", type=Path)
         if name in ("run", "resume"):
             cmd.add_argument("--limit", type=int)
-        if name in ("cancel", "retry", "inspect"):
+        if name in ("cancel", "retry", "inspect", "progress"):
             cmd.add_argument("task")
         if name == "retry":
             cmd.add_argument("attempt")
@@ -354,6 +355,8 @@ def main():
                     integer(args.limit)
                 result = project.run(args.limit, action == "resume")
                 code = int(any(t["state"] != "completed" for t in result["tasks"].values()))
+            elif action == "progress":
+                result = project.progress(args.task)
             elif action == "inspect":
                 result = project.inspect(args.task)
             elif action == "storage":

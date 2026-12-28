@@ -82,6 +82,10 @@ def reconcile(task, report, files):
             if "path" in a:
                 base = a["path"] + "/"
                 links.append(("start", base + "execution.json"))
+                if a.get("progress"):
+                    path = base + "progress.json"
+                    require(files.get(path) == a["progress"]["sha256"], "changed progress journal")
+                    links.append(("progress", path))
                 if base + "outcome.json" in files:
                     links.append(("outcome", base + "outcome.json"))
                 if a["selected"] or a["state"] == "stopped":

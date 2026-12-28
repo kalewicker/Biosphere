@@ -76,4 +76,4 @@ The [recipe](../tests/contract/recipes.py), [recovery](../tests/contract/check.p
 and [adapter](../tests/contract/bs008.py) tests cover SYS04–SYS06.
 The adapter test uses recorded output by default. Pass the path to
 the original `msru` as its second argument for a live comparison.
-Streaming progress remains separate work under SYS18.
+For Level 2 monitoring, see [live external progress](external-progress.md).

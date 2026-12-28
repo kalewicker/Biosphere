@@ -19,7 +19,9 @@ Json evidence(const fs::path &dir, const Json &outcome);
 enum class RecipeUse { study, fork, historical };
 Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study,
              const Json &overrides = Json::object());
-Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false);
+Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false,
+            const Json *live = nullptr);
+Json progress(const fs::path &root);
 bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary,
          const Json &overrides = Json::object());
 void verify_placement(const Json &lock);

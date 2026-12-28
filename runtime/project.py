@@ -320,6 +320,28 @@ class Project:
         with self.transaction() as s:
             return s.storage(self.root)
 
+    def progress(self, key):
+        with self.transaction() as s:
+            task = s.status()["tasks"][key]
+        require(task["profile"] == "external", "progress requires an external study")
+        level = task.get("adapter_level", 1)
+        result = {"adapter_level": level, "available": level == 2, "attempts": []}
+        if level == 2 and task["attempts"]:
+            attempt = task["attempts"][-1]
+            campaign = self.root / "attempts" / attempt["id"] / "result"
+            if (campaign / "study.lock.json").is_file():
+                proc = subprocess.run(
+                    [self.binary / "biosphere", "progress", campaign],
+                    capture_output=True,
+                    check=False,
+                )
+                require(proc.returncode == 0, proc.stderr.decode(errors="replace")[:1024])
+                result = json.loads(proc.stdout)
+                require(result["adapter_level"] == level, "adapter level mismatch")
+            else:
+                require("evidence" not in attempt, "missing external campaign")
+        return dict(result, task=key, state=task["state"])
+
     def inspect(self, key):
         with self.transaction() as s:
             row = s.status()["tasks"][key]

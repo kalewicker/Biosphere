@@ -17,7 +17,7 @@ add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergr
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
-            engines/external/process.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/catalog/segments.cpp io/reports/summary.cpp io/reports/table.cpp)
+            engines/external/process.cpp engines/external/live.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/catalog/segments.cpp io/reports/summary.cpp io/reports/table.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})
 target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
                       PRIVATE yaml-cpp::yaml-cpp SQLite3::SQLite3 OpenSSL::Crypto Threads::Threads)
@@ -49,6 +49,8 @@ install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphe
         RUNTIME DESTINATION bin)
 install(FILES examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
+install(PROGRAMS examples/live/walk.py DESTINATION share/biosphere/examples/live)
+install(FILES examples/live/walk.yaml DESTINATION share/biosphere/examples/live)
 install(FILES sdk/include/biosphere.h DESTINATION include)
 install(DIRECTORY sdk/templates/ DESTINATION share/biosphere/sdk-templates)
 add_dependencies(biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-life biosphere-field)
@@ -277,6 +279,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/scripts/supplemental.py)
     add_test(NAME project_lifecycle COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/lifecycle.py $<TARGET_FILE:biosphere>)
+    add_test(NAME external_progress COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/external_progress.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(external_progress PROPERTIES TIMEOUT 90)
     add_test(NAME consolidated_reporting COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/reporting.py $<TARGET_FILE:biosphere>)
     add_test(NAME project_runtime COMMAND ${Python3_EXECUTABLE}

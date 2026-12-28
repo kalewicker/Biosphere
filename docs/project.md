@@ -155,7 +155,8 @@ Ready work may pass a task that does not fit. Tasks sharing a source serialize
 access, as do tasks using the same accelerator backend. Native recipes supply
 host and accelerator reservations. CPU tasks consume zero device memory.
 The default host reservation for the reference workflows and external batch
-adapter is 128 MiB. Disk reservations start at 16 MiB per attempt. Native
+adapter is 128 MiB. Disk reservations start at 16 MiB per attempt.
+[Level 2 studies](external-progress.md) also reserve space for progress journals. Native
 projections include snapshot, checkpoint and decision storage. See
 [storage limits and recovery](storage.md) for defaults and optional limits. Increase `host_mib` or
 `disk_mib` on a task for larger workloads.
@@ -177,6 +178,7 @@ independent project directories. Native wall-time limits still apply.
 | `cancel DIR NAME` | Cancel a queued task |
 | `retry DIR NAME ATTEMPT_ID` | Queue a fresh attempt for the latest eligible failure, retaining its predecessor |
 | `report DIR` | Verify published evidence and rebuild project views |
+| `progress DIR TASK` | Show the latest external observation for each engine attempt without stopping the task |
 | `reindex DIR` | Also rebuild native and external study catalogs and reports from individual records |
 
 Use `Project.control("pause")`, `control("cancel", name)`,

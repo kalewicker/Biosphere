@@ -309,6 +309,11 @@ def compile_document(path, binary, doc, existing=None):
                 t["storage"] = dict(plan["storage"], runs=len(plan["jobs"]))
 
             if t["profile"] == "external":
+                if plan["recipe"]["model"].get("adapter_level", 1) == 2:
+                    t["adapter_level"] = 2
+                    # One bounded journal per engine attempt, plus one atomic replacement.
+                    journals = len(t["jobs"]) * execution["max_attempts"] + 1
+                    disk += (journals * 65536 + MIB - 1) // MIB
                 engine = item["engine"]
                 t["engine"] = (
                     engine
