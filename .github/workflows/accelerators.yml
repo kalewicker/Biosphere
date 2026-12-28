@@ -8,6 +8,7 @@ on:
       - 'apps/cli/life_worker.cpp'
       - 'apps/cli/endurance.hpp'
       - 'apps/cli/grid_benchmark.hpp'
+      - 'apps/cli/cadence.hpp'
       - 'apps/cli/hypergraph_worker.cpp'
       - 'apps/cli/rewrite_benchmark.hpp'
       - 'apps/cli/field_worker.cpp'

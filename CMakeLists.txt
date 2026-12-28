@@ -16,7 +16,7 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
+add_library(biosphere_core engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
@@ -77,6 +77,9 @@ if(BUILD_TESTING)
   add_executable(batch-life benchmarks/batch_life.cpp)
   target_link_libraries(batch-life PRIVATE biosphere_core)
   target_compile_options(batch-life PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  add_executable(particle-test tests/contract/particle.cpp)
+  target_link_libraries(particle-test PRIVATE biosphere_core)
+  add_test(NAME particle_cpu COMMAND particle-test)
   add_executable(sparse-cpu tests/contract/sparse.cpp)
   target_link_libraries(sparse-cpu PRIVATE biosphere_core)
   add_test(NAME sparse_cpu COMMAND sparse-cpu)
@@ -222,6 +225,8 @@ if(BUILD_TESTING)
              $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)
     add_test(NAME recursive_arena COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/recursive.py $<TARGET_FILE:biosphere>)
+    add_test(NAME cadence_benchmark COMMAND ${Python3_EXECUTABLE} -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/cadence_benchmark.py $<TARGET_FILE_DIR:biosphere>)
     add_test(NAME batch_benchmark COMMAND ${Python3_EXECUTABLE} -B
              ${PROJECT_SOURCE_DIR}/tests/contract/batch_benchmark.py $<TARGET_FILE_DIR:biosphere>)
     add_test(NAME growth_benchmark COMMAND ${Python3_EXECUTABLE} -B

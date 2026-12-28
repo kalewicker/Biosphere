@@ -130,7 +130,7 @@ a 32² periodic tile. The odd grid uses its entire torus.
   include readback per step. These figures exclude input fixtures,
   reference data, allocator and driver overhead.
 
-SYS27 remains open for B06–B08, additional physical hosts, regression
+SYS27 remains open for B07–B08, additional physical hosts, regression
 review and candidate endurance.
 
 ## SYS27 ordered rewrites
@@ -303,6 +303,53 @@ has no prior comparison.
 cmake --build --preset macos-metal --target biosphere batch-life
 python3 -B benchmarks/batch.py build/macos-metal build/batch-repeat.json \
   --baseline benchmarks/receipts/batch-m1-pro.json
+```
+
+## SYS27 checkpoint cadence
+
+[B06](../benchmarks/cadence.py) runs 4,096 synchronous Life steps on a
+127 × 131 periodic grid with a glider and a beacon. The benchmark worker
+retains every scheduled checkpoint. Ordinary campaign admission and the
+256-step recovery scan are unchanged. Each mode has a first process,
+a warm-up and six measured processes in all six orders. The first two
+rows per mode are excluded from these medians. Every process initializes
+its own backend. Filesystem and device caches may persist.
+
+| M1 Pro | Every (ticks) | Ticks/s | Paired loss | Bytes retained | Pause (ms) | Restore (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU | Off | 12,506 | — | 0 | — | — |
+| CPU | 128 | 11,703 | 6.2% | 749,945 | 0.643 | 0.312 |
+| CPU | 8 | 6,703 | 46.3% | 11,906,935 | 0.531 | 0.296 |
+| Metal | Off | 4,380 | — | 0 | — | — |
+| Metal | 128 | 4,876 | −10.2% | 749,945 | 0.720 | 61.958 |
+| Metal | 8 | 3,938 | 9.8% | 11,906,935 | 0.510 | 48.255 |
+
+The [raw receipt](../benchmarks/receipts/cadence-m1-pro.json) records
+per-run rates through elapsed times, individual pauses and ranges.
+Throughput covers stepping, counting every tick and scheduled publication.
+Loss compares rates within each repetition before taking the median.
+Metal periodic runs exceeded the off rate in all six pairs despite positive
+pause durations. Repeat with device clock and scheduling telemetry before
+attributing a speedup to checkpointing. CPU periodic losses ranged from
+−8.4% to 7.6%. Frequent writes reduced throughput in every pair on both
+backends. The longest CPU pause was 16.8 ms.
+
+Pause includes readback, encoding, validation, the full measurement prefix
+and synchronous publication of both files. Bytes sum file lengths for
+32 or 512 generations, excluding allocation overhead. Restore times cover
+loading and checking tick 2,048 in a fresh process, decoding, rebuilding
+the backend and reading its population. Process launch and subsequent
+replay are timed separately from restore. A sparse Python oracle checks
+every retained frame and population prefix, plus final state and complete
+population history on both uninterrupted and resumed paths.
+
+Repeat on the same host and storage with a Release Ninja build. The first
+receipt establishes a baseline. A matched comparison flags median throughput
+declines or pause or restore increases above 10% for investigation.
+
+```sh
+python3 -B benchmarks/cadence.py build/macos-metal build/cadence-repeat.json \
+  --accelerator metal --baseline benchmarks/receipts/cadence-m1-pro.json
 ```
 
 ## Remaining gates

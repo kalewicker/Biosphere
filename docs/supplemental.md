@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB10 and RUL01. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB05, SUB10 and RUL01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -26,13 +26,13 @@ proposals remain separate from the public engineering assessment.
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
 | Studio and interaction | 0 | 9 | 0 | 10 |
 | Rendering | 0 | 4 | 0 | 5 |
-| Substrates | 2 | 7 | 3 | 4 |
+| Substrates | 3 | 7 | 3 | 3 |
 | Rules | 1 | 5 | 0 | 3 |
 | Evolution and learning | 1 | 3 | 0 | 6 |
 | Instruments | 2 | 10 | 0 | 1 |
 | Discovery | 1 | 8 | 0 | 2 |
 | Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **30** | **53** | **6** | **32** |
+| Required through v1.0 | **31** | **53** | **6** | **31** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -81,9 +81,12 @@ missing device runs. The counts measure rows, not effort.
    range queries and missing observations. [SYS17](project.md#consolidated-reporting)
    reconciles outcomes and checks evidence links. Continue M04 metrics
    and campaign checks in parallel. [SYS27](release.md#sys27-grid-benchmarks)
-   has B01–B05 measurements, including recovery of [SUB10](recursive.md)
+   has B01–B06 measurements, including recovery of [SUB10](recursive.md)
    shared and cyclic references on CPU and [1,000-job queues](release.md#sys27-short-trial-queues).
-   Continue with B06 checkpoint cadence.
+   [B06](release.md#sys27-checkpoint-cadence) measures checkpoint costs on CPU
+   and Metal. The [SUB05 CPU model](particles.md) passes the periodic
+   particle oracle. Continue with B07 field and particle coupling and
+   measure viewer costs.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

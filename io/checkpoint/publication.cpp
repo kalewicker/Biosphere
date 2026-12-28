@@ -177,6 +177,39 @@ void retire(const fs::path &output, uint32_t tick, bool keep_frame) {
     }
 }
 
+Generation load(const fs::path &output, const Json &job, Format format, uint32_t step) {
+    const auto first = job.contains("restore") ? job.at("restore").at("tick").get<uint32_t>() : 0;
+    const auto stop = job.at("stop").get<uint32_t>();
+    const auto period = job.at("record").at("checkpoint_every").get<uint32_t>();
+    if (!period || step < first || step > stop || stop > (format == Format::life ? 4096u : 256u))
+        throw std::runtime_error("invalid checkpoint generation");
+    auto key = std::to_string(step);
+    auto path = output / (key + ".manifest.json");
+    if (!fs::is_regular_file(fs::symlink_status(path)))
+        throw std::runtime_error("missing checkpoint manifest");
+    auto limit = format == Format::field ? 16384u : 4096u;
+    if (stop > 256)
+        limit += 9 * step; // Long Life benchmark population prefix.
+    auto raw = read(path, job.contains("birth_protocol") ? 4096 + 35 * 4096 : limit);
+    auto bytes = read(output / (key + suffix(format)),
+                      format == Format::graph ? 28 + 16 * 4096 : 16 * 1024 * 1024 + 28);
+    auto entry = manifest(job, format, step, bytes);
+    if (job.contains("sample_protocol")) {
+        auto document = parse_json(raw);
+        if (!document.contains("samples"))
+            throw std::runtime_error("missing checkpoint samples");
+        attach_samples(entry, job, format, step, document.at("samples"), bytes);
+    }
+    if (format != Format::graph && step != first && step != stop && step % period)
+        entry["protective"] = true;
+    if (raw != entry.dump() + "\n")
+        throw std::runtime_error("checkpoint manifest mismatch");
+    if (format != Format::graph || !job.contains("birth_protocol"))
+        validate(format, job.at("model"), step, bytes);
+    entry["manifest_sha256"] = digest(raw);
+    return {std::move(entry), std::move(bytes)};
+}
+
 Json verified(const fs::path &output, const Json &job, Format format) {
     Json entries = Json::array();
     uint32_t first = job.contains("restore") ? job.at("restore").at("tick").get<uint32_t>() : 0;
@@ -191,26 +224,9 @@ Json verified(const fs::path &output, const Json &job, Format format) {
         try {
             if (!fs::is_regular_file(fs::symlink_status(path)))
                 continue;
-            auto limit = format == Format::field ? 16384 : 4096;
-            auto raw = read(path, job.contains("birth_protocol") ? 4096 + 35 * 4096 : limit);
-            auto bytes = read(output / (key + suffix(format)),
-                              format == Format::graph ? 28 + 16 * 4096 : 16 * 1024 * 1024 + 28);
-            auto entry = manifest(job, format, step, bytes);
-            if (job.contains("sample_protocol")) {
-                auto document = parse_json(raw);
-                if (!document.contains("samples"))
-                    continue;
-                attach_samples(entry, job, format, step, document.at("samples"), bytes);
-            }
-            if (format != Format::graph && step != first && step != stop && step % period)
-                entry["protective"] = true;
-            if (raw != entry.dump() + "\n")
-                continue;
-            if (format != Format::graph || !job.contains("birth_protocol"))
-                validate(format, job.at("model"), step, bytes);
+            auto entry = load(output, job, format, step).entry;
             entry.erase("samples");
             entry.erase("birth_ids"); // Keep only the commitment in the catalog.
-            entry["manifest_sha256"] = digest(raw);
             entries.push_back(entry);
         } catch (const Json::exception &) {
             // A torn generation may be syntactically invalid.

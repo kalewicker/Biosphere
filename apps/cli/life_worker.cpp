@@ -1,3 +1,4 @@
+#include "cadence.hpp"
 #include "grid_benchmark.hpp"
 #include "probe.hpp"
 #ifndef BIOSPHERE_ACCELERATOR
@@ -17,6 +18,14 @@ int main(int argc, char **argv) {
     auto &factory = cpu;
 #endif
     try {
+        if (argc == 5 && (std::string_view(argv[1]) == "--cadence" ||
+                          std::string_view(argv[1]) == "--cadence-restore")) {
+            std::cout << biosphere::cadence::run(factory, argv[2], argv[3], argv[4],
+                                                 std::string_view(argv[1]) == "--cadence-restore")
+                             .dump()
+                      << '\n';
+            return 0;
+        }
         if (argc == 4 && std::string_view(argv[1]) == "--benchmark") {
             std::cout << biosphere::grids::benchmark(factory, argv[2], argv[3]).dump() << '\n';
             return 0;
