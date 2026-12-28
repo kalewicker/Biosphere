@@ -129,6 +129,22 @@ def exercise(base, engine, source, period, stop, ext, series):
     run(CLI, "run", recipe, clean)
     expected = streams(clean, 0, stop)
     baseline = summary(clean)
+    if engine == "field":
+        # Exercise the catalog writer in isolation with values which lose
+        # information when SQL converts JSON reals to decimal text.
+        precision = summary(clean)
+        samples = precision["sample_streams"][0]
+        samples["values"][:4] = [1.0000000000000002, 0.12345678901234568, -0.0, 1.0]
+        fixture = folder / "precision.json"
+        fixture.write_text(json.dumps(precision))
+        db = folder / "precision.sqlite"
+        run(WRITER, "--index", db, fixture)
+        actual = [
+            json.loads(raw)
+            for owner, _, raw in inspect(db)["samples"]
+            if owner == samples["attempt_id"]
+        ]
+        assert json.dumps(actual) == json.dumps(samples["values"]), actual[:4]
     for attempt in baseline["attempts"]:
         path = clean / attempt["path"] / "output/evidence.json"
         assert expected[attempt["run_id"]] == json.loads(path.read_bytes())[series]

@@ -120,9 +120,25 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
              value->>'first',value->>'last',value->>'inherited',value->>'manifest_sha256'
              FROM json_each(?))sql", streams);
         stage("watermarks");
-        load(R"sql(INSERT INTO samples SELECT s.value->>'attempt_id',
-             (s.value->>'first') + v.key, json_quote(v.value)
-             FROM json_each(?) AS s, json_each(s.value,'$.values') AS v)sql", streams);
+        // json_each + json_quote round-trips reals through SQLite's decimal
+        // formatter, which can lose precision and the sign of zero. Store
+        // the same JSON representation as the committed report instead.
+        sqlite3_stmt *s = nullptr;
+        check(sqlite3_prepare_v2(raw, "INSERT INTO samples VALUES(?,?,?)", -1, &s, nullptr));
+        std::unique_ptr<sqlite3_stmt, decltype(&sqlite3_finalize)> stmt(s, sqlite3_finalize);
+        for (const auto &stream : streams) {
+            auto id = stream.at("attempt_id").get<std::string>();
+            auto step = stream.at("first").get<sqlite3_int64>();
+            check(sqlite3_bind_text(s, 1, id.c_str(), -1, SQLITE_TRANSIENT));
+            for (const auto &sample : stream.at("values")) {
+                auto value = sample.dump();
+                check(sqlite3_bind_int64(s, 2, step++));
+                check(sqlite3_bind_text(s, 3, value.c_str(), -1, SQLITE_TRANSIENT));
+                if (sqlite3_step(s) != SQLITE_DONE)
+                    throw std::runtime_error(sqlite3_errmsg(raw));
+                check(sqlite3_reset(s));
+            }
+        }
         stage("samples");
     }
     if (summary.contains("segments")) {
