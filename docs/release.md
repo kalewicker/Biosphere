@@ -130,7 +130,7 @@ a 32² periodic tile. The odd grid uses its entire torus.
   include readback per step. These figures exclude input fixtures,
   reference data, allocator and driver overhead.
 
-SYS27 remains open for B04–B08, additional physical hosts, regression
+SYS27 remains open for B05–B08, additional physical hosts, regression
 review and candidate endurance.
 
 ## SYS27 ordered rewrites
@@ -189,6 +189,55 @@ is currently available through the backend API and benchmark worker.
 Campaign limits remain unchanged. Device-side join construction,
 tiled execution, planner cost estimates and CUDA/ROCm measurements
 remain open.
+
+## SYS27 bounded growth
+
+The [B04 receipt](../benchmarks/receipts/growth-m1-pro.json) covers
+H2 doubling on CPU and Metal and [SUB10](recursive.md) recursive
+growth on CPU. The M1 Pro was on AC power and reported no recorded
+thermal warning. Clock frequencies were unavailable. The matrix took
+20.31 seconds. Each point includes a cold run, a separate warm-up and
+six timed repetitions in fresh processes. All 72 forecasts matched
+generation, stop reason, live count, payload and checkpoint size.
+Every child matched a fresh uninterrupted reference. H2 matched
+across backends, including the ordered event-derived birth IDs.
+
+| Growth | Backend | Cap | Live count | Peak live bytes | Plan ms | Grow ms | Recover ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| H2 | CPU | 20 | 16 | 768 | 13.57 | 39.34 | 43.47 |
+| H2 | Metal | 20 | 16 | 768 | 65.40 | 145.42 | 141.14 |
+| H2 | CPU | 300 | 256 | 12,288 | 12.91 | 52.20 | 70.53 |
+| H2 | Metal | 300 | 256 | 12,288 | 69.01 | 166.52 | 177.18 |
+| H2 | CPU | 2,048 | 2,048 | 98,304 | 13.42 | 158.63 | 315.84 |
+| H2 | Metal | 2,048 | 2,048 | 98,304 | 71.58 | 271.95 | 438.94 |
+| Recursive | CPU | 20 | 17 | 544 | 4.45 | 5.67 | 6.24 |
+| Recursive | CPU | 300 | 257 | 8,224 | 4.03 | 5.78 | 5.90 |
+| Recursive | CPU | 2,048 | 1,025 | 32,800 | 4.10 | 5.33 | 5.81 |
+
+Times are medians. The receipt preserves every process duration and
+the minimum and maximum. Plan runs the CLI forecast. Grow stops before
+an unaffordable generation. Recover starts a new process, verifies and
+restores the saved state, advances exactly one generation under a larger
+cap and publishes the child. H2 includes campaign accounting and worker
+placement. Recursive runs use a standalone CPU executable command.
+Compare backends within the same workload. H2 showed no crossover.
+These timings include process and filesystem overhead.
+
+Peak live bytes count committed state at the largest complete generation
+before the stop. H2 counts a 16-byte triple record with ID plus the 32
+ASCII bytes of its birth ID. Its checkpoint byte count covers the binary
+file alone. Recursive growth counts 32-byte arena rows. The metric
+excludes scratch, checkpoints, allocator overhead, device copies and
+process RSS. The receipt also records the recursive workspace forecasts.
+
+Run the [driver](../benchmarks/growth.py) in an otherwise idle Release
+build. This is a first baseline. A later matched run flags a median
+latency increase over 10% for investigation.
+
+```sh
+python3 -B benchmarks/growth.py build/macos-metal build/growth-repeat.json \
+  --accelerator metal --baseline benchmarks/receipts/growth-m1-pro.json
+```
 
 ## Remaining gates
 

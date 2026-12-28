@@ -1,0 +1,9 @@
+{
+  "generations": 4,
+  "node_cap": 20,
+  "frontier_cap": 1024,
+  "workspace_bytes": 1048576,
+  "checkpoint_bytes": 1048576,
+  "visit_cap": 100000,
+  "unfold_depth": 6
+}

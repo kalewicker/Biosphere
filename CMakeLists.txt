@@ -16,7 +16,7 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
+add_library(biosphere_core engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
@@ -51,7 +51,7 @@ endforeach()
 add_dependencies(biosphere biosphere-trace)
 install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
         RUNTIME DESTINATION bin)
-install(FILES examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
+install(FILES examples/recursive.json examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
 install(PROGRAMS examples/live/walk.py examples/live/stateful.py DESTINATION share/biosphere/examples/live)
 # The installed template root is sdk-templates, while the checkout uses sdk/templates.
@@ -217,6 +217,10 @@ if(BUILD_TESTING)
     add_test(NAME hypergraph_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/hypergraph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)
+    add_test(NAME recursive_arena COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/recursive.py $<TARGET_FILE:biosphere>)
+    add_test(NAME growth_benchmark COMMAND ${Python3_EXECUTABLE} -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/growth_benchmark.py $<TARGET_FILE:biosphere>)
     add_test(NAME grid_benchmark COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/grid_benchmark.py $<TARGET_FILE_DIR:biosphere>)
     add_test(NAME field_cpu COMMAND ${Python3_EXECUTABLE}

@@ -215,25 +215,17 @@ def run_point(directory, engine, width, backend):
     return p
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
-    parser.add_argument("--rewrites", action="store_true", help="run B03 ordered rewrites")
-    parser.add_argument("--baseline", type=Path)
-    args = parser.parse_args()
-    directory = args.directory.resolve()
+def metadata(directory, accelerator, schema):
     info = json.loads((directory / "build-info.json").read_text())
-    if info["build_type"] != "Release" or (args.accelerator and info["probe"] != args.accelerator):
-        parser.error("need matching Release build")
+    if info["build_type"] != "Release" or (accelerator and info["probe"] != accelerator):
+        raise ValueError("need matching Release build")
     flags = {}
     for block in (directory / "build.ninja").read_text().split("\n\n"):
         if (
             block.startswith("build CMakeFiles/biosphere")
             and "trace.dir" not in block
             and re.search(
-                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field|hypergraph)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
+                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field|hypergraph|arena|main)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
                 block.splitlines()[0],
             )
         ):
@@ -241,7 +233,7 @@ def main():
                 r"  FLAGS = (.+)", block
             )[1]
     if not flags:
-        parser.error("missing compiler flags")
+        raise ValueError("missing compiler flags")
     cpu = platform.processor() or "unknown"
     if platform.system() == "Darwin":
         cpu = read("sysctl", "-n", "machdep.cpu.brand_string")
@@ -254,14 +246,14 @@ def main():
             ),
             cpu,
         )
-    report = {
-        "schema": "biosphere.rewrites.v1" if args.rewrites else "biosphere.grids.v1",
+    return {
+        "schema": schema,
         "cpu": cpu,
         "machine": platform.machine(),
         "os": platform.platform(),
         "build": info,
         "flags": flags,
-        "accelerator": args.accelerator,
+        "accelerator": accelerator,
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "before": conditions(),
         "clock": "steady_clock ns, process perf_counter_ns",
@@ -269,6 +261,19 @@ def main():
         "points": [],
         "status": "incomplete",
     }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
+    parser.add_argument("--rewrites", action="store_true", help="run B03 ordered rewrites")
+    parser.add_argument("--baseline", type=Path)
+    args = parser.parse_args()
+    directory = args.directory.resolve()
+    schema = "biosphere.rewrites.v1" if args.rewrites else "biosphere.grids.v1"
+    report = metadata(directory, args.accelerator, schema)
     start = time.perf_counter_ns()
     with args.output.open("x") as out:
         try:

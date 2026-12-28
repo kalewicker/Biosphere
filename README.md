@@ -168,6 +168,8 @@ cat campaigns/hypergraph/reports/summary.md
 
 The [ordered triple example](examples/hypergraph.yaml) accepts (10,20) and (40,50) in one batch. The pair (10,30) loses its claim on edge 10. Follow the report links to inspect every decision and checkpoint. The [hypergraph guide](protocols/hypergraph-v1.md) also shows how to recover a growth run from a capacity stop.
 
+The [recursive growth guide](docs/recursive.md) shows how to forecast a generation, preserve cycles and shared children through a capacity stop, and restore into a new directory with a larger budget.
+
 ## Recover a native study
 
 Use `biosphere restore CAMPAIGN latest NEW_CAMPAIGN` to start a child from the newest verified checkpoint shared by every run. Life, Gray–Scott and ordered hypergraphs support [manifest recovery](protocols/checkpoint-recovery.md), including after worker interruption. Numeric requests still require the exact step.

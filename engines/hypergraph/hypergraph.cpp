@@ -24,6 +24,30 @@ Json decisions(const Edges &old, const Batch &batch) {
             {"rounds", batch.rounds}};
 }
 } // namespace
+Json growth_forecast(const Json &model, uint32_t horizon) {
+    auto cap = model.at("parameters").at("edge_cap").get<uint32_t>();
+    uint64_t next = model.at("initial").at("edges").at(0).at("id").get<uint64_t>() + 1;
+    uint64_t live = 1;
+    uint32_t batch = 0;
+    std::string reason = "horizon";
+    while (batch < horizon) {
+        if (2 * live > cap) {
+            reason = "edge_capacity";
+            break;
+        }
+        if (next + 2 * live > UINT32_MAX) {
+            reason = "id_exhaustion";
+            break;
+        }
+        live *= 2;
+        next += live;
+        ++batch;
+    }
+    return {{"generation", batch}, {"edges", live}, {"stop_reason", reason},
+            {"peak_live_bytes", (sizeof(Edge) + 32) * live},
+            {"checkpoint_bytes", 28 + sizeof(Edge) * live}};
+}
+
 void worker(const fs::path &input, const fs::path &output, Factory &factory,
             checkpoint::Hook hook) {
     auto job = parse_json(read(input, 8 * 1024 * 1024));

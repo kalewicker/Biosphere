@@ -1,4 +1,6 @@
 #include "core/api.hpp"
+#include "engines/hypergraph/hypergraph.hpp"
+#include "engines/recursive/arena.hpp"
 #include "io/storage/writer.hpp"
 #include "sdk/host/cli.hpp"
 #include <cstdlib>
@@ -65,6 +67,16 @@ int main(int argc, char **argv) {
     using namespace biosphere;
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
+        if (command == "recursive-plan" && argc == 3) {
+            std::cout << recursive::run(parse_json(read(argv[2])), {}, {}).dump() << '\n';
+            return 0;
+        }
+        if (command == "recursive" && (argc == 4 || argc == 5) && *argv[3] &&
+            (argc == 4 || *argv[4])) {
+            auto result = recursive::run(parse_json(read(argv[2])), argv[3], argc == 5 ? argv[4] : "");
+            std::cout << result.dump() << '\n';
+            return result.at("stop_reason") == "horizon" ? 0 : 1;
+        }
         if (command == "project") {
             auto bin = worker_dir();
             auto entry = bin / "project-runtime/runtime/entry.py";
@@ -101,6 +113,12 @@ int main(int argc, char **argv) {
                 select_worker(plan, worker_dir());
                 plan["storage"] = storage::project(plan);
                 const auto &stop = plan.at("recipe").at("execution").at("stop");
+                if (plan.at("profile") == "hypergraph") {
+                    for (const auto &[key, model] : plan.at("models").items())
+                        if (model.at("parameters").at("rule") == "double_live")
+                            plan["growth_forecast"][key] =
+                                hypergraph::growth_forecast(model, stop.at("at"));
+                }
                 plan["clock"] = {{"unit", stop.at("clock")},
                                  {"origin", 0},
                                  {"order", Json::array({"logical_time"})},
@@ -198,6 +216,8 @@ int main(int argc, char **argv) {
                       << "       biosphere replay FORK_CAMPAIGN NEW_CAMPAIGN\n"
                       << "       biosphere restore NATIVE_CAMPAIGN STEP|latest NEW_CAMPAIGN "
                          "[--edge-cap N]\n"
+                      << "       biosphere recursive-plan PLAN.json\n"
+                      << "       biosphere recursive PLAN.json NEW_DIRECTORY [PARENT]\n"
                       << "       biosphere project --help\n"
                       << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere pause CAMPAIGN | inspect CAMPAIGN TICK|latest\n"

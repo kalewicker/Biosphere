@@ -11,6 +11,7 @@ struct State {
     bool grow = false;
 };
 void split_births(State &state);
+Json growth_forecast(const Json &model, uint32_t horizon);
 State initial(const Json &model);
 std::string snapshot(const State &state);
 State decode(const Json &model, uint32_t batch, const std::string &bytes);
