@@ -22,8 +22,8 @@ SYS20,Python and CLI,M05,SYS10 SYS17,Implemented,tests/contract/python_client.py
 SYS21,External process ports,M07,SYS19,Implemented,tests/contract/external_ports.py,Repeat missed barrier tests with additional external engines
 SYS22,Remote leases,M08,SYS05 SYS11,Implemented,tests/contract/e11.py,Repeat lease recovery and receipt accounting on distinct GPU hosts
 SYS23,Out-of-tree SDK,M09,SYS10 SYS20,Implemented,tests/contract/e12.py,Repeat out-of-tree engine observer and rule tests on clean hosts
-SYS24,Migration and export,M09,SYS14 SYS16,Partial,docs/sdk.md,Exercise plugin-free report access and pinned artifact relocation
-SYS25,Offline distribution,M09,SYS23 SYS24,Partial,docs/clean.md,Verify packaged removal preserves offline projects
+SYS24,Migration and export,M09,SYS14 SYS16,Implemented,tests/contract/offline_history.py,Repeat historical transfers across release hosts
+SYS25,Offline distribution,M09,SYS23 SYS24,Implemented,scripts/offline.py,Qualify signed native installers on release targets
 SYS26,Hardware qualification,M09,SYS13 SYS22,Hardware,docs/devices.md,Collect missing driver and operation receipts
 SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Complete endurance and benchmark matrix with raw measurements
 SYS28,Documentation,M09,SYS25,Partial,README.md,Collect installed walkthrough evidence from new users

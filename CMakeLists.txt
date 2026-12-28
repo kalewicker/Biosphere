@@ -90,6 +90,9 @@ if(BUILD_TESTING)
     add_test(NAME random_domains COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/random_domains.py)
     add_test(NAME clock_queue COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/clock.py
              $<TARGET_FILE:biosphere>)
+    add_test(NAME offline_history COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/offline_history.py $<TARGET_FILE_DIR:biosphere>)
+    set_tests_properties(offline_history PROPERTIES TIMEOUT 120)
     add_test(NAME clean_workflow COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/clean.py)
     add_test(NAME lint COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/lint.py)
     add_test(NAME bs008_recorded COMMAND ${Python3_EXECUTABLE}

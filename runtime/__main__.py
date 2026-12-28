@@ -200,6 +200,14 @@ def main():
     )
     advance.add_argument("project", type=Path)
     advance.add_argument("--export", type=Path)
+    export = sub.add_parser("export", help="copy a study and pinned files into an offline history")
+    export.add_argument("project", type=Path)
+    export.add_argument("destination", type=Path)
+    export.add_argument("--pin", action="append", type=Path, default=[])
+    history = sub.add_parser("history", help="verify a portable study and read historical reports")
+    history.add_argument("directory", type=Path)
+    history.add_argument("task", nargs="?")
+    history.add_argument("--expect")
     plan = sub.add_parser("plan")
     plan.add_argument("manifest", type=Path)
     plan.add_argument("--project", type=Path)
@@ -336,6 +344,8 @@ def main():
             result = optimize(
                 args.bin.resolve(), args.manifest, args.assumptions, args.export, args.pilot
             )
+        elif action == "history":
+            result = Project.history(args.directory, args.task, args.expect)
         elif action == "plan":
             result = (
                 Project(args.project, args.bin).preview(args.manifest)
@@ -348,6 +358,8 @@ def main():
                 result = project.create(args.name)
             elif action == "open":
                 result = project.open()
+            elif action == "export":
+                result = project.export(args.destination, args.pin)
             elif action == "duplicate":
                 result = project.duplicate(args.destination, args.name)
             elif action == "rename":

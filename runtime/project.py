@@ -225,6 +225,17 @@ class Project:
         require(type(archived) is bool, "invalid archive flag")
         return self._metadata(archived=archived)
 
+    def export(self, destination, pins=()):
+        from .history import export
+
+        return export(self, destination, pins)
+
+    @staticmethod
+    def history(directory, task=None, expected=None):
+        from .history import read
+
+        return read(directory, task, expected)
+
     def duplicate(self, destination, name=None):
         return lifecycle.duplicate(self, destination, name)
 

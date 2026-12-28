@@ -80,6 +80,8 @@ a separate SQLite table. Rename changes the display name only. Archive
 marks a project for filtering in listings. It keeps the files in place
 and does not pause jobs or prevent explicit access.
 
+Use [project export and history](offline.md#export) for a read-only archive with original reports and pinned files.
+
 `duplicate` takes the scheduler lease and a journal transaction. It
 backs up SQLite, copies ordinary files and checks recorded result
 digests before publishing to a new directory. The new project starts

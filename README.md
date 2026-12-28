@@ -61,6 +61,8 @@ biosphere project run campaigns/lab
 cat campaigns/lab/reports/summary.md
 ```
 
+Use the [offline guide](docs/offline.md) to transfer a study with pinned artifacts, read historical reports without plugins, or install and remove an offline kit.
+
 See [indexed evidence](docs/evidence.md) for range queries and missing observations. Use a fresh directory for every standalone campaign. [E01](examples/acceptance/E01/) should show three completed runs and four attempts. Look for signal 9 on seed 2 and one selected result per seed. Generated campaigns stay out of Git.
 
 ```sh

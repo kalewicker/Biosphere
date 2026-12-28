@@ -19,6 +19,10 @@ The accelerator presets run the full hardware tests and require the
 or supply the target architecture, for example `linux-cuda --arch 80`
 or `linux-rocm --arch gfx90a` on the matching Linux host.
 
+## Offline distribution
+
+The [offline kit](offline.md#prepare-the-application-kit) packages an existing build and verifies removal while preserving separate project directories.
+
 ## Dependency inputs
 
 The default fetches the two archives pinned in

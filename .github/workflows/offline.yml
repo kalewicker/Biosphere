@@ -1,0 +1,59 @@
+name: Offline transfer
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  sender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.prepare.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and transfer a synthetic legacy project
+        id: prepare
+        run: |
+          sudo apt-get update && sudo apt-get install -y libssl-dev libsqlite3-dev ninja-build
+          cmake --preset cpu-release -DBUILD_TESTING=OFF
+          cmake --build --preset cpu-release --parallel 3
+          python3 tests/contract/offline_history.py build/cpu-release transfer
+          echo "digest=$(sha256sum transfer/history/migration.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          tar -czf transfer.tar.gz transfer
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: synthetic-study
+          path: transfer.tar.gz
+          retention-days: 1
+  receiver:
+    needs: sender
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: synthetic-study
+      - name: Verify without a checkout or the study plugin
+        env:
+          DIGEST: ${{ needs.sender.outputs.digest }}
+        run: |
+          tar -xzf transfer.tar.gz
+          cd transfer
+          find history -type f -print0 | sort -z | xargs -0 sha256sum > before.sha256
+          python3 kit/setup.py install application
+          application/bin/biosphere run application/share/biosphere/examples/life.yaml starter
+          application/bin/biosphere project history history demo/pile --expect "$DIGEST" > task.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          task = json.loads(Path("task.json").read_bytes())
+          assert task["attempts"][0]["report"] == json.loads(Path("expected.json").read_bytes())
+          assert Path("history/pins/calibration data.bin").read_bytes() == bytes(range(256))
+          assert len(list(Path("history").rglob("24.life"))) == 2
+          assert not list(Path(".").rglob("historical.py"))
+          assert [r["value"] for r in json.loads(Path("starter/reports/summary.json").read_bytes())["runs"]] == [5, 4]
+          PY
+          python3 kit/setup.py remove application
+          test ! -e application
+          sha256sum --quiet --check before.sha256
