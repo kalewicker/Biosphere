@@ -44,7 +44,7 @@ run against the same directory.
 }
 ```
 
-The checkout exposes the same operations in Python. Run this example from
+The [Python client](python-client.md) exposes the project runtime and standalone recipes. Run this example from
 the same build and Python version used for submission.
 
 ```python
@@ -179,6 +179,7 @@ independent project directories. Native wall-time limits still apply.
 | `cancel DIR NAME` | Cancel a queued task |
 | `retry DIR NAME ATTEMPT_ID` | Queue a fresh attempt for the latest eligible failure, retaining its predecessor |
 | `report DIR` | Verify published evidence and rebuild project views |
+| `journal DIR` | Read verified project events including captured inputs and checksums |
 | `progress DIR TASK` | Show the latest external observation for each engine attempt without stopping the task |
 | `reindex DIR` | Also rebuild native and external study catalogs and reports from individual records |
 

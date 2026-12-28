@@ -18,7 +18,7 @@ SYS16,Indexed evidence,M04,SYS05,Implemented,tests/contract/segments.py,Extend p
 SYS17,Consolidated reporting,M04,SYS16,Implemented,tests/contract/reporting.py,Extend reconciliation to future adapter outcomes
 SYS18,Live external adapter,M04,SYS06 SYS07,Implemented,tests/contract/external_progress.py,Keep framing and deduplication checks for higher adapter levels
 SYS19,External state and commands,M05,SYS18 SYS14,Implemented,tests/contract/external_state.py,Repeat checkpoint and command fault tests with additional simulators
-SYS20,Python and CLI,M05,SYS10 SYS17,Partial,runtime/__main__.py,Test override parity across Python and native CLI
+SYS20,Python and CLI,M05,SYS10 SYS17,Implemented,tests/contract/python_client.py,Retain installed client parity checks for new operations
 SYS21,External process ports,M07,SYS19,Gap,-,Add a barrier protocol for external process ports
 SYS22,Remote leases,M08,SYS05 SYS11,Partial,tests/contract/e11.py,Verify charging for both late and accepted attempts
 SYS23,Out-of-tree SDK,M09,SYS10 SYS20,Implemented,tests/contract/e12.py,Repeat out-of-tree engine observer and rule tests on clean hosts

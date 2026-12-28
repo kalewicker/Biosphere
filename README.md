@@ -50,7 +50,7 @@ biosphere run examples/acceptance/E01/study.yaml campaigns/e01 --engine "$PWD/bu
 cat campaigns/e01/reports/summary.md
 ```
 
-To schedule several studies together, use the [campaign project runtime](docs/project.md).
+Use the [Python client](docs/python-client.md) to plan, run and inspect recipes or compare attempt journals. To schedule several studies together, use the [campaign project runtime](docs/project.md).
 The [Level 2 external adapter](docs/external-progress.md) streams time-stamped previews from an example random walk. [Levels 3–5](docs/external-state.md) support pause, checkpoint restoration, inspection and checked edits.
 
 The [mixed example](examples/project.json) includes the external worker, all three native engines, a Life intervention and measurements.

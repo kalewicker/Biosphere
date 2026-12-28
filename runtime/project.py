@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import lifecycle
 from .adapters import PublicationDeferred, checked, execute
-from .plan import MIB, compile_plan, digest, encode, require
+from .plan import MIB, compile_plan, digest, encode, public_plan, require
 
 
 def disk_bytes(root):
@@ -287,6 +287,20 @@ class Project:
                     "project disk budget exhausted",
                 )
         return plan
+
+    def preview(self, manifest):
+        return public_plan(self.plan(manifest))
+
+    def journal(self):
+        """Read one verified snapshot, including the exact bytes covered by each checksum."""
+        with self.transaction(allow_empty=True) as state:
+            events = [
+                {"seq": seq, "data": data, "checksum": checksum}
+                for seq, data, checksum in state.db.execute(
+                    "SELECT seq,data,checksum FROM events ORDER BY seq"
+                )
+            ]
+            return {"head": state.tip, "events": events}
 
     def submit(self, manifest):
         plan = self.plan(manifest)

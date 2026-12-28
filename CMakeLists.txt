@@ -279,6 +279,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/scripts/supplemental.py)
     add_test(NAME project_lifecycle COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/lifecycle.py $<TARGET_FILE:biosphere>)
+    add_test(NAME python_client COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/python_client.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(python_client PROPERTIES TIMEOUT 90)
     add_test(NAME external_state COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/external_state.py $<TARGET_FILE:biosphere>)
     set_tests_properties(external_state PROPERTIES TIMEOUT 90)

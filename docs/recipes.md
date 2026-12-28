@@ -1,5 +1,7 @@
 # Compiling and recovering a study
 
+The [Python client](python-client.md) uses the same recipe compiler and attempt journals.
+
 ## Plan six Life trials
 
 From the checkout with a CPU build on PATH, preview two boundary

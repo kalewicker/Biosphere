@@ -157,7 +157,12 @@ def default_disk(projected, minimum=16):
 
 def override_args(values):
     require(
-        isinstance(values, dict) and len(values) <= 128 and len(encode(values)) <= 65536,
+        isinstance(values, dict)
+        and len(values) <= 128
+        and len(
+            json.dumps(values, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+        )
+        <= 65536,
         "expected an override map within 64 KiB",
     )
     args = []
@@ -166,8 +171,20 @@ def override_args(values):
             isinstance(pointer, str) and "=" not in pointer and "\0" not in pointer,
             "invalid override pointer",
         )
-        args.extend(["--set", pointer + "=" + encode(value)])
+        payload = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        args.extend(["--set", pointer + "=" + payload])
     return args
+
+
+def public_plan(plan):
+    """Keep the captured input and resolved executable private to the submission."""
+    return {
+        **plan,
+        "tasks": [
+            {k: v for k, v in task.items() if k not in ("input", "engine")}
+            for task in plan["tasks"]
+        ],
+    }
 
 
 def compile_plan(path, binary, existing=None):

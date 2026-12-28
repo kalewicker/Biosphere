@@ -932,6 +932,41 @@ bool resume(const fs::path &root, const fs::path &binary) {
         throw std::runtime_error("engine binary changed");
     return reconcile(fs::absolute(root), lock, fs::canonical(binary));
 }
+Json journal(const fs::path &root, bool logical) {
+    // Use the same roster and attempt validation as recovery, without publishing
+    // derived files or closing an interrupted attempt.
+    Lease lease(root);
+    auto lock = open_lock(root);
+    Json summary;
+    reconcile(fs::absolute(root), lock, {}, &summary);
+    Json entries = Json::array();
+    for (const auto &attempt : summary.at("attempts")) {
+        auto dir = root / attempt.at("path").get<std::string>();
+        auto start = parse_json(read(dir / "execution.json"));
+        if (logical) {
+            // Attempt IDs, wall times and artifact hashes are instance-specific.
+            Json row = {{"wall_seconds", start.at("wall_seconds")}};
+            for (const auto key : {"run_id", "seed", "ordinal", "binary_sha256", "state", "reason",
+                                   "detail", "code", "selected", "value", "observation_gap"})
+                if (attempt.contains(key))
+                    row[key] = attempt.at(key);
+            entries.push_back(std::move(row));
+        } else {
+            Json outcome;
+            if (attempt.at("state") != "pending")
+                outcome = parse_json(read(dir / "outcome.json"));
+            entries.push_back({{"execution", start}, {"outcome", outcome},
+                               {"selected", attempt.at("selected")}});
+        }
+    }
+    Json result = {{"study_sha256", lock.at("study_sha256")}, {"jobs", lock.at("jobs")},
+                   {"overrides", lock.value("overrides", Json::object())},
+                   {"logical", logical}, {"entries", std::move(entries)}};
+    if (!logical)
+        result["campaign_id"] = lock.at("campaign_id");
+    return result;
+}
+
 Json progress(const fs::path &root) {
     auto lock = open_lock(root);
     if (lock.at("profile") != "external")

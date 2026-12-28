@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .plan import compile_plan, integer
+from .plan import compile_plan, integer, public_plan
 from .project import Project
 
 
@@ -215,6 +215,7 @@ def main():
         "submit",
         "inspect",
         "progress",
+        "journal",
         "status",
         "storage",
         "run",
@@ -329,13 +330,10 @@ def main():
             )
         elif action == "plan":
             result = (
-                Project(args.project, args.bin).plan(args.manifest)
+                Project(args.project, args.bin).preview(args.manifest)
                 if args.project
-                else compile_plan(args.manifest, args.bin.resolve())
+                else public_plan(compile_plan(args.manifest, args.bin.resolve()))
             )
-            for task in result["tasks"]:
-                task.pop("input", None)
-                task.pop("engine", None)
         else:
             project = Project(args.project, args.bin)
             if action == "create":
@@ -355,6 +353,8 @@ def main():
                     integer(args.limit)
                 result = project.run(args.limit, action == "resume")
                 code = int(any(t["state"] != "completed" for t in result["tasks"].values()))
+            elif action == "journal":
+                result = project.journal()
             elif action == "progress":
                 result = project.progress(args.task)
             elif action == "inspect":

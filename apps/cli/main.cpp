@@ -157,6 +157,9 @@ int main(int argc, char **argv) {
             return resume_native(argv[2], worker_dir()) ? 0 : 1;
         } else if (command == "resume" && argc == 5 && std::string_view(argv[3]) == "--engine") {
             return resume(argv[2], argv[4]) ? 0 : 1;
+        } else if (command == "journal" &&
+                   (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--logical"))) {
+            std::cout << journal(argv[2], argc == 4).dump() << '\n';
         } else if (command == "progress" && argc == 3) {
             std::cout << progress(argv[2]).dump() << '\n';
         } else if (command == "query" && argc >= 5) {
@@ -198,6 +201,7 @@ int main(int argc, char **argv) {
                       << "       biosphere pause CAMPAIGN | inspect CAMPAIGN TICK|latest\n"
                       << "       biosphere restore CAMPAIGN TICK|latest CHILD --engine PATH "
                          "[--patch JSON]\n"
+                      << "       biosphere journal CAMPAIGN [--logical]\n"
                       << "       biosphere progress CAMPAIGN\n"
                       << "       biosphere query CAMPAIGN FIRST LAST [--run ID] [--series NAME] "
                          "[--selected]\n"
