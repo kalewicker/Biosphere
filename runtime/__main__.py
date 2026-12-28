@@ -161,7 +161,15 @@ def main():
     discover.add_argument("paths", type=Path, nargs="+")
     discover.add_argument(
         "--kind",
-        choices=("engine", "observer", "initializer", "intervention", "controller", "coupler"),
+        choices=(
+            "engine",
+            "observer",
+            "initializer",
+            "intervention",
+            "controller",
+            "coupler",
+            "process",
+        ),
     )
     discover.add_argument("--capability", action="append", default=[])
     power = sub.add_parser("power", help="size a paired or factorial study without running it")

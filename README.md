@@ -51,7 +51,7 @@ cat campaigns/e01/reports/summary.md
 ```
 
 Use the [Python client](docs/python-client.md) to plan, run and inspect recipes or compare attempt journals. To schedule several studies together, use the [campaign project runtime](docs/project.md).
-The [Level 2 external adapter](docs/external-progress.md) streams time-stamped previews from an example random walk. [Levels 3–5](docs/external-state.md) support pause, checkpoint restoration, inspection and checked edits.
+The [Level 2 external adapter](docs/external-progress.md) streams time-stamped previews from an example random walk. [Levels 3–5](docs/external-state.md) support pause, checkpoint restoration, inspection and checked edits. [Level 6](docs/external-ports.md) connects external processes to typed environment ports.
 
 The [mixed example](examples/project.json) includes the external worker, all three native engines, a Life intervention and measurements.
 

@@ -19,8 +19,8 @@ SYS17,Consolidated reporting,M04,SYS16,Implemented,tests/contract/reporting.py,E
 SYS18,Live external adapter,M04,SYS06 SYS07,Implemented,tests/contract/external_progress.py,Keep framing and deduplication checks for higher adapter levels
 SYS19,External state and commands,M05,SYS18 SYS14,Implemented,tests/contract/external_state.py,Repeat checkpoint and command fault tests with additional simulators
 SYS20,Python and CLI,M05,SYS10 SYS17,Implemented,tests/contract/python_client.py,Retain installed client parity checks for new operations
-SYS21,External process ports,M07,SYS19,Gap,-,Add a barrier protocol for external process ports
-SYS22,Remote leases,M08,SYS05 SYS11,Partial,tests/contract/e11.py,Verify charging for both late and accepted attempts
+SYS21,External process ports,M07,SYS19,Implemented,tests/contract/external_ports.py,Repeat missed barrier tests with additional external engines
+SYS22,Remote leases,M08,SYS05 SYS11,Implemented,tests/contract/e11.py,Repeat lease recovery and receipt accounting on distinct GPU hosts
 SYS23,Out-of-tree SDK,M09,SYS10 SYS20,Implemented,tests/contract/e12.py,Repeat out-of-tree engine observer and rule tests on clean hosts
 SYS24,Migration and export,M09,SYS14 SYS16,Partial,docs/sdk.md,Exercise plugin-free report access and pinned artifact relocation
 SYS25,Offline distribution,M09,SYS23 SYS24,Partial,docs/clean.md,Verify packaged removal preserves offline projects

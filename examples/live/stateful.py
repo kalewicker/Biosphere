@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stateful integer walk. Level 3 checkpoints, Level 4 views and Level 5 patches."""
+"""Stateful integer walk. Levels 3–5 and Level 6 water-powered exchanges."""
 
 import hashlib
 import json
@@ -7,6 +7,7 @@ import random
 import socket
 import sys
 import time
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -76,7 +77,114 @@ def edit(channel, stream, hello, state, fault):
         send(channel, {**frame, "kind": "applied"})
 
 
+PORTS = {
+    "inputs": {
+        "inlet": {"type": "resource", "unit": "water", "capacity": 4},
+        "enabled": {"type": "bool", "unit": "switch"},
+    },
+    "outputs": {
+        "tank": {"type": "resource", "unit": "water", "capacity": 64},
+        "hungry": {"type": "bool", "unit": "switch"},
+        "cycles": {"type": "uint64", "unit": "count"},
+        "position": {"type": "int64", "unit": "distance"},
+    },
+}
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
+def exchange(job, folder, channel, stream):
+    """A water-powered walk. The host owns every committed snapshot."""
+    config = job["config"]
+    require(
+        set(config) == {"rate", "seed"}
+        and type(config["seed"]) is int
+        and type(config["rate"]) is int
+        and 1 <= config["rate"] <= 4
+    )
+    require(job["ports"] == PORTS and job["protocol"] == 1)
+    base = {key: job[key] for key in ("protocol", "level", "run_id", "attempt_id", "node")}
+    hello = dict(
+        base, kind="hello", seq=0, request_id=digest(canonical(job)), payload_ref="job.json"
+    )
+    require(receive(stream) == hello)
+    send(channel, dict(hello, kind="ready"))
+    rng = random.Random(config["seed"])
+    seq = 0
+    tick = job["first"]
+    expected = "restore" if job["restoring"] else "initial"
+    reply = last = None
+    while stream.peek(1):
+        frame = receive(stream)
+        kind = frame["kind"]
+        if last and frame["request_id"] == last["request_id"]:
+            require(frame == last or frame == dict(last, kind="status"))
+            send(channel, reply)
+            continue
+        require(kind == expected)
+        seq += 1
+        tick += int(kind == "settle")
+        clock = tick // job["period"]
+        raw = (folder / "input.json").read_bytes()
+        require(len(raw) <= 131072 and tick <= job["stop"])
+        check = dict(
+            base,
+            kind=kind,
+            seq=seq,
+            tick=tick,
+            clock=clock,
+            payload_ref="input.json",
+            sha256=digest(raw),
+        )
+        require(frame == dict(check, request_id=digest(canonical(check))))
+        body = json.loads(raw)
+        if kind == "initial":
+            state = {
+                "position": 0,
+                "random": rng.getstate(),
+                "inlet": "0",
+                "tank": "0",
+                "running": True,
+                "cycles": 0,
+            }
+        elif kind == "restore":
+            state = body["state"]
+        else:
+            require(canonical(body["state"]) == canonical(state))
+            if kind == "settle":
+                state["inlet"] = str(Fraction(state["inlet"]) + Fraction(body["changes"]["inlet"]))
+                state["running"] = body["signals"]["enabled"]
+            else:
+                amount = min(1, Fraction(state["inlet"]))
+                state["inlet"] = str(Fraction(state["inlet"]) - amount)
+                state["tank"] = str(Fraction(state["tank"]) + amount)
+                if amount:
+                    version, values, spare = state["random"]
+                    rng.setstate((version, tuple(values), spare))
+                    state["position"] += rng.choice((-1, 1))
+                    state["random"] = rng.getstate()
+                    state["cycles"] += 1
+        demand = min(config["rate"], 4 - Fraction(state["inlet"])) if state["running"] else 0
+        ports = {
+            "inlet": {"stock": state["inlet"], "request": str(demand)},
+            "hungry": demand > 0,
+            "tank": state["tank"],
+            "cycles": state["cycles"],
+            "position": state["position"],
+        }
+        data = canonical({"state": state, "ports": ports})
+        (folder / "candidate.json").write_bytes(data)
+        reply = dict(frame, kind="prepared", payload_ref="candidate.json", sha256=digest(data))
+        last = frame
+        expected = "advance" if kind == "settle" and tick % job["period"] == 0 else "settle"
+        send(channel, reply)
+
+
 def run(job, folder, channel, stream):
+    if job.get("level") == 6:
+        return exchange(job, folder, channel, stream)
     level = job["adapter_level"]
     params = job["parameters"]
     total = params["steps"]

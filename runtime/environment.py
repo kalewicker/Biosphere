@@ -4,6 +4,7 @@ import json
 import resource
 import runpy
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 
 from . import assembly, flows, parameter_edits
@@ -12,6 +13,7 @@ from .composition import call, copy
 from .exchange import clear, inspect, totals, validate_ports
 from .extensions import invoke, resolve
 from .plan import MIB, digest, encode, file_id, integer, name, require, unique
+from .process_ports import ProcessNode
 
 CLOCK = {
     "unit": "tick",
@@ -71,8 +73,11 @@ def plan(binary, t, registry, selector):
         name(alias)
         require(
             isinstance(node, dict)
-            and set(node) - {"params"}
-            in ({"engine", "coupler", "period"}, {"assembly", "coupler", "period"}),
+            and (
+                set(node) == {"process", "period"}
+                or set(node) - {"params"}
+                in ({"engine", "coupler", "period"}, {"assembly", "coupler", "period"})
+            ),
             "invalid environment node",
         )
         params = node.get("params", {})
@@ -80,22 +85,29 @@ def plan(binary, t, registry, selector):
             isinstance(params, dict) and len(encode(params)) <= 4096, "invalid coupling parameters"
         )
         period = periods[alias] = integer(node["period"], 1, stop)
-        selector = node.get("assembly", node)
-        require(isinstance(selector, dict), "invalid assembly")
-        engine, spec, paths["engine/" + alias] = resolve(
-            registry, "engine", selector["engine"], ["checkpoint"]
-        )
-        query = node["coupler"]
-        require(
-            isinstance(query, dict)
-            and query.get("state_schema", engine["state_schema"]) == engine["state_schema"],
-            "coupler state schema mismatch",
-        )
-        coupler, _, paths["coupler/" + alias] = resolve(
-            registry, "coupler", dict(query, state_schema=engine["state_schema"])
-        )
-        providers["engine/" + alias] = dict(engine, manifest=spec)
-        providers["coupler/" + alias] = dict(coupler, params=params)
+        if "process" in node:
+            role = "process/" + alias
+            engine, spec, paths[role] = resolve(
+                registry, "process", node["process"], ["ports", "checkpoint"]
+            )
+            providers[role] = coupler = engine
+        else:
+            selector = node.get("assembly", node)
+            require(isinstance(selector, dict), "invalid assembly")
+            engine, spec, paths["engine/" + alias] = resolve(
+                registry, "engine", selector["engine"], ["checkpoint"]
+            )
+            query = node["coupler"]
+            require(
+                isinstance(query, dict)
+                and query.get("state_schema", engine["state_schema"]) == engine["state_schema"],
+                "coupler state schema mismatch",
+            )
+            coupler, _, paths["coupler/" + alias] = resolve(
+                registry, "coupler", dict(query, state_schema=engine["state_schema"])
+            )
+            providers["engine/" + alias] = dict(engine, manifest=spec)
+            providers["coupler/" + alias] = dict(coupler, params=params)
         config = recipe["config"][alias]
         require(isinstance(config, dict), "invalid engine configuration")
         if engine["api"] == "biosphere.c.v1":
@@ -545,7 +557,21 @@ def step(plugin, nodes, state, queue):
 def run(payload):
     plugin = payload["plugin"]
     request = payload["request"]
-    nodes = {key: Node(payload, key) for key in sorted(plugin["periods"])}
+    with ExitStack() as stack:
+        nodes = {
+            key: ProcessNode(payload, key, stack)
+            if "process/" + key in plugin["providers"]
+            else Node(payload, key)
+            for key in sorted(plugin["periods"])
+        }
+        result = simulate(plugin, request, nodes)
+        for node in nodes.values():
+            if isinstance(node, ProcessNode):
+                node.finish()
+        return result
+
+
+def simulate(plugin, request, nodes):
     if "first" not in request:
         if "parameter_edits" in plugin:
             parameter_edits.preflight(plugin, nodes)
@@ -569,6 +595,8 @@ def run(payload):
                     digest(observed) == digest(world) and digest(child) == digest(restored),
                     "nested restore mismatch",
                 )
+            elif isinstance(node, ProcessNode):
+                node.restore(state["worlds"][key])
             elif node.engine is None:
                 world = state["worlds"][key]
                 require(

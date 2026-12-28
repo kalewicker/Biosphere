@@ -282,6 +282,8 @@ def execute_one(t, out, source, lease, binary, aid):
                 "last": step,
                 "state_bytes": plugin["state_bytes"],
             }
+            if environment:
+                request.update(run_id=run, attempt_id=aid)
             if previous is not None:
                 request["state"] = previous["state"]
             try:

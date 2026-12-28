@@ -6,6 +6,8 @@ accounts. Engines can run at different rates. They share one exchange
 clock, one attempt and one checkpoint history. [State snapshots](state-snapshots.md)
 include scheduled parameter changes and the counters used to select them.
 
+[Level 6 process nodes](external-ports.md) can also exchange signals and resources with local engines.
+
 Use trusted providers. Discovery, planning and execution can run code
 with your account's permissions. See [extension discovery](extensions.md)
 for provider selection and [single-engine composition](composition.md)

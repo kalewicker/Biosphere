@@ -35,7 +35,11 @@ def discover(binary, paths):
         manifest = path / "manifest.json" if path.is_dir() else path
         data = json.loads(read(manifest), object_pairs_hook=unique)
         require(isinstance(data, dict), "invalid extension")
-        if data.get("api") == "biosphere.coupler.v1":
+        if data.get("api") == "biosphere.process.v1":
+            from .process_ports import descriptor
+
+            info, spec, module = descriptor(manifest, data)
+        elif data.get("api") == "biosphere.coupler.v1":
             from .environment import descriptor
 
             info, spec, module = descriptor(manifest, data)

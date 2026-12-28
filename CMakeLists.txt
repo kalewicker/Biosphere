@@ -50,6 +50,13 @@ install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphe
 install(FILES examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
 install(PROGRAMS examples/live/walk.py examples/live/stateful.py DESTINATION share/biosphere/examples/live)
+# The installed template root is sdk-templates, while the checkout uses sdk/templates.
+file(READ examples/live/hybrid.json hybrid_project)
+string(REPLACE "../../sdk/templates/" "../../sdk-templates/" hybrid_project "${hybrid_project}")
+file(WRITE "${PROJECT_BINARY_DIR}/hybrid.json" "${hybrid_project}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS examples/live/hybrid.json)
+install(FILES examples/live/ports.json examples/live/hybrid-recipe.json "${PROJECT_BINARY_DIR}/hybrid.json"
+        DESTINATION share/biosphere/examples/live)
 install(FILES examples/live/walk.yaml examples/live/stateful.yaml DESTINATION share/biosphere/examples/live)
 install(FILES sdk/include/biosphere.h DESTINATION include)
 install(DIRECTORY sdk/templates/ DESTINATION share/biosphere/sdk-templates)
@@ -282,6 +289,9 @@ if(BUILD_TESTING)
     add_test(NAME python_client COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/python_client.py $<TARGET_FILE:biosphere>)
     set_tests_properties(python_client PROPERTIES TIMEOUT 90)
+    add_test(NAME external_ports COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/external_ports.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(external_ports PROPERTIES TIMEOUT 120)
     add_test(NAME external_state COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/external_state.py $<TARGET_FILE:biosphere>)
     set_tests_properties(external_state PROPERTIES TIMEOUT 90)

@@ -6,6 +6,7 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -24,13 +25,22 @@ def call(*args, env=None):
 
 async def check(directory, tmp):
     queue = tmp / "queue"
-    call("init", queue, "cpu")
+    call("init", queue, "cpu", "--ttl", 4)
     desc = tmp / "cpu.json"
     desc.write_text(json.dumps(call("describe", "cpu", "--bin", directory)))
     call("enroll", queue, "local", desc)
 
+    dropped = None
+
     async def rpc(stream):
+        nonlocal dropped
         data = await stream.stdin.read(65537)
+        message = json.loads(data)
+        if message["op"] == "finish" and dropped is None:
+            # Drop the first delivery before the coordinator sees it.
+            dropped = message
+            stream.channel.get_connection().abort()
+            return
         proc = await asyncio.create_subprocess_exec(
             sys.executable,
             "-m",
@@ -75,8 +85,9 @@ async def check(directory, tmp):
         )
         shim.chmod(0o700)
         env = dict(os.environ, PATH=str(tmp) + os.pathsep + os.environ["PATH"])
-        for _ in range(2):
-            result = await asyncio.to_thread(
+
+        async def work():
+            return await asyncio.to_thread(
                 call,
                 "work",
                 "ssh:e11-test",
@@ -88,9 +99,40 @@ async def check(directory, tmp):
                 tmp / "spool",
                 env=env,
             )
-            assert result["status"] == "accepted"
-        assert call("report", queue)["accepted"] == 2
-        print("OpenSSH loopback passed both Life trials")
+
+        try:
+            await work()
+        except subprocess.CalledProcessError as exc:
+            assert exc.returncode == 2 and dropped is not None
+        else:
+            raise AssertionError("expected a lost SSH result")
+        old = tmp / "spool" / (dropped["attempt"] + ".json")
+        assert json.loads(old.read_bytes()) == dropped
+        prior = call("report", queue)
+        assert prior["unreconciled"] == [dropped["attempt"]] and prior["accepted"] == 0
+        await asyncio.sleep(
+            max(0, (prior["attempts"][0]["deadline"] - time.time_ns() // 1_000_000) / 1000) + 0.05
+        )
+        next_delivery = await work()
+        assert next_delivery["status"] == "accepted"
+        replacement = json.loads(Path(next_delivery["receipt"]).read_bytes())
+        assert replacement["attempt"] != dropped["attempt"]
+        for disposition in ("late", "duplicate"):
+            assert (
+                await asyncio.to_thread(call, "submit", "ssh:e11-test", "local", old, env=env)
+                == disposition
+            )
+            report = call("report", queue)
+            assert report["trials"][0]["accepted"] == replacement["attempt"]
+            assert report["accepted"] == 1 and not report["unreconciled"]
+            assert report["reported_steps"] == 96
+            assert report["reported_ms"] == dropped["elapsed_ms"] + replacement["elapsed_ms"]
+            assert [a["state"] for a in report["attempts"]] == ["late", "accepted"]
+        assert (await work())["status"] == "accepted"
+        final = call("report", queue)
+        assert final["accepted"] == 2 and final["complete"] and final["recovery_exercised"]
+        assert final["reported_steps"] == 144 and final["duplicates"] == 1
+        print("OpenSSH loopback passed lost delivery, replacement, late charge and duplicate")
 
 
 if __name__ == "__main__":

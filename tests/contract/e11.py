@@ -84,7 +84,25 @@ def exercise(root):
     reject(transact, queue, "first", bad)
     reject(transact, queue, "replacement", payload)
     assert cli("submit", queue, "first", old) == "late"
+    late = cli("report", queue)
+    accepted = parse((root / "replacement" / (winner + ".json")).read_bytes())
+    # Reconcile against both workers' saved deliveries, independently of
+    # coordinator totals. A terminal report replaces the heartbeat baseline.
+    prior = next(row for row in before["attempts"] if row["attempt"] == payload["attempt"])
+    assert late["trials"] == before["trials"]
+    for delivery, state in ((payload, "late"), (accepted, "accepted")):
+        row = next(a for a in late["attempts"] if a["attempt"] == delivery["attempt"])
+        assert row["state"] == state and row["run"] == prior["run"]
+        assert row["steps"] == delivery["steps"] == 48
+        assert row["elapsed_ms"] == delivery["elapsed_ms"]
+    assert late["reported_steps"] == before["reported_steps"] + 48 - prior["steps"]
+    assert (
+        late["reported_ms"] == before["reported_ms"] + payload["elapsed_ms"] - prior["elapsed_ms"]
+    )
     assert cli("submit", queue, "first", old) == "duplicate"
+    duplicate = cli("report", queue)
+    for field in ("reported_steps", "reported_ms", "attempts", "trials"):
+        assert duplicate[field] == late[field]
     reject(transact, queue, "first", dict(payload, elapsed_ms=payload["elapsed_ms"] + 1))
     assert launch("replacement")["status"] == "accepted"
     if PROFILE == "apple":
