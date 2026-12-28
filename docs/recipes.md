@@ -40,7 +40,7 @@ manifest and captures it at submission.
   writes owned by any treatment fail before launch. The compiler checks
   the authored schema, then validates the effective recipe against the
   schema and engine constraints.
-* Jobs follow treatment order and then seed order. Equivalent expanded
+* By default, jobs follow treatment order and then seed order. Equivalent expanded
   recipes have the same study and run IDs across path changes and
   override order. Changing the effective recipe can change every run ID.
   Each campaign and attempt has its own identity.
@@ -48,6 +48,32 @@ manifest and captures it at submission.
   recipe, explicit overrides and jobs in `study.lock.json`. Resume,
   reindex and checkpoint restore use the locked configuration. To change
   it, start a new campaign.
+
+## Interleave treatments by seed
+
+Native Life and Level 1 external batch recipes can add
+`queue_order: by_seed` to `execution`. With seeds 1 and 2 and treatments
+A and B, the serial queue then visits A1, B1, A2, B2. Explicit
+`by_treatment` visits A1, A2, B1, B2. A retry remains with its logical
+job. The order is part of the locked recipe and affects study identity.
+Omitting the field preserves existing locks and their dispatch order.
+
+Level 1 accepts up to 100 treatments within the 4,096-job compiler limit.
+Treatment writes must replace existing scalar values of the same JSON
+type below `/model/parameters/`. The expanded distinct models together
+may occupy up to 32 MiB. Live external adapters keep one treatment
+without overrides in its `set` map.
+
+Explicit queue order also enables timing in each newly completed attempt
+record. The `queue` object contains the first launched attempt ID of this
+session, the monotonic dispatch offset in nanoseconds and the service
+duration in nanoseconds. A resumed coordinator starts a new session.
+Only compare offsets within one session. Reindexing preserves recorded
+timings. The logical journal excludes them.
+
+See the [B05 measurements](release.md#sys27-short-trial-queues) for
+the timing boundaries and the difference between logical job counts and
+elapsed time.
 
 ## Rebuild an external batch run
 

@@ -222,10 +222,10 @@ def metadata(directory, accelerator, schema):
     flags = {}
     for block in (directory / "build.ninja").read_text().split("\n\n"):
         if (
-            block.startswith("build CMakeFiles/biosphere")
+            block.startswith(("build CMakeFiles/biosphere", "build CMakeFiles/batch-life.dir/"))
             and "trace.dir" not in block
             and re.search(
-                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field|hypergraph|arena|main)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
+                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field|hypergraph|arena|main|batch_life|campaign|process)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
                 block.splitlines()[0],
             )
         ):

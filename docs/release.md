@@ -130,7 +130,7 @@ a 32² periodic tile. The odd grid uses its entire torus.
   include readback per step. These figures exclude input fixtures,
   reference data, allocator and driver overhead.
 
-SYS27 remains open for B05–B08, additional physical hosts, regression
+SYS27 remains open for B06–B08, additional physical hosts, regression
 review and candidate endurance.
 
 ## SYS27 ordered rewrites
@@ -237,6 +237,72 @@ latency increase over 10% for investigation.
 ```sh
 python3 -B benchmarks/growth.py build/macos-metal build/growth-repeat.json \
   --accelerator metal --baseline benchmarks/receipts/growth-m1-pro.json
+```
+
+## SYS27 short trial queues
+
+[B05](../benchmarks/batch.py) compares a Level 1
+[external executable](../benchmarks/batch_life.cpp) and the native CPU
+Life worker. Both call the same scalar backend. Each campaign runs 500
+seed pairs, alternating periodic and fixed-zero boundaries on an 11 × 9
+grid for 12 updates. Seeds identify repetitions of deterministic work.
+An independent Python oracle checks all 13 count observations and the
+final endpoint for each trial. The periodic glider retains five cells.
+The fixed-zero count drops to four, then three, then stabilizes at four.
+
+The [M1 Pro receipt](../benchmarks/receipts/batch-m1-pro.json) preserves
+a first campaign, a warm-up and six timed repetitions per profile.
+Campaign order alternates each round. Timings cover fresh processes.
+Validation and deletion of the disposable campaigns are outside the
+individual campaign timers. The overall matrix clock includes both.
+
+All 16,000 trials completed without retries. The table gives
+medians across six measured campaigns on the M1 Pro, on AC power.
+The full matrix took 171.70 seconds. macOS reported no recorded
+thermal warning. Clock frequencies were unavailable.
+
+| Path | Trials/min (range) | Scheduling per trial | Wall time | Retained bytes | Files |
+|---|---:|---:|---:|---:|---:|
+| External | 7,441 (7,424–7,501) | 0.815 ms | 8.063 s | 7,921,995 | 9,008 |
+| Native | 5,497 (5,321–5,679) | 1.239 ms | 10.916 s | 23,681,448 | 14,010 |
+
+Both paths completed 500 trials per arm in every campaign. The largest
+dispatch count difference at any point was one. Native runs retained
+about three times as many bytes. The single 1,000-job size does not
+establish a crossover.
+
+Each queue uses one worker slot and a fresh process per trial. In
+`rows` each triple contains a signed seed (positive for periodic and
+negative for fixed-zero), dispatch offset and service duration, both
+in nanoseconds. Dispatch offsets begin at the serial queue loop.
+Service covers the launch call including process setup, worker I/O,
+coordinator polling, wait and result collection. Scheduling time sums
+the interval before the first launch and the gaps between service
+intervals. This includes attempt preparation, journal writes and
+verification between jobs. The remaining wall time includes CLI startup,
+planning, the last attempt's bookkeeping, cataloging and reports.
+
+Output volume sums retained file lengths after each run. It excludes
+temporary reservations, filesystem allocation overhead and deleted
+writes. Native runs publish checkpoints, measurement segments and
+paired comparisons in addition to the counts. The differences describe
+these complete execution paths. They do not isolate process launch cost.
+
+The [queue order](recipes.md#interleave-treatments-by-seed) bounds
+the difference in cumulative dispatches by one for these two arms.
+The receipt also reports the distribution of launch gaps within pairs.
+Periodic always goes first. Equal dispatch counts do not establish equal
+CPU time or fairness under retries, competing campaigns or parallel
+workers.
+
+Use a Release Ninja build with testing enabled. A matched repeat flags
+a median throughput loss above 10% for investigation. The first baseline
+has no prior comparison.
+
+```sh
+cmake --build --preset macos-metal --target biosphere batch-life
+python3 -B benchmarks/batch.py build/macos-metal build/batch-repeat.json \
+  --baseline benchmarks/receipts/batch-m1-pro.json
 ```
 
 ## Remaining gates

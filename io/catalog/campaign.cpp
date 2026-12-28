@@ -91,8 +91,12 @@ Json attempt_identity(const Json &lock, const Json &job, int n) {
     return {{"protocol", 1}, {"run_id", run},          {"attempt_id", id},
             {"ordinal", n},  {"seed", job.at("seed")}, {"binary_sha256", lock.at("binary_sha256")}};
 }
+struct QueueClock {
+    steady_clock::time_point origin = steady_clock::now();
+    std::string first_attempt;
+};
 Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
-             int timeout, const Json &lock) {
+             int timeout, const Json &lock, QueueClock *queue = nullptr) {
     auto start = dir / "execution.json", end = dir / "outcome.json";
     int level = model.value("adapter_level", 1);
     const bool live = level >= 2;
@@ -198,6 +202,15 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
             before = steady_clock::now();
             outcome = launch(binary, dir, timeout, lock.at("profile") == "field",
                              live ? &channel : nullptr);
+            if (queue) {
+                auto after = steady_clock::now();
+                if (queue->first_attempt.empty())
+                    queue->first_attempt = identity.at("attempt_id").get<std::string>();
+                outcome["queue"] = {
+                    {"session", queue->first_attempt},
+                    {"dispatch_ns", duration_cast<nanoseconds>(before - queue->origin).count()},
+                    {"service_ns", duration_cast<nanoseconds>(after - before).count()}};
+            }
         } catch (...) {
             if (native)
                 fs::remove(reserve);
@@ -485,6 +498,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
     bool exhausted = false;
     if (!inspection)
         std::cout << lock.at("jobs").size() << " planned jobs" << std::endl;
+    QueueClock clock;
     for (auto job : lock.at("jobs")) {
         auto run = job.at("run_id").get<std::string>();
         job["state"] = "pending";
@@ -497,7 +511,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
                 !binary.empty() && !exhausted && !fs::exists(root / relative / "execution.json");
             auto a = attempt(root / relative, exhausted ? fs::path{} : binary, identity,
                              lock.at("models").at(job.at("model_sha256").get<std::string>()),
-                             timeout, lock);
+                             timeout, lock, execution.contains("queue_order") ? &clock : nullptr);
             if (a.is_null())
                 break;
             if (fresh && a.at("reason") == "storage_exhausted")

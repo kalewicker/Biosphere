@@ -25,7 +25,7 @@ SYS23,Out-of-tree SDK,M09,SYS10 SYS20,Implemented,tests/contract/e12.py,Repeat o
 SYS24,Migration and export,M09,SYS14 SYS16,Implemented,tests/contract/offline_history.py,Repeat historical transfers across release hosts
 SYS25,Offline distribution,M09,SYS23 SYS24,Implemented,scripts/offline.py,Qualify signed native installers on release targets
 SYS26,Hardware qualification,M09,SYS13 SYS22,Hardware,benchmarks/qualification.py,Collect remaining GPU families and Windows device receipts
-SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Run B05–B08 and extend B01–B04 coverage and candidate endurance
+SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Run B06–B08 and extend B01–B05 coverage and candidate endurance
 SYS28,Documentation,M09,SYS25,Partial,README.md,Collect installed walkthrough evidence from new users
 UI01,Home and reconnect,M04,SYS03,Gap,-,Connect Studio Home to active project attempts and catch-up data
 UI02,Basic laboratory,M04,SYS18,Partial,docs/viewer.md,Integrate three read-only viewers into a desktop laboratory

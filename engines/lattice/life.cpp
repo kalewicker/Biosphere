@@ -65,8 +65,10 @@ void preflight(const Json &lock) {
     auto size = grid_of(recipe.at("model")).size();
     int stop = execution.at("stop").at("at");
     uint64_t budget = execution.at("budget_per_run").at("host_mib").get<uint64_t>() << 20;
-    if (lock.at("jobs").size() > 64 || size > budget / 7 || size > 16 * 1024 * 1024 || stop > 256 ||
-        size * (stop + 1) * lock.at("jobs").size() > 128 * 1024 * 1024)
+    // Permit more short runs without increasing the previous 64 x 257 sample envelope.
+    const auto jobs = lock.at("jobs").size();
+    if (jobs > 1000 || size > budget / 7 || size > 16 * 1024 * 1024 || stop > 256 ||
+        jobs * (stop + 1) > 64 * 257 || size * (stop + 1) * jobs > 128 * 1024 * 1024)
         throw std::runtime_error("Life reference grid, tick or campaign work budget exceeded");
     if (record.at("observations").size() != 2 || cadence(record, "sum_u32") != 1 ||
         cadence(record, "snapshot") < 1 || endpoints.size() != 1 || endpoints[0].at("at") != stop)

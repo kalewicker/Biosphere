@@ -254,20 +254,40 @@ Json compile(const std::string &recipe, RecipeUse use, const Json &overrides) {
     require(seeds.size() * ids.size() <= 4096, "job limit exceeded");
     auto jobs = Json::array();
     auto models = Json::object();
+    const bool external = engine == "biosphere.external.batch";
+    if (external && doc.at("model").value("adapter_level", 1) > 1)
+        require(ids.size() == 1 && doc.at("treatments")[0].at("set").empty(),
+                "live external adapters require one unchanged treatment");
+    size_t expanded_bytes = 0;
     for (auto &t : doc.at("treatments")) {
         auto model = doc.at("model");
         for (auto &[pointer, value] : t.at("set").items()) {
             constexpr std::string_view prefix = "/model";
             require(pointer.starts_with("/model/"), "override must target the model");
+            if (external)
+                require(pointer.starts_with("/model/parameters/") && value.is_primitive(),
+                        "external treatment must target a scalar parameter");
             auto &slot = model.at(Json::json_pointer(pointer.substr(prefix.size())));
             require(slot.type() == value.type(), "override type change: " + pointer);
             slot = value;
         }
-        auto model_key = digest(model.dump());
+        auto data = model.dump();
+        auto model_key = digest(data);
+        if (external && !models.contains(model_key)) {
+            expanded_bytes += data.size();
+            require(expanded_bytes <= 32 * 1024 * 1024, "external model expansion limit exceeded");
+        }
         models[model_key] = std::move(model);
         for (auto &seed : seeds)
             jobs.push_back(
                 {{"seed", seed}, {"treatment", t.at("id")}, {"model_sha256", model_key}});
+    }
+    if (execution.value("queue_order", "by_treatment") == "by_seed") {
+        Json paired = Json::array();
+        for (size_t i = 0; i < seeds.size(); ++i)
+            for (size_t j = 0; j < ids.size(); ++j)
+                paired.push_back(std::move(jobs[j * seeds.size() + i]));
+        jobs = std::move(paired);
     }
     Json lock = {{"protocol", 1}, {"profile", profile}, {"recipe", doc}, {"jobs", jobs}};
     lock["models"] = std::move(models);

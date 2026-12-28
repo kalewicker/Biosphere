@@ -81,9 +81,9 @@ missing device runs. The counts measure rows, not effort.
    range queries and missing observations. [SYS17](project.md#consolidated-reporting)
    reconciles outcomes and checks evidence links. Continue M04 metrics
    and campaign checks in parallel. [SYS27](release.md#sys27-grid-benchmarks)
-   has B01–B04 measurements, including recovery of [SUB10](recursive.md)
-   shared and cyclic references on CPU. Continue with B05 external
-   versus native trials and B06 checkpoint cadence.
+   has B01–B05 measurements, including recovery of [SUB10](recursive.md)
+   shared and cyclic references on CPU and [1,000-job queues](release.md#sys27-short-trial-queues).
+   Continue with B06 checkpoint cadence.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 
