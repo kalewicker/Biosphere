@@ -1,0 +1,1564 @@
+{
+  "schema": "biosphere.rewrites.v1",
+  "cpu": "Apple M1 Pro",
+  "machine": "arm64",
+  "os": "macOS-15.8.3-arm64-arm-64bit",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "flags": {
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life-metal.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-life-metal.dir/compute/metal/life.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-field-metal.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-field-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-hypergraph-metal.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-hypergraph-metal.dir/compute/metal/hypergraph.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc"
+  },
+  "accelerator": "metal",
+  "started": "2026-12-28T08:28:45Z",
+  "before": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 10000,
+        "committed": 5000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 2139083,
+        "group_width": 1,
+        "peak_payload_bytes": 290000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 11667
+      },
+      "edges": 10000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1748625,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1719041,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 0
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1855167,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1890667,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 0
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1784666,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1776291,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        }
+      ],
+      "warmup": {
+        "candidates": 10000,
+        "committed": 5000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 1796500,
+        "group_width": 1,
+        "peak_payload_bytes": 290000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 42
+      },
+      "process_ns": 20080167,
+      "worker_sha256": "9d47b5d000393baf9037516cb1ba77841ed7357c3e4e507d70da1ea08281a4ce",
+      "summary": {
+        "candidates_s": {
+          "median": 5616498.77515903,
+          "minimum": 5289138.700786548,
+          "maximum": 5817196.913860694
+        },
+        "committed_s": {
+          "median": 2808249.387579515,
+          "minimum": 2644569.350393274,
+          "maximum": 2908598.456930347
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 29.0,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "metal",
+      "cold": {
+        "candidates": 10000,
+        "committed": 5000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 5959833,
+        "group_width": 32,
+        "peak_payload_bytes": 1480008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 63933208
+      },
+      "edges": 10000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 4091208,
+          "group_width": 32,
+          "peak_payload_bytes": 1480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 299250
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3722417,
+          "group_width": 32,
+          "peak_payload_bytes": 1480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 371708
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3820125,
+          "group_width": 32,
+          "peak_payload_bytes": 1480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 1207166
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3989292,
+          "group_width": 32,
+          "peak_payload_bytes": 1480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 302250
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3712167,
+          "group_width": 32,
+          "peak_payload_bytes": 1480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 262625
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 4331625,
+          "group_width": 32,
+          "peak_payload_bytes": 1480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 386208
+        }
+      ],
+      "warmup": {
+        "candidates": 10000,
+        "committed": 5000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 3745291,
+        "group_width": 32,
+        "peak_payload_bytes": 1480008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 375958
+      },
+      "process_ns": 112859917,
+      "worker_sha256": "d7bcd064abd57e58aa4c55e60ac3e68901357903c349c34cd7b3ec5594618b35",
+      "summary": {
+        "candidates_s": {
+          "median": 2562212.9264031174,
+          "minimum": 2308602.4298040573,
+          "maximum": 2693844.3232753268
+        },
+        "committed_s": {
+          "median": 1281106.4632015587,
+          "minimum": 1154301.2149020287,
+          "maximum": 1346922.1616376634
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 148.0008,
+        "scratch_bytes_per_edge": 120.0008
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 100000,
+        "committed": 50000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 25316333,
+        "group_width": 1,
+        "peak_payload_bytes": 2900000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 875
+      },
+      "edges": 100000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 25294708,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 83
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 24567417,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 24555584,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 41
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 24871208,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 25427042,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 83
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 24750375,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        }
+      ],
+      "warmup": {
+        "candidates": 100000,
+        "committed": 50000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 24973875,
+        "group_width": 1,
+        "peak_payload_bytes": 2900000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 42
+      },
+      "process_ns": 207668125,
+      "worker_sha256": "9d47b5d000393baf9037516cb1ba77841ed7357c3e4e507d70da1ea08281a4ce",
+      "summary": {
+        "candidates_s": {
+          "median": 4030528.1260231156,
+          "minimum": 3932820.8133686963,
+          "maximum": 4072393.4727025838
+        },
+        "committed_s": {
+          "median": 2015264.0630115578,
+          "minimum": 1966410.4066843481,
+          "maximum": 2036196.7363512919
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 29.0,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "metal",
+      "cold": {
+        "candidates": 100000,
+        "committed": 50000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 33830625,
+        "group_width": 32,
+        "peak_payload_bytes": 14800008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 50450583
+      },
+      "edges": 100000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 27603958,
+          "group_width": 32,
+          "peak_payload_bytes": 14800008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 370000
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 28300666,
+          "group_width": 32,
+          "peak_payload_bytes": 14800008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 417333
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 30568292,
+          "group_width": 32,
+          "peak_payload_bytes": 14800008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 431042
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 28447083,
+          "group_width": 32,
+          "peak_payload_bytes": 14800008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 1329417
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 27686375,
+          "group_width": 32,
+          "peak_payload_bytes": 14800008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 462417
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 27844000,
+          "group_width": 32,
+          "peak_payload_bytes": 14800008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 776334
+        }
+      ],
+      "warmup": {
+        "candidates": 100000,
+        "committed": 50000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 28131667,
+        "group_width": 32,
+        "peak_payload_bytes": 14800008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 455208
+      },
+      "process_ns": 303021167,
+      "worker_sha256": "d7bcd064abd57e58aa4c55e60ac3e68901357903c349c34cd7b3ec5594618b35",
+      "summary": {
+        "candidates_s": {
+          "median": 3562461.8804216036,
+          "minimum": 3271363.6731813475,
+          "maximum": 3622668.894076712
+        },
+        "committed_s": {
+          "median": 1781230.9402108018,
+          "minimum": 1635681.8365906738,
+          "maximum": 1811334.447038356
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 148.00008,
+        "scratch_bytes_per_edge": 120.00008
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 1000000,
+        "committed": 500000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 333986375,
+        "group_width": 1,
+        "peak_payload_bytes": 29000000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 1000
+      },
+      "edges": 1000000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 331574083,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 0
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 332247709,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 208
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 332493000,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 208
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 332469292,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 331793708,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 335849875,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 458
+        }
+      ],
+      "warmup": {
+        "candidates": 1000000,
+        "committed": 500000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 330844084,
+        "group_width": 1,
+        "peak_payload_bytes": 29000000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 0
+      },
+      "process_ns": 2698333791,
+      "worker_sha256": "9d47b5d000393baf9037516cb1ba77841ed7357c3e4e507d70da1ea08281a4ce",
+      "summary": {
+        "candidates_s": {
+          "median": 3008799.5631747693,
+          "minimum": 2977520.8342715628,
+          "maximum": 3015917.260336659
+        },
+        "committed_s": {
+          "median": 1504399.7815873846,
+          "minimum": 1488760.4171357814,
+          "maximum": 1507958.6301683295
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 29.0,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "metal",
+      "cold": {
+        "candidates": 1000000,
+        "committed": 500000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 351412750,
+        "group_width": 32,
+        "peak_payload_bytes": 148000008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 48500750
+      },
+      "edges": 1000000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 349587750,
+          "group_width": 32,
+          "peak_payload_bytes": 148000008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 3080583
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 338835208,
+          "group_width": 32,
+          "peak_payload_bytes": 148000008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 547542
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 335968125,
+          "group_width": 32,
+          "peak_payload_bytes": 148000008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 2359583
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 337686750,
+          "group_width": 32,
+          "peak_payload_bytes": 148000008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 460792
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 341167125,
+          "group_width": 32,
+          "peak_payload_bytes": 148000008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 2297208
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 335159583,
+          "group_width": 32,
+          "peak_payload_bytes": 148000008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 1595083
+        }
+      ],
+      "warmup": {
+        "candidates": 1000000,
+        "committed": 500000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 357010750,
+        "group_width": 32,
+        "peak_payload_bytes": 148000008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 3921584
+      },
+      "process_ns": 2862242667,
+      "worker_sha256": "d7bcd064abd57e58aa4c55e60ac3e68901357903c349c34cd7b3ec5594618b35",
+      "summary": {
+        "candidates_s": {
+          "median": 2956305.763620402,
+          "minimum": 2860512.131789515,
+          "maximum": 2983653.312398351
+        },
+        "committed_s": {
+          "median": 1478152.881810201,
+          "minimum": 1430256.0658947574,
+          "maximum": 1491826.6561991754
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 148.000008,
+        "scratch_bytes_per_edge": 120.000008
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 9900,
+        "committed": 1900,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 1709750,
+        "group_width": 1,
+        "peak_payload_bytes": 288800,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 1041
+      },
+      "edges": 10000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1631458,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1614375,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1605625,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1606917,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 41
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1598000,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 0
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1594209,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        }
+      ],
+      "warmup": {
+        "candidates": 9900,
+        "committed": 1900,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 1646542,
+        "group_width": 1,
+        "peak_payload_bytes": 288800,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 0
+      },
+      "process_ns": 18035250,
+      "worker_sha256": "9d47b5d000393baf9037516cb1ba77841ed7357c3e4e507d70da1ea08281a4ce",
+      "summary": {
+        "candidates_s": {
+          "median": 6163344.542273989,
+          "minimum": 6068191.764666942,
+          "maximum": 6209976.232727327
+        },
+        "committed_s": {
+          "median": 1182864.1040727855,
+          "minimum": 1164602.4598855746,
+          "maximum": 1191813.6204224164
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 28.88,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "metal",
+      "cold": {
+        "candidates": 9900,
+        "committed": 1900,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 4292416,
+        "group_width": 32,
+        "peak_payload_bytes": 1474808,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 53411625
+      },
+      "edges": 10000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3356583,
+          "group_width": 32,
+          "peak_payload_bytes": 1474808,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 234541
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3643417,
+          "group_width": 32,
+          "peak_payload_bytes": 1474808,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 204709
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3461958,
+          "group_width": 32,
+          "peak_payload_bytes": 1474808,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 173708
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3542209,
+          "group_width": 32,
+          "peak_payload_bytes": 1474808,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 173459
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3328500,
+          "group_width": 32,
+          "peak_payload_bytes": 1474808,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 166250
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 3420750,
+          "group_width": 32,
+          "peak_payload_bytes": 1474808,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 188000
+        }
+      ],
+      "warmup": {
+        "candidates": 9900,
+        "committed": 1900,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 3475208,
+        "group_width": 32,
+        "peak_payload_bytes": 1474808,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 239875
+      },
+      "process_ns": 92286709,
+      "worker_sha256": "d7bcd064abd57e58aa4c55e60ac3e68901357903c349c34cd7b3ec5594618b35",
+      "summary": {
+        "candidates_s": {
+          "median": 2876877.7902916675,
+          "minimum": 2717229.4579511485,
+          "maximum": 2974312.7534925644
+        },
+        "committed_s": {
+          "median": 552128.0607630473,
+          "minimum": 521488.4818290083,
+          "maximum": 570827.7001652396
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 147.4808,
+        "scratch_bytes_per_edge": 119.6008
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 99000,
+        "committed": 19000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 23790084,
+        "group_width": 1,
+        "peak_payload_bytes": 2888000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 709
+      },
+      "edges": 100000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 23767417,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 23289875,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 84
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 23083666,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 23115791,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 23249833,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 0
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 23330542,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 125
+        }
+      ],
+      "warmup": {
+        "candidates": 99000,
+        "committed": 19000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 23413375,
+        "group_width": 1,
+        "peak_payload_bytes": 2888000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 0
+      },
+      "process_ns": 194604125,
+      "worker_sha256": "9d47b5d000393baf9037516cb1ba77841ed7357c3e4e507d70da1ea08281a4ce",
+      "summary": {
+        "candidates_s": {
+          "median": 4254434.655489574,
+          "minimum": 4165366.392149387,
+          "maximum": 4288746.8567601
+        },
+        "committed_s": {
+          "median": 816507.6611545647,
+          "minimum": 799413.7520286702,
+          "maximum": 823092.8310953728
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 28.88,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "metal",
+      "cold": {
+        "candidates": 99000,
+        "committed": 19000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 28151667,
+        "group_width": 32,
+        "peak_payload_bytes": 14748008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 51185042
+      },
+      "edges": 100000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 28823000,
+          "group_width": 32,
+          "peak_payload_bytes": 14748008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 373625
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 28507917,
+          "group_width": 32,
+          "peak_payload_bytes": 14748008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 2400458
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 27503584,
+          "group_width": 32,
+          "peak_payload_bytes": 14748008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 624459
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 27370708,
+          "group_width": 32,
+          "peak_payload_bytes": 14748008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 576334
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 27877791,
+          "group_width": 32,
+          "peak_payload_bytes": 14748008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 543584
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 27917750,
+          "group_width": 32,
+          "peak_payload_bytes": 14748008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 11985458
+        }
+      ],
+      "warmup": {
+        "candidates": 99000,
+        "committed": 19000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 28199167,
+        "group_width": 32,
+        "peak_payload_bytes": 14748008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 390417
+      },
+      "process_ns": 308545708,
+      "worker_sha256": "d7bcd064abd57e58aa4c55e60ac3e68901357903c349c34cd7b3ec5594618b35",
+      "summary": {
+        "candidates_s": {
+          "median": 3548672.4925505472,
+          "minimum": 3434756.9649238456,
+          "maximum": 3617005.449767686
+        },
+        "committed_s": {
+          "median": 681058.3571561656,
+          "minimum": 659195.7811470006,
+          "maximum": 694172.7630867276
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 147.48008,
+        "scratch_bytes_per_edge": 119.60008
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 990000,
+        "committed": 190000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 345025542,
+        "group_width": 1,
+        "peak_payload_bytes": 28880000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 958
+      },
+      "edges": 1000000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 312913292,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 84
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 314561125,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 312388167,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 167
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 312043250,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 41
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 324011917,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 42
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 323600792,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 167
+        }
+      ],
+      "warmup": {
+        "candidates": 990000,
+        "committed": 190000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 313575417,
+        "group_width": 1,
+        "peak_payload_bytes": 28880000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 42
+      },
+      "process_ns": 2595846250,
+      "worker_sha256": "9d47b5d000393baf9037516cb1ba77841ed7357c3e4e507d70da1ea08281a4ce",
+      "summary": {
+        "candidates_s": {
+          "median": 3155528.8975875047,
+          "minimum": 3055443.1737151197,
+          "maximum": 3172637.1264239815
+        },
+        "committed_s": {
+          "median": 605606.5561026525,
+          "minimum": 586398.184854417,
+          "maximum": 608889.9535561176
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 28.88,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "metal",
+      "cold": {
+        "candidates": 990000,
+        "committed": 190000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 346266708,
+        "group_width": 32,
+        "peak_payload_bytes": 147480008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 50887583
+      },
+      "edges": 1000000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 327666792,
+          "group_width": 32,
+          "peak_payload_bytes": 147480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 515709
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 346579458,
+          "group_width": 32,
+          "peak_payload_bytes": 147480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 483667
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 359891750,
+          "group_width": 32,
+          "peak_payload_bytes": 147480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 1434208
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 349860291,
+          "group_width": 32,
+          "peak_payload_bytes": 147480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 1488708
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 330962875,
+          "group_width": 32,
+          "peak_payload_bytes": 147480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 493084
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "Apple M1 Pro",
+          "dispatches": 6,
+          "elapsed_ns": 332075667,
+          "group_width": 32,
+          "peak_payload_bytes": 147480008,
+          "rounds": 2,
+          "runtime": "Version 15.8.3 (Build 24H241)",
+          "setup_ns": 479834
+        }
+      ],
+      "warmup": {
+        "candidates": 990000,
+        "committed": 190000,
+        "device": "Apple M1 Pro",
+        "dispatches": 6,
+        "elapsed_ns": 337841000,
+        "group_width": 32,
+        "peak_payload_bytes": 147480008,
+        "rounds": 2,
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "setup_ns": 1251667
+      },
+      "process_ns": 2843105375,
+      "worker_sha256": "d7bcd064abd57e58aa4c55e60ac3e68901357903c349c34cd7b3ec5594618b35",
+      "summary": {
+        "candidates_s": {
+          "median": 2918868.0326930643,
+          "minimum": 2750827.158444171,
+          "maximum": 3021362.0182786174
+        },
+        "committed_s": {
+          "median": 560186.7941532143,
+          "minimum": 527936.5253579722,
+          "maximum": 579857.3570433711
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 147.480008,
+        "scratch_bytes_per_edge": 119.600008
+      }
+    }
+  ],
+  "status": "complete",
+  "comparison": [
+    {
+      "id": "B03",
+      "shape": "regular",
+      "edges": 10000,
+      "backend": "metal",
+      "speedup_vs_cpu": 0.45619397937651446
+    },
+    {
+      "id": "B03",
+      "shape": "regular",
+      "edges": 100000,
+      "backend": "metal",
+      "speedup_vs_cpu": 0.8838697483390723
+    },
+    {
+      "id": "B03",
+      "shape": "regular",
+      "edges": 1000000,
+      "backend": "metal",
+      "speedup_vs_cpu": 0.9825532414332786
+    },
+    {
+      "id": "B03",
+      "shape": "skewed",
+      "edges": 10000,
+      "backend": "metal",
+      "speedup_vs_cpu": 0.46677218360248174
+    },
+    {
+      "id": "B03",
+      "shape": "skewed",
+      "edges": 100000,
+      "backend": "metal",
+      "speedup_vs_cpu": 0.834111410777371
+    },
+    {
+      "id": "B03",
+      "shape": "skewed",
+      "edges": 1000000,
+      "backend": "metal",
+      "speedup_vs_cpu": 0.925001205003898
+    }
+  ],
+  "investigate": null,
+  "wall_ns": 12269413791,
+  "after": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  }
+}

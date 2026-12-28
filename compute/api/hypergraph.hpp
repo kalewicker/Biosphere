@@ -16,11 +16,17 @@ struct Batch {
     std::vector<uint32_t> marks;
     uint32_t rounds = 0;
 };
+struct SparseBatch : Batch {
+    // Two row indices per join, in lexicographic order. A failed predicate marks it absent.
+    std::vector<uint32_t> pairs;
+    uint64_t peak_bytes = 0;
+};
 struct Backend {
     std::string name, device, runtime;
     uint32_t dispatches = 0, group_width = 1;
     virtual ~Backend() = default;
     // Input is sorted by stable edge ID. Rank i*n+j orders directed matches.
+    virtual SparseBatch sparse(std::span<const Edge> input) = 0;
     virtual Batch apply(std::span<const Edge> input, bool grow, uint32_t next_id) = 0;
 };
 using Factory = std::unique_ptr<Backend>();

@@ -130,20 +130,65 @@ a 32² periodic tile. The odd grid uses its entire torus.
   include readback per step. These figures exclude input fixtures,
   reference data, allocator and driver overhead.
 
-SYS27 remains open for B03–B08, additional physical hosts, regression
+SYS27 remains open for B04–B08, additional physical hosts, regression
 review and candidate endurance.
 
-### B03 capacity boundary
+## SYS27 ordered rewrites
 
-The [CPU matcher](../compute/cpu/hypergraph.cpp) uses adjacency for
-the join but still allocates a 32-bit mark for every ordered edge pair.
-One million edges would need 4 TB of marks alone. The
-[accelerator dispatch](../compute/common/hypergraph_dispatch.hpp)
-also calculates pair counts in unsigned 32-bit arithmetic, which
-overflows at 65,536 edges. Keep the existing campaign caps. Before
-measuring B03, bound the join for skewed degrees, store only actual
-candidates, and check sparse decisions and final edges against the
-dense implementation in stable pair order.
+The [B03 receipt](../benchmarks/receipts/rewrites-m1-pro.json)
+records 12 points on the M1 Pro in 12.27 seconds on AC power.
+All decisions and resulting edges matched the expected values.
+The table gives median rates in millions per second. Each pair of
+numbers shows CPU first and Metal second.
+
+| Join pattern | Edges | Candidates/s (M) | Committed/s (M) | Metal / CPU |
+|---|---:|---:|---:|---:|
+| Regular | 10,000 | 5.616 / 2.562 | 2.808 / 1.281 | 0.46× |
+| Regular | 100,000 | 4.031 / 3.562 | 2.015 / 1.781 | 0.88× |
+| Regular | 1,000,000 | 3.009 / 2.956 | 1.504 / 1.478 | 0.98× |
+| Skewed | 10,000 | 6.163 / 2.877 | 1.183 / 0.552 | 0.47× |
+| Skewed | 100,000 | 4.254 / 3.549 | 0.817 / 0.681 | 0.83× |
+| Skewed | 1,000,000 | 3.156 / 2.919 | 0.606 / 0.560 | 0.93× |
+
+There was no measured crossover. The CPU led on median throughput
+at all six sizes and patterns. The small gap at one million regular
+edges is within the trial spread. This is the first matched baseline.
+Use a fresh output path to compare a later build on the same host.
+
+```sh
+python3 benchmarks/grids.py build/macos-metal build/rewrites-repeat.json \
+  --accelerator metal --rewrites --baseline benchmarks/receipts/rewrites-m1-pro.json
+```
+
+Each [fixture](../apps/cli/rewrite_benchmark.hpp) uses independent
+100-edge blocks. Regular blocks have 25 groups of two incoming
+and two outgoing edges. Skewed blocks have one 1-by-63 hub and
+nine 2-by-2 groups. Every join satisfies the predicate. Only the
+diagonal pairs win in each group. Regular blocks commit 50 of 100
+matches (50% conflict), skewed blocks 19 of 99 (80.81% conflict).
+These workloads exercise two parallel claim rounds. Longer dependency
+chains and concentrated hubs have separate correctness tests.
+
+A point consists of a cold batch, one warm-up and six timed batches.
+Every timed batch includes construction of the host join, matching,
+arbitration and applying the swaps. Metal also includes packing,
+upload, all dispatch waits and readback. Backend setup and full result
+checks are separate. The paired rate comparison and 10% regression
+gate use committed rewrites per second.
+
+Peak scratch excludes caller input and returned edges, pairs and
+marks. It counts the sort index on CPU (4 bytes per edge) and both
+host and device work buffers on Metal (about 120 bytes per regular
+edge or 119.6 per skewed edge). With results included, the regular
+million-edge batch requires 29,000,000 CPU or 148,000,008 Metal
+payload bytes. These sizes follow from simultaneously live array
+lengths and exclude allocator, stack and driver overhead.
+
+The [sparse path](../protocols/hypergraph-v1.md#sparse-ordered-rewrites)
+is currently available through the backend API and benchmark worker.
+Campaign limits remain unchanged. Device-side join construction,
+tiled execution, planner cost estimates and CUDA/ROCm measurements
+remain open.
 
 ## Remaining gates
 

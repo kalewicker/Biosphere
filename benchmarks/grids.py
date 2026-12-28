@@ -1,4 +1,4 @@
-"""SYS27 B01/B02. Run sequentially on an otherwise idle Release build."""
+"""SYS27 B01–B03. Run sequentially on an otherwise idle Release build."""
 
 import argparse
 import hashlib
@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 from statistics import median
 
+REWRITES = {"regular": (10000, 100000, 1000000), "skewed": (10000, 100000, 1000000)}
 POINTS = {"life": (127, 1024, 4096), "field": (512, 2048, 4096)}
 
 
@@ -17,7 +18,40 @@ def spread(values):
     return {"median": median(values), "minimum": min(values), "maximum": max(values)}
 
 
+def rewrite_summary(point):
+    n = point["edges"]
+    shape = point["shape"]
+    if n not in REWRITES[shape] or len(point["trials"]) != 6:
+        raise ValueError("invalid B03 workload")
+    pairs, wins = (n, n // 2) if shape == "regular" else (99 * n // 100, 19 * n // 100)
+    cpu = point["backend"] == "cpu"
+    # CPU holds the result and a claimed byte per edge. Accelerators
+    # hold two packed buffers as well as the returned edges and decisions.
+    payload = 12 * pairs + 17 * n if cpu else 96 * n + 52 * pairs + 8
+    for row in [point["cold"], point["warmup"], *point["trials"]]:
+        if (
+            row["elapsed_ns"] <= 0
+            or row["device"] != point["cold"]["device"]
+            or row["candidates"] != pairs
+            or row["committed"] != wins
+            or row["peak_payload_bytes"] != payload
+            or row["rounds"] != (0 if cpu else 2)
+            or row["dispatches"] != (1 if cpu else 6)
+        ):
+            raise ValueError("invalid B03 trial")
+    return {
+        "candidates_s": spread([pairs * 1e9 / r["elapsed_ns"] for r in point["trials"]]),
+        "committed_s": spread([wins * 1e9 / r["elapsed_ns"] for r in point["trials"]]),
+        "conflict_fraction": (pairs - wins) / pairs,
+        "peak_bytes_per_edge": payload / n,
+        # The 4-byte sort index is released before resolving the batch.
+        "scratch_bytes_per_edge": max(4, (payload - 16 * n - 12 * pairs) / n),
+    }
+
+
 def summarize(point):
+    if point["id"] == "B03":
+        return rewrite_summary(point)
     sites = point["width"] * point["height"]
     updates = sites * point["steps"]
     raw = point["trials"]
@@ -67,19 +101,24 @@ def summarize(point):
     return result
 
 
+def dimensions(point):
+    keys = ("shape", "edges") if point["id"] == "B03" else ("width",)
+    return {key: point[key] for key in keys}
+
+
 def comparison(points):
     rates = {}
     rows = []
     for p in points:
-        key = p["id"], p["width"]
-        rate = p["summary"]["updates_s"]["median"]
+        key = p["id"], *dimensions(p).values()
+        rate = p["summary"]["committed_s" if p["id"] == "B03" else "updates_s"]["median"]
         if p["backend"] == "cpu":
             rates[key] = rate
         else:
             rows.append(
                 {
                     "id": p["id"],
-                    "width": p["width"],
+                    **dimensions(p),
                     "backend": p["backend"],
                     "speedup_vs_cpu": rate / rates[key],
                 }
@@ -97,20 +136,30 @@ def regressions(report, baseline):
     for new, old in zip(report["points"], baseline["points"], strict=True):
         if (
             any(
-                new[k] != old[k] for k in ("id", "backend", "width", "height", "steps", "precision")
+                new.get(k) != old.get(k)
+                for k in (
+                    "id",
+                    "backend",
+                    "width",
+                    "height",
+                    "steps",
+                    "precision",
+                    "shape",
+                    "edges",
+                )
             )
             or new["cold"]["device"] != old["cold"]["device"]
         ):
             raise ValueError("incompatible workload or device")
         previous = summarize(old)
-        for metric in ("updates_s", "preview_updates_s"):
+        for metric in ("updates_s", "preview_updates_s", "committed_s"):
             if metric in new["summary"]:
                 ratio = new["summary"][metric]["median"] / previous[metric]["median"]
                 if ratio < 0.9:
                     rows.append(
                         {
                             "id": new["id"],
-                            "width": new["width"],
+                            **dimensions(new),
                             "backend": new["backend"],
                             "metric": metric,
                             "loss_pct": 100 * (1 - ratio),
@@ -136,16 +185,25 @@ def conditions():
 
 
 def run_point(directory, engine, width, backend):
+    shape = engine if engine in REWRITES else None
+    if shape:
+        engine = "hypergraph"
     suffix = "" if backend == "cpu" else "-" + backend
     binary = directory / (
         "biosphere-" + engine + suffix + (".exe" if platform.system() == "Windows" else "")
     )
     digest = hashlib.sha256(binary.read_bytes()).hexdigest()
     start = time.perf_counter_ns()
-    output = subprocess.check_output([binary, "--benchmark", backend, str(width)], text=True)
+    cmd = [binary, "--benchmark", backend, str(width)]
+    if shape:
+        cmd.append(shape)
+    output = subprocess.check_output(cmd, text=True)
     wall = time.perf_counter_ns() - start
     p = json.loads(output)
-    if (p["backend"], p["id"], p["width"], p["height"], p["steps"]) != (
+    if shape:
+        if (p["backend"], p["id"], p["edges"], p["shape"]) != (backend, "B03", width, shape):
+            raise ValueError("unexpected B03 result")
+    elif (p["backend"], p["id"], p["width"], p["height"], p["steps"]) != (
         backend,
         "B01" if engine == "life" else "B02",
         width,
@@ -162,6 +220,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
+    parser.add_argument("--rewrites", action="store_true", help="run B03 ordered rewrites")
     parser.add_argument("--baseline", type=Path)
     args = parser.parse_args()
     directory = args.directory.resolve()
@@ -174,7 +233,7 @@ def main():
             block.startswith("build CMakeFiles/biosphere")
             and "trace.dir" not in block
             and re.search(
-                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
+                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field|hypergraph)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
                 block.splitlines()[0],
             )
         ):
@@ -196,7 +255,7 @@ def main():
             cpu,
         )
     report = {
-        "schema": "biosphere.grids.v1",
+        "schema": "biosphere.rewrites.v1" if args.rewrites else "biosphere.grids.v1",
         "cpu": cpu,
         "machine": platform.machine(),
         "os": platform.platform(),
@@ -213,7 +272,7 @@ def main():
     start = time.perf_counter_ns()
     with args.output.open("x") as out:
         try:
-            for engine, widths in POINTS.items():
+            for engine, widths in (REWRITES if args.rewrites else POINTS).items():
                 for width in widths:
                     for backend in ["cpu", args.accelerator] if args.accelerator else ["cpu"]:
                         print(engine, width, backend, flush=True)

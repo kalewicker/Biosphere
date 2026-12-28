@@ -115,3 +115,37 @@ for point, key, value in (
         pass
     else:
         raise AssertionError("invalid raw measurement accepted")
+
+for shape, pairs, wins in (("regular", 10000, 5000), ("skewed", 9900, 1900)):
+    point = grids["run_point"](directory, shape, 10000, "cpu")
+    assert point["summary"]["scratch_bytes_per_edge"] == 4
+    assert point["summary"]["conflict_fraction"] == (pairs - wins) / pairs
+    assert point["summary"]["committed_s"]["median"] == median(
+        wins * 1e9 / r["elapsed_ns"] for r in point["trials"]
+    )
+    for key in ("candidates", "committed", "peak_payload_bytes", "dispatches"):
+        invalid = copy.deepcopy(point)
+        invalid["trials"][1][key] += 1
+        try:
+            grids["summarize"](invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid rewrite accounting accepted")
+
+rewrites = json.loads(
+    (Path(__file__).resolve().parents[2] / "benchmarks/receipts/rewrites-m1-pro.json").read_text()
+)
+points = rewrites["points"]
+assert [(p["shape"], p["edges"], p["backend"]) for p in points] == [
+    (shape, n, backend)
+    for shape in ("regular", "skewed")
+    for n in (10000, 100000, 1000000)
+    for backend in ("cpu", "metal")
+]
+assert grids["comparison"](points) == rewrites["comparison"]
+assert grids["regressions"](rewrites, rewrites) == []
+for p in points:
+    assert p["summary"] == grids["summarize"](p)
+    assert p["cold"]["device"] == ("Apple M1 Pro" if p["backend"] == "metal" else "host CPU")
+    assert sum(t["elapsed_ns"] for t in p["trials"]) < p["process_ns"]

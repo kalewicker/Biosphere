@@ -81,10 +81,10 @@ missing device runs. The counts measure rows, not effort.
    range queries and missing observations. [SYS17](project.md#consolidated-reporting)
    reconciles outcomes and checks evidence links. Continue M04 metrics
    and campaign checks in parallel. [SYS27](release.md#sys27-grid-benchmarks)
-   has initial B01 and B02 timings on M1 Pro CPU and Metal. Continue
-   with B03 ordered rewrite and B04 bounded graph growth. M04 remains
-   open. The later model, editor,
-   evolution, discovery and library work stays in the index.
+   has B01–B03 timings on M1 Pro CPU and Metal. Continue with B04
+   bounded graph growth and the SUB10 recursive reference model.
+   M04 remains open. The later model, editor, evolution, discovery and
+   library work stays in the index.
 
 ## Checking the index
 

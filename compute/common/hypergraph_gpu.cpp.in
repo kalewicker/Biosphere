@@ -48,21 +48,34 @@ class Device final : public Backend {
         runtime = std::to_string(version);
         group_width = 128;
     }
-    Batch apply(std::span<const Edge> input, bool grow, uint32_t nextId) override {
-        unsigned n = input.size();
+    template <class Run>
+    auto execute(unsigned n, unsigned nextId, size_t bytes, const void *src, size_t upload,
+                 Run run) {
         Scratch tmp;
-        check(@api@Malloc(reinterpret_cast<void **>(&tmp.data), scratch_bytes(n, grow)));
-        check(@api@Memcpy(tmp.data, input.data(), input.size_bytes(), @api@MemcpyHostToDevice));
-        return dispatch(
-            n, grow, [&](unsigned phase, unsigned count, unsigned offset, void *dst, size_t bytes) {
-                rewrite<<<(count + group_width - 1) / group_width, group_width>>>(
-                    tmp.data, n, phase, nextId, count);
-                check(@api@GetLastError());
-                check(@api@DeviceSynchronize());
-                ++dispatches;
-                if (dst)
-                    check(@api@Memcpy(dst, tmp.data + offset, bytes, @api@MemcpyDeviceToHost));
-            });
+        check(@api@Malloc(reinterpret_cast<void **>(&tmp.data), bytes));
+        check(@api@Memcpy(tmp.data, src, upload, @api@MemcpyHostToDevice));
+        return run([&](unsigned phase, unsigned count, unsigned offset, void *dst, size_t bytes) {
+            rewrite<<<(count + group_width - 1) / group_width, group_width>>>(
+                tmp.data, n, phase, nextId, count);
+            check(@api@GetLastError());
+            check(@api@DeviceSynchronize());
+            ++dispatches;
+            if (dst)
+                check(@api@Memcpy(dst, tmp.data + offset, bytes, @api@MemcpyDeviceToHost));
+        });
+    }
+    SparseBatch sparse(std::span<const Edge> input) override {
+        auto batch = join(input);
+        auto data = pack(input, batch);
+        auto bytes = data.size() * sizeof(uint32_t);
+        return execute(
+            input.size(), batch.pairs.size() / 2, bytes, data.data(), bytes,
+            [&](auto launch) { return resolve(std::move(batch), input.size(), bytes, launch); });
+    }
+    Batch apply(std::span<const Edge> input, bool grow, uint32_t nextId) override {
+        return execute(input.size(), nextId, scratch_bytes(input.size(), grow), input.data(),
+                       input.size_bytes(),
+                       [&](auto launch) { return dispatch(input.size(), grow, launch); });
     }
 };
 } // namespace

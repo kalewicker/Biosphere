@@ -1,13 +1,17 @@
 #pragma once
 #include "compute/api/hypergraph.hpp"
+#include "compute/common/sparse.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace biosphere::hypergraph {
 static_assert(absent == 0 && pending == 1 && accepted == 2 && rejected == 3 && winner == 4);
-inline size_t scratch_bytes(unsigned n, bool grow) {
+inline size_t scratch_bytes(size_t n, bool grow) {
+    if (n > 4096)
+        throw std::length_error("dense rewrite limit");
     return sizeof(uint32_t) * (12 * n + (grow ? 0 : 2 * n * n));
 }
 template <class Launch> Batch dispatch(unsigned n, bool grow, Launch launch) {
+    (void)scratch_bytes(n, grow);
     Batch batch;
     batch.output.resize(grow ? 2 * n : n);
     if (!grow) {

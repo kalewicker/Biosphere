@@ -92,3 +92,33 @@ reconstructed lineage truncated and carries this status forward. The
 paired experiment requires complete evidence. Historical snapshots
 remain untouched. The reconstruction depends on the exact H2 topology
 and cannot be reused for arbitrary edits or unequal branching.
+
+## Sparse ordered rewrites
+
+The B03 [sparse backend](../compute/common/sparse.hpp) accepts one
+immutable, strictly ID-ordered batch of 1 to 1,000,000 edges. It
+indexes right rows by first pin and row number, then looks up each
+left row's third pin in order. A counting pass refuses more than
+8,000,000 joins before allocating pair storage. Each entry holds two
+32-bit row indices. Lexicographic order gives the same priority as
+the dense rank without multiplying the two dimensions. A join may
+still fail the distinctness or middle-pin predicate and be marked
+absent. No state is published until the whole batch returns.
+
+The CPU claims edges greedily. The accelerator uses a host-built index
+of incident joins ordered by rank. A separate dispatch freezes each
+edge's first pending pair. Mutual choices win. Other pending matches
+touching either endpoint of a winner lose, and the next round sees only
+unresolved matches. Because each winner precedes every competing
+pending pair, these disjoint swaps can be committed together. The
+device stops with an error after 4,096 unresolved rounds. A final
+dispatch copies untouched edges and swaps the winning middle pins.
+
+The [differential test](../tests/contract/sparse.cpp) checks every mark
+and output edge against the dense CPU implementation, including H1,
+a 63-edge chain, 64 seeded small graphs, absent joins and repeated pins.
+At fixed 256 edges it increases fan-in and fan-out together from 1 to
+128. Joins increase from 128 to 16,384 while commits remain at 128.
+A larger hub must fail the join budget. The dense path retains its
+existing campaign role and rejects oversized rewrite calls before
+allocating quadratic mark storage.

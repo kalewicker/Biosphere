@@ -43,41 +43,53 @@ class Metal final : public Backend {
         }
     }
 
-    Batch apply(std::span<const Edge> input, bool grow, uint32_t nextId) override {
+    template <class Run>
+    auto execute(unsigned n, unsigned nextId, size_t bytes, const void *src, size_t upload,
+                 Run run) {
         @autoreleasepool {
-            const unsigned n = input.size();
-            auto storage = [gpu newBufferWithLength:scratch_bytes(n, grow)
-                                            options:MTLResourceStorageModeShared];
+
+            auto storage = [gpu newBufferWithLength:bytes options:MTLResourceStorageModeShared];
             if (!storage)
                 throw std::runtime_error("Metal scratch allocation failed");
-            memcpy(storage.contents, input.data(), input.size_bytes());
-            return dispatch(
-                n, grow,
-                [&](unsigned phase, unsigned count, unsigned offset, void *dst, size_t bytes) {
-                    auto command = [queue commandBuffer];
-                    auto encoder = [command computeCommandEncoder];
-                    if (!encoder)
-                        throw std::runtime_error("Metal command allocation failed");
+            memcpy(storage.contents, src, upload);
+            return run([&](unsigned phase, unsigned count, unsigned offset, void *dst,
+                           size_t bytes) {
+                auto command = [queue commandBuffer];
+                auto encoder = [command computeCommandEncoder];
+                if (!encoder)
+                    throw std::runtime_error("Metal command allocation failed");
 
-                    const uint32_t args[] = {n, phase, nextId, count};
-                    [encoder setComputePipelineState:pipeline];
-                    [encoder setBuffer:storage offset:0 atIndex:0];
-                    [encoder setBytes:args length:sizeof(args) atIndex:1];
-                    [encoder dispatchThreadgroups:MTLSizeMake(
-                                                      (count + group_width - 1) / group_width, 1, 1)
-                            threadsPerThreadgroup:MTLSizeMake(group_width, 1, 1)];
-                    [encoder endEncoding];
-                    [command commit];
-                    [command waitUntilCompleted];
-                    if (command.status != MTLCommandBufferStatusCompleted)
-                        throw std::runtime_error("Metal rewrite failed");
+                const uint32_t args[] = {n, phase, nextId, count};
+                [encoder setComputePipelineState:pipeline];
+                [encoder setBuffer:storage offset:0 atIndex:0];
+                [encoder setBytes:args length:sizeof(args) atIndex:1];
+                [encoder
+                     dispatchThreadgroups:MTLSizeMake((count + group_width - 1) / group_width, 1, 1)
+                    threadsPerThreadgroup:MTLSizeMake(group_width, 1, 1)];
+                [encoder endEncoding];
+                [command commit];
+                [command waitUntilCompleted];
+                if (command.status != MTLCommandBufferStatusCompleted)
+                    throw std::runtime_error("Metal rewrite failed");
 
-                    ++dispatches;
-                    if (dst)
-                        memcpy(dst, static_cast<const unsigned *>(storage.contents) + offset,
-                               bytes);
-                });
+                ++dispatches;
+                if (dst)
+                    memcpy(dst, static_cast<const unsigned *>(storage.contents) + offset, bytes);
+            });
         }
+    }
+    SparseBatch sparse(std::span<const Edge> input) override {
+        auto batch = join(input);
+        auto data = pack(input, batch);
+        auto bytes = data.size() * sizeof(uint32_t);
+        return execute(
+            input.size(), batch.pairs.size() / 2, bytes, data.data(), bytes,
+            [&](auto launch) { return resolve(std::move(batch), input.size(), bytes, launch); });
+    }
+    Batch apply(std::span<const Edge> input, bool grow, uint32_t nextId) override {
+        return execute(input.size(), nextId, scratch_bytes(input.size(), grow), input.data(),
+                       input.size_bytes(),
+                       [&](auto launch) { return dispatch(input.size(), grow, launch); });
     }
 };
 } // namespace

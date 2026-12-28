@@ -1,5 +1,6 @@
-#include "compute/api/adjacency.hpp"
 #include "compute/api/hypergraph.hpp"
+#include "compute/api/adjacency.hpp"
+#include "compute/common/sparse.hpp"
 #include "compute/cpu/trace.hpp"
 #include <algorithm>
 #include <array>
@@ -19,6 +20,28 @@ class Cpu final : public Backend {
         device = "host CPU";
         runtime = "C++20";
     }
+    SparseBatch sparse(std::span<const Edge> input) override {
+        auto batch = join(input);
+        ++dispatches;
+        const auto m = batch.pairs.size() / 2;
+        batch.marks.resize(m);
+        batch.output.assign(input.begin(), input.end());
+        std::vector<uint8_t> claimed(input.size());
+        batch.peak_bytes = 12 * m + 17 * input.size();
+        for (size_t k = 0; k < m; ++k) {
+            auto i = batch.pairs[2 * k], j = batch.pairs[2 * k + 1];
+            if (!matches(input[i], input[j]))
+                continue;
+            if (claimed[i] || claimed[j]) {
+                batch.marks[k] = rejected;
+                continue;
+            }
+            batch.marks[k] = accepted;
+            claimed[i] = claimed[j] = 1;
+            std::swap(batch.output[i].b, batch.output[j].b);
+        }
+        return batch;
+    }
     Batch apply(std::span<const Edge> old, bool grow, uint32_t next) override {
         ++dispatches;
         Batch batch;
@@ -36,6 +59,8 @@ class Cpu final : public Backend {
         }
         auto n = old.size();
         batch.output.assign(old.begin(), old.end());
+        if (n > 4096)
+            throw std::length_error("dense rewrite limit");
         batch.marks.resize(n * n);
         Adjacency adjacency;
         for (size_t j = 0; j < n; ++j)
@@ -51,7 +76,8 @@ class Cpu final : public Backend {
                 }
 #ifdef BIOSPHERE_TRACE
                 auto &edit = trace::intervention;
-                if (edit.dispatch == dispatches && edit.left == old[i].id && edit.right == old[j].id) {
+                if (edit.dispatch == dispatches && edit.left == old[i].id &&
+                    edit.right == old[j].id) {
                     edit.found = true;
                     if (edit.apply) {
                         trace::record("suppressed", old[i].id, old[j].id);
