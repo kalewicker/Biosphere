@@ -29,6 +29,10 @@ def interrupt(root, phase):
 
     def stop():
         os.kill(os.getpid(), signal.SIGKILL)
+        # The publishing thread may return from kill before the process
+        # terminates. Never let it cross the boundary under test.
+        while True:
+            signal.pause()
 
     def sync_checkpoint(fd):
         sync(fd)
@@ -133,6 +137,8 @@ with TemporaryDirectory() as folder:
         assert result.returncode == -signal.SIGKILL
         (output,) = (root / "attempts").glob("*/result")
         assert (output / "10.json").exists() == (phase != "staged"), (phase, list(output.iterdir()))
+        if phase == "staged":
+            assert read(output / "10.tmp")["body"]["step"] == 10
         pinned = {p: p.read_bytes() for p in output.glob("[0-9]*.json")}
         project("resume", root)
         assert all(p.read_bytes() == content for p, content in pinned.items())
