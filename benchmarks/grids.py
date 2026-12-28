@@ -225,7 +225,7 @@ def metadata(directory, accelerator, schema):
             block.startswith(("build CMakeFiles/biosphere", "build CMakeFiles/batch-life.dir/"))
             and "trace.dir" not in block
             and re.search(
-                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field|hypergraph|arena|main|batch_life|campaign|process|publication|transport|system)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
+                r"/(compute/(cpu|metal)/|apps/cli/)?(life|field|hypergraph|arena|main|batch_life|campaign|process|publication|transport|system|machine|sparse|uneven)(_worker|_gpu)?\.(cpp|mm|cu|hip)\.o:",
                 block.splitlines()[0],
             )
         ):

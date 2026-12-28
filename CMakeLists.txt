@@ -16,7 +16,8 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core engines/coupled/transport.cpp engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
+add_library(biosphere_core engines/vm/machine.cpp engines/neural/sparse.cpp
+            engines/coupled/transport.cpp engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
@@ -34,7 +35,7 @@ target_compile_definitions(biosphere-trace PRIVATE BIOSPHERE_TRACE)
 target_link_libraries(biosphere-trace PRIVATE biosphere_core)
 add_executable(biosphere-life apps/cli/life_worker.cpp)
 target_link_libraries(biosphere-life PRIVATE biosphere_core)
-set_source_files_properties(compute/cpu/field.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+set_source_files_properties(engines/neural/sparse.cpp compute/cpu/field.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 add_executable(biosphere-field apps/cli/field_worker.cpp)
 target_link_libraries(biosphere-field PRIVATE biosphere_core)
 add_executable(biosphere-hypergraph apps/cli/hypergraph_worker.cpp)
@@ -51,7 +52,8 @@ endforeach()
 add_dependencies(biosphere biosphere-trace)
 install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
         RUNTIME DESTINATION bin)
-install(FILES examples/recursive.json examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
+install(FILES examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json
+              examples/recursive.json examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
 install(PROGRAMS examples/live/walk.py examples/live/stateful.py DESTINATION share/biosphere/examples/live)
 # The installed template root is sdk-templates, while the checkout uses sdk/templates.
@@ -77,6 +79,12 @@ if(BUILD_TESTING)
   add_executable(batch-life benchmarks/batch_life.cpp)
   target_link_libraries(batch-life PRIVATE biosphere_core)
   target_compile_options(batch-life PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  add_executable(biosphere-uneven benchmarks/uneven.cpp)
+  target_link_libraries(biosphere-uneven PRIVATE biosphere_core Threads::Threads)
+  target_compile_options(biosphere-uneven PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  add_executable(substrate-test tests/contract/substrates.cpp)
+  target_link_libraries(substrate-test PRIVATE biosphere_core Threads::Threads)
+  add_test(NAME sparse_neural_vm COMMAND substrate-test)
   add_executable(particle-test tests/contract/particle.cpp)
   target_link_libraries(particle-test PRIVATE biosphere_core)
   add_test(NAME particle_cpu COMMAND particle-test)
@@ -385,6 +393,10 @@ if(BUILD_TESTING)
   target_link_libraries(coupled-transport-test PRIVATE biosphere_core)
   add_test(NAME coupled_transport COMMAND coupled-transport-test)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME substrate_cli COMMAND ${Python3_EXECUTABLE} -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/substrate_cli.py $<TARGET_FILE:biosphere>)
+    add_test(NAME uneven_benchmark COMMAND ${Python3_EXECUTABLE} -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/uneven_benchmark.py $<TARGET_FILE:biosphere-uneven>)
     add_test(NAME coupled_benchmark COMMAND ${Python3_EXECUTABLE} -B
              ${PROJECT_SOURCE_DIR}/tests/contract/coupled_benchmark.py
              $<TARGET_FILE:biosphere-transport> $<$<TARGET_EXISTS:SDL2::SDL2>:sdl>

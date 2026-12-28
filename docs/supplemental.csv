@@ -25,7 +25,7 @@ SYS23,Out-of-tree SDK,M09,SYS10 SYS20,Implemented,tests/contract/e12.py,Repeat o
 SYS24,Migration and export,M09,SYS14 SYS16,Implemented,tests/contract/offline_history.py,Repeat historical transfers across release hosts
 SYS25,Offline distribution,M09,SYS23 SYS24,Implemented,scripts/offline.py,Qualify signed native installers on release targets
 SYS26,Hardware qualification,M09,SYS13 SYS22,Hardware,benchmarks/qualification.py,Collect remaining GPU families and Windows device receipts
-SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Run B08 and extend B01–B07 coverage and candidate endurance
+SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Extend B01–B08 to additional hosts and complete candidate endurance
 SYS28,Documentation,M09,SYS25,Partial,README.md,Collect installed walkthrough evidence from new users
 UI01,Home and reconnect,M04,SYS03,Gap,-,Connect Studio Home to active project attempts and catch-up data
 UI02,Basic laboratory,M04,SYS18,Partial,docs/viewer.md,Integrate three read-only viewers into a desktop laboratory
@@ -62,8 +62,8 @@ SUB04,Hypergraph,M03,SYS11,Hardware,protocols/hypergraph-v1.md,Finish device par
 SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Extend B07 to campaign placement and particle device kernels
 SUB06,Agent,M07,SYS11,Partial,tests/contract/e08.py,Validate arbitrary synchronous agent permutations and duplicate requests
 SUB07,Abstract chemistry,M07,SYS11,Partial,docs/chemistry.md,Generalize chain conservation to declared reaction matrices
-SUB08,Virtual machine,M07,SYS11,Gap,-,Implement bounded virtual machine with copy and fault fixtures
-SUB09,Neural,M07,SYS11,Partial,tests/contract/e09.py,Add a minimal hand-calculated two-unit case
+SUB08,Virtual machine,M07,SYS11,Implemented,docs/substrates.md,Extend bounded VM replay to device kernels and campaign placement
+SUB09,Neural,M07,SYS11,Implemented,docs/substrates.md,Extend sparse recurrence and delayed replay to device kernels
 SUB10,Recursive,M08,SYS11,Implemented,docs/recursive.md,Extend ordered CPU reference to campaign placement and other providers
 SUB11,Mesh,M09,SYS11,Gap,-,Implement mesh dynamics and degeneracy checks
 SUB12,Symbolic,M08,SYS11,Gap,-,Implement quota-limited symbolic reductions
@@ -85,7 +85,7 @@ EVO02,Inheritance,M07,EVO01,Gap,-,Separate sexual inheritance transfer and envir
 EVO03,Selection,M07,EVO01,Gap,-,Compare ecological and explicit selection against a matched null
 EVO04,Population history,M07,EVO02,Partial,runtime/lineage.py,Add population birth death and transfer histories
 EVO05,Learning,M07,SUB09,Implemented,tests/contract/e09.py,Repeat E09 oracle learning freeze and reset checks
-EVO06,Development,M07,EVO05,Partial,docs/neural-e09.md,Test growth and prune replay with delayed signals in flight
+EVO06,Development,M07,EVO05,Implemented,tests/contract/substrates.cpp,Exercise structural proposals in larger learning campaigns
 EVO07,Evaluation,M07,EVO05,Partial,docs/neural-e09.md,Add inherited-state controls to retention and lesion designs
 EVO08,Collective reproduction,M08,EVO04,Gap,-,Establish group reproduction and merger attribution fixtures
 EVO09,Mind development,M08,EVO06,Gap,-,Match embodied and isolated learning exposure

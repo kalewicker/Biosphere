@@ -1,0 +1,18 @@
+{
+  "kind": "neural",
+  "initial": {
+    "units": [
+      {"id": 1, "activity": 1, "bias": 0, "gain": 1, "alpha": 1, "activation": 0},
+      {"id": 2, "activity": 0, "bias": 0, "gain": 1, "alpha": 1, "activation": 0}
+    ],
+    "edges": [
+      {"id": 10, "from": 1, "to": 2, "weight": 0.5, "delay": 0, "plastic": true, "trace": 0},
+      {"id": 20, "from": 2, "to": 1, "weight": -1, "delay": 0, "plastic": true, "trace": 0}
+    ],
+    "rule": {"eta": 0.1, "low": -2, "high": 2}
+  },
+  "steps": [
+    {"input": [0, 0], "modulation": [1, 1]},
+    {"input": [0, 0], "modulation": [1, 1]}
+  ]
+}

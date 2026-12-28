@@ -130,7 +130,7 @@ a 32² periodic tile. The odd grid uses its entire torus.
   include readback per step. These figures exclude input fixtures,
   reference data, allocator and driver overhead.
 
-SYS27 remains open for B08, additional physical hosts, regression
+SYS27 remains open for additional physical hosts, regression
 review and candidate endurance.
 
 ## SYS27 ordered rewrites
@@ -414,6 +414,65 @@ cmake --preset macos-metal
 cmake --build --preset macos-metal --parallel 4
 python3 -B benchmarks/coupled.py build/macos-metal build/b07-repeat.json \
   --accelerator metal --baseline benchmarks/receipts/coupled-m1-pro.json
+```
+
+## SYS27 uneven workloads
+
+[B08](../benchmarks/uneven.py) compares a single CPU worker with four
+workers assigned contiguous blocks or round-robin stripes. The first
+256 of 1,025 instances have heavier work. Every instance emits the same
+256-symbol sequence across schedules. The [native workload](../benchmarks/uneven.cpp)
+includes thread creation, execution, output collection and joining.
+Setup, correctness checks and process wall time are recorded separately.
+
+- Each [VM](substrates.md#sub08-copy-and-commit) receives a bit, applies
+  124 or two XOR instructions and emits a message. A jump begins the
+  next iteration. The 128-instruction quantum includes the jump. Event
+  identity and message handling are included in elapsed time.
+- Each [frozen neural model](substrates.md#sub09-sparse-recurrence) has
+  64 or one source feeding a linear readout with delay two. One step
+  sets source activity. Three additional steps drain the final cues.
+  Each update visits every incoming edge once.
+
+A Python oracle constructs the expected 262,400 output bytes per run.
+All 96 processes across the [baseline](../benchmarks/receipts/uneven-m1-pro.json)
+and [repeat](../benchmarks/receipts/uneven-repeat-m1-pro.json) matched
+the sequence digest and every symbol. This tests execution accuracy on
+a fixed echo task. It gives no evidence of learned recall.
+
+Each receipt separates the first process and a warm-up from six timed
+repetitions covering every order of the three schedules. The table
+reports repeat medians on an Apple M1 Pro. Imbalance divides the largest
+per-worker value by its mean. Work counts instructions or incoming edge
+visits. Worker time measures the execution loop on each thread.
+
+| Model | Assignment | Million work units/s | Paired speedup | Work imbalance | Time imbalance |
+| --- | --- | ---: | ---: | ---: | ---: |
+| VM | Serial | 28.70 | 1.00 | 1.00 | 1.00 |
+| VM | Blocks | 66.18 | 2.31 | 3.58 | 1.08 |
+| VM | Stripes | 67.12 | 2.37 | 1.00 | 1.01 |
+| Neural | Serial | 103.36 | 1.00 | 1.00 | 1.00 |
+| Neural | Blocks | 126.81 | 1.23 | 3.82 | 3.20 |
+| Neural | Stripes | 374.35 | 3.68 | 1.00 | 1.02 |
+
+Striping reduced neural worker imbalance substantially. VM instruction
+counts were a weak predictor of worker time on this message-heavy
+profile. The two model populations occupied approximately 347,268 and
+3,273,128 bytes respectively, counting object sizes, vector capacities
+and VM identity lengths. Neural history used 436,272 bytes. Allocator
+overhead and transient buffers are outside these estimates. Raw process
+peak RSS includes the executable and is sampled after joining.
+
+The baseline CPU label was collected separately on the same host after
+the sandbox denied the hardware query. The repeat captured it directly.
+Median throughput changes ranged from −4.89% to +0.94%. None crossed
+the 10% investigation threshold. Run on an otherwise idle Release build
+with testing enabled and a readable CPU model for baseline comparisons.
+
+```sh
+cmake --build --preset macos-metal --target biosphere-uneven
+python3 -B benchmarks/uneven.py build/macos-metal build/uneven-new.json \
+  --baseline benchmarks/receipts/uneven-repeat-m1-pro.json
 ```
 
 ## Remaining gates

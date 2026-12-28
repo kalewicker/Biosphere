@@ -3,6 +3,7 @@
 #include "engines/recursive/arena.hpp"
 #include "io/storage/writer.hpp"
 #include "sdk/host/cli.hpp"
+#include "substrate.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <string_view>
@@ -67,6 +68,17 @@ int main(int argc, char **argv) {
     using namespace biosphere;
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
+        if (command == "substrate" && (argc == 3 || argc == 4)) {
+            auto request = parse_json(read(argv[2], 32 * 1024 * 1024));
+            Json previous;
+            if (argc == 4) {
+                previous = parse_json(read(argv[3], 64 * 1024 * 1024));
+                if (!previous.is_object())
+                    throw std::invalid_argument("expected a substrate result");
+            }
+            std::cout << substrate::run(request, previous).dump() << '\n';
+            return 0;
+        }
         if (command == "recursive-plan" && argc == 3) {
             std::cout << recursive::run(parse_json(read(argv[2])), {}, {}).dump() << '\n';
             return 0;
@@ -216,6 +228,7 @@ int main(int argc, char **argv) {
                       << "       biosphere replay FORK_CAMPAIGN NEW_CAMPAIGN\n"
                       << "       biosphere restore NATIVE_CAMPAIGN STEP|latest NEW_CAMPAIGN "
                          "[--edge-cap N]\n"
+                      << "       biosphere substrate REQUEST.json [PREVIOUS.json]\n"
                       << "       biosphere recursive-plan PLAN.json\n"
                       << "       biosphere recursive PLAN.json NEW_DIRECTORY [PARENT]\n"
                       << "       biosphere project --help\n"

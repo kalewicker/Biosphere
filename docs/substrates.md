@@ -1,0 +1,107 @@
+# Bounded VM and sparse neural CPU models
+
+Use `biosphere substrate REQUEST.json [PREVIOUS.json]` for a bounded
+step or interval. Each invocation writes one JSON result to stdout.
+Supply `initial` on the first request only. To continue, pass the last
+result as the second file. The CLI checks the checkpoint's version,
+canonical contents and SHA-256 before restoring it. These checks detect
+accidental damage. They provide no authentication. Keep the input and
+output paths separate.
+
+## SUB08 copy and commit
+
+```sh
+bin=build/cpu-dev/biosphere
+"$bin" substrate examples/vm-copy.json > build/pending.json
+"$bin" substrate examples/vm-commit.json build/pending.json > build/birth.json
+"$bin" substrate examples/vm-commit.json build/birth.json
+```
+
+The [first request](../examples/vm-copy.json) spends four instructions
+copying the four tape symbols into a private draft. The first response
+has status `quota`. The [next request](../examples/vm-commit.json) spends
+one instruction committing the draft. It returns the stepped parent and
+a `child` object, which can itself be saved as a previous result. The
+child starts at instruction zero with a fresh budget, the inherited
+read-only program and the copied tape. Its ID is derived from the parent
+ID, instruction count and committing program counter. Use distinct
+founder IDs for distinct lineages. The final command halts the parent
+without another birth.
+
+The [interpreter](../engines/vm/machine.cpp) holds 1–256 two-byte
+instructions, a separate 1–256 byte tape, an accumulator, a program
+counter, a draft no larger than the tape, a 64-byte FIFO inbox and
+one pending output slot. Instructions cannot call native code, access
+files or edit the program. Each instruction has an unsigned opcode and
+an unsigned operand, both one byte. Addresses and targets start at zero.
+
+| Op | Effect |
+| ---: | --- |
+| 0 | Halt, operand zero |
+| 1 / 2 | Load from or store to the tape address |
+| 3 / 4 | Set the accumulator to a literal or XOR it with the literal |
+| 5 / 6 | Jump unconditionally or when the accumulator is zero |
+| 7 | Append the addressed tape byte to the draft |
+| 8 | Commit a full draft, operand zero |
+| 9 | Receive into the accumulator, operand zero |
+| 10 | Send the accumulator on the operand channel |
+
+The last instruction must halt or jump unconditionally. The host supplies
+a quantum of 1–65,536 and an initial lifetime budget of 1–4,294,967,295.
+An empty receive waits without consuming budget. A step stops on quota,
+exhaustion, waiting, output, halt or a modeled tape or copy fault. Faults
+consume the offending instruction and stop that instance. The CLI accepts
+one output before saving the continuation. A message result includes its
+event ID, channel and byte. The host chooses subsequent inbox deliveries.
+There is no automatic population expansion or message routing.
+
+## SUB09 sparse recurrence
+
+```sh
+build/cpu-dev/biosphere substrate examples/sparse-neural.json
+```
+
+The [two-unit fixture](../examples/sparse-neural.json) starts at (1, 0).
+The first activity is (0, 0.5). The forward weight becomes 0.55 and
+the reverse stays −1. The second activity is (−0.5, 0). Remove
+`modulation` from the steps for the frozen control. The first two
+activities agree while the forward weight stays at 0.5.
+
+The [network](../engines/neural/sparse.cpp) uses FP64 arithmetic.
+Inputs, outputs and modulation follow ascending unit ID. The incoming
+index orders edges by target and then edge ID. A step sums bias, input
+and old weighted signals, applies gain and a linear (0) or tanh (1)
+activation, then interpolates from old activity with alpha in [0, 1].
+Delay zero reads the previous committed activity. Earlier history is
+zero. For a plastic edge, the trace is the delayed source activity times
+the newly computed target activity. The update adds eta times target
+modulation times this trace, clamps to the rule bounds and counts
+saturations. Omitting modulation freezes both weights and traces.
+The separate [E09 study](neural-e09.md) retains its original integer rule.
+
+A request accepts 1–256 steps. Limits are 4,096 units, 65,536 edges,
+4,096 incoming edges per unit and delay 0–63. A checkpoint includes the
+delay ring, edge eligibility times, weights, traces, tick, saturation
+and edge-visit counts, and ID bounds.
+
+## EVO06 structural boundary
+
+A continuation can include one explicit `edit` before its first step.
+Use `remove_units` and `remove_edges` for arrays of IDs to retire. Supply
+`units` and `edges` for new records in the initial schema. New IDs must
+exceed all previously used IDs in their respective namespaces. Remove
+incident edges explicitly when retiring a unit. Invalid proposals leave
+the previous network intact.
+
+Deleting an edge cancels its outstanding deliveries, including queued
+zeros. The response reports their count in `cancelled`. A surviving
+edge retains its history through index and ring rebuilds. A new edge
+cannot read activity from before its creation. This is explicit topology
+control. The CLI does not infer an autonomous growth policy.
+
+The [native tests](../tests/contract/substrates.cpp) compare canonical VM
+traces across worker counts and storage permutations and check delayed
+neural replay across edits. The [installed test](../tests/contract/substrate_cli.py)
+resumes both models across processes. [B08](release.md#sys27-uneven-workloads)
+measures the two CPU paths. Campaign scheduling, accelerator kernels
+and arbitrary cross-host numerical replay remain separate work.

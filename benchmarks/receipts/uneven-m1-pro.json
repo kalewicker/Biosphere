@@ -1,0 +1,1293 @@
+{
+  "schema": "biosphere.uneven.v1",
+  "cpu": "Apple M1 Pro",
+  "machine": "arm64",
+  "os": "macOS-15.8.3-arm64-arm-64bit",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life-metal.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-life-metal.dir/compute/metal/life.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-field-metal.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-field-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-hypergraph-metal.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-hypergraph-metal.dir/compute/metal/hypergraph.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc"
+  },
+  "accelerator": null,
+  "started": "2026-12-28T20:17:18Z",
+  "before": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "model": "vm",
+      "schedule": "serial",
+      "runs": [
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 327534791,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4620288,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 253209,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            327486000
+          ],
+          "wall_ns": 484724375
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 315427541,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4587520,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 234042,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            315372083
+          ],
+          "wall_ns": 320489625
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 311997750,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4489216,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 231416,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            311942292
+          ],
+          "wall_ns": 316640625
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 314951041,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4587520,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 233417,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            314868334
+          ],
+          "wall_ns": 319675000
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 312334333,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4489216,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 233875,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            312295500
+          ],
+          "wall_ns": 316653709
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 315163250,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4489216,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 242833,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            315110667
+          ],
+          "wall_ns": 319547875
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 312327292,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4489216,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 243291,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            312283042
+          ],
+          "wall_ns": 317035333
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 318169250,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4685824,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 238917,
+          "work": [
+            9306367
+          ],
+          "worker_ns": [
+            318098875
+          ],
+          "wall_ns": 323157667
+        }
+      ],
+      "summary": {
+        "work_s": {
+          "median": 29672392.601155706,
+          "minimum": 29249737.3646259,
+          "maximum": 29828314.46701138
+        },
+        "symbols_s": {
+          "median": 836635.3721643749,
+          "minimum": 824718.2906581953,
+          "maximum": 841031.7061581374
+        },
+        "paired_speedup": {
+          "median": 1.0,
+          "minimum": 1.0,
+          "maximum": 1.0
+        },
+        "worker_time_max_mean": {
+          "median": 1.0,
+          "minimum": 1.0,
+          "maximum": 1.0
+        },
+        "work_max_mean": 1.0,
+        "peak_rss_bytes": {
+          "median": 4489216.0,
+          "minimum": 4489216,
+          "maximum": 4685824
+        },
+        "accuracy": 1.0
+      }
+    },
+    {
+      "model": "vm",
+      "schedule": "blocked",
+      "runs": [
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 138475500,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4767744,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 250625,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            138410083,
+            119621125,
+            123611667,
+            118209041
+          ],
+          "wall_ns": 143534416
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 129366125,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4816896,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 248209,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            129308125,
+            123506708,
+            126691083,
+            124399417
+          ],
+          "wall_ns": 134967834
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 139528708,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4751360,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 238250,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            139470875,
+            122750542,
+            123992625,
+            133587834
+          ],
+          "wall_ns": 145347208
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 131482416,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4882432,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 239625,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            131424333,
+            118662250,
+            119592791,
+            121475666
+          ],
+          "wall_ns": 135787083
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 134746000,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4751360,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 232625,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            134687333,
+            116966333,
+            119293708,
+            120561416
+          ],
+          "wall_ns": 139480625
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 131937500,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4734976,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 233542,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            131871333,
+            121323417,
+            122361000,
+            122072333
+          ],
+          "wall_ns": 136534209
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 138266500,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4767744,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 241625,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            138196416,
+            122532667,
+            126306125,
+            134502959
+          ],
+          "wall_ns": 143311083
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 132770250,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4734976,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 251958,
+          "work": [
+            8322816,
+            327424,
+            327424,
+            328703
+          ],
+          "worker_ns": [
+            132709583,
+            124929583,
+            125986500,
+            124977542
+          ],
+          "wall_ns": 137206125
+        }
+      ],
+      "summary": {
+        "work_s": {
+          "median": 69579882.74466762,
+          "minimum": 66698582.20144918,
+          "maximum": 70780316.35804442
+        },
+        "symbols_s": {
+          "median": 1961856.9987838203,
+          "minimum": 1880616.568168896,
+          "maximum": 1995704.1251812715
+        },
+        "paired_speedup": {
+          "median": 2.3533401182830067,
+          "minimum": 2.2360828425358887,
+          "maximum": 2.396389627947526
+        },
+        "worker_time_max_mean": {
+          "median": 1.0651639084179383,
+          "minimum": 1.0437180176024372,
+          "maximum": 1.0961133207810994
+        },
+        "work_max_mean": 3.5772567318696975,
+        "peak_rss_bytes": {
+          "median": 4751360.0,
+          "minimum": 4734976,
+          "maximum": 4882432
+        },
+        "accuracy": 1.0
+      }
+    },
+    {
+      "model": "vm",
+      "schedule": "striped",
+      "runs": [
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 136858916,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4882432,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 233334,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            136793958,
+            136229250,
+            135464250,
+            136139791
+          ],
+          "wall_ns": 141390917
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 140653459,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4751360,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 239042,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            139626167,
+            138167416,
+            140135125,
+            140587042
+          ],
+          "wall_ns": 145430208
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 142636958,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4784128,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 235000,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            133392041,
+            133086292,
+            142573167,
+            135769833
+          ],
+          "wall_ns": 146998541
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 140207333,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4751360,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 266250,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            134416709,
+            136454000,
+            137179042,
+            140133917
+          ],
+          "wall_ns": 146058000
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 139793500,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4751360,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 245667,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            138858917,
+            139707167,
+            138097375,
+            138558333
+          ],
+          "wall_ns": 144330417
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 129483000,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4784128,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 239708,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            128938625,
+            128931250,
+            129417792,
+            128678875
+          ],
+          "wall_ns": 133837334
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 139548917,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4718592,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 292375,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            139371334,
+            139460041,
+            133091875,
+            135172875
+          ],
+          "wall_ns": 145724542
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 0,
+          "elapsed_ns": 140143458,
+          "model_bytes": 347268,
+          "peak_rss_bytes": 4751360,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 244750,
+          "work": [
+            2327551,
+            2326272,
+            2326272,
+            2326272
+          ],
+          "worker_ns": [
+            140070584,
+            134354333,
+            136467000,
+            140066000
+          ],
+          "wall_ns": 144679375
+        }
+      ],
+      "summary": {
+        "work_s": {
+          "median": 66489123.913963735,
+          "minimum": 65245130.92882982,
+          "maximum": 71873272.93930477
+        },
+        "symbols_s": {
+          "median": 1874710.7345996655,
+          "minimum": 1839635.419033544,
+          "maximum": 2026520.8560197093
+        },
+        "paired_speedup": {
+          "median": 2.24222205035326,
+          "minimum": 2.1873556080745917,
+          "maximum": 2.4340125730790914
+        },
+        "worker_time_max_mean": {
+          "median": 1.0182811576134236,
+          "minimum": 1.0033037529786186,
+          "maximum": 1.0467517210821111
+        },
+        "work_max_mean": 1.0004122983759398,
+        "peak_rss_bytes": {
+          "median": 4751360.0,
+          "minimum": 4718592,
+          "maximum": 4784128
+        },
+        "accuracy": 1.0
+      }
+    },
+    {
+      "model": "neural",
+      "schedule": "serial",
+      "runs": [
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42832750,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5586944,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3360000,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42775625
+          ],
+          "wall_ns": 52877167
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42980417,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5586944,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3353125,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42930083
+          ],
+          "wall_ns": 51999042
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42204125,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5554176,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3423792,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42170042
+          ],
+          "wall_ns": 50796875
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42195166,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5554176,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3384500,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42153625
+          ],
+          "wall_ns": 50749833
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42232458,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5554176,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3380667,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42193542
+          ],
+          "wall_ns": 50618917
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42158750,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5554176,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3304500,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42123583
+          ],
+          "wall_ns": 50345750
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42160708,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5554176,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3346125,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42121208
+          ],
+          "wall_ns": 50437958
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 42181958,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5554176,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3316834,
+          "work": [
+            4442627
+          ],
+          "worker_ns": [
+            42146916
+          ],
+          "wall_ns": 50421375
+        }
+      ],
+      "summary": {
+        "work_s": {
+          "median": 105304065.80008703,
+          "minimum": 105194611.21585678,
+          "maximum": 105378527.58917189
+        },
+        "symbols_s": {
+          "median": 6219695.433792403,
+          "minimum": 6213230.591503815,
+          "maximum": 6224093.456281317
+        },
+        "paired_speedup": {
+          "median": 1.0,
+          "minimum": 1.0,
+          "maximum": 1.0
+        },
+        "worker_time_max_mean": {
+          "median": 1.0,
+          "minimum": 1.0,
+          "maximum": 1.0
+        },
+        "work_max_mean": 1.0,
+        "peak_rss_bytes": {
+          "median": 5554176.0,
+          "minimum": 5554176,
+          "maximum": 5554176
+        },
+        "accuracy": 1.0
+      }
+    },
+    {
+      "model": "neural",
+      "schedule": "blocked",
+      "runs": [
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 33967583,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3416083,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            33902666,
+            2963292,
+            2954292,
+            2912667
+          ],
+          "wall_ns": 43234833
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 34061542,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3370375,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            34000708,
+            2948541,
+            2949500,
+            2901292
+          ],
+          "wall_ns": 43165709
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 34034750,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5718016,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3347583,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            33979584,
+            2980875,
+            2863125,
+            2988500
+          ],
+          "wall_ns": 42437125
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 34070583,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3326042,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            34011459,
+            2947708,
+            2953417,
+            2936000
+          ],
+          "wall_ns": 42444875
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 34073334,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5718016,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3354208,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            34012000,
+            2982875,
+            2864542,
+            2983833
+          ],
+          "wall_ns": 42529250
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 34121000,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5718016,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3339708,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            34057125,
+            2984958,
+            2866625,
+            2986791
+          ],
+          "wall_ns": 42607042
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 34014541,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3337875,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            33950958,
+            2949500,
+            2943125,
+            2905625
+          ],
+          "wall_ns": 42570667
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 33998333,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3467583,
+          "work": [
+            4243456,
+            66304,
+            66304,
+            66563
+          ],
+          "worker_ns": [
+            33938791,
+            2947125,
+            2942625,
+            2905250
+          ],
+          "wall_ns": 42647542
+        }
+      ],
+      "summary": {
+        "work_s": {
+          "median": 130463446.37437218,
+          "minimum": 130202133.5834237,
+          "maximum": 130671906.76672295
+        },
+        "symbols_s": {
+          "median": 7705712.932603899,
+          "minimum": 7690278.713988453,
+          "maximum": 7718025.469072263
+        },
+        "paired_speedup": {
+          "median": 1.2394742378020396,
+          "minimum": 1.235566073678966,
+          "maximum": 1.2407066546468617
+        },
+        "worker_time_max_mean": {
+          "median": 3.175652715878,
+          "minimum": 3.1747657040007677,
+          "maximum": 3.1767638869203063
+        },
+        "work_max_mean": 3.8206727686119044,
+        "peak_rss_bytes": {
+          "median": 5709824.0,
+          "minimum": 5701632,
+          "maximum": 5718016
+        },
+        "accuracy": 1.0
+      }
+    },
+    {
+      "model": "neural",
+      "schedule": "striped",
+      "runs": [
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11506958,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5734400,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3336709,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11138500,
+            11199209,
+            11398625,
+            11440500
+          ],
+          "wall_ns": 20080042
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11722458,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5734400,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3311084,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11280375,
+            11617542,
+            11616792,
+            11630125
+          ],
+          "wall_ns": 20298416
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11668916,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3458292,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11271125,
+            11589459,
+            11342292,
+            11491667
+          ],
+          "wall_ns": 20252584
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11676875,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3338084,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11281000,
+            11599667,
+            11297084,
+            11468583
+          ],
+          "wall_ns": 19997417
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11691625,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5750784,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3349250,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11151334,
+            11203041,
+            11599917,
+            11620167
+          ],
+          "wall_ns": 20164667
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11757333,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5734400,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3353459,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11433167,
+            11661750,
+            11665125,
+            11444542
+          ],
+          "wall_ns": 20272625
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11752292,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3343625,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11281000,
+            11678750,
+            11454750,
+            11592541
+          ],
+          "wall_ns": 20197917
+        },
+        {
+          "correct": 262400,
+          "delay_bytes": 436272,
+          "elapsed_ns": 11877542,
+          "model_bytes": 3273128,
+          "peak_rss_bytes": 5701632,
+          "sequence": "d941f27fea87a15ce9e34a9ef280654315a40677ac241cd0e9dfcda37e567042",
+          "setup_ns": 3477875,
+          "work": [
+            1110851,
+            1110592,
+            1110592,
+            1110592
+          ],
+          "worker_ns": [
+            11235417,
+            11792834,
+            11711125,
+            11722250
+          ],
+          "wall_ns": 20969542
+        }
+      ],
+      "summary": {
+        "work_s": {
+          "median": 379002941.36280906,
+          "minimum": 374035890.590831,
+          "maximum": 380723196.56770176
+        },
+        "symbols_s": {
+          "median": 22385487.643594906,
+          "minimum": 22092112.997790284,
+          "maximum": 22487093.059886627
+        },
+        "paired_speedup": {
+          "median": 3.5998215149283315,
+          "minimum": 3.5514046593141915,
+          "maximum": 3.6167991097030776
+        },
+        "worker_time_max_mean": {
+          "median": 1.0153316220594022,
+          "minimum": 1.0098673326438778,
+          "maximum": 1.0198841416855875
+        },
+        "work_max_mean": 1.0001748965195592,
+        "peak_rss_bytes": {
+          "median": 5701632.0,
+          "minimum": 5701632,
+          "maximum": 5750784
+        },
+        "accuracy": 1.0
+      }
+    }
+  ],
+  "status": "complete",
+  "profile": {
+    "instances": 1025,
+    "heavy_prefix": 256,
+    "sequence_length": 256,
+    "order": [
+      [
+        "serial",
+        "blocked",
+        "striped"
+      ],
+      [
+        "serial",
+        "blocked",
+        "striped"
+      ],
+      [
+        "serial",
+        "blocked",
+        "striped"
+      ],
+      [
+        "serial",
+        "striped",
+        "blocked"
+      ],
+      [
+        "blocked",
+        "serial",
+        "striped"
+      ],
+      [
+        "blocked",
+        "striped",
+        "serial"
+      ],
+      [
+        "striped",
+        "serial",
+        "blocked"
+      ],
+      [
+        "striped",
+        "blocked",
+        "serial"
+      ]
+    ],
+    "neural_precision": "FP64",
+    "neural_delay": 2,
+    "vm_quantum": 128,
+    "vm_symbol_bits": 8
+  },
+  "binary": "143cc661ac5e66902232aafacbca96174f31235e83c060381f82de91c272648e",
+  "investigate": null,
+  "wall_ns": 5917619500,
+  "after": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  },
+  "cpu_source": "sysctl -n machdep.cpu.brand_string on the same host after the run (sandbox query denied)"
+}
