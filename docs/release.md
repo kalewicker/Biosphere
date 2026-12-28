@@ -62,6 +62,89 @@ each of single-process endurance and mixed operation on the M1 Pro.
 [Metal JSON](../benchmarks/receipts/e13-metal-m1-pro.json) include the measured
 durations, sample counts, digests and campaign totals.
 
+## SYS27 grid benchmarks
+
+The [B01 and B02 receipt](../benchmarks/receipts/grids-m1-pro.json)
+records the first M1 Pro baseline. It took 20.13 seconds on AC power.
+macOS reported no recorded thermal warning. Dynamic clock frequencies
+were unavailable. All 12 points passed. There is no prior matched
+baseline for a regression decision.
+
+| Workload | CPU M updates/s | Metal M updates/s | Metal / CPU | CPU / Metal preview overhead |
+|---|---:|---:|---:|---:|
+| Life 127 × 131 | 211.07 | 70.44 | 0.33× | +0.78% / +1.59% |
+| Life 1024² | 197.69 | 1345.63 | 6.81× | +1.58% / −1.93% |
+| Life 4096² | 201.58 | 3653.41 | 18.12× | +1.18% / +19.30% |
+| Gray–Scott 512² | 278.61 | 617.28 | 2.22× | — |
+| Gray–Scott 2048² | 320.59 | 2701.48 | 8.43× | — |
+| Gray–Scott 4096² | 319.06 | 2940.91 | 9.22× | — |
+
+The headless Life lead switched between 127 × 131 and 1024².
+Metal led at every measured field size. These observations apply to
+this scalar CPU implementation and this GPU. Timing noise can produce
+negative paired overhead. The data do not establish a preview speedup.
+
+Run the [driver](../benchmarks/grids.py) with fresh Release Ninja
+binaries and a new output path. Omit the accelerator for CPU alone.
+Use the same physical machine and power conditions for comparisons.
+
+```sh
+cmake --preset macos-metal
+cmake --build --preset macos-metal
+python3 benchmarks/grids.py build/macos-metal build/grids-repeat.json --accelerator metal \
+  --baseline benchmarks/receipts/grids-m1-pro.json
+```
+
+A median throughput drop over 10% in headless or preview mode produces a
+nonzero exit after saving the report. Repeat under controlled conditions
+and investigate any reproducible loss before release. Record the cause
+and any accepted tradeoff. An interrupted or failed matrix cannot serve
+as a complete baseline.
+
+The [worker harness](../apps/cli/grid_benchmark.hpp) exercises fixed
+native backend sizes without campaign I/O. Normal campaign limits still
+apply, including the 1024² field limit. Each process records first setup
+and one cold step separately, warms each mode, then runs six repetitions
+of eight synchronous steps from fresh identical state. The receipt
+includes process wall time, all repetitions, medians and extrema.
+Setup and validation fall outside the step timings. Square grids repeat
+a 32² periodic tile. The odd grid uses its entire torus.
+
+- **B01** records launch through completion for every dispatch, including
+  device waits. Median headless CPU / Metal times were 78.8 / 233.0,
+  5279.4 / 772.6 and 83180.5 / 3618.4 microseconds in ascending size.
+  Preview copies the entire grid into alternating host pages every step.
+  The order of headless and preview runs reverses each pair. This measures
+  frame capture only. Enqueue-only latency and interactive rendering
+  remain unmeasured. The worker checks every final byte, the live count
+  and both retained preview frames against an independent Life update.
+- **B02** compares both float32 channels at every final site with a
+  float64 stencil. The largest absolute error was 1.008 × 10⁻⁷ and
+  the largest fraction of the bound was 1.21% using 2 × 10⁻⁶ plus
+  2 × 10⁻⁵ times the reference magnitude. Effective traffic counts
+  one read and one write per site, 16 bytes total. Metal reached
+  9.88, 43.22 and 47.05 GB/s by this convention. This is a logical
+  rate, independent of cache behavior. Peak backend grid storage is
+  calculated from the two resident buffers, 4, 64 and 256 MiB on
+  CPU and Metal. CUDA and ROCm additionally stage one full grid and
+  include readback per step. These figures exclude input fixtures,
+  reference data, allocator and driver overhead.
+
+SYS27 remains open for B03–B08, additional physical hosts, regression
+review and candidate endurance.
+
+### B03 capacity boundary
+
+The [CPU matcher](../compute/cpu/hypergraph.cpp) uses adjacency for
+the join but still allocates a 32-bit mark for every ordered edge pair.
+One million edges would need 4 TB of marks alone. The
+[accelerator dispatch](../compute/common/hypergraph_dispatch.hpp)
+also calculates pair counts in unsigned 32-bit arithmetic, which
+overflows at 65,536 edges. Keep the existing campaign caps. Before
+measuring B03, bound the join for skewed degrees, store only actual
+candidates, and check sparse decisions and final edges against the
+dense implementation in stable pair order.
+
 ## Remaining gates
 
 For a future candidate, build each preset on its actual host following the

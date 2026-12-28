@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–26 and RUL01. The bundled master plan
+and updated through SYS12 plus SYS14–27 and RUL01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -80,7 +80,10 @@ missing device runs. The counts measure rows, not effort.
    covers interrupted capacity expansion. [SYS16](evidence.md) verifies indexed
    range queries and missing observations. [SYS17](project.md#consolidated-reporting)
    reconciles outcomes and checks evidence links. Continue M04 metrics
-   and campaign checks in parallel. M04 remains open. The later model, editor,
+   and campaign checks in parallel. [SYS27](release.md#sys27-grid-benchmarks)
+   has initial B01 and B02 timings on M1 Pro CPU and Metal. Continue
+   with B03 ordered rewrite and B04 bounded graph growth. M04 remains
+   open. The later model, editor,
    evolution, discovery and library work stays in the index.
 
 ## Checking the index

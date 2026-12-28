@@ -214,6 +214,8 @@ if(BUILD_TESTING)
     add_test(NAME hypergraph_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/hypergraph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)
+    add_test(NAME grid_benchmark COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/grid_benchmark.py $<TARGET_FILE_DIR:biosphere>)
     add_test(NAME field_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/field.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-field> cpu ${PROJECT_BINARY_DIR}/field-cpu.json)

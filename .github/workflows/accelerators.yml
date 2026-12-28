@@ -7,6 +7,8 @@ on:
       - 'cmake/Probe.cmake'
       - 'apps/cli/life_worker.cpp'
       - 'apps/cli/endurance.hpp'
+      - 'apps/cli/grid_benchmark.hpp'
+      - 'apps/cli/field_worker.cpp'
       - 'sdk/host/rule.hpp'
       - 'sdk/include/biosphere.h'
       - 'compute/common/**'

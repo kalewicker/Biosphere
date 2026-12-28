@@ -1,3 +1,4 @@
+#include "grid_benchmark.hpp"
 #include "probe.hpp"
 #ifndef BIOSPHERE_ACCELERATOR
 #include "counterfactual.hpp"
@@ -16,6 +17,10 @@ int main(int argc, char **argv) {
     auto &factory = cpu;
 #endif
     try {
+        if (argc == 4 && std::string_view(argv[1]) == "--benchmark") {
+            std::cout << biosphere::grids::benchmark(factory, argv[2], argv[3]).dump() << '\n';
+            return 0;
+        }
 #ifndef BIOSPHERE_ACCELERATOR
         if (argc == 3 && std::string_view(argv[1]) == "--counterfactual") {
             counterfactual(argv[2]);
