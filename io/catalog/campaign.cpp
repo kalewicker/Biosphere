@@ -95,9 +95,8 @@ struct QueueClock {
     steady_clock::time_point origin = steady_clock::now();
     std::string first_attempt;
 };
-Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
-             int timeout, const Json &lock, QueueClock *queue = nullptr) {
-    auto start = dir / "execution.json", end = dir / "outcome.json";
+std::pair<Json, Json> attempt_inputs(const fs::path &dir, const Json &identity, const Json &model,
+                                     const Json &lock) {
     int level = model.value("adapter_level", 1);
     const bool live = level >= 2;
     auto input = identity, channel = identity;
@@ -164,6 +163,14 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         digest(read(dir / ("restore" + extension(lock)), 16 * 1024 * 1024 + 28)) !=
             input.at("restore").at("sha256").get<std::string>())
         throw std::runtime_error("restore input digest mismatch");
+    return {std::move(input), std::move(channel)};
+}
+Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
+             int timeout, const Json &lock, QueueClock *queue = nullptr) {
+    auto start = dir / "execution.json", end = dir / "outcome.json";
+    int level = model.value("adapter_level", 1);
+    const bool live = level >= 2;
+    auto [input, channel] = attempt_inputs(dir, identity, model, lock);
     const bool native = lock.at("profile") != "external";
     auto command = [&]() -> Json {
         if (!channel.contains("continuation") || !channel.at("continuation").contains("patch") ||
@@ -981,9 +988,10 @@ Json journal(const fs::path &root, bool logical) {
     return result;
 }
 
-Json progress(const fs::path &root) {
+Json progress(const fs::path &root, bool samples) {
     auto lock = open_lock(root);
-    if (lock.at("profile") != "external")
+    const bool native = lock.at("profile") != "external";
+    if (native && !samples)
         throw std::runtime_error("progress requires an external campaign");
     auto &recipe = lock.at("recipe");
     int level = recipe.at("model").value("adapter_level", 1);
@@ -992,9 +1000,13 @@ Json progress(const fs::path &root) {
                    {"available", level >= 2},
                    {"capabilities", external::capabilities(level)},
                    {"attempts", Json::array()}};
-    if (level == 1)
+    if (native) {
+        result = {{"campaign_id", lock.at("campaign_id")}, {"profile", lock.at("profile")},
+                  {"available", lock.contains("sample_protocol")}, {"attempts", Json::array()}};
+    }
+    if (!result.at("available").get<bool>())
         return result;
-    int limit = recipe.at("execution").at("max_attempts");
+    int limit = recipe.at("execution").value("max_attempts", 1);
     check_roster(root, lock, limit);
     for (const auto &job : lock.at("jobs")) {
         for (int n = 1; n <= limit; ++n) {
@@ -1003,6 +1015,26 @@ Json progress(const fs::path &root) {
             if (!fs::exists(dir / "execution.json"))
                 break;
             auto identity = attempt_identity(lock, job, n);
+            if (native) {
+                auto &model = lock.at("models").at(job.at("model_sha256").get<std::string>());
+                auto input = attempt_inputs(dir, identity, model, lock).first;
+                if (read(dir / "input.json", 8 * 1024 * 1024) != input.dump() + "\n")
+                    throw std::runtime_error("native preview input mismatch");
+                bool sealed = fs::exists(dir / "outcome.json");
+                auto valid = checkpoint::verified(dir / "output", input, format_of(lock));
+                Json points = Json::array();
+                if (!valid.empty()) {
+                    auto values = local_samples(dir, valid.back());
+                    auto start = position(valid.back()) + 1 - int(values.size());
+                    for (auto &value : values)
+                        points.push_back({{"seq", points.size() + 1}, {"tick", start++},
+                                          {"total", input.at("stop")}, {"value", value}});
+                }
+                result["attempts"].push_back(
+                    {{"run_id", identity.at("run_id")}, {"attempt_id", identity.at("attempt_id")},
+                     {"ordinal", n}, {"sealed", sealed}, {"points", std::move(points)}});
+                continue;
+            }
             identity["adapter_level"] = level;
             // Read the terminal marker first. If absent this is only a live preview.
             bool sealed = fs::exists(dir / "outcome.json");
@@ -1017,6 +1049,8 @@ Json progress(const fs::path &root) {
             result["attempts"].push_back({{"run_id", identity.at("run_id")},
                                           {"attempt_id", identity.at("attempt_id")},
                                           {"ordinal", n}, {"sealed", sealed}, {"progress", preview}});
+            if (samples)
+                result["attempts"].back()["points"] = journal.at("points");
         }
     }
     return result;

@@ -49,7 +49,13 @@ with socket.socket(fileno=int(sys.argv[3])) as sock:
         sock.sendall(data[:2])
         time.sleep(0.01)
         sock.sendall(data[2:])
-        if fault == "hold":
+        if fault == "reconnect":
+            while not (out / "second").exists():
+                time.sleep(0.01)
+            sock.sendall(
+                frame({**first, "seq": 2, "tick": 3, "value": 5}) + frame({**last, "seq": 3})
+            )
+        if fault in ("hold", "reconnect"):
             while not (out / "release").exists():
                 time.sleep(0.01)
         if fault == "timeout":
@@ -75,6 +81,6 @@ with socket.socket(fileno=int(sys.argv[3])) as sock:
             sock.sendall((4097).to_bytes(4, "big"))
         elif fault == "truncated":
             sock.sendall(frame(last)[:-1])
-        elif fault != "incomplete":
+        elif fault not in ("incomplete", "reconnect"):
             sock.sendall(frame(first) + frame({**last, **changes.get(fault, {})}) + frame(first))
 (out / "result.json").write_text(json.dumps(result))

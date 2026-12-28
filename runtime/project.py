@@ -9,7 +9,7 @@ import subprocess
 import time
 import uuid
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, suppress
 from pathlib import Path
 
 from . import lifecycle
@@ -460,7 +460,13 @@ class Project:
                             continue
                     if not active:
                         break
-                    done, active = wait(active, return_when=FIRST_COMPLETED)
+                    # Monitoring must not change admission decisions or fail a job.
+                    while True:
+                        with suppress(OSError):
+                            os.utime(lease, None)
+                        done, active = wait(active, timeout=2, return_when=FIRST_COMPLETED)
+                        if done:
+                            break
                     for future in done:
                         future.result()
             return self.publish(lease, False)

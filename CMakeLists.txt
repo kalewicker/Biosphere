@@ -320,6 +320,9 @@ if(BUILD_TESTING)
     set_tests_properties(plugin_project PROPERTIES TIMEOUT 90)
     add_test(NAME supplemental_register COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/scripts/supplemental.py)
+    add_test(NAME studio_reconnect COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/studio.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(studio_reconnect PROPERTIES TIMEOUT 100)
     add_test(NAME project_lifecycle COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/lifecycle.py $<TARGET_FILE:biosphere>)
     add_test(NAME python_client COMMAND ${Python3_EXECUTABLE} -I -B

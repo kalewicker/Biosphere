@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB05, SUB08–10, SUB13, RUL01 and EVO06. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB05, SUB08–10, SUB13, RUL01, EVO06 and UI01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -24,7 +24,7 @@ proposals remain separate from the public engineering assessment.
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
-| Studio and interaction | 0 | 9 | 0 | 10 |
+| Studio and interaction | 1 | 9 | 0 | 9 |
 | Rendering | 0 | 4 | 0 | 5 |
 | Substrates | 6 | 5 | 3 | 2 |
 | Rules | 1 | 5 | 0 | 3 |
@@ -32,7 +32,7 @@ proposals remain separate from the public engineering assessment.
 | Instruments | 2 | 10 | 0 | 1 |
 | Discovery | 1 | 8 | 0 | 2 |
 | Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **35** | **50** | **6** | **30** |
+| Required through v1.0 | **36** | **50** | **6** | **29** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -68,8 +68,9 @@ missing device runs. The counts measure rows, not effort.
    tests atomic hybrid exchange across missed barriers.
    [SYS22](../protocols/distributed-e11.md) reconciles late and accepted
    worker receipts across lease expiry. [SYS24–25](offline.md) cover
-   portable study histories and offline installation. Build UI01,
-   UI02 and REN01–03 against these and project identity. The existing
+   portable study histories and offline installation. [UI01 Studio Home](studio.md)
+   attaches to local projects and catches up missed samples. Build UI02
+   and REN01–03 against these and project identity. The existing
    [HTML viewer](viewer.md) is useful for replay. It cannot currently
    provide Qt Studio attachment, live editing or reconnection.
    Package the first LIB01 cards from existing examples.
@@ -91,7 +92,7 @@ missing device runs. The counts measure rows, not effort.
    restart between participant credits. [SUB08, SUB09 and EVO06](substrates.md)
    cover bounded copying, sparse learning and structural replay.
    [B08](release.md#sys27-uneven-workloads) measures uneven CPU populations.
-   Continue with UI01 Studio Home, reconnect and journal catch-up.
+   Continue with UI02 and the lattice, field and incidence graph viewers.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

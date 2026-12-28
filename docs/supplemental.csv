@@ -1,7 +1,7 @@
 id,capability,gate,requires,coverage,evidence,follow_up
 SYS01,Reproducible build,M00,-,Implemented,scripts/clean.py,Repeat clean builds on each supported host
 SYS02,Accelerator probes,M00,SYS01,Hardware,docs/devices.md,Run CUDA and HIP probes on physical hosts
-SYS03,Project lifecycle,M01,SYS01,Implemented,tests/contract/lifecycle.py,Collect independent installed-host evidence and support Studio recents
+SYS03,Project lifecycle,M01,SYS01,Implemented,tests/contract/lifecycle.py,Collect independent installed-host evidence
 SYS04,Recipe compiler,M01,SYS03,Implemented,tests/contract/recipes.py,Retain relocated six-trial identity and conflict checks across clients
 SYS05,Attempt journal,M01,SYS04,Implemented,tests/contract/check.py,Retain E01 crash recovery and reject unplanned attempts on reindex
 SYS06,Batch adapter,M01,SYS05,Implemented,tests/contract/bs008.py,Repeat pinned legacy replay and exit-zero missing result checks on installed hosts
@@ -27,7 +27,7 @@ SYS25,Offline distribution,M09,SYS23 SYS24,Implemented,scripts/offline.py,Qualif
 SYS26,Hardware qualification,M09,SYS13 SYS22,Hardware,benchmarks/qualification.py,Collect remaining GPU families and Windows device receipts
 SYS27,Endurance and cost,M09,SYS26 SYS25,Partial,docs/release.md,Extend B01–B08 to additional hosts and complete candidate endurance
 SYS28,Documentation,M09,SYS25,Partial,README.md,Collect installed walkthrough evidence from new users
-UI01,Home and reconnect,M04,SYS03,Gap,-,Connect Studio Home to active project attempts and catch-up data
+UI01,Home and reconnect,M04,SYS03,Implemented,docs/studio.md,Verify reconnect on additional desktops and add reference-only cloning
 UI02,Basic laboratory,M04,SYS18,Partial,docs/viewer.md,Integrate three read-only viewers into a desktop laboratory
 UI03,Builder forms,M05,UI01,Gap,-,Build lossless draft editing for canonical and dormant fields
 UI04,Validation and diff,M05,UI03,Gap,-,Link validation failures to draft fields and prevent dispatch

@@ -23,7 +23,7 @@ Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study,
 Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false,
             const Json *live = nullptr);
 Json journal(const fs::path &root, bool logical);
-Json progress(const fs::path &root);
+Json progress(const fs::path &root, bool samples = false);
 Json pause_external(const fs::path &root);
 Json inspect_external(const fs::path &root, int tick);
 bool restore_external(const fs::path &parent, int tick, const fs::path &root,

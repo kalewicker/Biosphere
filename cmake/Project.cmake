@@ -1,3 +1,6 @@
+foreach(asset IN ITEMS examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml)
+  configure_file("${asset}" "project-runtime/${asset}" COPYONLY)
+endforeach()
 # Keep the same relative layout for Python modules and their frozen fixtures.
 file(GLOB_RECURSE project_modules CONFIGURE_DEPENDS RELATIVE "${PROJECT_SOURCE_DIR}"
      biosphere/*.py runtime/*.py discovery/*.py distributed/*.py engines/assembler/*.py engines/chemistry/*.py engines/coupled/*.py engines/neural/*.py

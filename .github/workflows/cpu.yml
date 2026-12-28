@@ -27,6 +27,13 @@ jobs:
         run: python3 scripts/clean.py cpu-dev --jobs 3
       - name: Verify the installed Python client outside the checkout import path
         run: python3 -I -B tests/contract/python_client.py dist/cpu-dev/bin/biosphere
+      - name: Reconnect Qt Studio to a running project
+        if: runner.os == 'macOS'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python3 -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
+          python3 -I -B tests/contract/studio.py dist/cpu-dev/bin/biosphere --qt
       - name: Round-trip Life exports with an independent Parquet reader
         run: |
           python3 -m pip install --only-binary=:all: pyarrow==19.0.1

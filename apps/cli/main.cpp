@@ -89,7 +89,7 @@ int main(int argc, char **argv) {
             std::cout << result.dump() << '\n';
             return result.at("stop_reason") == "horizon" ? 0 : 1;
         }
-        if (command == "project") {
+        if (command == "project" || command == "studio") {
             auto bin = worker_dir();
             auto entry = bin / "project-runtime/runtime/entry.py";
             if (!fs::is_regular_file(entry))
@@ -98,6 +98,8 @@ int main(int argc, char **argv) {
                 throw std::runtime_error("project runtime missing from installation");
             std::vector<std::string> args{"python3",      "-I",    "-B",
                                           entry.string(), "--bin", bin.string()};
+            if (command == "studio")
+                args.emplace_back("studio");
             args.insert(args.end(), argv + 2, argv + argc);
             std::vector<char *> cmd;
             for (auto &arg : args)
@@ -192,8 +194,9 @@ int main(int argc, char **argv) {
         } else if (command == "journal" &&
                    (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--logical"))) {
             std::cout << journal(argv[2], argc == 4).dump() << '\n';
-        } else if (command == "progress" && argc == 3) {
-            std::cout << progress(argv[2]).dump() << '\n';
+        } else if (command == "progress" &&
+                   (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--samples"))) {
+            std::cout << progress(argv[2], argc == 4).dump() << '\n';
         } else if (command == "query" && argc >= 5) {
             auto time = [](std::string_view arg) {
                 int value = 0;
@@ -231,13 +234,14 @@ int main(int argc, char **argv) {
                       << "       biosphere substrate REQUEST.json [PREVIOUS.json]\n"
                       << "       biosphere recursive-plan PLAN.json\n"
                       << "       biosphere recursive PLAN.json NEW_DIRECTORY [PARENT]\n"
+                      << "       biosphere studio [PROJECT]\n"
                       << "       biosphere project --help\n"
                       << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere pause CAMPAIGN | inspect CAMPAIGN TICK|latest\n"
                       << "       biosphere restore CAMPAIGN TICK|latest CHILD --engine PATH "
                          "[--patch JSON]\n"
                       << "       biosphere journal CAMPAIGN [--logical]\n"
-                      << "       biosphere progress CAMPAIGN\n"
+                      << "       biosphere progress CAMPAIGN [--samples]\n"
                       << "       biosphere query CAMPAIGN FIRST LAST [--run ID] [--series NAME] "
                          "[--selected]\n"
                       << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";

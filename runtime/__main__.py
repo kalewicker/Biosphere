@@ -252,9 +252,20 @@ def main():
             cmd.add_argument("task")
         if name == "retry":
             cmd.add_argument("attempt")
+    studio = sub.add_parser("studio", help="open the Qt desktop and attach to local projects")
+    studio.add_argument("directory", nargs="?", type=Path)
+    studio.add_argument("--library", type=Path, help="private Studio metadata directory")
     args = parser.parse_args()
     try:
         action = args.action
+        if action == "studio":
+            try:
+                from .studio_window import launch
+            except ImportError as exc:
+                raise ValueError(
+                    "Studio requires PySide6-Essentials on the active Python PATH"
+                ) from exc
+            return launch(args.bin, args.directory, args.library)
         code = 0
         if action == "chemistry":
             from .chemistry import execute

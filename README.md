@@ -4,6 +4,8 @@ Biosphere is a local artificial life experiment runner in early development. Its
 
 The [supplemental product backlog](docs/supplemental.md) maps 127 capabilities to current evidence and gaps. Start with the [offline project commands](docs/project.md#offline-project-lifecycle) and [recipe and recovery examples](docs/recipes.md). The S-series experiments are paused after S05.
 
+Open [Studio Home](docs/studio.md) with `biosphere studio` to queue an example or reconnect to a running project. The desktop client uses optional Qt 6 bindings.
+
 Run the [bounded virtual machine and sparse neural examples](docs/substrates.md) with `biosphere substrate`. Both can resume from a saved result.
 
 See the [consolidated gates and causal baseline](docs/baseline.md) for the current M00–M09 and E01–E13 assessment, reproducible state hashes and sham comparisons.
