@@ -325,8 +325,23 @@ class Project:
             task = s.status()["tasks"][key]
         require(task["profile"] == "external", "progress requires an external study")
         level = task.get("adapter_level", 1)
-        result = {"adapter_level": level, "available": level == 2, "attempts": []}
-        if level == 2 and task["attempts"]:
+        capabilities = {
+            name: level >= minimum
+            for name, minimum in (
+                ("progress", 2),
+                ("pause", 3),
+                ("restore", 3),
+                ("inspect", 4),
+                ("patch", 5),
+            )
+        }
+        result = {
+            "adapter_level": level,
+            "available": level >= 2,
+            "attempts": [],
+            "capabilities": capabilities,
+        }
+        if level >= 2 and task["attempts"]:
             attempt = task["attempts"][-1]
             campaign = self.root / "attempts" / attempt["id"] / "result"
             if (campaign / "study.lock.json").is_file():

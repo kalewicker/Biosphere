@@ -1,6 +1,7 @@
 #include "engines/external/live.hpp"
 #include <arpa/inet.h>
 #include <cerrno>
+#include <climits>
 #include <cstring>
 #include <fcntl.h>
 #include <sys/socket.h>
@@ -13,29 +14,93 @@ void check(bool ok) {
     if (!ok)
         throw std::runtime_error("invalid external progress");
 }
-void validate(const Json &point, const Json &points) {
-    check(point.is_object() && point.size() == 4 && point.at("seq").is_number_unsigned() &&
-          point.at("seq") == points.size() + 1 && points.size() < 256 &&
-          point.at("tick").is_number_unsigned() && point.at("total").is_number_unsigned() &&
-          point.at("total") > 0 && point.at("tick") <= point.at("total") &&
-          point.at("total").get<uint64_t>() <= INT64_MAX &&
+bool integer(const Json &n) {
+    return n.is_number_integer() && (!n.is_number_unsigned() || n.get<uint64_t>() <= INT64_MAX);
+}
+void validate_view(const Json &view) {
+    check(view.is_object() && view.size() == 2 && view.at("type") == "int64" &&
+          view.at("fields").is_object() && !view.at("fields").empty() &&
+          view.at("fields").size() <= 16);
+    for (auto &[key, value] : view.at("fields").items())
+        check(!key.empty() && key.size() <= 32 && integer(value) &&
+              key.find_first_not_of(
+                  "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") ==
+                  std::string::npos);
+}
+void validate(const Json &point, const Json &points, int level) {
+    check(point.is_object() &&
+          point.size() == (level == 2   ? 4u
+                           : level == 3 ? 5u
+                                        : 6u) &&
+          point.at("seq").is_number_unsigned() && point.at("seq") == points.size() + 1 &&
+          points.size() < 256 && point.at("tick").is_number_unsigned() &&
+          point.at("total").is_number_unsigned() && point.at("total") > 0 &&
+          point.at("tick") <= point.at("total") && point.at("total").get<uint64_t>() <= INT64_MAX &&
           point.at("value").is_number_integer() &&
-          (!point.at("value").is_number_unsigned() || point.at("value").get<uint64_t>() <= INT64_MAX));
+          (!point.at("value").is_number_unsigned() ||
+           point.at("value").get<uint64_t>() <= INT64_MAX));
+    if (level >= 3)
+        check(point.at("tick").get<uint64_t>() <= INT_MAX && point.at("sha256").is_string());
+    if (level >= 4)
+        validate_view(point.at("view"));
     if (!points.empty())
         check(points.back().at("tick") < point.at("tick") &&
               points.back().at("total") == point.at("total"));
 }
 Json initial(const Json &identity) {
-    return {{"protocol", 1}, {"level", 2}, {"run_id", identity.at("run_id")},
-            {"attempt_id", identity.at("attempt_id")}, {"points", Json::array()}};
+    return {{"protocol", 1},
+            {"level", identity.value("adapter_level", 2)},
+            {"run_id", identity.at("run_id")},
+            {"attempt_id", identity.at("attempt_id")},
+            {"points", Json::array()}};
 }
 } // namespace
 
+Json capabilities(int level) {
+    return {{"progress", level >= 2},
+            {"pause", level >= 3},
+            {"restore", level >= 3},
+            {"inspect", level >= 4},
+            {"patch", level >= 5}};
+}
+Json patched_view(const Json &view, const Json &patch) {
+    validate_view(view);
+    check(patch.is_object() && patch.size() == 3 && patch.at("field").is_string() &&
+          integer(patch.at("expected")) && integer(patch.at("delta")));
+    auto key = patch.at("field").get<std::string>();
+    auto &fields = view.at("fields");
+    if (!fields.contains(key) || fields.at(key) != patch.at("expected"))
+        throw std::runtime_error("external patch precondition failed");
+    auto before = fields.at(key).get<int64_t>(), delta = patch.at("delta").get<int64_t>();
+    if ((delta > 0 && before > INT64_MAX - delta) || (delta < 0 && before < INT64_MIN - delta))
+        throw std::runtime_error("external patch overflow");
+    auto result = view;
+    result["fields"][key] = before + delta;
+    return result;
+}
+
 Channel::Channel(const fs::path &dir, const Json &identity)
-    : journal(initial(identity)), file(dir / "progress.json") {
-    hello = {{"protocol", 1}, {"level", 2}, {"kind", "hello"}, {"seq", 0},
-             {"run_id", identity.at("run_id")}, {"attempt_id", identity.at("attempt_id")},
-             {"request_id", identity.at("attempt_id")}, {"payload_ref", nullptr}};
+    : journal(initial(identity)), file(dir / "progress.json"),
+      level(identity.value("adapter_level", 2)),
+      restore(identity.value("continuation", Json(nullptr))) {
+    hello = {{"protocol", 1},
+             {"level", identity.value("adapter_level", 2)},
+             {"kind", "hello"},
+             {"seq", 0},
+             {"run_id", identity.at("run_id")},
+             {"attempt_id", identity.at("attempt_id")},
+             {"request_id", identity.at("attempt_id")},
+             {"payload_ref", nullptr}};
+    if (level >= 3) {
+        hello["capabilities"] = capabilities(level);
+        hello["restore_sha256"] = restore.is_null() ? Json(nullptr) : restore.at("sha256");
+        if (restore.contains("patch")) {
+            command = hello;
+            command.update(
+                {{"kind", "patch"}, {"tick", restore.at("tick")}, {"patch", restore.at("patch")}});
+            command["request_id"] = digest(command.dump());
+        }
+    }
     auto bytes = hello.dump();
     uint32_t length = htonl(static_cast<uint32_t>(bytes.size()));
     bytes.insert(0, reinterpret_cast<const char *>(&length), sizeof(length));
@@ -44,6 +109,14 @@ Channel::Channel(const fs::path &dir, const Json &identity)
         throw std::system_error(errno, std::generic_category(), "progress socket");
     host = ends[0];
     worker = ends[1];
+#ifdef SO_NOSIGPIPE
+    int enabled = 1;
+    if (setsockopt(host, SOL_SOCKET, SO_NOSIGPIPE, &enabled, sizeof(enabled)) != 0) {
+        close(host);
+        close(worker);
+        throw std::runtime_error("cannot configure control socket");
+    }
+#endif
     // Queue the small handshake while both descriptors are still owned here.
     if (send(host, bytes.data(), bytes.size(), 0) != static_cast<ssize_t>(bytes.size())) {
         close(host);
@@ -61,14 +134,94 @@ void Channel::in_parent() {
     close(worker);
     worker = -1;
 }
+void Channel::send_frame(const Json &frame) {
+    auto data = frame.dump();
+    check(data.size() <= 4096);
+    uint32_t size = htonl(static_cast<uint32_t>(data.size()));
+    data.insert(0, reinterpret_cast<const char *>(&size), sizeof(size));
+    int flags = MSG_DONTWAIT;
+#ifdef MSG_NOSIGNAL
+    flags |= MSG_NOSIGNAL;
+#endif
+    check(send(host, data.data(), data.size(), flags) == static_cast<ssize_t>(data.size()));
+}
+void Channel::advance() {
+    auto next = hello;
+    const auto &points = journal.at("points");
+    pause_sent = !points.empty() && points.back().at("tick") != points.back().at("total") &&
+                 fs::exists(file.parent_path() / "pause.request");
+    next["kind"] = pause_sent ? "pause" : "advance";
+    next["seq"] = points.size();
+    send_frame(next);
+}
+void Channel::record_command(const char *state) {
+    journal["command"] = {{"request_id", command.at("request_id")},
+                          {"tick", command.at("tick")},
+                          {"patch", command.at("patch")},
+                          {"status_queries", queries},
+                          {"retries", retries},
+                          {"state", state}};
+    publish(file.parent_path() / "command.json", journal.at("command").dump() + "\n");
+}
+void Channel::request(bool status) {
+    auto frame = command;
+    if (status) {
+        frame["kind"] = "status";
+        ++queries;
+    }
+    waiting = true;
+    checking = status;
+    record_command("unconfirmed");
+    send_frame(frame);
+    deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+}
+void Channel::poll_timeout() {
+    if (waiting && std::chrono::steady_clock::now() >= deadline) {
+        check(!checking);
+        request(true);
+    }
+}
+void Channel::reply(const Json &message) {
+    auto expected = command;
+    expected["kind"] = message.at("kind");
+    check(message.dump() == expected.dump());
+    if (message.at("kind") == "unknown") {
+        check(waiting && checking && retries == 0);
+        ++retries;
+        request(false);
+        return;
+    }
+    check(message.at("kind") == "applied");
+    if (!waiting)
+        return; // A delayed acknowledgement and a status reply can both arrive.
+    waiting = false;
+    record_command("applied");
+    advance();
+}
 void Channel::accept(const Json &message) {
     check(++frames <= 1024 && message.is_object() && message.at("protocol").is_number_integer() &&
           message.at("level").is_number_integer() && message.at("seq").is_number_unsigned());
     auto expected = hello;
     if (!ready) {
         expected["kind"] = "ready";
-        check(message == expected);
+        check(message.dump() == expected.dump());
         ready = true;
+        if (!command.is_null())
+            request(false);
+        else if (level >= 3)
+            advance();
+        return;
+    }
+    if (!command.is_null() && message.at("request_id") == command.at("request_id")) {
+        reply(message);
+        return;
+    }
+    check(!waiting);
+    if (pause_sent) {
+        expected["kind"] = "paused";
+        expected["seq"] = journal.at("points").size();
+        check(message == expected && !pause_ack);
+        pause_ack = true;
         return;
     }
     expected["kind"] = "progress";
@@ -78,6 +231,12 @@ void Channel::accept(const Json &message) {
         point[key] = message.at(key);
         check(point.at(key).is_number_integer());
     }
+    if (level >= 3) {
+        expected["payload_ref"] = "state.bin";
+        expected["sha256"] = point["sha256"] = message.at("sha256");
+    }
+    if (level >= 4)
+        expected["view"] = point["view"] = message.at("view");
     check(message == expected);
     auto &points = journal.at("points");
     auto seq = point.at("seq").get<uint64_t>();
@@ -85,9 +244,27 @@ void Channel::accept(const Json &message) {
         check(points.at(seq - 1).dump() == point.dump());
         return;
     }
-    validate(point, points);
+    validate(point, points, level);
+    if (level >= 3) {
+        if (points.empty() && !restore.is_null()) {
+            check(point.at("tick") == restore.at("tick") &&
+                  point.at("total") == restore.at("total"));
+            if (command.is_null())
+                check(point.at("sha256") == restore.at("sha256"));
+            if (level >= 4)
+                check(point.at("view") ==
+                      (command.is_null() ? restore.at("view")
+                                         : patched_view(restore.at("view"), restore.at("patch"))));
+        }
+        auto dir = file.parent_path();
+        auto bytes = read(dir / "output/state.bin", 65536);
+        check(!bytes.empty() && digest(bytes) == point.at("sha256").get<std::string>());
+        publish(dir / "states" / (std::to_string(seq) + ".bin"), bytes);
+    }
     points.push_back(point);
     publish(file, journal.dump() + "\n");
+    if (level >= 3)
+        advance();
 }
 void Channel::pump(bool finished) {
     // Bound work per poll so a noisy worker cannot starve waitpid or the deadline.
@@ -128,8 +305,12 @@ Json receipt(const Json &journal) {
     const auto &points = journal.at("points");
     if (points.empty())
         return nullptr;
-    return {{"count", points.size()}, {"latest", points.back()},
-            {"sha256", digest(journal.dump() + "\n")}};
+    Json result = {{"count", points.size()},
+                   {"latest", points.back()},
+                   {"sha256", digest(journal.dump() + "\n")}};
+    if (journal.contains("command"))
+        result["command"] = journal.at("command");
+    return result;
 }
 Json Channel::receipt() const { return external::receipt(journal); }
 
@@ -146,7 +327,7 @@ Json read_progress(const fs::path &dir, const Json &identity) {
         ~Handle() { close(fd); }
     } handle{fd};
     struct stat st{};
-    check(fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0 && st.st_size <= 65536);
+    check(fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0 && st.st_size <= 512 * 1024);
     std::string bytes(st.st_size, '\0');
     size_t offset = 0;
     while (offset < bytes.size()) {
@@ -158,8 +339,18 @@ Json read_progress(const fs::path &dir, const Json &identity) {
     }
     auto data = parse_json(bytes);
     check(data.at("points").is_array() && !data.at("points").empty());
+    int level = result.at("level");
+    if (data.contains("command")) {
+        check(level >= 5);
+        result["command"] = data.at("command");
+    }
     for (const auto &point : data.at("points")) {
-        validate(point, result.at("points"));
+        validate(point, result.at("points"), level);
+        if (level >= 3) {
+            auto state = dir / "states" / (point.at("seq").dump() + ".bin");
+            if (digest(read(state, 65536)) != point.at("sha256").get<std::string>())
+                throw std::runtime_error("external checkpoint digest mismatch");
+        }
         result.at("points").push_back(point);
     }
     check(result.dump() + "\n" == bytes);

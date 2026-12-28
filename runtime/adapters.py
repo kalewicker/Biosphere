@@ -105,7 +105,9 @@ def execute(binary, t, folder, source, lease, recover):
             code = invoke(cli, "fork", source, data, out)
         else:
             extra = ["--edge-cap", str(t["edge_cap"])] if "edge_cap" in t else []
-            code = invoke(cli, "restore", source, str(t["step"]), out, *extra)
+            if "patch" in t:
+                extra = ["--patch", json.dumps(t["patch"])]
+            code = invoke(cli, "restore", source, str(t["step"]), out, *engine, *extra)
         if code == 76:
             raise PublicationDeferred(
                 f"Publication interrupted for {t['key']}. See {folder / 'stderr.log'}. "
@@ -165,7 +167,10 @@ def execute(binary, t, folder, source, lease, recover):
                 if common:
                     result["latest_common_step"] = max(common)
             if info.get("stopped") and not info["failed"] and not info["pending"]:
-                result.update(state="stopped", reason="resource stop")
+                result.update(
+                    state="stopped",
+                    reason="paused" if t["profile"] == "external" else "resource stop",
+                )
             elif "matching_error" in info:
                 result.update(state="failed", reason=info["matching_error"])
             elif code:

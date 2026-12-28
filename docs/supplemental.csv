@@ -17,7 +17,7 @@ SYS15,Resource envelope,M04,SYS14,Implemented,benchmarks/resource_envelope.py,Re
 SYS16,Indexed evidence,M04,SYS05,Implemented,tests/contract/segments.py,Extend parity checks to new streams as they are added
 SYS17,Consolidated reporting,M04,SYS16,Implemented,tests/contract/reporting.py,Extend reconciliation to future adapter outcomes
 SYS18,Live external adapter,M04,SYS06 SYS07,Implemented,tests/contract/external_progress.py,Keep framing and deduplication checks for higher adapter levels
-SYS19,External state and commands,M05,SYS18 SYS14,Gap,-,Add capability negotiation and idempotent external edits
+SYS19,External state and commands,M05,SYS18 SYS14,Implemented,tests/contract/external_state.py,Repeat checkpoint and command fault tests with additional simulators
 SYS20,Python and CLI,M05,SYS10 SYS17,Partial,runtime/__main__.py,Test override parity across Python and native CLI
 SYS21,External process ports,M07,SYS19,Gap,-,Add a barrier protocol for external process ports
 SYS22,Remote leases,M08,SYS05 SYS11,Partial,tests/contract/e11.py,Verify charging for both late and accepted attempts

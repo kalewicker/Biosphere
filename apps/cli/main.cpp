@@ -115,8 +115,13 @@ int main(int argc, char **argv) {
             return fork_life(argv[2], argv[3], argv[4], worker_dir()) ? 0 : 1;
         } else if (command == "replay" && argc == 4) {
             return replay_fork(argv[2], argv[3], worker_dir()) ? 0 : 1;
-        } else if (command == "restore" &&
-                   (argc == 5 || (argc == 7 && std::string_view(argv[5]) == "--edge-cap"))) {
+        } else if (command == "pause" && argc == 3) {
+            std::cout << pause_external(argv[2]).dump() << '\n';
+        } else if ((command == "inspect" && argc == 4) ||
+                   (command == "restore" &&
+                    (argc == 5 || (argc == 7 && std::string_view(argv[5]) == "--edge-cap") ||
+                     ((argc == 7 || (argc == 9 && std::string_view(argv[7]) == "--patch")) &&
+                      std::string_view(argv[5]) == "--engine")))) {
             int tick = 0;
             std::string_view arg = argv[3];
             auto [end, error] = std::from_chars(arg.begin(), arg.end(), tick);
@@ -124,6 +129,19 @@ int main(int argc, char **argv) {
                 tick = -1;
             else if (error != std::errc{} || end != arg.end() || tick < 0)
                 throw std::runtime_error("invalid restore tick");
+            if (command == "inspect") {
+                std::cout << inspect_external(argv[2], tick).dump() << '\n';
+                return 0;
+            }
+            if (argc >= 7 && std::string_view(argv[5]) == "--engine") {
+                Json patch;
+                if (argc == 9) {
+                    patch = parse_json(argv[8]);
+                    if (!patch.is_object())
+                        throw std::runtime_error("expected external patch object");
+                }
+                return restore_external(argv[2], tick, argv[4], argv[6], patch) ? 0 : 1;
+            }
             int cap = 0;
             if (argc == 7) {
                 std::string_view value = argv[6];
@@ -177,8 +195,12 @@ int main(int argc, char **argv) {
                          "[--edge-cap N]\n"
                       << "       biosphere project --help\n"
                       << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"
+                      << "       biosphere pause CAMPAIGN | inspect CAMPAIGN TICK|latest\n"
+                      << "       biosphere restore CAMPAIGN TICK|latest CHILD --engine PATH "
+                         "[--patch JSON]\n"
                       << "       biosphere progress CAMPAIGN\n"
-                      << "       biosphere query CAMPAIGN FIRST LAST [--run ID] [--series NAME] [--selected]\n"
+                      << "       biosphere query CAMPAIGN FIRST LAST [--run ID] [--series NAME] "
+                         "[--selected]\n"
                       << "       biosphere report CAMPAIGN | reindex CAMPAIGN\n";
             return command == "--help" ? 0 : 2;
         }

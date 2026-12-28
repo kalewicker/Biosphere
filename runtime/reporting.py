@@ -82,13 +82,15 @@ def reconcile(task, report, files):
             if "path" in a:
                 base = a["path"] + "/"
                 links.append(("start", base + "execution.json"))
+                if "command" in a:
+                    links.append(("command " + a["command"]["state"], base + "command.json"))
                 if a.get("progress"):
                     path = base + "progress.json"
                     require(files.get(path) == a["progress"]["sha256"], "changed progress journal")
                     links.append(("progress", path))
                 if base + "outcome.json" in files:
                     links.append(("outcome", base + "outcome.json"))
-                if a["selected"] or a["state"] == "stopped":
+                if a["selected"] or (a["state"] == "stopped" and a["reason"] != "paused"):
                     path = base + "output/result.json"
                     require(files.get(path) == a["result_sha256"], "result digest mismatch")
                     if a["selected"]:
@@ -142,7 +144,7 @@ def consolidate(root, snapshot, studies):
         "## Logical runs",
         "",
         (
-            "Each engine run counts once per task. Censored runs stopped at a resource limit. "
+            "Each engine run counts once per task. Censored runs reached a resource limit or an explicit pause. "
             "Invalid outputs are included in failed runs. Retries overlap final outcomes. "
             "Workflow units and task attempts are counted separately."
         ),

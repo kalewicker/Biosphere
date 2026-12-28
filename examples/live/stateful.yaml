@@ -1,0 +1,22 @@
+schema_version: 1
+study:
+  id: stateful_walk
+  question: "Where does the seeded walk end?"
+  mode: diagnostic
+  primary_endpoint: position
+model:
+  engine: biosphere.external.batch
+  version: "0.1.0"
+  adapter_level: 5
+  parameters: {steps: 20, delay_ms: 50}
+treatments:
+  - {id: baseline, set: {}}
+replication:
+  seeds: [17]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  max_workers: 1
+  max_attempts: 2
+  budget_per_run: {wall_seconds: 15}

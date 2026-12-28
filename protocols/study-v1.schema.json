@@ -409,7 +409,7 @@
             "adapter_level": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 2
+              "maximum": 5
             },
             "version": {
               "const": "0.1.0"

@@ -46,7 +46,7 @@ FIELDS = {
     "factorial": {"recipe", "plugin", "plan", "forecast"},
     "replicate": {"recipe", "plugin", "plan", "forecast"},
     "fork": {"source", "plan"},
-    "restore": {"source", "step", "edge_cap"},
+    "restore": {"source", "step", "edge_cap", "patch"},
     "observe": {"source"},
     "evaluate": {"input"},
 }
@@ -309,11 +309,15 @@ def compile_document(path, binary, doc, existing=None):
                 t["storage"] = dict(plan["storage"], runs=len(plan["jobs"]))
 
             if t["profile"] == "external":
-                if plan["recipe"]["model"].get("adapter_level", 1) == 2:
-                    t["adapter_level"] = 2
+                level = plan["recipe"]["model"].get("adapter_level", 1)
+                if level >= 2:
+                    t["adapter_level"] = level
                     # One bounded journal per engine attempt, plus one atomic replacement.
                     journals = len(t["jobs"]) * execution["max_attempts"] + 1
                     disk += (journals * 65536 + MIB - 1) // MIB
+                    if level >= 3:
+                        # Up to 256 pinned states and a larger progress journal per launch.
+                        disk += 18 * journals
                 engine = item["engine"]
                 t["engine"] = (
                     engine
@@ -327,11 +331,36 @@ def compile_document(path, binary, doc, existing=None):
             t["source"] = ref(item["source"])
             parent = tasks[item["source"]] if item["source"] in tasks else existing[t["source"]]
             require(
-                parent["kind"] in NATIVE and parent["profile"] != "external",
+                parent["kind"] in NATIVE
+                and (
+                    parent["profile"] != "external"
+                    or (kind == "restore" and parent.get("adapter_level", 1) >= 3)
+                ),
                 "source lacks native recordings",
             )
             identity.append(parent["experiment"])
-            if "plugin" in parent:
+            if "patch" in item:
+                require(parent.get("adapter_level", 1) >= 5, "external patch unavailable")
+                patch = item["patch"]
+                require(
+                    isinstance(patch, dict) and set(patch) == {"field", "expected", "delta"},
+                    "invalid external patch",
+                )
+                require(
+                    isinstance(patch["field"], str)
+                    and re.fullmatch("[a-zA-Z0-9_]{1,32}", patch["field"]),
+                    "invalid external field name",
+                )
+                for field in ("expected", "delta"):
+                    integer(patch[field], -(2**63), 2**63 - 1)
+                integer(patch["expected"] + patch["delta"], -(2**63), 2**63 - 1)
+                t["patch"] = patch
+                identity.append(patch)
+            if parent["profile"] == "external":
+                for k in ("engine", "profile", "adapter_level", "study", "jobs"):
+                    t[k] = parent[k]
+                host, disk = parent["host_mib"], parent["disk_mib"]
+            elif "plugin" in parent:
                 require(
                     parent["kind"] not in ("fork", "replicate", "factorial")
                     and (

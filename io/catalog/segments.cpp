@@ -14,7 +14,8 @@ void check_directory(const fs::path &root) {
 void emit(const fs::path &root, Json &segments, const Json &attempt, const Json &values,
           const std::string &series, int channel, int first, int last, int inherited) {
     const bool selected = attempt.at("selected");
-    const bool observed = selected || attempt.at("state") == "stopped";
+    const bool observed =
+        selected || (attempt.at("state") == "stopped" && attempt.at("reason") != "paused");
     if (first < 0 || first > last || last - first > 256 ||
         values.size() > static_cast<size_t>(last - first + 1) || (observed && values.empty()))
         throw std::runtime_error("invalid observation coverage");

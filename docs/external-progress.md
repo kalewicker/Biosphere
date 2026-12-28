@@ -71,4 +71,4 @@ possible engine attempt plus one replacement file, rounded up to MiB.
 
 See the [example worker](../examples/live/walk.py) and
 [contract tests](../tests/contract/external_progress.py). Level 2 supports
-monitoring only. Safe points, state inspection and edits belong to SYS19.
+monitoring only. See [Levels 3–5](external-state.md) for safe points, inspection and edits.

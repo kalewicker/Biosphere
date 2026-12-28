@@ -57,7 +57,7 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
        << (graph ? ", stopped " + summary.at("stopped").dump() : "") << ", pending "
        << summary.at("pending") << ".\n\n"
        << "Censored " << summary.value("stopped", 0)
-       << " (resource stops). Invalid outputs included in failures " << invalid
+       << " (resource stops or pauses). Invalid outputs included in failures " << invalid
        << ". Unstarted runs included in pending "
        << summary.at("planned").get<size_t>() - summary.at("started").get<size_t>()
        << ". Retried runs also count toward their final state.\n\n"
@@ -223,6 +223,24 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
                << text(gap.at("clock")) << " " << gap.at("first") << " through " << gap.at("last")
                << ". All samples excluded (" << text(gap.at("reason")) << ").\n";
         }
+    }
+    if (summary.contains("capabilities")) {
+        md << "\n## External safe points\n\n";
+        if (summary.contains("restore"))
+            md << "Restored from `" << text(summary.at("restore").at("parent")) << "` at tick "
+               << summary.at("restore").at("tick") << ".\n\n";
+        for (const auto &a : summary.at("attempts")) {
+            if (a.contains("command")) {
+                const auto &c = a.at("command");
+                md << "[Command](../" << text(a.at("path")) << "/command.json) `"
+                   << text(c.at("request_id")) << "` " << text(c.at("state")) << " at tick "
+                   << c.at("tick") << ". Status queries " << c.at("status_queries") << ". Retries "
+                   << c.at("retries") << ".\n\n";
+            }
+        }
+        for (const auto &c : summary.at("checkpoints"))
+            md << "- Attempt `" << text(c.at("attempt_id")) << "` [tick " << c.at("step") << "](../"
+               << paths.at(text(c.at("attempt_id"))) << "/states/" << c.at("seq") << ".bin)\n";
     }
     if (summary.contains("segments") && !summary.at("segments").empty()) {
         md << "\n## Recorded observations\n\n"

@@ -18,7 +18,7 @@ CREATE TABLE planned(task TEXT,run TEXT,details TEXT,PRIMARY KEY(task,run));
 CREATE TABLE tasks(name TEXT PRIMARY KEY,campaign TEXT,job TEXT UNIQUE,experiment TEXT,kind TEXT,state TEXT,selected TEXT,details TEXT);
 CREATE TABLE attempts(id TEXT PRIMARY KEY,task TEXT,state TEXT,details TEXT);
 CREATE TABLE artifacts(attempt TEXT,path TEXT,sha256 TEXT,PRIMARY KEY(attempt,path));
-CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,sha256 TEXT,manifest_sha256 TEXT,PRIMARY KEY(attempt,run,step));
+CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,sha256 TEXT,manifest_sha256 TEXT,PRIMARY KEY(attempt,run,engine_attempt,step));
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
 CREATE TABLE measurements(attempt TEXT,run TEXT,tick INTEGER,name TEXT,type TEXT,value TEXT,PRIMARY KEY(attempt,run,tick,name));
 CREATE TABLE decisions(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));

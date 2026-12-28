@@ -156,7 +156,8 @@ access, as do tasks using the same accelerator backend. Native recipes supply
 host and accelerator reservations. CPU tasks consume zero device memory.
 The default host reservation for the reference workflows and external batch
 adapter is 128 MiB. Disk reservations start at 16 MiB per attempt.
-[Level 2 studies](external-progress.md) also reserve space for progress journals. Native
+[Level 2 studies](external-progress.md) also reserve space for progress journals.
+[Levels 3–5](external-state.md) add checkpoint storage and child restores. Native
 projections include snapshot, checkpoint and decision storage. See
 [storage limits and recovery](storage.md) for defaults and optional limits. Increase `host_mib` or
 `disk_mib` on a task for larger workloads.
@@ -255,7 +256,7 @@ study in another task keeps its own denominator.
 * Planned runs equal completed, censored, failed, pending and unstarted
   runs combined. Pending here means started without a final outcome.
   The native JSON field `pending` also includes unstarted runs.
-* Censored runs reached a resource stop such as edge capacity. The report
+* Censored runs reached a resource stop such as edge capacity or an explicit pause. The report
   links their observed prefix and marks the planned endpoint missing.
   A writer failure remains a failure. A successful quiescent run remains
   completed. This classification makes no assumption about independence

@@ -24,6 +24,7 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
     )sql", nullptr, nullptr, nullptr));
     stage("begin");
     check(sqlite3_exec(raw, R"sql(
+        DROP TABLE IF EXISTS external_commands;
         DROP TABLE IF EXISTS segments;
         DROP TABLE IF EXISTS samples;
         DROP TABLE IF EXISTS sample_streams;
@@ -37,6 +38,9 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
                               ordinal INTEGER NOT NULL, state TEXT NOT NULL, reason TEXT NOT NULL,
                               selected INTEGER NOT NULL, value NUMERIC, path TEXT NOT NULL, detail TEXT,
                               UNIQUE(run_id,ordinal));
+        CREATE TABLE external_commands(
+            request_id TEXT PRIMARY KEY, attempt_id TEXT NOT NULL UNIQUE REFERENCES attempts,
+            tick INTEGER NOT NULL, state TEXT NOT NULL, details TEXT NOT NULL);
         CREATE TABLE segments(
             attempt_id TEXT NOT NULL REFERENCES attempts, series TEXT NOT NULL,
             first INTEGER NOT NULL CHECK(first>=0), last INTEGER NOT NULL CHECK(last>=first),
@@ -91,6 +95,10 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
     load(R"sql(INSERT INTO attempts SELECT value->>'attempt_id',value->>'run_id',value->>'ordinal',
             value->>'state',value->>'reason',value->>'selected',value->>'value',value->>'path',value->>'detail'
             FROM json_each(?))sql",
+         summary.at("attempts"));
+    load(R"sql(INSERT INTO external_commands SELECT value->>'$.command.request_id',
+            value->>'attempt_id',value->>'$.command.tick',value->>'$.command.state',value->'command'
+            FROM json_each(?) WHERE json_type(value,'$.command')='object')sql",
          summary.at("attempts"));
     stage("attempts");
     if (summary.contains("fork"))

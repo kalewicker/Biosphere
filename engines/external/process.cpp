@@ -114,6 +114,7 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
         if (channel) {
             try {
                 channel->pump(false);
+                channel->poll_timeout();
             } catch (const std::system_error &) {
                 stop();
                 throw;
@@ -140,6 +141,8 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
         return failure("numerical_failure", 65);
     if (WEXITSTATUS(status) != 0)
         return finish(failure("nonzero_exit", WEXITSTATUS(status)));
+    if (channel && channel->paused())
+        return finish({{"state", "stopped"}, {"reason", "paused"}, {"code", 0}});
     if (channel && !channel->complete())
         return finish(failure("invalid_progress", 0));
     return finish(collect(dir, field));

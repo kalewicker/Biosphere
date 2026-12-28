@@ -49,8 +49,8 @@ install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphe
         RUNTIME DESTINATION bin)
 install(FILES examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
-install(PROGRAMS examples/live/walk.py DESTINATION share/biosphere/examples/live)
-install(FILES examples/live/walk.yaml DESTINATION share/biosphere/examples/live)
+install(PROGRAMS examples/live/walk.py examples/live/stateful.py DESTINATION share/biosphere/examples/live)
+install(FILES examples/live/walk.yaml examples/live/stateful.yaml DESTINATION share/biosphere/examples/live)
 install(FILES sdk/include/biosphere.h DESTINATION include)
 install(DIRECTORY sdk/templates/ DESTINATION share/biosphere/sdk-templates)
 add_dependencies(biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-life biosphere-field)
@@ -279,6 +279,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/scripts/supplemental.py)
     add_test(NAME project_lifecycle COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/lifecycle.py $<TARGET_FILE:biosphere>)
+    add_test(NAME external_state COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/external_state.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(external_state PROPERTIES TIMEOUT 90)
     add_test(NAME external_progress COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/external_progress.py $<TARGET_FILE:biosphere>)
     set_tests_properties(external_progress PROPERTIES TIMEOUT 90)

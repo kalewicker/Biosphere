@@ -22,6 +22,10 @@ Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study,
 Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false,
             const Json *live = nullptr);
 Json progress(const fs::path &root);
+Json pause_external(const fs::path &root);
+Json inspect_external(const fs::path &root, int tick);
+bool restore_external(const fs::path &parent, int tick, const fs::path &root,
+                      const fs::path &binary, const Json &patch);
 bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary,
          const Json &overrides = Json::object());
 void verify_placement(const Json &lock);

@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–18 and RUL01. The bundled master plan
+and updated through SYS12 plus SYS14–19 and RUL01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -23,7 +23,7 @@ proposals remain separate from the public engineering assessment.
 
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
-| Product runtime and distribution | 17 | 6 | 3 | 2 |
+| Product runtime and distribution | 18 | 6 | 3 | 1 |
 | Studio and interaction | 0 | 9 | 0 | 10 |
 | Rendering | 0 | 4 | 0 | 5 |
 | Substrates | 1 | 7 | 3 | 5 |
@@ -32,7 +32,7 @@ proposals remain separate from the public engineering assessment.
 | Instruments | 2 | 10 | 0 | 1 |
 | Discovery | 1 | 8 | 0 | 2 |
 | Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **23** | **57** | **6** | **35** |
+| Required through v1.0 | **24** | **57** | **6** | **34** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -59,7 +59,9 @@ missing device runs. The counts measure rows, not effort.
    pins provider decisions. SYS02 and SYS13 retain physical qualification.
 3. **Make the first live desktop workflow possible.**
    [SYS12](viewer.md#preview-lifetime) bounds live HTML previews.
-   [SYS18](external-progress.md) adds sequenced external progress. Build UI01,
+   [SYS18](external-progress.md) adds sequenced external progress.
+   [SYS19](external-state.md) verifies checkpoint continuation, typed inspection
+   and edits across acknowledgment failures. Build UI01,
    UI02 and REN01–03 against these and project identity. The existing
    [HTML viewer](viewer.md) is useful for replay. It cannot currently
    provide Qt Studio attachment, live editing or reconnection.

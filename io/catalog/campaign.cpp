@@ -78,6 +78,9 @@ Json open_lock(const fs::path &root, RecipeUse use = RecipeUse::historical) {
     expected["recipe_sha256"] = digest(original);
     if (!lock.contains("fork") && expected.at("profile") != "external" && lock.contains("restore"))
         expected["restore"] = lock.at("restore");
+    if (lock.contains("external_restore") && expected.at("profile") == "external" &&
+        expected.at("recipe").at("model").value("adapter_level", 1) >= 3)
+        expected["external_restore"] = lock.at("external_restore");
     if (expected != lock)
         throw std::runtime_error("recipe or execution lock mismatch");
     return lock;
@@ -91,10 +94,22 @@ Json attempt_identity(const Json &lock, const Json &job, int n) {
 Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
              int timeout, const Json &lock) {
     auto start = dir / "execution.json", end = dir / "outcome.json";
-    const bool live = model.value("adapter_level", 1) == 2;
-    auto input = identity;
+    int level = model.value("adapter_level", 1);
+    const bool live = level >= 2;
+    auto input = identity, channel = identity;
     if (live)
-        input["adapter_level"] = 2;
+        channel["adapter_level"] = input["adapter_level"] = level;
+    if (lock.contains("external_restore")) {
+        auto run = identity.at("run_id").get<std::string>();
+        const auto &source = lock.at("external_restore").at("sources").at(run);
+        auto pinned = dir.parent_path().parent_path() / "restore.bin";
+        if (digest(read(pinned, 65536)) != source.at("sha256").get<std::string>())
+            throw std::runtime_error("external restore input digest mismatch");
+        channel["continuation"] = source;
+        input["restore"] = {{"tick", source.at("tick")},
+                            {"sha256", source.at("sha256")},
+                            {"parent_attempt", source.at("attempt_id")}};
+    }
     if (lock.at("profile") != "external") {
         auto backend = lock.contains("placement") ? lock.at("placement").at("backend")
                                                   : lock.at("recipe").at("execution").at("backend");
@@ -141,11 +156,21 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         }
     } else
         input["parameters"] = model.at("parameters");
-    if (input.contains("restore") &&
+    if (lock.at("profile") != "external" && input.contains("restore") &&
         digest(read(dir / ("restore" + extension(lock)), 16 * 1024 * 1024 + 28)) !=
             input.at("restore").at("sha256").get<std::string>())
         throw std::runtime_error("restore input digest mismatch");
     const bool native = lock.at("profile") != "external";
+    auto command = [&]() -> Json {
+        if (!channel.contains("continuation") || !channel.at("continuation").contains("patch") ||
+            !fs::exists(dir / "command.json"))
+            return nullptr;
+        auto record = parse_json(read(dir / "command.json", 4096));
+        auto &source = channel.at("continuation");
+        if (record.at("patch") != source.at("patch") || record.at("tick") != source.at("tick"))
+            throw std::runtime_error("external command mismatch");
+        return record;
+    };
     auto reserve = dir / "terminal.reserve";
     if (!fs::exists(start)) {
         if (fs::exists(end) || fs::exists(dir / "output") || fs::exists(dir / "logs"))
@@ -172,7 +197,7 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
             save(start, execution);
             before = steady_clock::now();
             outcome = launch(binary, dir, timeout, lock.at("profile") == "field",
-                             live ? &identity : nullptr);
+                             live ? &channel : nullptr);
         } catch (...) {
             if (native)
                 fs::remove(reserve);
@@ -206,6 +231,8 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         }
         outcome["ended_ms"] = now_ms();
         outcome.update(identity);
+        if (auto record = command(); !record.is_null())
+            outcome["command"] = record;
         save(end, outcome);
     }
     auto execution = parse_json(read(start));
@@ -221,7 +248,9 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
                      {"code", nullptr},
                      {"elapsed_ms", nullptr}});
         if (live)
-            lost["progress"] = external::receipt(external::read_progress(dir, identity));
+            lost["progress"] = external::receipt(external::read_progress(dir, channel));
+        if (auto record = command(); !record.is_null())
+            lost["command"] = record;
         if (binary.empty())
             lost["state"] = "pending";
         else {
@@ -233,7 +262,11 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
     }
     auto outcome = parse_json(read(end));
     if (live) {
-        auto progress = external::receipt(external::read_progress(dir, identity));
+        auto progress = external::receipt(external::read_progress(dir, channel));
+        auto record = command();
+        if (record != outcome.value("command", Json(nullptr)) ||
+            (!progress.is_null() && progress.value("command", Json(nullptr)) != record))
+            throw std::runtime_error("external command receipt mismatch");
         if (progress != outcome.at("progress") ||
             (outcome.at("state") == "completed" &&
              (progress.is_null() || progress.at("latest").at("tick") != progress.at("latest").at("total"))))
@@ -255,6 +288,9 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
             parsed.at("attempt_id") != identity.at("attempt_id") ||
             parsed.at("run_id") != identity.at("run_id"))
             throw std::runtime_error("corrupt accepted result at " + dir.string());
+    } else if (level >= 3 && outcome.at("state") == "stopped" && outcome.at("reason") == "paused") {
+        if (outcome.at("progress").is_null())
+            throw std::runtime_error("paused without checkpoint");
     } else if (outcome.at("state") != "failed")
         throw std::runtime_error("invalid terminal state");
     return outcome;
@@ -500,7 +536,11 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
             }
             ++errors;
             // Only a crashed child or interrupted coordinator is eligible to retry.
-            if (n == limit || !retryable(a)) {
+            // An interrupted mutable child has an uncertain command outcome.
+            // Never dispatch its edit again in a fresh worker.
+            if (n == limit || !retryable(a) ||
+                (lock.contains("external_restore") &&
+                 lock.at("external_restore").at("sources").at(run).contains("patch"))) {
                 job["state"] = "failed";
                 ++failed;
                 break;
@@ -542,6 +582,28 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
             life::summarize(root, lock.at("recipe"), summary);
             if (lock.contains("fork"))
                 life::compare_branches(root, summary);
+        }
+    }
+    if (lock.at("profile") == "external" &&
+        lock.at("recipe").at("model").value("adapter_level", 1) >= 3) {
+        int level = lock.at("recipe").at("model").at("adapter_level");
+        summary["stopped"] = stopped;
+        summary["capabilities"] = external::capabilities(level);
+        if (lock.contains("external_restore"))
+            summary["restore"] = lock.at("external_restore");
+        auto &entries = summary["checkpoints"] = Json::array();
+        for (auto a : attempts) {
+            if (a.at("progress").is_null())
+                continue;
+            a["adapter_level"] = level;
+            auto journal = external::read_progress(root / a.at("path").get<std::string>(), a);
+            for (const auto &point : journal.at("points"))
+                entries.push_back({{"run_id", a.at("run_id")},
+                                   {"attempt_id", a.at("attempt_id")},
+                                   {"step", point.at("tick")},
+                                   {"seq", point.at("seq")},
+                                   {"sha256", point.at("sha256")},
+                                   {"manifest_sha256", a.at("progress").at("sha256")}});
         }
     }
     if (lock.contains("checkpoint_protocol"))
@@ -608,6 +670,16 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
             if (digest(bytes) != hash.get<std::string>())
                 throw std::runtime_error("snapshot changed during restore");
             publish(root / rel / ("restore" + extension(lock)), bytes);
+        }
+    }
+    if (lock.contains("external_restore")) {
+        for (auto &[run, entry] : lock.at("external_restore").at("sources").items()) {
+            auto path = parent / "runs" / run / "attempts" / entry.at("ordinal").dump() / "states" /
+                        (entry.at("seq").dump() + ".bin");
+            auto bytes = read(path, 65536);
+            if (digest(bytes) != entry.at("sha256").get<std::string>())
+                throw std::runtime_error("external checkpoint changed during restore");
+            publish(root / "runs" / run / "restore.bin", bytes);
         }
     }
     save(root / "study.lock.json", lock);
@@ -866,8 +938,11 @@ Json progress(const fs::path &root) {
         throw std::runtime_error("progress requires an external campaign");
     auto &recipe = lock.at("recipe");
     int level = recipe.at("model").value("adapter_level", 1);
-    Json result = {{"campaign_id", lock.at("campaign_id")}, {"adapter_level", level},
-                   {"available", level == 2}, {"attempts", Json::array()}};
+    Json result = {{"campaign_id", lock.at("campaign_id")},
+                   {"adapter_level", level},
+                   {"available", level >= 2},
+                   {"capabilities", external::capabilities(level)},
+                   {"attempts", Json::array()}};
     if (level == 1)
         return result;
     int limit = recipe.at("execution").at("max_attempts");
@@ -879,6 +954,7 @@ Json progress(const fs::path &root) {
             if (!fs::exists(dir / "execution.json"))
                 break;
             auto identity = attempt_identity(lock, job, n);
+            identity["adapter_level"] = level;
             // Read the terminal marker first. If absent this is only a live preview.
             bool sealed = fs::exists(dir / "outcome.json");
             auto journal = external::read_progress(dir, identity);
@@ -895,6 +971,94 @@ Json progress(const fs::path &root) {
         }
     }
     return result;
+}
+Json pause_external(const fs::path &root) {
+    auto status = progress(root);
+    if (!status.at("capabilities").at("pause").get<bool>())
+        throw std::runtime_error("external pause unavailable");
+    for (auto &a : status.at("attempts")) {
+        if (!a.at("sealed").get<bool>()) {
+            auto dir = root / "runs" / a.at("run_id").get<std::string>() / "attempts" /
+                       a.at("ordinal").dump();
+            publish(dir / "pause.request", a.at("attempt_id").dump() + "\n");
+            return {{"requested", true}, {"attempt_id", a.at("attempt_id")}};
+        }
+    }
+    throw std::runtime_error("no active external attempt");
+}
+
+Json inspect_external(const fs::path &root, int tick) {
+    auto status = progress(root);
+    int level = status.at("adapter_level");
+    if (level < 4)
+        throw std::runtime_error("external inspection unavailable");
+    Json views = Json::array();
+    for (auto a : status.at("attempts")) {
+        if (a.at("progress").is_null())
+            continue;
+        a["adapter_level"] = level;
+        auto dir =
+            root / "runs" / a.at("run_id").get<std::string>() / "attempts" / a.at("ordinal").dump();
+        auto journal = external::read_progress(dir, a);
+        for (const auto &point : journal.at("points")) {
+            if ((tick == -1 && point == journal.at("points").back()) || point.at("tick") == tick)
+                views.push_back({{"run_id", a.at("run_id")},
+                                 {"attempt_id", a.at("attempt_id")},
+                                 {"tick", point.at("tick")},
+                                 {"view", point.at("view")},
+                                 {"sha256", point.at("sha256")}});
+        }
+    }
+    if (views.empty())
+        throw std::runtime_error("no external state view at requested tick");
+    return views;
+}
+
+bool restore_external(const fs::path &parent, int tick, const fs::path &root,
+                      const fs::path &binary, const Json &patch) {
+    Lease lease(parent);
+    auto origin = open_lock(parent);
+    int level = origin.at("recipe").at("model").value("adapter_level", 1);
+    if (level < 3 || origin.at("profile") != "external")
+        throw std::runtime_error("external restore unavailable");
+    if (!patch.is_null() && level < 5)
+        throw std::runtime_error("external patch unavailable");
+    if (binary_id(binary) != origin.at("binary_sha256").get<std::string>())
+        throw std::runtime_error("engine binary changed");
+    Json summary;
+    reconcile(fs::absolute(parent), origin, {}, &summary);
+    std::map<int, Json> candidates;
+    for (auto a : summary.at("attempts")) {
+        if (a.at("progress").is_null())
+            continue;
+        a["adapter_level"] = level;
+        auto journal = external::read_progress(parent / a.at("path").get<std::string>(), a);
+        auto run = a.at("run_id").get<std::string>();
+        for (auto point : journal.at("points")) {
+            int step = point.at("tick");
+            if (tick < 0 || tick == step) {
+                point["attempt_id"] = a.at("attempt_id");
+                point["ordinal"] = a.at("ordinal");
+                candidates[step][run] = std::move(point);
+            }
+        }
+    }
+    for (auto it = candidates.rbegin(); it != candidates.rend(); ++it) {
+        if (it->second.size() != origin.at("jobs").size())
+            continue;
+        if (!patch.is_null()) {
+            for (auto &source : it->second) {
+                external::patched_view(source.at("view"), patch);
+                source["patch"] = patch;
+            }
+        }
+        auto source = read(parent / "study.yaml");
+        auto child = compile(source, RecipeUse::study, origin.value("overrides", Json::object()));
+        child["external_restore"] = {
+            {"parent", origin.at("campaign_id")}, {"tick", it->first}, {"sources", it->second}};
+        return create(source, child, root, binary, parent);
+    }
+    throw std::runtime_error("no common external checkpoint at requested tick");
 }
 bool report(const fs::path &root) {
     Lease lease(root);

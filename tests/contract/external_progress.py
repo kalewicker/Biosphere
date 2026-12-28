@@ -54,7 +54,7 @@ with TemporaryDirectory() as folder:
     root = tmp / "live"
     path = recipe(tmp, "hold")
     bad = tmp / "unsupported.yaml"
-    bad.write_text(path.read_text().replace("adapter_level: 2", "adapter_level: 3"))
+    bad.write_text(path.read_text().replace("adapter_level: 2", "adapter_level: 6"))
     call("validate", bad, code=2)
     with subprocess.Popen([CLI, "run", path, root, "--engine", WORKER]) as proc:
         deadline = time.monotonic() + 5
