@@ -1,0 +1,914 @@
+{
+  "record": {
+    "backend": "metal",
+    "binaries": {
+      "biosphere": "f22ed8f2bcfe7f092e92a87288951833194b9c641c5df15ead5340643654a3f4",
+      "field": "bf6d243cd9317c2b9942496701475bceb59b88a63fca9184d646a4ce1d9d7f88",
+      "hypergraph": "b072e9f3213c521b98a899e429a854b4ffa8c9d40d05605837f421b83ba7dfac",
+      "life": "7bf2459d575a59493fd8bb5c950fe6749935a0236e1f319fdbb48039c97e719f",
+      "probe": "b3610712bb457c1d28e7c817138e928fef6219acd1d96d4e98eb5d0684d59add"
+    },
+    "build": {
+      "biosphere": "0.1.0-dev",
+      "build_type": "Release",
+      "cmake": "4.3.1",
+      "compiler": "AppleClang 17.0.0.17000604",
+      "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+      "openssl": "3.6.2",
+      "platform": "Darwin",
+      "probe": "metal",
+      "processor": "arm64",
+      "sqlite": "3.51.0",
+      "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
+    },
+    "contract": {
+      "catalog": "432f9bbe376df6a9fe875309f7c39e1823160d168f7ff612762a563c949dce1d",
+      "vectors": {
+        "examples/gray-scott.yaml": "c48e2b793c6fb52328dc92667df4de4c6ea5f98832315f3a12fefcc0ecbbde42",
+        "examples/growth.yaml": "86d9f84df599408a703892c9e7af0208b194348276c39e34bfc5f53bc3c35cfb",
+        "examples/hypergraph.yaml": "3123a2fa5c7778015b168313d047949c35843138ca2ee88cb74299db73672ce6",
+        "examples/life.yaml": "3051f87fdbf65fcea4f312a4f77dd1e3a05fa266c33bdf7e9dd45bf0c6da68c0",
+        "tests/contract/field.py": "7bb11c2ce475176015237a1fc33a8ef8c6a65bdc091906175e31bd9dbc1a8003",
+        "tests/contract/hypergraph.py": "1c4417deeefb106b71d8018f1ae7f629f2309bca23f1b2be31a6f19f8a537711",
+        "tests/contract/life.py": "e0c929ac0517f6e8b031279ac2eb8038d7a7498864028ad5a41c7684614c9d8d",
+        "tests/fixtures/expected.json": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
+        "tests/fixtures/field_bounds.json": "d6badfd394ea0eabcb68efa77a061a1b4b3e6d1f1251672289845b73d47f8b28"
+      }
+    },
+    "date": "2026-12-28T06:31:07.490370+00:00",
+    "driver": "com.apple.AGXG13X 329.2",
+    "format": "biosphere.hardware.v1",
+    "host": {
+      "build": "24H241",
+      "cpu": "Apple M1 Pro",
+      "kernel": "24.6.0",
+      "machine": "arm64",
+      "os": "15.8.3",
+      "system": "Darwin"
+    },
+    "package_sha256": "182c21fec5d8ca8c0f233c8d06b18c85e83c868d6856b709b84e3ab3d4ee886d",
+    "plans": {
+      "double_live": {
+        "mode": "reference",
+        "placement": {
+          "backend": "metal",
+          "binary_sha256": "b072e9f3213c521b98a899e429a854b4ffa8c9d40d05605837f421b83ba7dfac",
+          "candidates": [
+            {
+              "backend": "metal",
+              "binary_sha256": "b072e9f3213c521b98a899e429a854b4ffa8c9d40d05605837f421b83ba7dfac",
+              "device": "Apple M1 Pro",
+              "operations": [
+                "swap_middle",
+                "double_live",
+                "readback"
+              ],
+              "transfers": [
+                "initial_upload",
+                "state_readback"
+              ]
+            }
+          ],
+          "device": "Apple M1 Pro",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "fixture_edges": 3,
+            "rule": "double_live"
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "double_live"
+          ],
+          "sha256": "f6b88f96c7c3ea37d0f8019333f75682b72135ca5c58a091e47653f7917ecc1f"
+        }
+      },
+      "field": {
+        "mode": "reference",
+        "placement": {
+          "backend": "metal",
+          "binary_sha256": "bf6d243cd9317c2b9942496701475bceb59b88a63fca9184d646a4ce1d9d7f88",
+          "candidates": [
+            {
+              "backend": "metal",
+              "binary_sha256": "bf6d243cd9317c2b9942496701475bceb59b88a63fca9184d646a4ce1d9d7f88",
+              "device": "Apple M1 Pro",
+              "operations": [
+                "field.gray_scott.step.v1",
+                "readback"
+              ],
+              "transfers": [
+                "initial_upload",
+                "state_readback"
+              ]
+            }
+          ],
+          "device": "Apple M1 Pro",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "height": 7,
+            "width": 9
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "field.gray_scott.step.v1"
+          ],
+          "sha256": "5c98dad60a120b6927c417320c26c31f40ae27a25622eaa933a0d796f17d3242"
+        }
+      },
+      "life": {
+        "mode": "reference",
+        "placement": {
+          "backend": "metal",
+          "binary_sha256": "7bf2459d575a59493fd8bb5c950fe6749935a0236e1f319fdbb48039c97e719f",
+          "candidates": [
+            {
+              "backend": "metal",
+              "binary_sha256": "7bf2459d575a59493fd8bb5c950fe6749935a0236e1f319fdbb48039c97e719f",
+              "device": "Apple M1 Pro",
+              "operations": [
+                "lattice.life.step.v1",
+                "lattice.life.count.v1",
+                "readback"
+              ],
+              "transfers": [
+                "initial_upload",
+                "state_readback"
+              ]
+            }
+          ],
+          "device": "Apple M1 Pro",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "height": 9,
+            "width": 11
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "lattice.life.step.v1",
+            "lattice.life.count.v1"
+          ],
+          "sha256": "6ec0022070d63d46ffa382cda2d6105c1494797fd6377b2600c0a82d53831e54"
+        }
+      },
+      "swap_middle": {
+        "mode": "reference",
+        "placement": {
+          "backend": "metal",
+          "binary_sha256": "b072e9f3213c521b98a899e429a854b4ffa8c9d40d05605837f421b83ba7dfac",
+          "candidates": [
+            {
+              "backend": "metal",
+              "binary_sha256": "b072e9f3213c521b98a899e429a854b4ffa8c9d40d05605837f421b83ba7dfac",
+              "device": "Apple M1 Pro",
+              "operations": [
+                "swap_middle",
+                "double_live",
+                "readback"
+              ],
+              "transfers": [
+                "initial_upload",
+                "state_readback"
+              ]
+            }
+          ],
+          "device": "Apple M1 Pro",
+          "host": [
+            "scheduling",
+            "control",
+            "file_io",
+            "offline_analysis"
+          ],
+          "policy": "require",
+          "probe_workload": {
+            "fixture_edges": 3,
+            "rule": "swap_middle"
+          },
+          "reason": "required provider qualified",
+          "required_operations": [
+            "readback",
+            "swap_middle"
+          ],
+          "sha256": "70e9cdd3fc703c5b7ced7a3bbdb74c1d6fe563a5c9fddb7b10d1e1971d77c405"
+        }
+      }
+    },
+    "probe": {
+      "architecture": "Apple7",
+      "backend": "metal",
+      "compiler": "17.0.0 (clang-1700.6.4.2)",
+      "device": "Apple M1 Pro",
+      "group_width": 64,
+      "groups": 5,
+      "length": 257,
+      "operation": "affine_u32",
+      "os": "Version 15.8.3 (Build 24H241)",
+      "output": [
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        28,
+        31,
+        34,
+        37,
+        40,
+        43,
+        46,
+        49,
+        52,
+        55,
+        58,
+        61,
+        64,
+        67,
+        70,
+        73,
+        76,
+        79,
+        82,
+        85,
+        88,
+        91,
+        94,
+        97,
+        100,
+        103,
+        106,
+        109,
+        112,
+        115,
+        118,
+        121,
+        124,
+        127,
+        130,
+        133,
+        136,
+        139,
+        142,
+        145,
+        148,
+        151,
+        154,
+        157,
+        160,
+        163,
+        166,
+        169,
+        172,
+        175,
+        178,
+        181,
+        184,
+        187,
+        190,
+        193,
+        196,
+        199,
+        202,
+        205,
+        208,
+        211,
+        214,
+        217,
+        220,
+        223,
+        226,
+        229,
+        232,
+        235,
+        238,
+        241,
+        244,
+        247,
+        250,
+        253,
+        256,
+        259,
+        262,
+        265,
+        268,
+        271,
+        274,
+        277,
+        280,
+        283,
+        286,
+        289,
+        292,
+        295,
+        298,
+        301,
+        304,
+        307,
+        310,
+        313,
+        316,
+        319,
+        322,
+        325,
+        328,
+        331,
+        334,
+        337,
+        340,
+        343,
+        346,
+        349,
+        352,
+        355,
+        358,
+        361,
+        364,
+        367,
+        370,
+        373,
+        376,
+        379,
+        382,
+        385,
+        388,
+        391,
+        394,
+        397,
+        400,
+        403,
+        406,
+        409,
+        412,
+        415,
+        418,
+        421,
+        424,
+        427,
+        430,
+        433,
+        436,
+        439,
+        442,
+        445,
+        448,
+        451,
+        454,
+        457,
+        460,
+        463,
+        466,
+        469,
+        472,
+        475,
+        478,
+        481,
+        484,
+        487,
+        490,
+        493,
+        496,
+        499,
+        502,
+        505,
+        508,
+        511,
+        514,
+        517,
+        520,
+        523,
+        526,
+        529,
+        532,
+        535,
+        538,
+        541,
+        544,
+        547,
+        550,
+        553,
+        556,
+        559,
+        562,
+        565,
+        568,
+        571,
+        574,
+        577,
+        580,
+        583,
+        586,
+        589,
+        592,
+        595,
+        598,
+        601,
+        604,
+        607,
+        610,
+        613,
+        616,
+        619,
+        622,
+        625,
+        628,
+        631,
+        634,
+        637,
+        640,
+        643,
+        646,
+        649,
+        652,
+        655,
+        658,
+        661,
+        664,
+        667,
+        670,
+        673,
+        676,
+        679,
+        682,
+        685,
+        688,
+        691,
+        694,
+        697,
+        700,
+        703,
+        706,
+        709,
+        712,
+        715,
+        718,
+        721,
+        724,
+        727,
+        730,
+        733,
+        736,
+        739,
+        742,
+        745,
+        748,
+        751,
+        754,
+        757,
+        760,
+        763,
+        766,
+        769,
+        772,
+        775
+      ],
+      "protocol": 1,
+      "registry_id": 4294969831,
+      "sdk": 260200,
+      "status": "passed"
+    },
+    "status": "passed",
+    "tests": {
+      "field": {
+        "backend": "metal",
+        "bounds": {
+          "absolute": 2e-06,
+          "fixture": "F1",
+          "relative": 2e-05,
+          "steps": [
+            1,
+            16
+          ],
+          "values_per_step": 126
+        },
+        "cpu_differences": [
+          {
+            "differing_values": 0,
+            "max_absolute": 0.0,
+            "step": 0
+          },
+          {
+            "differing_values": 0,
+            "max_absolute": 0.0,
+            "step": 1
+          },
+          {
+            "differing_values": 1,
+            "max_absolute": 1.4901161193847656e-08,
+            "step": 2
+          },
+          {
+            "differing_values": 3,
+            "max_absolute": 7.450580596923828e-09,
+            "step": 3
+          },
+          {
+            "differing_values": 3,
+            "max_absolute": 7.450580596923828e-09,
+            "step": 4
+          },
+          {
+            "differing_values": 13,
+            "max_absolute": 7.450580596923828e-09,
+            "step": 5
+          },
+          {
+            "differing_values": 18,
+            "max_absolute": 3.725290298461914e-09,
+            "step": 6
+          },
+          {
+            "differing_values": 29,
+            "max_absolute": 5.960464477539063e-08,
+            "step": 7
+          },
+          {
+            "differing_values": 19,
+            "max_absolute": 1.862645149230957e-09,
+            "step": 8
+          },
+          {
+            "differing_values": 32,
+            "max_absolute": 1.862645149230957e-09,
+            "step": 9
+          },
+          {
+            "differing_values": 38,
+            "max_absolute": 1.862645149230957e-09,
+            "step": 10
+          },
+          {
+            "differing_values": 32,
+            "max_absolute": 9.313225746154785e-10,
+            "step": 11
+          },
+          {
+            "differing_values": 32,
+            "max_absolute": 9.313225746154785e-10,
+            "step": 12
+          },
+          {
+            "differing_values": 29,
+            "max_absolute": 5.960464477539063e-08,
+            "step": 13
+          },
+          {
+            "differing_values": 23,
+            "max_absolute": 5.960464477539063e-08,
+            "step": 14
+          },
+          {
+            "differing_values": 27,
+            "max_absolute": 9.313225746154785e-10,
+            "step": 15
+          },
+          {
+            "differing_values": 28,
+            "max_absolute": 9.313225746154785e-10,
+            "step": 16
+          }
+        ],
+        "f1": "passed",
+        "f2": "passed",
+        "final_sha256": "ac2814f5a21fbd63b00405fb70ddbdb80d08251997562701fb24e018a8878d69",
+        "measurements": [
+          {
+            "first_violation": null,
+            "max_abs": 2.384185793236071e-08,
+            "max_abs_site": [
+              4,
+              3,
+              "u"
+            ],
+            "max_bound_fraction": 0.0019418707818212341,
+            "max_relative_nonzero": 6.087282876347416e-08,
+            "nonfinite": 0,
+            "step": 1,
+            "values": 126
+          },
+          {
+            "first_violation": null,
+            "max_abs": 1.3581679458862794e-07,
+            "max_abs_site": [
+              1,
+              0,
+              "u"
+            ],
+            "max_bound_fraction": 0.006190154756484116,
+            "max_relative_nonzero": 2.101723182766126e-07,
+            "nonfinite": 0,
+            "step": 16,
+            "values": 126
+          }
+        ],
+        "oracle_sha256": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
+        "placement": {
+          "buffer_bytes": 1008,
+          "completed_steps": 16,
+          "device": "Apple M1 Pro",
+          "group_width": 32,
+          "host": "initialization, finite checks, sampling and snapshots",
+          "kernel": "gray_scott",
+          "policy": "require",
+          "runtime": "Version 15.8.3 (Build 24H241)"
+        },
+        "restored_frames_exact": 13,
+        "worker_imports": [
+          {
+            "destination": "metal",
+            "final": {
+              "first_violation": null,
+              "max_abs": 1.3581679458862794e-07,
+              "max_abs_site": [
+                1,
+                0,
+                "u"
+              ],
+              "max_bound_fraction": 0.006190154756484116,
+              "max_relative_nonzero": 2.1282106252896944e-07,
+              "nonfinite": 0,
+              "step": 16,
+              "values": 126
+            },
+            "step_4_exact": true
+          },
+          {
+            "destination": "cpu",
+            "final": {
+              "first_violation": null,
+              "max_abs": 1.3581679458862794e-07,
+              "max_abs_site": [
+                1,
+                0,
+                "u"
+              ],
+              "max_bound_fraction": 0.006190154756484116,
+              "max_relative_nonzero": 3.9102861300074954e-07,
+              "nonfinite": 0,
+              "step": 16,
+              "values": 126
+            },
+            "step_4_exact": true
+          }
+        ],
+        "worker_sha256": "bf6d243cd9317c2b9942496701475bceb59b88a63fca9184d646a4ce1d9d7f88"
+      },
+      "hypergraph": {
+        "accepted": [
+          [
+            10,
+            20
+          ],
+          [
+            40,
+            50
+          ]
+        ],
+        "backend": "metal",
+        "chain_rounds": 2,
+        "growth": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "growth_placement": {
+          "device": "Apple M1 Pro",
+          "dispatches": 4,
+          "group_width": 32,
+          "kernel": "double_live",
+          "policy": "require",
+          "runtime": "Version 15.8.3 (Build 24H241)"
+        },
+        "h1": {
+          "0": "6951cf3e9160b2f4a90ad336c75e47a585483967ce4a55e909f3fa02dcac1c6f",
+          "1": "dc870fa8aef7c31498361e8714d657d1769b83e2a1cf9bef461b36d6b9da5915"
+        },
+        "placement": {
+          "device": "Apple M1 Pro",
+          "dispatches": 4,
+          "group_width": 32,
+          "kernel": "swap_middle",
+          "policy": "require",
+          "runtime": "Version 15.8.3 (Build 24H241)"
+        },
+        "rejected": [
+          [
+            10,
+            30
+          ]
+        ],
+        "restored_sha256": "dc99d94841c4c9511712d59d8854b5ab4fd3243ed9849f8c461396bc0cc2cdd1",
+        "worker_imports": [
+          [
+            "cpu",
+            "metal"
+          ],
+          [
+            "metal",
+            "cpu"
+          ]
+        ],
+        "worker_sha256": "b072e9f3213c521b98a899e429a854b4ffa8c9d40d05605837f421b83ba7dfac"
+      },
+      "life": {
+        "backend": "metal",
+        "cases": [
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 13,
+            "interval": 4,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 48,
+              "count_backend": "metal",
+              "count_samples": 49,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 0,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 13,
+            "interval": 4,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 48,
+              "count_backend": "metal",
+              "count_samples": 49,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 0,
+            "treatment": "wall"
+          },
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 10,
+            "interval": 4,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 36,
+              "count_backend": "metal",
+              "count_samples": 37,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 12,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 10,
+            "interval": 4,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 36,
+              "count_backend": "metal",
+              "count_samples": 37,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 12,
+            "treatment": "wall"
+          },
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 49,
+            "interval": 1,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 48,
+              "count_backend": "metal",
+              "count_samples": 49,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 0,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 49,
+            "interval": 1,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 48,
+              "count_backend": "metal",
+              "count_samples": 49,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 0,
+            "treatment": "wall"
+          },
+          {
+            "final_count": 5,
+            "final_grid_sha256": "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b",
+            "grids_checked": 37,
+            "interval": 1,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 36,
+              "count_backend": "metal",
+              "count_samples": 37,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 12,
+            "treatment": "torus"
+          },
+          {
+            "final_count": 4,
+            "final_grid_sha256": "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc",
+            "grids_checked": 37,
+            "interval": 1,
+            "placement": {
+              "architecture": "registry 4294969831",
+              "buffer_bytes": 202,
+              "completed_steps": 36,
+              "count_backend": "metal",
+              "count_samples": 37,
+              "device": "Apple M1 Pro",
+              "group_width": 32,
+              "groups": 4,
+              "kernel": "life_step",
+              "policy": "require",
+              "runtime": "Version 15.8.3 (Build 24H241)"
+            },
+            "start": 12,
+            "treatment": "wall"
+          }
+        ],
+        "oracle_sha256": "a1e4ef5e0ff9b76fff10b6a143c0ffbfc6076b56f0a284867ca325545a1f2f19",
+        "status": "passed",
+        "worker_sha256": "7bf2459d575a59493fd8bb5c950fe6749935a0236e1f319fdbb48039c97e719f"
+      }
+    }
+  },
+  "sha256": "c6569b8b9aae76486d9f7b1beebfe1eaf7cb4aa73cc913d3ef8fa1d743b65d7d"
+}

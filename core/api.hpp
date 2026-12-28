@@ -14,6 +14,7 @@ std::string read(const fs::path &path, size_t limit = 1024 * 1024);
 void publish(const fs::path &path, const std::string &data);
 std::string digest(const std::string &bytes);
 std::string file_digest(const fs::path &path);
+const Json &operation_catalog();
 Json parse_json(const std::string &data);
 Json evidence(const fs::path &dir, const Json &outcome);
 enum class RecipeUse { study, fork, historical };

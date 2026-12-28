@@ -1,0 +1,2 @@
+#pragma once
+constexpr auto operation_catalog_json = R"ops(@OPERATION_CATALOG@)ops";

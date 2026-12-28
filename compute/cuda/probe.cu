@@ -27,6 +27,10 @@ static void dispatch(probe::Words &data, probe::json &receipt) {
     int driver = 0, runtime = 0;
     check(cudaDriverGetVersion(&driver));
     check(cudaRuntimeGetVersion(&runtime));
+    receipt["sdk"] = CUDART_VERSION;
+    receipt["compiler"] = std::to_string(__CUDACC_VER_MAJOR__) + "." +
+                          std::to_string(__CUDACC_VER_MINOR__) + "." +
+                          std::to_string(__CUDACC_VER_BUILD__);
     receipt["driver"] = driver;
     receipt["runtime"] = runtime;
     uint32_t *buffer = nullptr;

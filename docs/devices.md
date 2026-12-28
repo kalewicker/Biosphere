@@ -102,3 +102,76 @@ record includes the parent binary digest so a changed build is visible. A device
 name cannot distinguish two identical cards. A failed attempt never
 switches backend. Reindex checks the recorded decision offline. Older
 strict locks retain their original backend and input format.
+
+## SYS26 operation coverage
+
+Run `biosphere operations` to print the compiled
+[operation catalog](../compute/operations/catalog.json). It supplies the
+required operations for the native Life, Gray–Scott and ordered hypergraph
+profiles. The packaged copy lives under `share/biosphere/operations`.
+Each declaration includes layout, boundary and aliasing rules, scratch
+requirements, precision, replay expectations, reference code, test
+vectors and backend implementations. The entries describe the current
+reference profiles. A listed implementation still needs device evidence.
+
+### Collect on each physical host
+
+Use a matching checkout and complete build. Run the following from the
+repository root with fresh output paths on an Apple silicon Mac.
+
+```sh
+python3 benchmarks/qualification.py collect build/macos-metal cpu build/cpu.json
+python3 benchmarks/qualification.py collect build/macos-metal metal build/metal.json
+python3 benchmarks/qualification.py matrix build/cpu.json build/metal.json
+```
+
+Use `build/cpu-release cpu`, `build/linux-cuda cuda` or
+`build/linux-rocm rocm` on the corresponding Linux hosts. The
+[collector](../benchmarks/qualification.py) creates an offline kit,
+installs it in an empty directory and compares its catalog to the source.
+It records the package inventory digest, worker and fixture hashes, host
+and compiler details, UTC test time, strict placement plans and actual
+worker results. Accelerator runs include the partial-group probe, GPU
+identity and SDK. Metal records the highest reported Apple family
+through Apple10 and the active AGX driver's bundle version. Linux uses
+the loaded driver module version or source version with the kernel
+release, plus the probe's runtime and driver API versions.
+
+The harness runs both Life treatments with dense and sampled observation
+and checkpoint continuation, checks all Gray–Scott F1 cells against
+the frozen bounds and runs F2 controls. It checks competing rewrites,
+capacity stops, growth continuation and birth identities. Graph placement
+names the rule. Both GPU rules use the catalog's `rewrite` kernel.
+A GPU Life step and its count share a kernel. Readback is checked through
+the observed data. These tests do not measure bus traffic or certify
+every driver path.
+
+### Interpret the matrix
+
+The [macOS CPU](../benchmarks/receipts/hardware/macos-arm64-cpu.json)
+and [Metal](../benchmarks/receipts/hardware/macos-arm64-metal.json)
+receipts come from the same M1 Pro package. To check all published rows,
+run the following.
+
+```sh
+python3 benchmarks/qualification.py matrix benchmarks/receipts/hardware/*.json --require-coverage
+```
+
+A missing platform or device class gives exit status 1 with that flag.
+Without it, a valid partial inventory prints successfully. Invalid
+receipts, failed tests, mismatched fixture or catalog hashes and changed
+placement records are errors in either mode. Collection writes a failure
+record if a worker is unavailable. Keep it for diagnosis and use a new
+path on the next attempt. Review diagnostics for local paths before
+sharing. Checksums detect accidental damage within trusted inputs.
+They do not authenticate a worker.
+
+The matrix tracks scalar CPU OS coverage, the M1 Pro and a second Apple
+family, Linux and Windows CUDA with multiple architectures and a consumer
+card, Linux Radeon and Instinct devices, and Windows AMD HIP. Model-name
+checks for GeForce, Radeon and Instinct are conservative. Verify product
+class, operating system support and driver eligibility manually before
+promotion. Windows builds remain open. Separate release checks still
+include threaded CPU execution, broader device conformance, the 48-route
+[exchange matrix](../protocols/e02.md), multi-host worker recovery and
+[endurance](release.md). This report cannot certify a release.

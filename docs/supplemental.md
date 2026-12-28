@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–25 and RUL01. The bundled master plan
+and updated through SYS12 plus SYS14–26 and RUL01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -56,7 +56,9 @@ missing device runs. The counts measure rows, not effort.
    [SYS10](sdk.md#checked-read-leases) checks native lease lifetimes.
    [RUL01](sdk.md#static-rule-tables) normalizes finite grid tables.
    [SYS11](devices.md#native-placement-receipts) checks native operations and
-   pins provider decisions. SYS02 and SYS13 retain physical qualification.
+   pins provider decisions. [SYS26](devices.md#sys26-operation-coverage)
+   checks installed workers against the operation catalog. Physical
+   qualification remains open for SYS02, SYS13 and SYS26.
 3. **Make the first live desktop workflow possible.**
    [SYS12](viewer.md#preview-lifetime) bounds live HTML previews.
    [SYS18](external-progress.md) adds sequenced external progress.

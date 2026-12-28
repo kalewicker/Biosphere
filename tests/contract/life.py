@@ -166,7 +166,7 @@ with tempfile.TemporaryDirectory() as directory:
             request.write_text(text.replace("width: 11", "width: 60000").replace("device_mib: 128", "device_mib: 1"))
             call("plan", request, error="device buffer budget exceeded", executable=isolated)
             assert not (tmp / "strict").exists()
-    else:
+    if len(sys.argv) > 4:
         RECEIPT["status"] = "passed"
         RECEIPT["oracle_sha256"] = hashlib.sha256((ROOT / "tests/fixtures/expected.json").read_bytes()).hexdigest()
         Path(sys.argv[4]).write_text(json.dumps(RECEIPT, indent=2) + "\n")

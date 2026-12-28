@@ -1,5 +1,6 @@
 #include "engines/field/field.hpp"
 #include "engines/lattice/life.hpp"
+#include "operations.hpp"
 #include <chrono>
 #include <csignal>
 #include <fcntl.h>
@@ -7,6 +8,11 @@
 #include <thread>
 #include <unistd.h>
 namespace biosphere {
+const Json &operation_catalog() {
+    static const auto catalog = parse_json(operation_catalog_json);
+    return catalog;
+}
+
 namespace {
 Json probe(const fs::path &path, const std::string &backend, const std::string &width,
            const std::string &height) {
@@ -80,14 +86,10 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
 }
 
 Json operations(const Json &lock) {
-    Json ops = {"readback"};
-    if (lock.at("profile") == "life") {
-        ops.push_back("lattice.life.step.v1");
-        ops.push_back("lattice.life.count.v1");
-    } else if (lock.at("profile") == "field")
-        ops.push_back("field.gray_scott.step.v1");
-    else
-        ops.push_back(lock.at("recipe").at("model").at("parameters").at("rule"));
+    auto profile = lock.at("profile").get<std::string>();
+    if (profile == "hypergraph")
+        profile = lock.at("recipe").at("model").at("parameters").at("rule").get<std::string>();
+    auto ops = operation_catalog().at("profiles").at(profile);
     for (auto &op : lock.at("recipe").at("execution").value("required_operations", Json::array()))
         if (std::find(ops.begin(), ops.end(), op) == ops.end())
             ops.push_back(op);

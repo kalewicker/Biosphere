@@ -1,0 +1,90 @@
+{
+  "format": "biosphere.operations.v1",
+  "numeric_modes": ["reference"],
+  "profiles": {
+    "life": ["readback", "lattice.life.step.v1", "lattice.life.count.v1"],
+    "field": ["readback", "field.gray_scott.step.v1"],
+    "swap_middle": ["readback", "swap_middle"],
+    "double_live": ["readback", "double_live"]
+  },
+  "operations": {
+    "readback": {
+      "inputs": "completed engine buffer",
+      "outputs": "host-visible cells, field pairs or ordered edges",
+      "shape": "active elements only",
+      "aliasing": "shared views valid until the next write, copies disjoint",
+      "boundary": "after device completion",
+      "scratch": "at most one host copy of the output",
+      "precision": "source representation",
+      "replay": "byte copy within one execution",
+      "reference": "compute/api",
+      "vectors": ["tests/contract/life.py", "tests/contract/field.py", "tests/contract/hypergraph.py"],
+      "implementations": {"cpu": "host buffers", "metal": "shared buffers", "cuda": "device to host", "rocm": "device to host"}
+    },
+    "lattice.life.step.v1": {
+      "inputs": "binary u8 grid and two 9-bit masks",
+      "outputs": "binary u8 grid",
+      "shape": "width and height at least 3, row major",
+      "aliasing": "separate current and next",
+      "boundary": "periodic or fixed zero, eight neighbors",
+      "scratch": "two grids of width * height bytes plus a shared 4-byte count on GPU",
+      "precision": "u8 cells, u32 counts",
+      "replay": "exact",
+      "reference": "compute/cpu/life.cpp",
+      "vectors": ["tests/contract/life.py", "tests/fixtures/expected.json"],
+      "implementations": {"cpu": "cpu_life", "metal": "life_step", "cuda": "life_step", "rocm": "life_step"}
+    },
+    "lattice.life.count.v1": {
+      "inputs": "binary u8 grid",
+      "outputs": "one live count",
+      "shape": "one reduction over width * height",
+      "aliasing": "separate scalar, fused with step on GPU",
+      "boundary": "exclude padded lanes, include initial state",
+      "scratch": "4 bytes shared with step",
+      "precision": "u32",
+      "replay": "exact",
+      "reference": "compute/cpu/life.cpp",
+      "vectors": ["tests/contract/life.py", "tests/fixtures/expected.json"],
+      "implementations": {"cpu": "Cpu::count", "metal": "life_step", "cuda": "life_step", "rocm": "life_step"}
+    },
+    "field.gray_scott.step.v1": {
+      "inputs": "interleaved u and v, diffusion rates, feed and kill",
+      "outputs": "interleaved u and v after one unit step",
+      "shape": "width * height pairs, row major",
+      "aliasing": "separate current and next",
+      "boundary": "periodic orthogonal stencil",
+      "scratch": "16 * width * height bytes for both grids",
+      "precision": "fp32",
+      "replay": "finite and within the absolute plus relative F1 bounds",
+      "reference": "compute/cpu/field.cpp",
+      "vectors": ["tests/contract/field.py", "tests/fixtures/expected.json", "tests/fixtures/field_bounds.json"],
+      "implementations": {"cpu": "update_field", "metal": "gray_scott", "cuda": "gray_scott", "rocm": "gray_scott"}
+    },
+    "swap_middle": {
+      "inputs": "n ordered triples with distinct ascending edge IDs",
+      "outputs": "n edges and candidate decisions",
+      "shape": "four u32 words per edge",
+      "aliasing": "separate output and alternating claim tables",
+      "boundary": "pair rank i*n+j, disjoint winners, empty input quiescent",
+      "scratch": "GPU 48*n + 8*n*n bytes, CPU n*n marks plus adjacency, flags and output",
+      "precision": "u32",
+      "replay": "exact ordered edges and decisions",
+      "reference": "compute/cpu/hypergraph.cpp",
+      "vectors": ["tests/contract/hypergraph.py", "tests/fixtures/expected.json"],
+      "implementations": {"cpu": "Cpu::apply", "metal": "rewrite", "cuda": "rewrite", "rocm": "rewrite"}
+    },
+    "double_live": {
+      "inputs": "n ordered triples and next edge ID",
+      "outputs": "2*n ordered edges",
+      "shape": "four u32 words per edge",
+      "aliasing": "separate output",
+      "boundary": "preflight full batch capacity and ID range",
+      "scratch": "GPU 48*n bytes, CPU 32*n output bytes before allocator overhead",
+      "precision": "u32",
+      "replay": "exact ordered edges and birth IDs",
+      "reference": "compute/cpu/hypergraph.cpp",
+      "vectors": ["tests/contract/hypergraph.py", "examples/growth.yaml"],
+      "implementations": {"cpu": "Cpu::apply", "metal": "rewrite", "cuda": "rewrite", "rocm": "rewrite"}
+    }
+  }
+}

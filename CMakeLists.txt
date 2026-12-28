@@ -10,6 +10,10 @@ set(BIOSPHERE_PROBE "" CACHE STRING "Optional native device probe (metal, cuda, 
 include(CTest)
 include(cmake/Dependencies.cmake)
 include(cmake/Project.cmake)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS compute/operations/catalog.json)
+file(READ compute/operations/catalog.json OPERATION_CATALOG)
+configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
+install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
 add_library(biosphere_core compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
@@ -90,6 +94,8 @@ if(BUILD_TESTING)
     add_test(NAME random_domains COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/random_domains.py)
     add_test(NAME clock_queue COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/clock.py
              $<TARGET_FILE:biosphere>)
+    add_test(NAME hardware_receipts COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/qualification.py $<TARGET_FILE:biosphere>)
     add_test(NAME offline_history COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/offline_history.py $<TARGET_FILE_DIR:biosphere>)
     set_tests_properties(offline_history PROPERTIES TIMEOUT 120)

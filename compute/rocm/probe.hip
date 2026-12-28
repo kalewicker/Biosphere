@@ -29,6 +29,8 @@ static void dispatch(probe::Words &data, probe::json &receipt) {
     int driver = 0, runtime = 0;
     check(hipDriverGetVersion(&driver));
     check(hipRuntimeGetVersion(&runtime));
+    receipt["sdk"] = HIP_VERSION;
+    receipt["compiler"] = __clang_version__;
     receipt["driver"] = driver;
     receipt["runtime"] = runtime;
     uint32_t *buffer = nullptr;

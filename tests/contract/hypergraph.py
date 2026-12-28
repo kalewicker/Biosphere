@@ -200,6 +200,6 @@ with tempfile.TemporaryDirectory() as directory:
 
     receipt = dict(backend=BACKEND, worker_imports=imports, worker_sha256=hashlib.sha256(Path(WORKER).read_bytes()).hexdigest(),
                    placement=h1["placement"], h1=h1["sha256"], accepted=wins, rejected=losses,
-                   chain_rounds=chain["decisions"][0]["rounds"], growth=capped["live_counts"],
+                   chain_rounds=chain["decisions"][0]["rounds"], growth=capped["live_counts"], growth_placement=capped["placement"],
                    restored_sha256=child["sha256"]["5"])
     Path(RECEIPT).write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n")

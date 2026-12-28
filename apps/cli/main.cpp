@@ -86,6 +86,8 @@ int main(int argc, char **argv) {
             return sdk::command(argc, argv, worker_dir());
         if (command == "version" && argc == 2)
             std::cout << "Biosphere " << BIOSPHERE_VERSION << '\n';
+        else if (command == "operations" && argc == 2)
+            std::cout << operation_catalog().dump(2) << '\n';
         else if (command == "validate" && argc >= 3) {
             RecipeOptions options(argc, argv, 3, command);
             auto lock = compile(read(argv[2]), RecipeUse::study, options.overrides);
@@ -188,7 +190,7 @@ int main(int argc, char **argv) {
         } else if ((command == "report" || command == "reindex") && argc == 3) {
             return report(argv[2]) ? 0 : 1;
         } else {
-            std::cerr << "Usage: biosphere version | validate RECIPE | plan RECIPE [--dry-run]\n"
+            std::cerr << "Usage: biosphere version | operations | validate RECIPE | plan RECIPE [--dry-run]\n"
                       << "       validate, plan and run accept repeated --set /pointer=JSON\n"
                       << "       biosphere sdk new|check|bench|run|rule|migrate|inspect ...\n"
                       << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"

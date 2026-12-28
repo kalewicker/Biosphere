@@ -11,6 +11,14 @@ static void dispatch(probe::Words &data, probe::json &receipt) {
     }
     receipt["device"] = device.name.UTF8String;
     receipt["registry_id"] = device.registryID;
+    for (int family = 10; family >= 1; --family) {
+        if ([device supportsFamily:static_cast<MTLGPUFamily>(1000 + family)]) {
+            receipt["architecture"] = "Apple" + std::to_string(family);
+            break;
+        }
+    }
+    receipt["sdk"] = __MAC_OS_X_VERSION_MAX_ALLOWED;
+    receipt["compiler"] = __clang_version__;
     receipt["os"] = [NSProcessInfo processInfo].operatingSystemVersionString.UTF8String;
     NSString *source =
         @"#include <metal_stdlib>\n"
