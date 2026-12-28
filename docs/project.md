@@ -236,3 +236,39 @@ GROUP BY tasks.name;
 
 See the [project contract](../tests/contract/project.py) for disconnect,
 admission, retry, later branching, tamper detection and reconstruction tests.
+
+## Consolidated reporting
+
+Run `biosphere project report DIR` and open `DIR/reports/summary.md`.
+The project report combines all submissions at one journal head. Use
+`biosphere project reindex DIR` to reconstruct missing native reports and
+the project catalog from intact evidence.
+
+The task table includes workflow-specific units such as founder pairs,
+detectors and distributed scenes. The separate task history tracks
+coordinator retries and recoveries. The logical run table covers studies,
+restores, forks, replicated experiments and factorial designs. A repeated
+study in another task keeps its own denominator.
+
+* Planned runs equal completed, censored, failed, pending and unstarted
+  runs combined. Pending here means started without a final outcome.
+  The native JSON field `pending` also includes unstarted runs.
+* Censored runs reached a resource stop such as edge capacity. The report
+  links their observed prefix and marks the planned endpoint missing.
+  A writer failure remains a failure. A successful quiescent run remains
+  completed. This classification makes no assumption about independence
+  of censoring from experimental outcomes.
+* A run retried after a crash counts once under its final outcome and
+  once in the retried column. Failed attempts include those followed by
+  a successful retry. Invalid output is a subset of failed runs.
+* Queued, cancelled and blocked tasks with a known roster and no attempts
+  contribute unstarted runs. Tasks awaiting expansion or lacking a verified
+  report after launch are listed separately and excluded from run totals.
+
+Each engine attempt has a stable ID. Follow the result, prefix or record
+links and the [CSV and Parquet ranges](evidence.md) to inspect the evidence.
+The coordinator checks the file inventory, report digest, selected attempt,
+run counts and link targets before replacing the report. The
+[mixed-outcome test](../tests/contract/reporting.py) opens every citation,
+checks digests against SQLite, reconciles missing samples and rebuilds the
+report offline. Standalone campaign reports also list observation ranges.

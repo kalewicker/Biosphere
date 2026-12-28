@@ -8,6 +8,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
+from . import reporting
 from .adapters import evidence, read_json, report_path
 from .plan import NATIVE, digest, encode, file_id, require
 
@@ -75,7 +76,7 @@ def rows(kind, root, report):
             yield "scene", run, r["state"], r
 
 
-def index_result(db, binary, folder, t, a, lease, rebuild):
+def index_result(db, binary, folder, t, a, lease, rebuild, studies):
     kind = t["kind"]
     aid = a["id"]
     root = folder / "result"
@@ -100,6 +101,7 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
     db.executemany("INSERT INTO artifacts VALUES(?,?,?)", ((aid, p, h) for p, h in files.items()))
     report = read_json(root / path)
     if kind in NATIVE:
+        studies[aid] = reporting.reconcile(t, report, files)
         a["engine_campaign"] = report["campaign_id"]
         a["study_sha256"] = report["study_sha256"]
         for entry in report.get("checkpoints", []):
@@ -271,6 +273,7 @@ def index_result(db, binary, folder, t, a, lease, rebuild):
 
 
 def publish(root, binary, snapshot, lease, rebuild):
+    studies = {}
     lines = [
         "# Campaign project",
         "",
@@ -296,10 +299,14 @@ def publish(root, binary, snapshot, lease, rebuild):
                 for a in t["attempts"]:
                     rel = "attempts/" + a["id"]
                     if "evidence" in a:
-                        a["counts"] = index_result(db, binary, root / rel, t, a, lease, rebuild)
+                        a["counts"] = index_result(
+                            db, binary, root / rel, t, a, lease, rebuild, studies
+                        )
                         a["report"] = rel + "/result/" + report_path(t)
                         label = ", ".join(f"{k} × {n}" for k, n in a["counts"].items())
-                        links.append(f"[{label}](../{a['report']})")
+                        links.append(
+                            reporting.link(root, reporting.cell(label or "record"), a["report"])
+                        )
                     if "inference" in a:
                         stats = a["inference"]
                         links.append(
@@ -315,10 +322,8 @@ def publish(root, binary, snapshot, lease, rebuild):
                     if "latest_common_step" in a:
                         links.append(f"common checkpoint {a['latest_common_step']}")
                     if a.get("reason"):
-                        reason = (
-                            " ".join(a["reason"].split()).replace("|", "/").replace("<", "&lt;")
-                        )
-                        links.append(f"{reason[:140]} ([attempt](../{rel}/))")
+                        reason = reporting.cell(a["reason"][:140])
+                        links.append(f"{reason} (attempt `{a['id']}`)")
                     db.execute(
                         "INSERT INTO attempts VALUES(?,?,?,?)",
                         (a["id"], key, a["state"], encode(a)),
@@ -341,6 +346,7 @@ def publish(root, binary, snapshot, lease, rebuild):
                 lines.append(
                     f"| {key} | {t['profile']} | {t['state']} | {' · '.join(links) or '—'} |"
                 )
+        lines.extend(reporting.consolidate(root, snapshot, studies))
         (staging / "summary.json").write_text(json.dumps(snapshot, sort_keys=True, indent=2) + "\n")
         (staging / "summary.md").write_text("\n".join(lines) + "\n")
         (root / "reports").mkdir(exist_ok=True)

@@ -277,6 +277,8 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/scripts/supplemental.py)
     add_test(NAME project_lifecycle COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/lifecycle.py $<TARGET_FILE:biosphere>)
+    add_test(NAME consolidated_reporting COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/reporting.py $<TARGET_FILE:biosphere>)
     add_test(NAME project_runtime COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(project_runtime PROPERTIES TIMEOUT 180)

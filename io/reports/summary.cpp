@@ -1,4 +1,5 @@
 #include "io/catalog/catalog.hpp"
+#include <map>
 #include <sstream>
 
 namespace biosphere {
@@ -9,6 +10,15 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
     auto &study = lock.at("recipe").at("study");
     std::ostringstream md;
     auto text = [](const Json &v) { return v.get<std::string>(); };
+    std::map<std::string, std::string> paths;
+    size_t invalid = 0;
+    for (const auto &a : summary.at("attempts")) {
+        paths.emplace(text(a.at("attempt_id")), text(a.at("path")));
+        invalid += a.at("reason") == "invalid_output";
+    }
+    auto output = [&](const Json &entry) {
+        return "../" + paths.at(text(entry.at("attempt_id"))) + "/output/";
+    };
     auto question = text(study.at("question"));
     md << "# " << text(study.at("id")) << "\n\n";
     for (char c : question) {
@@ -46,6 +56,11 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
        << ", failed " << summary.at("failed")
        << (graph ? ", stopped " + summary.at("stopped").dump() : "") << ", pending "
        << summary.at("pending") << ".\n\n"
+       << "Censored " << summary.value("stopped", 0)
+       << " (resource stops). Invalid outputs included in failures " << invalid
+       << ". Unstarted runs included in pending "
+       << summary.at("planned").get<size_t>() - summary.at("started").get<size_t>()
+       << ". Retried runs also count toward their final state.\n\n"
        << "| Treatment | Seed | State | " << text(study.at("primary_endpoint")) << " | Source |\n"
        << "|---|---:|---|---:|---|\n";
     for (auto &row : summary.at("runs")) {
@@ -75,7 +90,7 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
         if (!summary.at("checkpoints").empty()) {
             auto &latest = summary.at("checkpoints").back();
             md << "Latest valid checkpoint at batch " << latest.at("batch") << ". "
-               << "[Manifest](../runs/" << text(latest.at("run_id")) << "/attempts/1/output/"
+               << "[Manifest](" << output(latest)
                << latest.at("batch") << ".manifest.json)\n\n";
         }
         for (auto &t : summary.at("hypergraph")) {
@@ -110,8 +125,8 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
             md << "### Verified checkpoints\n\n";
             for (const auto &entry : summary.at("checkpoints"))
                 md << "- Run `" << text(entry.at("run_id")) << "` [" << (field ? "step " : "tick ")
-                   << entry.at("step") << "](../runs/" << text(entry.at("run_id"))
-                   << "/attempts/1/output/" << entry.at("step") << ".manifest.json)\n";
+                   << entry.at("step") << "](" << output(entry) << entry.at("step")
+                   << ".manifest.json)\n";
             md << "\n";
         }
         if (summary.contains("fork")) {
@@ -207,6 +222,17 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
             md << "\n**Observation gap** for `" << text(a.at("run_id")) << "` from "
                << text(gap.at("clock")) << " " << gap.at("first") << " through " << gap.at("last")
                << ". All samples excluded (" << text(gap.at("reason")) << ").\n";
+        }
+    }
+    if (summary.contains("segments") && !summary.at("segments").empty()) {
+        md << "\n## Recorded observations\n\n"
+           << "Missing values carry a reason. Only selected attempts supply endpoints.\n\n"
+           << "| Run | Attempt | Series | Steps | Files |\n|---|---|---|---|---|\n";
+        for (const auto &d : summary.at("segments")) {
+            md << "| `" << text(d.at("run_id")) << "` | `" << text(d.at("attempt_id"))
+               << "` | " << text(d.at("series")) << " | " << d.at("first") << "–"
+               << d.at("last") << " | [Parquet](../segments/" << text(d.at("sha256"))
+               << ".parquet) · [CSV](../segments/" << text(d.at("csv_sha256")) << ".csv) |\n";
         }
     }
     md << "\n## Attempt history\n\n"

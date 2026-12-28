@@ -197,6 +197,11 @@ def retries(tmp):
     assert final["selected"] == final["attempts"][1]["id"]
     engine.unlink()
     call("reindex", root)
+    md = (root / "reports/summary.md").read_text()
+    assert "| 1 | 2 | 1 | 1 |" in md
+    assert "| test/x | 3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 4 | 1 |" in md
+    for attempt in final["attempts"]:
+        assert f"`{attempt['id']}` | {attempt['state']}" in md
 
 
 def disconnect(tmp):
