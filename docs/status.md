@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[MET04](instruments.md#predictive-information-and-compression) measures entropy, predictive information and compressed bytes per site on regular traces and native observations. The [installed test](../tests/contract/information.py) checks matched counts, controls, training boundaries, restored fields and censored hypergraphs.
+
 [RUL05](sdk.md#regional-laws) records the winning rule for every lattice update. The [installed test](../tests/contract/regional.py) checks timed overlaps, absolute ticks across forks and rejection of altered ownership on CPU and Metal. Checked integer increments run on CPU. CUDA and AMD HIP still require physical qualification.
 
 [RUL04](rewrites.md) adds a CPU reference interpreter for authored ordered hypergraph replacements. The [installed test](../tests/contract/rewrites.py) compares both rank orders with independent enumeration and checks atomic rollback, fresh identities and restoration. The fixed H1/H2 device paths remain separate.

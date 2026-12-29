@@ -169,6 +169,8 @@ if(BUILD_TESTING)
     set_tests_properties(environment_recovery PROPERTIES TIMEOUT 120)
     add_test(NAME campaign_design COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/design.py $<TARGET_FILE:biosphere>)
+    add_test(NAME information COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/information.py $<TARGET_FILE:biosphere>)
     add_test(NAME instruments_cpu COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/instruments.py $<TARGET_FILE:biosphere> cpu)
     if(BIOSPHERE_PROBE STREQUAL "metal")

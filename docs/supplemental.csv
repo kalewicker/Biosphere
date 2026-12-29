@@ -93,7 +93,7 @@ EVO10,Model interoperability,M09,EVO07,Gap,-,Negotiate learning capabilities and
 MET01,Observation contract,M04,SYS16,Implemented,docs/instruments.md,Extend native series definitions to plugin observers
 MET02,State and cost,M04,MET01,Implemented,tests/contract/instruments.py,Extend CPU and Metal worker meters to CUDA and HIP
 MET03,Structural diversity,M06,MET01,Implemented,tests/contract/e06.py,Retain seven histogram and unknown-label cases
-MET04,Information,M06,MET01,Partial,science/measurements/histograms.py,Add predictive information on known sequence fixtures
+MET04,Information,M06,MET01,Implemented,tests/contract/information.py,Retain matched pair and encoding controls as projections expand
 MET05,Dynamics,M06,MET01,Partial,science/measurements/campaign.py,Add random-motion controls for translated recurrence
 MET06,Persistent novelty,M06,MET03,Partial,science/measurements/construction.py,Check renaming invariance across structural detectors
 MET07,Resources,M07,MET02 SUB14,Implemented,tests/contract/open_environment.py,Retain independent residual and hidden-credit tests

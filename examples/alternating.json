@@ -1,0 +1,7 @@
+{
+  "schema": "information-trace.v1",
+  "run": "alternating",
+  "clock": "tick",
+  "projection": "binary phase",
+  "values": [0, 1, 0, 1, 0, 1, 0, 1]
+}

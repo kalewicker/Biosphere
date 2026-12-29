@@ -15,6 +15,10 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     from engines.assembler.world import WORLDS
 
+    from . import information
+
+    information.register(sub)
+
     chemistry = sub.add_parser(
         "chemistry", help="compare local and shuffled chains or run one lattice"
     )
@@ -292,6 +296,8 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "information":
+            result = information.execute(args)
         elif action == "gallery":
             from . import gallery
 
