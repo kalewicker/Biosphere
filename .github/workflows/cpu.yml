@@ -37,6 +37,7 @@ jobs:
           python3 -I -B tests/contract/studio.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/builder.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/interactive.py dist/cpu-dev/bin/biosphere --qt
+          python3 -I -B tests/contract/queue_actions.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/regions.py dist/cpu-dev/bin/biosphere --qt
       - name: Round-trip Life exports with an independent Parquet reader
         run: |

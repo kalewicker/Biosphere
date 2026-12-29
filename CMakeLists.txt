@@ -354,6 +354,9 @@ if(BUILD_TESTING)
     add_test(NAME interactive_cpu COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/interactive.py $<TARGET_FILE:biosphere>)
     set_tests_properties(interactive_cpu PROPERTIES TIMEOUT 120)
+    add_test(NAME queue_actions COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/queue_actions.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(queue_actions PROPERTIES TIMEOUT 100)
     add_test(NAME studio_reconnect COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/studio.py $<TARGET_FILE:biosphere>)
     set_tests_properties(studio_reconnect PROPERTIES TIMEOUT 100)

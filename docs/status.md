@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI09](studio.md#experiment-queue) adds stable multi-selection, persistent task holds, atomic retry and cancellation, and per-worker controls. The [installed queue test](../tests/contract/queue_actions.py) exercises concurrent worker pauses, selection drift during confirmation and reconnect after a temporary outage.
+
 [UI08](studio.md#compare-life-branches) compares native E05 branches and verifies a separate CPU boundary replay from a shared checkpoint. The installed Qt test runs a sibling fork from an undo draft and checks that the original fork retains its history.
 
 [UI06–07](studio.md#life-regions-and-timeline) add Life region drafts, matched checkpoint forks and a timeline with bounded replay. The [installed contract](../tests/contract/regions.py) checks all 111 branch frames against an independent oracle and distinguishes the count difference at tick 25 from the saved grid difference at 28.

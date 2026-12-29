@@ -179,12 +179,18 @@ independent project directories. Native wall-time limits still apply.
 | `controls DIR` | Query safe points, pending requests and sealed command receipts. Use `--worker`, `--revision`, `--tick` and `--action` to control one worker. |
 | `pause DIR` | Stop new launches at workflow boundaries. Active jobs finish. |
 | `resume DIR [--limit N]` | Clear pause, reconcile interrupted attempts and drain ready work |
-| `cancel DIR NAME` | Cancel a queued task |
+| `cancel DIR NAME` | Cancel a queued or held task |
 | `retry DIR NAME ATTEMPT_ID` | Queue a fresh attempt for the latest eligible failure, retaining its predecessor |
 | `report DIR` | Verify published evidence and rebuild project views |
 | `journal DIR` | Read verified project events including captured inputs and checksums |
 | `progress DIR TASK` | Show the latest external observation for each engine attempt without stopping the task |
 | `reindex DIR` | Also rebuild native and external study catalogs and reports from individual records |
+
+The [Studio queue](studio.md#experiment-queue) uses journaled `hold` and
+`release` events for per-task admission. Every task event in a batch
+shares a batch digest. SQLite commits the complete batch together.
+A held task remains pending until released or cancelled. A project
+resume leaves individual holds intact.
 
 Use `Project.control("pause")`, `control("cancel", name)`,
 `control("retry", name, attempt_id)` or `run(resume=True)` from Python.

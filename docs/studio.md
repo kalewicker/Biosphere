@@ -38,6 +38,39 @@ positions. Deleting it loses that local context.
   projects and programs you trust. Closing Studio leaves work running.
   The CLI remains available for scheduling, recovery and reports.
 
+## Experiment queue
+
+Choose **Project actions → Experiment queue** in Home. Select rows with
+Shift or Ctrl/Cmd. Click a column to sort by task, state, profile,
+treatment, seed, backend, resource request, attempt count or ID. The
+table shows local project quotas in MiB. A task can cover several seeds
+or treatments. Selecting it acts on the entire task. Filtering clears
+selection so a hidden job cannot be included accidentally.
+
+- **Pause selected** holds queued tasks across scheduler restarts.
+  Dependencies still wait and reservations remain in force. Other ready
+  tasks can run. **Resume selected** releases the hold. If the scheduler
+  has exited, choose **Run queued tasks** in Home. A project-wide pause
+  still requires a project-wide resume.
+- **Cancel tasks** cancels queued or held work. A blocked task is still
+  queued behind a dependency. There is no forced termination of live
+  processes. **Retry** queues another eligible attempt after a failure.
+  The original attempt stays in the log. Attempt limits and a study's
+  own retry policy still apply.
+- The confirmation lists the original task IDs. Sorting or changing
+  selection while it is open cannot redirect the batch. All selected
+  tasks must still match their project, job, attempt and revision for
+  the transaction to commit. Unrelated progress can continue.
+- Switch to **Interactive workers** to pause or resume selected live
+  workers at safe points. Each mailbox is independent. Check the
+  command log for requests, failures and acknowledged boundaries.
+  Paused workers still consume wall time. Workers without interactive
+  controls remain visible in the project task list.
+
+A failed refresh keeps the previous rows and displays their age.
+Controls are unavailable until reconnection. Archived projects are
+read-only in this window.
+
 ## Follow an attempt
 
 Select **Attach** next to active work. The list shows the scheduler lease

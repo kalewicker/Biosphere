@@ -37,6 +37,7 @@ class State:
         self.sequence = None
         self.looks = []
         self.tasks = {}
+        self.revisions = {}
         self.paused = False
         self.reserved = 0
         for data, checksum in db.execute("SELECT data,checksum FROM events ORDER BY seq"):
@@ -70,6 +71,7 @@ class State:
             self.reserved += plan["reserved_mib"]
             for task in plan["tasks"]:
                 job = digest([e["campaign"], task["key"], task["experiment"]])
+                self.revisions[task["key"]] = 0
                 self.tasks[task["key"]] = dict(
                     task, campaign=e["campaign"], job=job, state="queued", attempts=[]
                 )
@@ -77,6 +79,7 @@ class State:
             self.paused = op == "pause"
         else:
             t = self.tasks[e["key"]]
+            self.revisions[e["key"]] += 1
             if op == "start":
                 t["state"] = "running"
                 t["attempts"].append(
@@ -94,10 +97,21 @@ class State:
                 t["state"] = e["outcome"]["state"]
             elif op == "cancel":
                 t["state"] = "cancelled"
-            elif op == "retry":
+            elif op == "hold":
+                t["state"] = "held"
+            elif op in ("retry", "release"):
                 t["state"] = "queued"
             else:
                 raise ValueError("unknown journal event")
+
+    def target(self, key):
+        task = self.tasks[key]
+        return {
+            "key": key,
+            "job": task["job"],
+            "revision": self.revisions[key],
+            "attempt": task["attempts"][-1]["id"] if task["attempts"] else None,
+        }
 
     def waiting(self, t):
         deps = [s for s in t["after"] if self.tasks[s]["state"] != "completed"]
@@ -393,6 +407,24 @@ class Project:
                 a["report"] = checked(folder / "result", row, a)
         return row
 
+    def validate_action(self, action, t, attempt):
+        if action == "cancel":
+            require(t["state"] in ("queued", "held"), "only queued tasks can be cancelled")
+        elif action == "hold":
+            require(t["state"] == "queued", "only queued tasks can be held")
+        elif action == "release":
+            require(t["state"] == "held", "expected held task")
+        else:
+            require(
+                action == "retry" and t["state"] == "failed" and t["attempts"][-1]["id"] == attempt,
+                "expected latest failed attempt",
+            )
+            require(
+                not (self.root / "attempts" / attempt / "result/study.lock.json").exists(),
+                "study owns all scientific retries",
+            )
+            require(len(t["attempts"]) < t["max_attempts"], "attempt budget exhausted")
+
     def control(self, action, key=None, attempt=None):
         with self.transaction() as s:
             if action in ("pause", "resume"):
@@ -400,23 +432,29 @@ class Project:
                     s.record(action)
             else:
                 t = s.tasks[key]
-                if action == "cancel":
-                    if t["state"] == "cancelled":
-                        return s.status()
-                    require(t["state"] == "queued", "only queued tasks can be cancelled")
-                else:
-                    require(
-                        action == "retry"
-                        and t["state"] == "failed"
-                        and t["attempts"][-1]["id"] == attempt,
-                        "expected latest failed attempt",
-                    )
-                    require(
-                        not (self.root / "attempts" / attempt / "result/study.lock.json").exists(),
-                        "study owns all scientific retries",
-                    )
-                    require(len(t["attempts"]) < t["max_attempts"], "attempt budget exhausted")
+                if action == "cancel" and t["state"] == "cancelled":
+                    return s.status()
+                self.validate_action(action, t, attempt)
                 s.record(action, key=key)
+            return s.status()
+
+    def control_batch(self, project_id, action, targets):
+        """Validate every selected task before atomically journaling a batch."""
+        with self.transaction() as s:
+            identity = lifecycle.read(s.db)
+            require(
+                identity and identity["id"] == project_id and not identity["archived"],
+                "Project identity changed or archived",
+            )
+            keys = [t["key"] for t in targets]
+            require(keys and len(keys) == len(set(keys)), "Select distinct tasks")
+            for target in targets:
+                key = target["key"]
+                require(key in s.tasks and target == s.target(key), f"Stale selection for {key}")
+                self.validate_action(action, s.tasks[key], target["attempt"])
+            batch = digest([project_id, action, targets])
+            for key in keys:
+                s.record(action, key=key, batch=batch)
             return s.status()
 
     def dispatch(self, t, lease, recover, interactive=None):

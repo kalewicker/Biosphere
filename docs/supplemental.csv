@@ -35,7 +35,7 @@ UI05,Controls and inspector,M05,UI02,Implemented,tests/contract/interactive.py,R
 UI06,Selection and brush,M05,UI05,Implemented,tests/contract/regions.py,Extend Life region gestures to other editable substrates
 UI07,Timeline,M05,UI05 SYS09,Implemented,tests/contract/regions.py,Keep replayed Life grids separate from saved evidence in UI08
 UI08,Branch comparison,M05,UI07,Implemented,tests/contract/regions.py,Extend matched comparison beyond Life and retain replay provenance
-UI09,Experiment queue,M05,UI01,Partial,runtime/project.py,Add stable-ID selection and batch actions to the queue UI
+UI09,Experiment queue,M05,UI01,Implemented,tests/contract/queue_actions.py,Extend local queue grouping across distributed hosts
 UI10,Analysis,M05,UI07,Gap,-,Add linked brushing and unit-preserving export
 UI11,Visual-only mode,M05,UI06,Gap,-,Add persistent layouts and visual editing without observers
 UI12,Museum basics,M05,UI08,Partial,docs/specimens-e10.md,Connect specimen replay to a compatible target picker

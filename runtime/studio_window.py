@@ -736,6 +736,7 @@ class Home(W.QMainWindow):
         jobs = entry["view"]["jobs"]
         active = any(j["state"] == "running" for j in jobs)
         for name in (
+            "Experiment queue",
             "Run queued tasks",
             "Start interactive",
             "Check starter results",
@@ -752,7 +753,9 @@ class Home(W.QMainWindow):
                 continue
             item = actions.addAction(name)
             if name == "Check starter results":
-                item.setEnabled(not active and all(j["state"] != "queued" for j in jobs))
+                item.setEnabled(
+                    not active and all(j["state"] not in ("queued", "held") for j in jobs)
+                )
             if name in ("Run queued tasks", "Start interactive"):
                 item.setEnabled(
                     not active
@@ -774,6 +777,11 @@ class Home(W.QMainWindow):
             self.guard(lambda: self.action(entry, selected.text()))
 
     def action(self, entry, action):
+        if action == "Experiment queue":
+            from .queue_window import QueueWindow
+
+            QueueWindow(self, self.library, entry).exec()
+            return
         if action == "Detach":
             self.select(None)
             return
