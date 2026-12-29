@@ -1,0 +1,21 @@
+schema_version: 1
+study:
+  id: seed_square_missing
+  question: "Can a successful exit hide a missing result?"
+  mode: diagnostic
+  primary_endpoint: square
+model:
+  engine: biosphere.external.batch
+  version: "0.1.0"
+  parameters: {fault: missing, fault_seed: 2}
+treatments:
+  - {id: baseline, set: {}}
+replication:
+  seeds: [1, 2, 3]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  max_workers: 1
+  max_attempts: 2
+  budget_per_run: {wall_seconds: 5}

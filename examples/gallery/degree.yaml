@@ -1,0 +1,26 @@
+schema_version: 1
+study:
+  id: directed_degree
+  question: "How do parallel edges and a loop contribute to the degree of B?"
+  mode: diagnostic
+  primary_endpoint: degree
+model:
+  engine: biosphere.external.batch
+  version: "0.1.0"
+  parameters:
+    vertices: [A, B, C]
+    arcs: [[A, B], [A, B], [B, B], [B, C]]
+    subject: B
+    direction: incoming
+treatments:
+  - {id: incoming, set: {}}
+  - {id: outgoing, set: {"/model/parameters/direction": outgoing}}
+replication:
+  seeds: [17]
+  pairing: by_seed
+execution:
+  backend: cpu
+  placement: require
+  max_workers: 1
+  max_attempts: 1
+  budget_per_run: {wall_seconds: 5}

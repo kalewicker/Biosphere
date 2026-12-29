@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "boundary", "id": "W01", "title": "The edge of the world",
+    "source": "life.yaml", "kind": "life", "host_mib": 512,
+    "question": "When does a wall first affect a moving glider?",
+    "world": "Life updates all 99 cells together on an 11 × 9 grid.",
+    "change": "Compare the torus with a fixed empty boundary.",
+    "surprise": "A count difference before tick 25 would contradict the reference.",
+    "limit": "Survival in this small world depends on its geometry.",
+    "expected": {"torus": 5, "wall": 4, "first_count_difference": 25, "first_frame_difference": 28}
+  },
+  {
+    "slug": "pulse", "id": "W02", "title": "A pulse in two fields",
+    "source": "gray-scott.yaml", "kind": "field", "host_mib": 64,
+    "question": "How does a central perturbation spread?",
+    "world": "Two reacting channels diffuse on a periodic 9 × 7 grid.",
+    "change": "Switch between U and V, then try moving the pulse to a corner in a new study.",
+    "surprise": "Any cell outside the reference tolerance at step 1 or 16 calls for a numerical check.",
+    "limit": "Sixteen steps say little about long-run pattern formation.",
+    "expected": {"steps": [1, 16], "values_checked": 252}
+  },
+  {
+    "slug": "degree", "id": "W03", "title": "Counting a loop",
+    "source": "gallery/degree.yaml", "kind": "graph", "host_mib": 128,
+    "question": "How many edges enter and leave B?",
+    "world": "A → B twice, B → B once and B → C once. Parallel edges have distinct identities.",
+    "change": "Reverse the storage order or rename the vertices and map B to its new name.",
+    "surprise": "A degree change would reveal dependence on storage or labels.",
+    "limit": "Degree measures connectivity. Screen distance has no model meaning.",
+    "expected": {"incoming": 3, "outgoing": 2}
+  },
+  {
+    "slug": "competition", "id": "W04", "title": "Two rewrites win",
+    "source": "hypergraph.yaml", "kind": "graph", "host_mib": 64,
+    "question": "Which ordered pairs can rewrite without sharing an edge?",
+    "world": "Five triples compete in one batch under a stable edge ranking.",
+    "change": "Reverse input storage while keeping the edge IDs fixed.",
+    "surprise": "Accepting both pairs that claim edge 10 would violate exclusion.",
+    "limit": "A different ranking rule may choose different winners.",
+    "expected": {"accepted": [[10, 20], [40, 50]], "rejected": 1}
+  },
+  {
+    "slug": "retry", "id": "E01", "title": "A second attempt",
+    "source": "acceptance/E01/study.yaml", "kind": "adapter", "host_mib": 128,
+    "question": "Can the queue recover exactly one square for each seed?",
+    "world": "A local program squares seeds 1, 2 and 3. Its first attempt for seed 2 terminates by signal.",
+    "change": "Compare the attempt count with the three selected results.",
+    "surprise": "A total above 14 would suggest double counting.",
+    "limit": "Recovery here assumes a deterministic, retryable worker.",
+    "expected": {"attempts": 4, "values": [1, 4, 9], "sum": 14, "failed_seed": 2}
+  },
+  {
+    "slug": "missing", "id": "E01b", "title": "Success without a result",
+    "source": "gallery/missing.yaml", "kind": "missing", "host_mib": 128,
+    "question": "Can a successful exit hide a missing result?",
+    "world": "Deliberate failure. The seed 2 worker exits with code zero and publishes no result.",
+    "change": "Compare the missing seed with the retry example.",
+    "surprise": "Accepting a value for seed 2 would invent evidence.",
+    "limit": "This checks the output contract only. The failed attempt must remain visible.",
+    "expected": {"attempts": 3, "values": [1, null, 9], "failed_seed": 2, "detail": "missing_output"}
+  },
+  {
+    "slug": "capacity", "id": "X01", "title": "Room to double",
+    "source": "growth.yaml", "kind": "graph", "host_mib": 64,
+    "question": "Can a failed doubling leave a partially updated world?",
+    "world": "Deliberate stop. Each batch doubles the live edges up to capacity 20.",
+    "change": "Compare the stopped parent with its continuation at capacity 40.",
+    "surprise": "A parent with 20 edges would mean a partial batch committed.",
+    "limit": "The continuation has a different capacity and a separate identity.",
+    "expected": {"parent": 16, "reason": "edge_capacity", "child": 32}
+  }
+]

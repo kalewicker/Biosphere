@@ -57,7 +57,7 @@ REN08,3D and volume view,M09,REN04,Gap,-,Implement volume picking and mesh clipp
 REN09,Capture and performance,M09,REN05,Gap,-,Add timestamped capture and measured interactive latency
 SUB01,Lattice,M03,SYS11,Hardware,protocols/life-v1.md,Qualify both lattice fixtures on remaining devices
 SUB02,Field,M03,SYS11,Hardware,protocols/gray-scott-v1.md,Complete full-field bounds on CUDA and HIP
-SUB03,Graph,M03,SYS11,Partial,tests/contract/graph_view.cpp,Exercise graph dynamics and relabeling beyond incidence display
+SUB03,Graph,M03,SYS11,Implemented,tests/contract/graph_view.cpp,Qualify segmented reductions beyond the CPU reference
 SUB04,Hypergraph,M03,SYS11,Hardware,protocols/hypergraph-v1.md,Finish device parity for tiled and untiled competition
 SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Extend B07 to campaign placement and particle device kernels
 SUB06,Agent,M07,SYS11,Partial,tests/contract/e08.py,Validate arbitrary synchronous agent permutations and duplicate requests
@@ -114,7 +114,7 @@ DIS08,Agent API,M06,SYS20,Gap,-,Expose scoped proposal and execution permissions
 DIS09,Curiosity and learned features,M08,DIS05,Gap,-,Compare goal proposals against random and cosmetic controls
 DIS10,Distributed policy,M08,DIS06 SYS22,Partial,tests/contract/e11.py,Bind late and duplicate results to a single policy decision
 DIS11,Budget accounting,M09,DIS10,Partial,docs/portfolio.md,Reconcile lease expiry and stop costs across local and distributed work
-LIB01,Starter gallery,M04,SYS17,Partial,examples/project.json,Package examples and deliberate failure as navigable cards
+LIB01,Starter gallery,M04,SYS17,Implemented,tests/contract/gallery.py,Extend with guided comparison in LIB02
 LIB02,Guided tutorials,M05,UI08,Gap,-,Ship a guided no-code preservation and comparison walkthrough
 LIB03,Hybrid examples,M07,SUB13,Partial,examples/coupled-e08.json,Expose all resource ablations through one reusable recipe
 LIB04,Research templates,M08,DIS07,Partial,docs/replication.md,Provide reusable null exploration and held-out template manifests

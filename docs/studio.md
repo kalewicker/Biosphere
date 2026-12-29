@@ -27,6 +27,8 @@ positions. Deleting it loses that local context.
   project, assign its identity once with `biosphere project open PROJECT`.
 - **Bring a simulator** takes a trusted external study YAML and executable.
   **Build an experiment** takes an existing project manifest.
+- **[Starter gallery](gallery.md)** offers seven reproducible projects. Use
+  **Project actions → Check starter results** after the run finishes.
 - **Create project** on a sample card queues Life, Gray–Scott or ordered
   rewrites in a new directory. The illustrations are schematic. The memory
   numbers are per-run limits from the recipes.

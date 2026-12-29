@@ -89,7 +89,7 @@ int main(int argc, char **argv) {
             std::cout << result.dump() << '\n';
             return result.at("stop_reason") == "horizon" ? 0 : 1;
         }
-        if (command == "project" || command == "studio") {
+        if (command == "project" || command == "studio" || command == "gallery") {
             auto bin = worker_dir();
             auto entry = bin / "project-runtime/runtime/entry.py";
             if (!fs::is_regular_file(entry))
@@ -98,8 +98,8 @@ int main(int argc, char **argv) {
                 throw std::runtime_error("project runtime missing from installation");
             std::vector<std::string> args{"python3",      "-I",    "-B",
                                           entry.string(), "--bin", bin.string()};
-            if (command == "studio")
-                args.emplace_back("studio");
+            if (command != "project")
+                args.emplace_back(command);
             args.insert(args.end(), argv + 2, argv + argc);
             std::vector<char *> cmd;
             for (auto &arg : args)
@@ -237,6 +237,7 @@ int main(int argc, char **argv) {
                       << "       biosphere substrate REQUEST.json [PREVIOUS.json]\n"
                       << "       biosphere recursive-plan PLAN.json\n"
                       << "       biosphere recursive PLAN.json NEW_DIRECTORY [PARENT]\n"
+                      << "       biosphere gallery list|create SLUG PROJECT|verify PROJECT\n"
                       << "       biosphere studio [PROJECT]\n"
                       << "       biosphere project --help\n"
                       << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"

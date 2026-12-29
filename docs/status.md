@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[DIS01](project.md#bounded-campaign-designs) captures bounded grids and seeded random designs in the project journal and resumes unfinished tasks. LIB01 remains open for the M04 starter gallery.
+[DIS01](project.md#bounded-campaign-designs) captures bounded grids and seeded random designs in the project journal and resumes unfinished tasks.
+
+[LIB01](gallery.md) provides seven verified starter projects in Studio and the CLI. [SUB03](gallery.md#directed-multigraph) checks CPU multigraph reductions, relabeling and staged topology changes.
 
 [MET01–02](instruments.md) add committed observations and checked Parquet replay for Life, Gray–Scott and ordered hypergraphs. Worker counters reconcile with checkpoints and CPU or Metal timing receipts. CUDA and HIP device cost measurements are still open.
 

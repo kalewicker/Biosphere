@@ -83,7 +83,21 @@ def launch_example(tmp):
     w = Home(Library(tmp / "library", tmp / "bin"))
     w.show()
     w.destination = lambda title: tmp / "life"
-    w.example("life.yaml")
+    from runtime.studio_window import Gallery
+
+    dialog = Gallery(w)
+    dialog.show()
+    for index in range(7):
+        dialog.list.setCurrentRow(index)
+        app.processEvents()
+        assert dialog.question.text() == dialog.items[index]["question"]
+        assert dialog.lines["expected"].text() and dialog.pattern.isVisible()
+    dialog.list.setCurrentRow(0)
+    app.processEvents()
+    if os.getenv("BIOSPHERE_GALLERY_CAPTURE"):
+        assert dialog.grab().save(os.environ["BIOSPHERE_GALLERY_CAPTURE"])
+    dialog.create_button.click()
+    assert not dialog.isVisible()
 
     def queued():
         app.processEvents()
@@ -348,7 +362,7 @@ else:
     with TemporaryDirectory() as prefix:
         binary = Path(sys.argv[1]).resolve().parent
         if (binary.parent / "share/biosphere/project-runtime").is_dir():
-            for name in ("bin", "share"):
+            for name in ("bin", "share", "libexec"):
                 shutil.copytree(binary.parent / name, Path(prefix) / name)
         else:
             subprocess.run(

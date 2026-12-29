@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–02, REN01–03, MET01–02 and DIS01. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–02, REN01–03, MET01–02, DIS01 and LIB01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -26,13 +26,13 @@ proposals remain separate from the public engineering assessment.
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
 | Studio and interaction | 2 | 8 | 0 | 9 |
 | Rendering | 3 | 1 | 0 | 5 |
-| Substrates | 6 | 5 | 3 | 2 |
+| Substrates | 7 | 4 | 3 | 2 |
 | Rules | 1 | 5 | 0 | 3 |
 | Evolution and learning | 2 | 2 | 0 | 6 |
 | Instruments | 4 | 8 | 0 | 1 |
 | Discovery | 2 | 7 | 0 | 2 |
-| Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **43** | **43** | **6** | **29** |
+| Example library | 1 | 4 | 0 | 1 |
+| Required through v1.0 | **45** | **41** | **6** | **29** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -74,7 +74,7 @@ missing device runs. The counts measure rows, not effort.
    check delayed readers, exact seam picks and layout isolation. The existing
    [HTML viewer](viewer.md) is useful for replay. It cannot currently
    provide Qt Studio attachment, live editing or reconnection.
-   Package the first LIB01 cards from existing examples.
+   [LIB01](gallery.md) provides seven starter projects with checked reports.
 4. **Qualify the first release.** Run the physical [device checks](devices.md)
    and [checkpoint matrix](../protocols/e02.md) as hosts become
    available. [SYS14](../protocols/checkpoint-recovery.md#measurement-recovery)
@@ -95,7 +95,9 @@ missing device runs. The counts measure rows, not effort.
    [B08](release.md#sys27-uneven-workloads) measures uneven CPU populations.
    [MET01–02](instruments.md) verify native observation replay and
    reconcile worker cost on CPU and Metal. [DIS01](project.md#bounded-campaign-designs)
-   expands bounded grid and random designs. Continue with LIB01 starter cards.
+   expands bounded grid and random designs.
+   [SUB03](gallery.md#directed-multigraph) checks CPU multigraph updates.
+   Continue with UI03–04 draft editing, validation and comparison.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

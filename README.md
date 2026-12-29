@@ -4,7 +4,7 @@ Biosphere is a local artificial life experiment runner in early development. Its
 
 The [supplemental product backlog](docs/supplemental.md) maps 127 capabilities to current evidence and gaps. Start with the [offline project commands](docs/project.md#offline-project-lifecycle) and [recipe and recovery examples](docs/recipes.md). The S-series experiments are paused after S05.
 
-Open [Studio Home](docs/studio.md) with `biosphere studio` to queue an example or reconnect to a running project. Select **Laboratory** to inspect a Life grid, Gray–Scott field or ordered hypergraph. The desktop client uses optional Qt 6 bindings.
+Open [Studio Home](docs/studio.md) with `biosphere studio` to browse the seven [starter projects](docs/gallery.md) or reconnect to a running project. Select **Laboratory** to inspect a Life grid, Gray–Scott field or ordered hypergraph. The desktop client uses optional Qt 6 bindings.
 
 Plan a [bounded parameter search](docs/project.md#bounded-campaign-designs) with `biosphere project plan examples/design.json`.
 

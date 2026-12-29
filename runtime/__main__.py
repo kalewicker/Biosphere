@@ -252,6 +252,13 @@ def main():
             cmd.add_argument("task")
         if name == "retry":
             cmd.add_argument("attempt")
+    gallery = sub.add_parser("gallery", help="browse and verify bundled starter projects")
+    lessons = gallery.add_subparsers(dest="lesson", required=True)
+    lessons.add_parser("list")
+    create_card = lessons.add_parser("create")
+    create_card.add_argument("slug")
+    create_card.add_argument("directory", type=Path)
+    lessons.add_parser("verify").add_argument("directory", type=Path)
     studio = sub.add_parser("studio", help="open the Qt desktop and attach to local projects")
     studio.add_argument("directory", nargs="?", type=Path)
     studio.add_argument("--library", type=Path, help="private Studio metadata directory")
@@ -267,7 +274,17 @@ def main():
                 ) from exc
             return launch(args.bin, args.directory, args.library)
         code = 0
-        if action == "chemistry":
+        if action == "gallery":
+            from . import gallery
+
+            if args.lesson == "list":
+                result = gallery.cards()
+            elif args.lesson == "create":
+                result = gallery.create(args.bin, args.slug, args.directory)
+            else:
+                result = gallery.verify(args.bin, args.directory)
+                code = int(not result["passed"])
+        elif action == "chemistry":
             from .chemistry import execute
 
             result = execute(args)

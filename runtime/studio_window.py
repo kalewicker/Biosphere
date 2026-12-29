@@ -12,6 +12,7 @@ from PySide6 import QtWidgets as W
 from PySide6.QtCore import QProcess, QStandardPaths, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 
+from . import gallery
 from .project import Project, disk_bytes
 from .studio import ERRORS, Library, observe, queue_example
 
@@ -100,7 +101,16 @@ class Pattern(W.QWidget):
         p.setBrush(QColor("#173e40"))
         p.drawRoundedRect(self.rect(), 9, 9)
         p.translate(self.width() / 2, self.height() / 2)
-        if self.kind == "graph":
+        if self.kind in ("adapter", "missing"):
+            p.setPen(QPen(QColor("#a4ebd7"), 2))
+            for i in range(1, 4):
+                y = 24 * (i - 2)
+                p.drawText(-68, y + 5, str(i))
+                p.drawLine(-40, y, 32, y)
+                p.drawLine(25, y - 5, 32, y)
+                p.drawLine(25, y + 5, 32, y)
+                p.drawText(52, y + 5, "?" if self.kind == "missing" and i == 2 else str(i * i))
+        elif self.kind == "graph":
             pts = [(-57, 14), (-33, -20), (0, 6), (30, -17), (55, 18), (-4, 26)]
             p.setPen(QPen(QColor("#80c3ad"), 2))
             for a, b in [(0, 1), (1, 2), (2, 3), (2, 4), (3, 4), (5, 2), (0, 2)]:
@@ -131,6 +141,79 @@ class Pattern(W.QWidget):
                     )
                     p.drawRoundedRect(13 * x - 5, 13 * y - 5, 10, 10, 2, 2)
         p.end()
+
+
+class Gallery(W.QDialog):
+    def __init__(self, home):
+        super().__init__(home)
+        self.home = home
+        self.items = gallery.cards()
+        self.setWindowTitle("Studio • Starter gallery")
+        self.setObjectName("base")
+        self.resize(900, 650)
+        shell = W.QVBoxLayout(self)
+        shell.setContentsMargins(22, 18, 22, 18)
+        shell.setSpacing(14)
+        shell.addWidget(label("Starter gallery", "title"))
+        shell.addWidget(
+            label(
+                "Create a private copy. Run it from Project actions, then choose Check starter results.",
+                "muted",
+                True,
+            )
+        )
+        body = line(shell)
+        self.list = W.QListWidget()
+        self.list.setAccessibleName("Starter studies")
+        self.list.setMinimumWidth(254)
+        for item in self.items:
+            self.list.addItem(f"{item['id']}   {item['title']}")
+        body.addWidget(self.list, 2)
+        col = panel(body, 4)
+        self.pattern = Pattern("life")
+        self.pattern.setFixedHeight(98)
+        col.addWidget(self.pattern)
+        self.meta = label("", "tag", True)
+        self.question = label("", "section", True)
+        self.world = label("", "muted", True)
+        for widget in (self.meta, self.question, self.world):
+            col.addWidget(widget)
+        self.lines = {}
+        for key, heading in (
+            ("change", "Try this"),
+            ("surprise", "What to watch for"),
+            ("limit", "Interpretation limit"),
+            ("expected", "Expected result"),
+        ):
+            col.addWidget(label(heading, "tag"))
+            self.lines[key] = label("", "", True)
+            col.addWidget(self.lines[key])
+        col.addStretch()
+        row = line(shell)
+        row.addWidget(label("Project-authored   ·   Local CPU studies", "muted"))
+        row.addStretch()
+        row.addWidget(button("Cancel", self.reject))
+        self.create_button = button("Create project", lambda: home.guard(self.create), True)
+        row.addWidget(self.create_button)
+        self.list.currentRowChanged.connect(self.select)
+        self.list.setCurrentRow(0)
+
+    def select(self, index):
+        item = self.items[index]
+        self.pattern.kind = item["kind"]
+        self.pattern.setAccessibleName(item["title"] + " schematic")
+        self.pattern.update()
+        self.meta.setText(
+            f"{item['id']}   ·   Revision {item['revision']}   ·   Host {item['host_mib']} MiB"
+        )
+        self.question.setText(item["question"])
+        self.world.setText(item["world"])
+        for k, widget in self.lines.items():
+            widget.setText(gallery.describe(item[k]) if k == "expected" else item[k])
+
+    def create(self):
+        if self.home.example(self.items[self.list.currentRow()]["slug"]):
+            self.accept()
 
 
 class Plot(W.QWidget):
@@ -201,6 +284,7 @@ class Home(W.QMainWindow):
         header.addWidget(label("Home", "title"))
         header.addStretch()
         for title, fn in [
+            ("Starter gallery", lambda: Gallery(self).exec()),
             ("Open a world", self.open_folder),
             ("Bring a simulator", self.import_worker),
             ("Build an experiment", self.import_manifest),
@@ -222,19 +306,19 @@ class Home(W.QMainWindow):
             (
                 "Life",
                 "life",
-                "life.yaml",
+                "boundary",
                 "Follow a glider across two boundaries.\nHost limit 512 MiB",
             ),
             (
                 "Gray–Scott",
                 "field",
-                "gray-scott.yaml",
+                "pulse",
                 "Watch a central pulse diffuse on a torus.\nHost limit 64 MiB",
             ),
             (
                 "Ordered rewrites",
                 "graph",
-                "hypergraph.yaml",
+                "competition",
                 "Compare competing edge claims.\nHost limit 64 MiB",
             ),
         ]:
@@ -586,15 +670,13 @@ class Home(W.QMainWindow):
             raise ValueError("Choose a new folder")
         return path
 
-    def example(self, filename):
-        binary = self.library.binary
-        base = binary.parent / "share/biosphere/examples"
-        if not base.exists():
-            base = Path(__file__).resolve().parents[1] / "examples"
+    def example(self, slug):
         root = self.destination("Create example")
         if root:
-            queue_example(binary, root, base / filename)
+            gallery.create(self.library.binary, slug, root)
             self.open(root)
+            return True
+        return False
 
     def import_worker(self):
         recipe, _ = W.QFileDialog.getOpenFileName(self, "External study", "", "YAML (*.yaml *.yml)")
@@ -649,13 +731,21 @@ class Home(W.QMainWindow):
         active = any(j["state"] == "running" for j in jobs)
         for name in (
             "Run queued tasks",
+            "Check starter results",
             "Notes",
             "Duplicate",
             "Export history",
             "Restore to recent" if entry["archived"] else "Archive",
             "Detach",
         ):
+            if (
+                name == "Check starter results"
+                and not (Path(entry["path"]) / "starter/card.json").is_file()
+            ):
+                continue
             item = actions.addAction(name)
+            if name == "Check starter results":
+                item.setEnabled(not active and all(j["state"] != "queued" for j in jobs))
             if name == "Run queued tasks":
                 item.setEnabled(
                     not active
@@ -671,6 +761,16 @@ class Home(W.QMainWindow):
     def action(self, entry, action):
         if action == "Detach":
             self.select(None)
+            return
+        if action == "Check starter results":
+            result = gallery.verify(self.library.binary, Path(entry["path"]))
+            title = "Matched expected outcome" if result["passed"] else "Unexpected outcome"
+            message = gallery.describe(result["observed"])
+            if result["slug"] in ("missing", "capacity"):
+                message += "\n\nThe original failure or stop remains in the project history."
+            W.QMessageBox.information(
+                self, title, message + "\n\n" + str(Path(entry["path"]) / result["report"])
+            )
             return
         if action == "Notes":
             text, ok = W.QInputDialog.getMultiLineText(
