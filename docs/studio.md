@@ -237,6 +237,41 @@ by revision and effective boundary. The CLI checks captured project
 evidence before returning completed receipts. Each interactive worker
 accepts up to 512 commands, reserving the last for full speed.
 
+### Linked analysis
+
+Open **Laboratory → Analysis** for a sealed Life, Gray–Scott or
+ordered hypergraph worker. Studio verifies the project evidence and
+[replays native observation segments](instruments.md) in the background.
+The series belong to the same project attempt. Choose all started
+worker attempts, only attempts selected by the campaign, or one worker.
+An unstarted job has no series. The planned run count stays visible.
+Field studies offer both center channels.
+
+1. Drag across the chart or set **From** and **Through**. Both endpoints
+   are included. For example, select ticks 22 through 28 in **Life
+   boundaries** to inspect seven ticks for each of two workers.
+2. The table lists all sample windows in the interval. Move the world
+   slider inside that interval or select a row to change the cursor.
+   A chart click selects one time and focuses the nearest series.
+   At overlapping points use the table to choose the worker.
+3. A missing observation appears as × with its recorded reason. A valid
+   measurement can also lack a saved world. At tick 25 the wall count
+   is four but its world pane is blank. Use **Timeline** for verified
+   Life reconstruction. Analysis only displays digest-checked frames.
+4. **Evidence** shows the current record, worker and campaign identities,
+   observer definition and source paths. **Distribution** lists observed
+   frequencies and missing counts separately for each worker. Repeated
+   time points and matched branches are dependent. Studio does not pool
+   them or assign a confidence band.
+5. **Export CSV** writes the selected data. **Save chart + data** creates
+   a ZIP with the selected chart, `samples.csv`, a contributing worker
+   table in `trials.csv` and `selection.json` with provenance, definitions,
+   records and a sample digest. Choose a fresh filename. Sample windows
+   use an exclusive end, so ticks 22 through 28 export as [22, 29).
+   Missing values and actual times are empty in CSV and null in JSON.
+   Status, reason, exposure, units, inheritance and right censoring are
+   explicit. Frame hashes are empty when no local frame was recorded.
+
 ### Life regions and timeline
 
 Open **Laboratory** on a completed Life run. Select **Timeline** to

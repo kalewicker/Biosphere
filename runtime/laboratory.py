@@ -86,6 +86,9 @@ class Laboratory(W.QMainWindow):
             control = button(text, fn)
             control.setVisible(kind in EXTENSIONS)
             tools.addWidget(control)
+        self.analysis = button("Analysis", self.show_analysis)
+        self.analysis.setVisible(kind in EXTENSIONS)
+        tools.addWidget(self.analysis)
         self.timeline = button("Timeline", self.show_timeline)
         self.timeline.setVisible(kind == "life")
         tools.addWidget(self.timeline)
@@ -140,6 +143,34 @@ class Laboratory(W.QMainWindow):
         self.timer.start(60)
         self.poll()
 
+    def show_analysis(self):
+        from .analysis import Dataset
+        from .analysis_window import Analysis
+
+        self.stop()
+        self.analysis.setEnabled(False)
+        self.statusBar().showMessage("Verifying observations against recorded segments…")
+        stream = self.row["stream"]
+        future = self.pool.submit(Dataset, self.library, self.entry, self.row)
+        check = QTimer(self)
+
+        def ready():
+            if not future.done():
+                return
+            check.stop()
+            check.deleteLater()
+            self.analysis.setEnabled(self.row["sealed"])
+            self.statusBar().clearMessage()
+            if self.row["stream"] != stream:
+                return
+            try:
+                Analysis(self, future.result()).exec()
+            except ERRORS as exc:
+                self.statusBar().showMessage(str(exc))
+
+        check.timeout.connect(ready)
+        check.start(60)
+
     def show_timeline(self):
         from .timeline_window import TimelineWindow
 
@@ -189,6 +220,7 @@ class Laboratory(W.QMainWindow):
     def replace(self, row):
         old = self.target()
         self.row = row
+        self.analysis.setEnabled(row["sealed"])
         self.timeline.setEnabled(row["sealed"])
         self.edit.setEnabled(row["sealed"])
         if row["sealed"] or not self.worker.view:

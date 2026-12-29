@@ -354,6 +354,9 @@ if(BUILD_TESTING)
     add_test(NAME interactive_cpu COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/interactive.py $<TARGET_FILE:biosphere>)
     set_tests_properties(interactive_cpu PROPERTIES TIMEOUT 120)
+    add_test(NAME linked_analysis COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/analysis.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(linked_analysis PROPERTIES TIMEOUT 100)
     add_test(NAME queue_actions COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/queue_actions.py $<TARGET_FILE:biosphere>)
     set_tests_properties(queue_actions PROPERTIES TIMEOUT 100)
@@ -380,6 +383,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(project_runtime PROPERTIES TIMEOUT 180)
     if(BIOSPHERE_PROBE)
+      add_test(NAME linked_analysis_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/analysis.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
+      set_tests_properties(linked_analysis_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)
       add_test(NAME interactive_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE} -I -B
                ${PROJECT_SOURCE_DIR}/tests/contract/interactive.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(interactive_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)

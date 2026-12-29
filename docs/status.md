@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI10](studio.md#linked-analysis) links native measurements, a bounded world cursor and raw observation rows. The [installed test](../tests/contract/analysis.py) compares exported samples with the native reader, including stopped and inherited observations and the nonzero origin of an E05 branch.
+
 [UI09](studio.md#experiment-queue) adds stable multi-selection, persistent task holds, atomic retry and cancellation, and per-worker controls. The [installed queue test](../tests/contract/queue_actions.py) exercises concurrent worker pauses, selection drift during confirmation and reconnect after a temporary outage.
 
 [UI08](studio.md#compare-life-branches) compares native E05 branches and verifies a separate CPU boundary replay from a shared checkpoint. The installed Qt test runs a sibling fork from an undo draft and checks that the original fork retains its history.
