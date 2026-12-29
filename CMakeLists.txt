@@ -354,6 +354,9 @@ if(BUILD_TESTING)
     add_test(NAME interactive_cpu COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/interactive.py $<TARGET_FILE:biosphere>)
     set_tests_properties(interactive_cpu PROPERTIES TIMEOUT 120)
+    add_test(NAME guided_tutorial COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/tutorial.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(guided_tutorial PROPERTIES TIMEOUT 90)
     add_test(NAME museum_life COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/museum.py $<TARGET_FILE:biosphere>)
     set_tests_properties(museum_life PROPERTIES TIMEOUT 90)

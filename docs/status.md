@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[LIB02](gallery.md#guided-tutorial) connects W01, the L1 fixture, linked observations, native checkpoint forks and Museum transfers. The [installed walkthrough](../tests/contract/tutorial.py) verifies queue isolation, report links and reopening from the private library. Independent first-use evaluation remains open under SYS28.
+
 [UI12](studio.md#museum) adds immutable Life specimens, clones, photograph references and a checked target picker. The [installed test](../tests/contract/museum.py) compares thirteen translated E10 glider frames with the native CPU worker and rejects incompatible or changed targets.
 
 [UI11](studio.md#visual-life) adds a local Life workspace without scientific observers. The [installed test](../tests/contract/visual.py) checks periodic tracking, release on ambiguous motion, edit replay, private bookmark restoration and agreement with native saved frames on both boundaries.

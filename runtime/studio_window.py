@@ -194,12 +194,15 @@ class Gallery(W.QDialog):
         row.addStretch()
         row.addWidget(button("Cancel", self.reject))
         self.create_button = button("Create project", lambda: home.guard(self.create), True)
+        self.guide = button("Guided tutorial", lambda: home.guard(self.tutorial))
+        row.addWidget(self.guide)
         row.addWidget(self.create_button)
         self.list.currentRowChanged.connect(self.select)
         self.list.setCurrentRow(0)
 
     def select(self, index):
         item = self.items[index]
+        self.guide.setVisible(item["slug"] == "boundary")
         self.pattern.kind = item["kind"]
         self.pattern.setAccessibleName(item["title"] + " schematic")
         self.pattern.update()
@@ -210,6 +213,14 @@ class Gallery(W.QDialog):
         self.world.setText(item["world"])
         for k, widget in self.lines.items():
             widget.setText(gallery.describe(item[k]) if k == "expected" else item[k])
+
+    def tutorial(self):
+        root = self.home.destination("Create private tutorial project")
+        if root:
+            gallery.create(self.home.library.binary, "boundary", root)
+            entry = self.home.open(root)
+            self.accept()
+            self.home.action(entry, "Guided tutorial")
 
     def create(self):
         if self.home.example(self.items[self.list.currentRow()]["slug"]):
@@ -420,6 +431,7 @@ class Home(W.QMainWindow):
         view = self.library.remember(path, relink)
         self.archived = bool(view["archived"])
         self.select(view["id"])
+        return view
 
     def select(self, uid):
         self.pending = None
@@ -757,6 +769,7 @@ class Home(W.QMainWindow):
             "Run queued tasks",
             "Start interactive",
             "Check starter results",
+            "Guided tutorial",
             "Notes",
             "Duplicate",
             "Export history",
@@ -768,6 +781,18 @@ class Home(W.QMainWindow):
                 and not (Path(entry["path"]) / "starter/card.json").is_file()
             ):
                 continue
+            if name == "Guided tutorial":
+                card = Path(entry["path"]) / "starter/card.json"
+                try:
+                    expected = (gallery.BUNDLE / "boundary/card.json").read_bytes()
+                    if (
+                        not card.is_file()
+                        or card.stat().st_size != len(expected)
+                        or card.read_bytes() != expected
+                    ):
+                        continue
+                except OSError:
+                    continue
             item = actions.addAction(name)
             if name == "Check starter results":
                 item.setEnabled(
@@ -794,6 +819,11 @@ class Home(W.QMainWindow):
             self.guard(lambda: self.action(entry, selected.text()))
 
     def action(self, entry, action):
+        if action == "Guided tutorial":
+            from .tutorial_window import Tutorial
+
+            Tutorial(self, entry).exec()
+            return
         if action == "Experiment queue":
             from .queue_window import QueueWindow
 

@@ -114,8 +114,8 @@ DIS08,Agent API,M06,SYS20,Gap,-,Expose scoped proposal and execution permissions
 DIS09,Curiosity and learned features,M08,DIS05,Gap,-,Compare goal proposals against random and cosmetic controls
 DIS10,Distributed policy,M08,DIS06 SYS22,Partial,tests/contract/e11.py,Bind late and duplicate results to a single policy decision
 DIS11,Budget accounting,M09,DIS10,Partial,docs/portfolio.md,Reconcile lease expiry and stop costs across local and distributed work
-LIB01,Starter gallery,M04,SYS17,Implemented,tests/contract/gallery.py,Extend with guided comparison in LIB02
-LIB02,Guided tutorials,M05,UI08,Gap,-,Ship a guided no-code preservation and comparison walkthrough
+LIB01,Starter gallery,M04,SYS17,Implemented,tests/contract/gallery.py,Keep all seven copies pinned to their bundled revisions
+LIB02,Guided tutorials,M05,UI08,Implemented,tests/contract/tutorial.py,Retain independent first-use evaluation under SYS28
 LIB03,Hybrid examples,M07,SUB13,Partial,examples/coupled-e08.json,Expose all resource ablations through one reusable recipe
 LIB04,Research templates,M08,DIS07,Partial,docs/replication.md,Provide reusable null exploration and held-out template manifests
 LIB05,Catalog completeness,M09,SUB16 LIB04,Partial,examples/project.json,Enforce headless and interactive coverage for each substrate

@@ -178,13 +178,15 @@ class State:
             "protect": used * 100 >= budget * self.limits.get("protect_percent", 85),
         }
 
-    def select(self, root):
+    def select(self, root, only=None):
         active = [t for t in self.tasks.values() if t["state"] == "running"]
         if self.paused or len(active) >= self.limits["slots"]:
             return
         free = {k: self.limits[k] - sum(t[k] for t in active) for k in ("host_mib", "device_mib")}
         space = None
         for t in sorted(self.tasks.values(), key=lambda t: -t["priority"]):
+            if only is not None and t["key"] != only:
+                continue
             if t["state"] != "queued" or self.waiting(t):
                 continue
             if "source" in t and any(a.get("source") == t["source"] for a in active):
@@ -477,13 +479,14 @@ class Project:
         with self.transaction() as s:
             s.record("finish", key=t["key"], outcome=outcome)
 
-    def run(self, limit=None, resume=False, interactive=False):
+    def run(self, limit=None, resume=False, interactive=False, *, only=None):
         with self.lease() as lease:
             with self.transaction() as s:
                 project_id = lifecycle.read(s.db)["id"] if interactive else None
                 if resume and s.paused:
                     s.record("resume")
                 pending = [t for t in s.tasks.values() if t["state"] == "running"]
+                require(only is None or not pending, "Recover interrupted tasks in the queue first")
                 for t in pending:
                     s.record("recover", key=t["key"])
             with ThreadPoolExecutor(max_workers=s.limits["slots"]) as pool:
@@ -492,7 +495,7 @@ class Project:
                 while True:
                     if limit is None or count < limit:
                         with self.transaction() as s:
-                            t = s.select(self.root)
+                            t = s.select(self.root, only)
                         if t:
                             active.add(pool.submit(self.dispatch, t, lease, False, project_id))
                             count += 1
