@@ -202,11 +202,15 @@ def main():
     portfolio.add_argument("project", type=Path)
     portfolio.add_argument("config", type=Path)
     portfolio.add_argument("--preview", action="store_true")
+    search = sub.add_parser("search", help="register a finite native search")
+    search.add_argument("project", type=Path)
+    search.add_argument("config", type=Path)
+    search.add_argument("--preview", action="store_true")
     sequence = sub.add_parser("sequence", help="register a bounded pilot expansion")
     sequence.add_argument("project", type=Path)
     sequence.add_argument("config", type=Path)
     advance = sub.add_parser(
-        "advance", help="review a completed pilot batch and queue the next if warranted"
+        "advance", help="review a completed cohort and queue the next if warranted"
     )
     advance.add_argument("project", type=Path)
     advance.add_argument("--export", type=Path)
@@ -383,6 +387,10 @@ def main():
             ]
         elif action == "portfolio":
             from .portfolio import register
+
+            result = register(Project(args.project, args.bin), args.config, args.preview)
+        elif action == "search":
+            from .search import register
 
             result = register(Project(args.project, args.bin), args.config, args.preview)
         elif action in ("sequence", "advance"):

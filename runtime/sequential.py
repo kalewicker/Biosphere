@@ -234,11 +234,18 @@ def advance(project, export=None):
     with project.lease():
         with project.transaction() as state:
             require(state.sequence, "not a sequential project")
+            if state.sequence["method"] == "search.v1":
+                require(export is None, "search feedback is recorded in the project journal")
+            else:
+                require(
+                    all(t["state"] in ("completed", "failed") for t in state.tasks.values()),
+                    "finish the registered pilot batch first",
+                )
             keys = list(state.tasks)
-            require(
-                all(t["state"] in ("completed", "failed") for t in state.tasks.values()),
-                "finish the registered pilot batch first",
-            )
+        if state.sequence["method"] == "search.v1":
+            from . import search
+
+            return search.advance(project, state)
         if state.sequence["method"] == "portfolio.v1":
             from . import portfolio
 

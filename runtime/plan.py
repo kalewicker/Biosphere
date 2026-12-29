@@ -528,7 +528,7 @@ def compile_document(path, binary, doc, existing=None):
             prior = seen.get(t["study"])
             require(
                 prior is None or design["method"] == "random",
-                f"duplicate normalized grid points {prior} and {key}",
+                f"duplicate normalized {design['method']} points {prior} and {key}",
             )
             t["proposal"] = {
                 "ordinal": len(tasks),

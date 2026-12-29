@@ -316,6 +316,10 @@ produce a paired inference or confirmation.
 
 ## Bounded campaign designs
 
+Use [project search](search.md) for resumable cohorts and adaptive selection.
+For a single submission, `latin` takes the same settings as `random` with
+continuous axes only. It visits each stratum once per axis.
+
 A project manifest can replace its explicit task list with a finite
 `design`. The [Gray–Scott example](../examples/design.json) samples six
 points. It uses a separate search seed from the recipe's simulation seeds.

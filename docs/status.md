@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[DIS04](search.md) adds six resumable search methods. The [installed test](../tests/contract/search.py) checks interrupted proposals, reversed feedback, lineage, replacement history, storage limits and changed native evidence. Cross-version archive management remains open under DIS05.
+
 [DIS03](regimes.md) records regime evidence, persistence and action refusals across complete observation windows. The [installed test](../tests/contract/evaluator.py) covers all eleven categories and removes required measurements and policy fields. The evaluator issues no commands. Execution authority and review remain open under DIS06.
 
 [MET06](instruments.md#persistent-innovation) tracks structural class persistence in censuses and verified event windows. The [installed test](../tests/contract/innovation.py) checks first appearances, recurrence, missing follow-up, population matching and invariance to renaming and duplication. Individual track survival remains a separate [construction measurement](complexity.md).
