@@ -132,6 +132,9 @@ class Laboratory(W.QMainWindow):
         controls.addWidget(self.follow)
         self.play = button("Play recording", self.toggle)
         controls.addWidget(self.play)
+        self.visual = button("Visual copy", self.visual_copy)
+        self.visual.setVisible(kind == "life")
+        controls.addWidget(self.visual)
         self.follow.toggled.connect(self.follow_changed)
         self.slider.valueChanged.connect(self.seek)
         self.playback = QTimer(self)
@@ -142,6 +145,20 @@ class Laboratory(W.QMainWindow):
         self.replace(row)
         self.timer.start(60)
         self.poll()
+
+    def visual_copy(self):
+        from .visual_window import VisualWindow
+
+        self.stop()
+        try:
+            tick = self.target()
+            require(tick is not None and self.loaded == tick, "Choose a saved Life frame")
+            frame = read_frame(self.entry["path"], self.row, tick)
+            source = {k: self.row[k] for k in ("task", "run", "attempt", "worker")}
+            source.update(project=self.entry["id"], tick=tick, sha256=self.row["frames"][str(tick)])
+            VisualWindow(self, self.library, frame, source).show()
+        except ERRORS as exc:
+            self.statusBar().showMessage(str(exc))
 
     def show_analysis(self):
         from .analysis import Dataset

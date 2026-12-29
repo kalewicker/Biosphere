@@ -354,6 +354,9 @@ if(BUILD_TESTING)
     add_test(NAME interactive_cpu COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/interactive.py $<TARGET_FILE:biosphere>)
     set_tests_properties(interactive_cpu PROPERTIES TIMEOUT 120)
+    add_test(NAME visual_life COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/visual.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(visual_life PROPERTIES TIMEOUT 90)
     add_test(NAME linked_analysis COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/analysis.py $<TARGET_FILE:biosphere>)
     set_tests_properties(linked_analysis PROPERTIES TIMEOUT 100)

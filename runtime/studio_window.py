@@ -275,6 +275,8 @@ class Home(W.QMainWindow):
         top.addWidget(label("   STUDIO", "tag"))
         top.addStretch()
         top.addWidget(label("LOCAL WORKSPACE", "tag"))
+        self.visual = button("Visual Life", lambda: self.guard(self.visual_life))
+        top.addWidget(self.visual)
         shell.addWidget(bar)
         body = W.QVBoxLayout()
         body.setContentsMargins(28, 16, 28, 18)
@@ -585,6 +587,14 @@ class Home(W.QMainWindow):
         self.stream.setCurrentIndex(index)
         self.stream.blockSignals(False)
         self.present()
+
+    def visual_life(self):
+        from .visual_window import VisualWindow
+
+        window = VisualWindow(self, self.library)
+        self.labs.add(window)
+        window.destroyed.connect(lambda: self.labs.discard(window))
+        window.show()
 
     def laboratory(self):
         from .laboratory import Laboratory

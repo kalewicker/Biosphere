@@ -38,6 +38,51 @@ positions. Deleting it loses that local context.
   projects and programs you trust. Closing Studio leaves work running.
   The CLI remains available for scheduling, recovery and reports.
 
+## Visual Life
+
+Choose **Visual Life** on Home to watch a glider without creating a
+project. Alternatively, select a saved Life frame in Laboratory and
+choose **Visual copy**. The copy keeps the source IDs, tick and grid
+digest. It can evolve independently while the original run continues.
+
+| Input | Action |
+|---|---|
+| Space or period | Run or pause, or take one Life step |
+| F, then click a live cell | Follow the connected pattern |
+| Fit | Release the camera and reset zoom and pan |
+| Mouse wheel / middle drag | Zoom / pan |
+| B or X, then drag | Preview paint or erase with the current cell radius |
+| Return or Escape | Apply or discard the preview |
+| H | Hide all panels or bring them back |
+| M | Name a bookmark, including while panels are hidden |
+
+**Tools** toggles the sidebar alone. Drawing pauses execution. The
+preview shows the footprint, changed cells and clipped sites. Committing
+records the effective tick, brush version, path, write mask and state
+digests. If saving fails the preview stays open and the world does
+not change. The speed control sets target display ticks per second.
+Each tick advances the CPU B3/S23 rule exactly once.
+
+Follow uses eight-connected live cells and their local neighborhood
+across one update. It wraps at periodic seams. A split, merge or lost
+pattern pauses following and execution so you can choose again.
+This is a camera aid. It establishes no scientific object identity.
+
+**Restore** reopens a bookmark paused with its original grid, history,
+camera, tracking selection, rate and panel visibility. Press H if the
+bookmark opens without panels. Names may repeat. Each bookmark has its
+own ID and checksum in the local Studio library. Applying a stroke or
+closing a changed world updates a shared **Last session** slot. Name a
+bookmark to keep a particular state across sessions. These records
+stay outside project histories and exports.
+
+Visual Life supports grids up to 16,384 cells and a history of up to
+1,024 strokes or 4 MiB. It runs without a scientific worker or
+observation series. Population history, growth and other unrecorded
+measurements remain unknown. To measure those quantities, rerun with
+the appropriate instruments and the same initial conditions and edits.
+A bookmark alone is insufficient evidence for such analyses.
+
 ## Experiment queue
 
 Choose **Project actions → Experiment queue** in Home. Select rows with

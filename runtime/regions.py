@@ -9,6 +9,15 @@ from pathlib import Path
 from .frames import decode
 from .plan import digest, encode, require
 
+BRUSH = {
+    "version": 1,
+    "quantization": "floor",
+    "interpolation": "bresenham",
+    "radius_unit": "cell",
+    "collision": "replace",
+    "rng": "none",
+}
+
 TOOLS = ("rectangle", "lasso", "paint", "erase", "copy", "paste", "move")
 
 
@@ -205,14 +214,7 @@ class Draft:
             "periodic": self.frame.periodic,
             "events": self.events,
             "events_sha256": digest(self.events),
-            "brush": {
-                "version": 1,
-                "quantization": "floor",
-                "interpolation": "bresenham",
-                "radius_unit": "cell",
-                "collision": "replace",
-                "rng": "none",
-            },
+            "brush": dict(BRUSH),
             "post_sha256": hashlib.sha256(self.image().raw).hexdigest(),
         }
 

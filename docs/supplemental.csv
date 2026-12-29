@@ -37,7 +37,7 @@ UI07,Timeline,M05,UI05 SYS09,Implemented,tests/contract/regions.py,Keep replayed
 UI08,Branch comparison,M05,UI07,Implemented,tests/contract/regions.py,Extend matched comparison beyond Life and retain replay provenance
 UI09,Experiment queue,M05,UI01,Implemented,tests/contract/queue_actions.py,Extend local queue grouping across distributed hosts
 UI10,Analysis,M05,UI07,Implemented,tests/contract/analysis.py,Extend native linked selection to external observer definitions
-UI11,Visual-only mode,M05,UI06,Gap,-,Add persistent layouts and visual editing without observers
+UI11,Visual-only mode,M05,UI06,Implemented,tests/contract/visual.py,Extend visual exploration beyond Life and preserve unknown measurements
 UI12,Museum basics,M05,UI08,Partial,docs/specimens-e10.md,Connect specimen replay to a compatible target picker
 UI13,Rule workspace,M06,UI04,Gap,-,Implement synchronized text and graphical rule editing
 UI14,Process builder,M07,UI04,Partial,docs/environments.md,Connect typed validation to a process graph editor
