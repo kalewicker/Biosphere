@@ -1,4 +1,5 @@
 #pragma once
+#include "compute/api/meter.hpp"
 #include <cstdint>
 #include <memory>
 #include <span>
@@ -18,6 +19,7 @@ struct Grid {
     uint64_t size() const { return uint64_t(width) * height; }
 };
 struct Backend {
+    Meter meter;
     std::string name, device, runtime;
     uint32_t group_width = 1, completed = 0;
     virtual ~Backend() = default;

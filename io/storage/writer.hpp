@@ -1,5 +1,6 @@
 #pragma once
 #include "core/api.hpp"
+#include "compute/api/meter.hpp"
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -37,6 +38,7 @@ class Writer {
     std::deque<Item> queue;
     std::exception_ptr error;
     bool closing = false, warned = false;
+    uint64_t wait_ns = 0;
     uint64_t pending = 0, peak = 0, outstanding = 0, waits = 0, max_latency = 0;
     uint64_t payload = 0, retained = 0, limit = 0, floor = 0, warn = 70, protect = 85;
     std::thread consumer;
@@ -50,7 +52,7 @@ class Writer {
     void drain();
     bool pressure(uint64_t next, uint64_t recovery);
     void committed(uint64_t bytes, uint64_t retired = 0, uint64_t manifest = 4096);
-    void finish(bool stopped = false);
+    void finish(bool stopped = false, const Meter *meter = nullptr);
 };
 Json policy();
 } // namespace biosphere::storage

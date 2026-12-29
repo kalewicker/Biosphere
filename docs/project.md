@@ -278,3 +278,59 @@ run counts and link targets before replacing the report. The
 [mixed-outcome test](../tests/contract/reporting.py) opens every citation,
 checks digests against SQLite, reconciles missing samples and rebuilds the
 report offline. Standalone campaign reports also list observation ranges.
+
+## Bounded campaign designs
+
+A project manifest can replace its explicit task list with a finite
+`design`. The [Gray–Scott example](../examples/design.json) samples six
+points. It uses a separate search seed from the recipe's simulation seeds.
+
+```sh
+biosphere project plan examples/design.json
+biosphere project submit campaigns/search examples/design.json
+biosphere project run campaigns/search --limit 2
+biosphere project resume campaigns/search
+```
+
+The limited run exits with code 1 while tasks remain. Resume reads the
+submitted plan from the project journal. It skips completed work and
+uses the existing attempt recovery policy for interrupted work. The
+original recipe and design files can be offline after submission. Keep
+the pinned runtime, worker and any external program available.
+
+For a grid, replace the example's `design` with this object. Increase
+the project's disk budget to 1024 MiB for the larger reservation.
+
+```json
+{
+  "method": "grid",
+  "recipe": "gray-scott.yaml",
+  "axes": {
+    "/model/parameters/width": [9, 11, 13],
+    "/model/parameters/height": [7, 8, 9, 10],
+    "/model/parameters/feed": [0.02, 0.03]
+  }
+}
+```
+
+The planner orders axes by JSON Pointer and preserves each list's order.
+The final axis varies fastest. This design yields 24 study tasks before
+the recipe expands treatments and simulation seeds. Repeated axis values
+and duplicate compiled studies fail grid validation.
+
+Random designs require `count` and a nonnegative 31-bit `seed`. Each
+axis uses a separate [search stream](../protocols/rng-v1.md) addressed
+by pointer, distribution and proposal ordinal. Categorical values use
+uniform draws with replacement. Linear and log axes interpolate a
+uniform draw on the original or natural-log scale. Log bounds must be
+positive. Use categorical lists for integer settings. A repeated random
+study keeps its ordinal and references the first occurrence through
+`proposal.duplicate_of`. Repeated inputs with the same simulation seed
+do not supply independent replications.
+
+Both methods allow 1–128 axes and at most 1024 points. Each point uses
+the same captured recipe bytes, existing [override validation](recipes.md)
+and project resource limits. The journal records the search definition,
+realized overrides, ordinal, normalized study identity and reservations.
+The planner validates the whole batch before admission. No adaptive
+selection or automatic renewal runs as part of this design.

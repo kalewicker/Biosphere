@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–02 and REN01–03. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–02, REN01–03, MET01–02 and DIS01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -29,10 +29,10 @@ proposals remain separate from the public engineering assessment.
 | Substrates | 6 | 5 | 3 | 2 |
 | Rules | 1 | 5 | 0 | 3 |
 | Evolution and learning | 2 | 2 | 0 | 6 |
-| Instruments | 2 | 10 | 0 | 1 |
-| Discovery | 1 | 8 | 0 | 2 |
+| Instruments | 4 | 8 | 0 | 1 |
+| Discovery | 2 | 7 | 0 | 2 |
 | Example library | 0 | 5 | 0 | 1 |
-| Required through v1.0 | **40** | **46** | **6** | **29** |
+| Required through v1.0 | **43** | **43** | **6** | **29** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -93,8 +93,9 @@ missing device runs. The counts measure rows, not effort.
    restart between participant credits. [SUB08, SUB09 and EVO06](substrates.md)
    cover bounded copying, sparse learning and structural replay.
    [B08](release.md#sys27-uneven-workloads) measures uneven CPU populations.
-   Continue with MET01 observation parity and MET02 cost accounting,
-   then DIS01 campaign planning and LIB01 starter cards.
+   [MET01–02](instruments.md) verify native observation replay and
+   reconcile worker cost on CPU and Metal. [DIS01](project.md#bounded-campaign-designs)
+   expands bounded grid and random designs. Continue with LIB01 starter cards.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

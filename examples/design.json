@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "field-search",
+  "limits": {"slots": 2, "host_mib": 512, "device_mib": 0, "disk_mib": 256},
+  "design": {
+    "recipe": "gray-scott.yaml",
+    "method": "random",
+    "seed": 1729,
+    "count": 6,
+    "axes": {
+      "/model/parameters/feed": {"kind": "linear", "min": 0.02, "max": 0.05},
+      "/model/parameters/kill": {"kind": "log", "min": 0.04, "max": 0.07},
+      "/model/parameters/width": {"kind": "categorical", "values": [9, 11, 13]}
+    }
+  }
+}

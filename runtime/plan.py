@@ -194,6 +194,20 @@ def compile_plan(path, binary, existing=None):
 
 
 def compile_document(path, binary, doc, existing=None):
+    design = None
+    if isinstance(doc, dict) and "design" in doc:
+        from .design import expand
+
+        require(
+            set(doc) == {"version", "name", "limits", "design"}, "design replaces the task list"
+        )
+        doc = dict(doc)
+        design = doc.pop("design")
+        doc["tasks"] = expand(design)
+        # All proposals must be compiled against the same authored study.
+        captured = read(path.parent / design["recipe"])
+        seen = {}
+
     require(
         isinstance(doc, dict)
         and set(doc) - {"extensions"} == {"version", "name", "limits", "tasks"}
@@ -284,7 +298,7 @@ def compile_document(path, binary, doc, existing=None):
             identity.append(t["study"])
         elif kind == "study":
             source = path.parent / item["recipe"]
-            t["input"] = read(source)
+            t["input"] = captured if design is not None else read(source)
             args = override_args(item.get("overrides", {}))
             if args:
                 t["overrides"] = item["overrides"]
@@ -510,12 +524,31 @@ def compile_document(path, binary, doc, existing=None):
             from .calibration import bind
 
             bind(t, item["forecast"])
+        if design is not None:
+            prior = seen.get(t["study"])
+            require(
+                prior is None or design["method"] == "random",
+                f"duplicate normalized grid points {prior} and {key}",
+            )
+            t["proposal"] = {
+                "ordinal": len(tasks),
+                "duplicate_of": prior,
+                "method": design["method"],
+                "seed": design.get("seed"),
+                "version": 1,
+            }
+            seen.setdefault(t["study"], key)
         tasks[key] = t
     reserved = sum(t["disk_mib"] * t["max_attempts"] for t in tasks.values())
     require(reserved <= limits["disk_mib"], "disk reservations exceed project limit")
     return {
         "name": batch,
         "limits": limits,
+        **(
+            {"design": {k: v for k, v in design.items() if k not in ("recipe", "engine")}}
+            if design is not None
+            else {}
+        ),
         "tasks": list(tasks.values()),
         "reserved_mib": reserved,
         "budget_warning": reserved * 100 >= limits["disk_mib"] * warn,

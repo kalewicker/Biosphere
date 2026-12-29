@@ -194,6 +194,9 @@ int main(int argc, char **argv) {
         } else if (command == "journal" &&
                    (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--logical"))) {
             std::cout << journal(argv[2], argc == 4).dump() << '\n';
+        } else if (command == "observe" &&
+                   (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--replay"))) {
+            std::cout << observations(argv[2], argc == 4).dump() << '\n';
         } else if (command == "progress" &&
                    (argc == 3 || (argc == 4 && std::string_view(argv[3]) == "--samples"))) {
             std::cout << progress(argv[2], argc == 4).dump() << '\n';
@@ -241,6 +244,7 @@ int main(int argc, char **argv) {
                       << "       biosphere restore CAMPAIGN TICK|latest CHILD --engine PATH "
                          "[--patch JSON]\n"
                       << "       biosphere journal CAMPAIGN [--logical]\n"
+                      << "       biosphere observe CAMPAIGN [--replay]\n"
                       << "       biosphere progress CAMPAIGN [--samples]\n"
                       << "       biosphere query CAMPAIGN FIRST LAST [--run ID] [--series NAME] "
                          "[--selected]\n"

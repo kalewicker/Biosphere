@@ -51,6 +51,8 @@ class Metal final : public Backend {
             auto storage = [gpu newBufferWithLength:bytes options:MTLResourceStorageModeShared];
             if (!storage)
                 throw std::runtime_error("Metal scratch allocation failed");
+            meter.device_peak_bytes = std::max<uint64_t>(meter.device_peak_bytes, bytes);
+            meter.uploaded_bytes += upload;
             memcpy(storage.contents, src, upload);
             return run([&](unsigned phase, unsigned count, unsigned offset, void *dst,
                            size_t bytes) {
@@ -71,8 +73,10 @@ class Metal final : public Backend {
                 [command waitUntilCompleted];
                 if (command.status != MTLCommandBufferStatusCompleted)
                     throw std::runtime_error("Metal rewrite failed");
+                meter.command(command.GPUStartTime, command.GPUEndTime);
 
                 ++dispatches;
+                meter.downloaded_bytes += dst ? bytes : 0;
                 if (dst)
                     memcpy(dst, static_cast<const unsigned *>(storage.contents) + offset, bytes);
             });

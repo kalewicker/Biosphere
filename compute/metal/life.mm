@@ -67,6 +67,7 @@ class Metal final : public Backend {
             [command waitUntilCompleted];
             if (command.status != MTLCommandBufferStatusCompleted)
                 throw std::runtime_error("Metal life_step failed");
+            meter.command(command.GPUStartTime, command.GPUEndTime);
             if (advance) {
                 auto old = current;
                 current = next;
@@ -115,6 +116,8 @@ class Metal final : public Backend {
                     static_cast<uint32_t>((grid.size() + width - 1) / width),
                     0,
                     grid.size() * 2 + 4};
+            meter.device_peak_bytes = info.buffer_bytes;
+            meter.uploaded_bytes = grid.size();
             dispatch(false);
         }
     }

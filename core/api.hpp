@@ -22,6 +22,7 @@ Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study,
              const Json &overrides = Json::object());
 Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false,
             const Json *live = nullptr);
+Json observations(const fs::path &root, bool replay = false);
 Json journal(const fs::path &root, bool logical);
 Json progress(const fs::path &root, bool samples = false);
 Json pause_external(const fs::path &root);

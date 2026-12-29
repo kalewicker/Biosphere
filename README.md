@@ -6,6 +6,10 @@ The [supplemental product backlog](docs/supplemental.md) maps 127 capabilities t
 
 Open [Studio Home](docs/studio.md) with `biosphere studio` to queue an example or reconnect to a running project. Select **Laboratory** to inspect a Life grid, Gray–Scott field or ordered hypergraph. The desktop client uses optional Qt 6 bindings.
 
+Plan a [bounded parameter search](docs/project.md#bounded-campaign-designs) with `biosphere project plan examples/design.json`.
+
+Use [`biosphere observe`](docs/instruments.md) to inspect native observation windows and worker costs. Add `--replay` to check the saved Parquet series against committed evidence.
+
 Run the [bounded virtual machine and sparse neural examples](docs/substrates.md) with `biosphere substrate`. Both can resume from a saved result.
 
 See the [consolidated gates and causal baseline](docs/baseline.md) for the current M00–M09 and E01–E13 assessment, reproducible state hashes and sham comparisons.

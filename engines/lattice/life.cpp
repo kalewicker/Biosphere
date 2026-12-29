@@ -118,9 +118,12 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
     storage::Writer writer(output, frame, storage::policy());
     int rolling = -1;
     for (int tick = start; tick <= stop; ++tick) {
-        if (tick != start)
+        if (tick != start) {
+            backend->meter.attempted += grid.size();
             backend->step();
-        counts.push_back(backend->count());
+            backend->meter.commit(grid.size());
+        }
+        backend->meter.observe([&] { counts.push_back(backend->count()); });
         bool observe = schedule.observe(tick), save = schedule.checkpoint(tick);
         bool protect = tick < stop && writer.pressure(frame, frame + 8192);
         if (observe)
@@ -133,10 +136,11 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
             writer.drain();
             hash =
                 checkpoint::commit(output, job, checkpoint::Format::life, tick, bytes, counts, hook, !save);
+            backend->meter.committed = backend->meter.accepted;
             writer.committed(frame,
                              rolling < 0 ? 0 : 4096 + (schedule.observe(rolling) ? 0 : frame));
             if (protect)
-                writer.finish(true);
+                writer.finish(true, &backend->meter);
             if (rolling >= 0)
                 checkpoint::retire(output, rolling, schedule.observe(rolling));
             rolling = schedule.retain(tick) ? -1 : tick;
@@ -149,7 +153,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
         if (observe || schedule.retain(tick))
             hashes[std::to_string(tick)] = hash;
     }
-    writer.finish();
+    writer.finish(false, &backend->meter);
     Json trace = {
         {"protocol", 1},    {"backend", backend->name()}, {"operation", "lattice.life.step.v1"},
         {"start", start},   {"dispatches", stop - start}, {"counts", counts},

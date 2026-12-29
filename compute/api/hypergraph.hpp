@@ -1,4 +1,5 @@
 #pragma once
+#include "compute/api/meter.hpp"
 #include <cstdint>
 #include <memory>
 #include <span>
@@ -22,6 +23,7 @@ struct SparseBatch : Batch {
     uint64_t peak_bytes = 0;
 };
 struct Backend {
+    Meter meter;
     std::string name, device, runtime;
     uint32_t dispatches = 0, group_width = 1;
     virtual ~Backend() = default;

@@ -111,6 +111,10 @@ class Client:
             options.append("--selected")
         return json.loads(self._call("query", campaign, str(first), str(last), *options))
 
+    def observe(self, campaign: PathArg, *, replay: bool = False) -> Document:
+        """Read committed native observations or verify the sealed Parquet replay."""
+        return json.loads(self._call("observe", campaign, *(["--replay"] if replay else [])))
+
     def progress(self, campaign: PathArg) -> Document:
         return json.loads(self._call("progress", campaign))
 

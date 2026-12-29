@@ -988,6 +988,15 @@ Json journal(const fs::path &root, bool logical) {
     return result;
 }
 
+Json observations(const fs::path &root, bool replay) {
+    const auto lock = open_lock(root);
+    if (!lock.contains("sample_protocol") || !lock.contains("segment_protocol"))
+        throw std::runtime_error("observe requires a native campaign with committed samples and segments");
+    Json summary;
+    reconcile(fs::absolute(root), lock, {}, &summary);
+    return instruments(root, lock, summary, replay);
+}
+
 Json progress(const fs::path &root, bool samples) {
     auto lock = open_lock(root);
     const bool native = lock.at("profile") != "external";

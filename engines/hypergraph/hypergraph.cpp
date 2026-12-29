@@ -77,8 +77,9 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
     if (backend->name != job.at("backend").get<std::string>())
         throw std::runtime_error("required backend mismatch");
     auto start = s.batch;
-    Json counts = Json::array({s.edges.size()}), checkpoints = Json::array(),
+    Json counts = Json::array(), checkpoints = Json::array(),
          hashes = Json::object(), logs = Json::array();
+    backend->meter.observe([&] { counts.push_back(s.edges.size()); });
     auto largest = s.grow ? 28 + 16 * cap : 128 + 48 * s.edges.size() * s.edges.size();
     storage::Writer writer(output, largest, storage::policy());
     auto save = [&]() {
@@ -90,6 +91,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
         hashes[key] =
             checkpoint::commit(output, job, checkpoint::Format::graph, s.batch, bytes, counts, hook,
                                false, lineage ? &s.births : nullptr);
+        backend->meter.committed = backend->meter.accepted;
         writer.committed(bytes.size(), 0, 4096 + (lineage ? 35 * s.births.size() : 0));
         checkpoints.push_back(s.batch);
     };
@@ -117,7 +119,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
         auto per_edge = lineage ? 51u : 16u;
         if (writer.pressure(s.grow ? 28 + 2 * per_edge * n : largest, 8192 + 28 + per_edge * n)) {
             save();
-            writer.finish(true);
+            writer.finish(true, &backend->meter);
         }
         auto result = backend->apply(s.edges, s.grow, s.next_id);
         uint32_t accepted_count = n;
@@ -127,6 +129,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
             split_births(s);
             s.next_id += 2 * n;
             candidates += n;
+            backend->meter.attempted += n;
         } else {
             auto detail = decisions(s.edges, result);
             auto bytes = detail.dump() + "\n";
@@ -134,6 +137,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
 
             accepted_count = detail.at("accepted").size();
             candidates += detail.at("candidates").size();
+            backend->meter.attempted += detail.at("candidates").size();
             logs.push_back({{"batch", s.batch},
                             {"sha256", digest(bytes)},
                             {"rounds", result.rounds},
@@ -149,12 +153,13 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
         s.rewrites += accepted_count;
         won += accepted_count;
         ++s.batch;
-        counts.push_back(s.edges.size());
+        backend->meter.commit(accepted_count);
+        backend->meter.observe([&] { counts.push_back(s.edges.size()); });
         if (s.batch % period == 0)
             save();
     }
     save();
-    writer.finish();
+    writer.finish(false, &backend->meter);
     Json trace = {{"protocol", 1},
                   {"manifest_version", 1},
                   {"rule", model.at("parameters").at("rule")},

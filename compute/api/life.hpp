@@ -1,4 +1,5 @@
 #pragma once
+#include "compute/api/meter.hpp"
 #include <cstdint>
 #include <memory>
 #include <span>
@@ -20,6 +21,7 @@ struct Dispatch {
 };
 // Synchronous backend boundary. Returned bytes remain valid until the next dispatch.
 struct Backend {
+    Meter meter;
     virtual ~Backend() = default;
     virtual std::string_view name() const = 0;
     virtual Dispatch receipt() const = 0;

@@ -22,7 +22,7 @@ add_library(biosphere_core engines/vm/machine.cpp engines/neural/sparse.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
             core/recipe/compile.cpp core/identity/files.cpp
-            engines/external/process.cpp engines/external/live.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/catalog/segments.cpp io/reports/summary.cpp io/reports/table.cpp)
+            engines/external/process.cpp engines/external/live.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/catalog/segments.cpp io/catalog/instruments.cpp io/reports/summary.cpp io/reports/table.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})
 target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
                       PRIVATE yaml-cpp::yaml-cpp SQLite3::SQLite3 OpenSSL::Crypto Threads::Threads)
@@ -155,6 +155,15 @@ if(BUILD_TESTING)
     add_test(NAME environment_recovery COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/environment_recovery.py $<TARGET_FILE:biosphere>)
     set_tests_properties(environment_recovery PROPERTIES TIMEOUT 120)
+    add_test(NAME campaign_design COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/design.py $<TARGET_FILE:biosphere>)
+    add_test(NAME instruments_cpu COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/instruments.py $<TARGET_FILE:biosphere> cpu)
+    if(BIOSPHERE_PROBE STREQUAL "metal")
+      add_test(NAME instruments_metal COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/instruments.py $<TARGET_FILE:biosphere> metal)
+      set_tests_properties(instruments_metal PROPERTIES TIMEOUT 120 LABELS hardware)
+    endif()
     add_test(NAME indexed_segments COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/segments.py $<TARGET_FILE:biosphere>)
     add_test(NAME atomic_recovery COMMAND ${Python3_EXECUTABLE}

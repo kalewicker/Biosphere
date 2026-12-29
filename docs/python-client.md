@@ -59,6 +59,8 @@ Invalid Python arguments and project validation can raise `ValueError`.
 |---|---|
 | Rebuild derived files | `client.reindex(campaign)` |
 | Resume eligible work | `client.resume(campaign, engine=worker)` |
+| Read [native observations and work](instruments.md) | `client.observe(campaign)` |
+| Verify Parquet replay | `client.observe(campaign, replay=True)` |
 | Query a time range | `client.query(campaign, 4, 8, run=run_id, series="center_v")` |
 | Fork and replay Life | `client.fork(parent, plan_file, child)`, `client.replay(child, replay_dir)` |
 | Restore a checkpoint | `client.restore(parent, "latest", child)` |

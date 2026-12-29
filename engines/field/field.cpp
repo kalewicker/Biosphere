@@ -55,6 +55,8 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
     storage::Writer writer(output, frame, storage::policy());
     const auto manifest = storage::field_manifest_bytes(stop);
     for (uint32_t step = start; step <= stop; ++step) {
+        if (step != start)
+            backend->meter.attempted += grid.size();
         auto cells = step == start ? std::span<const Cell>(initial) : backend->step();
         if (cells.size() != grid.size())
             throw std::runtime_error("incomplete field readback");
@@ -66,8 +68,12 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                 return 65;
             }
         }
-        auto center = cells[(grid.height / 2) * grid.width + grid.width / 2];
-        centers.push_back({center.u, center.v});
+        if (step != start)
+            backend->meter.commit(grid.size());
+        backend->meter.observe([&] {
+            auto center = cells[(grid.height / 2) * grid.width + grid.width / 2];
+            centers.push_back({center.u, center.v});
+        });
         bool sample = step % every == 0;
         bool save = step == start || step % period == 0 || step == stop;
         if (sample)
@@ -81,16 +87,17 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                 writer.drain();
                 hashes[std::to_string(step)] = checkpoint::commit(
                     output, job, checkpoint::Format::field, step, bytes, centers, hook, !save);
+                backend->meter.committed = backend->meter.accepted;
                 writer.committed(frame, 0, manifest);
                 if (protect)
-                    writer.finish(true);
+                    writer.finish(true, &backend->meter);
             } else {
                 hashes[std::to_string(step)] = digest(bytes);
                 writer.enqueue(output / (std::to_string(step) + ".field"), std::move(bytes));
             }
         }
     }
-    writer.finish();
+    writer.finish(false, &backend->meter);
     if (backend->completed != stop - start)
         throw std::runtime_error("incomplete field dispatch");
     Json trace = {{"protocol", 1},

@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <system_error>
+#include <sys/resource.h>
 
 namespace biosphere::storage {
 namespace {
@@ -84,9 +85,12 @@ void Writer::enqueue(const fs::path &path, std::string bytes) {
         throw std::runtime_error("artifact exceeds bounded writer capacity");
     std::unique_lock lock(mutex);
     auto ready = [&] { return error || (outstanding < 2 && bytes.size() <= capacity - pending); };
-    if (!ready())
+    if (!ready()) {
         ++waits;
-    changed.wait(lock, ready);
+        auto before = Clock::now();
+        changed.wait(lock, ready);
+        wait_ns += Meter::since(before);
+    }
     if (error)
         std::rethrow_exception(error);
     ++outstanding;
@@ -100,7 +104,11 @@ void Writer::enqueue(const fs::path &path, std::string bytes) {
 
 void Writer::drain() {
     std::unique_lock lock(mutex);
-    changed.wait(lock, [&] { return error || !outstanding; });
+    if (outstanding) {
+        auto before = Clock::now();
+        changed.wait(lock, [&] { return error || !outstanding; });
+        wait_ns += Meter::since(before);
+    }
     if (error)
         std::rethrow_exception(error);
 }
@@ -123,7 +131,7 @@ void Writer::committed(uint64_t bytes, uint64_t retired, uint64_t manifest) {
     retained = retained + bytes + manifest - retired;
 }
 
-void Writer::finish(bool stopped) {
+void Writer::finish(bool stopped, const Meter *meter) {
     drain();
     auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - started);
     Json stats = {{"capacity_bytes", capacity},
@@ -141,6 +149,32 @@ void Writer::finish(bool stopped) {
                   {"protect_percent", protect},
                   {"warning", warned},
                   {"protective_stop", stopped}};
+    if (meter) {
+        struct rusage usage {};
+        Json rss;
+        if (getrusage(RUSAGE_SELF, &usage) == 0) {
+            uint64_t bytes = usage.ru_maxrss;
+#ifndef __APPLE__
+            bytes *= 1024;
+#endif
+            rss = bytes;
+        }
+        stats["meter"] = {{"version", 1},
+                          {"host_elapsed_ns", Meter::since(meter->started)},
+                          {"host_peak_rss_bytes", rss},
+                          {"writer_wait_ns", wait_ns},
+                          {"observer_ns", meter->observer_ns},
+                          {"attempted", meter->attempted},
+                          {"accepted", meter->accepted},
+                          {"committed", meter->committed},
+                          {"steps", meter->steps},
+                          {"gpu_commands", meter->commands},
+                          {"gpu_untimed", meter->untimed},
+                          {"gpu_ns", meter->gpu_ns},
+                          {"device_peak_bytes", meter->device_peak_bytes},
+                          {"upload_bytes", meter->uploaded_bytes},
+                          {"download_bytes", meter->downloaded_bytes}};
+    }
     publish(output / "writer.json", stats.dump() + "\n");
     if (stopped)
         throw Pressure();

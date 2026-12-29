@@ -27,6 +27,7 @@ int main(int argc, char **argv) {
     if (!fs::create_directory(root))
         return 2;
     {
+        Meter meter;
         storage::Writer w(root, 3, Json::object(), slow);
         w.enqueue(root / "item", "one");
         entered.get_future().wait();
@@ -35,9 +36,10 @@ int main(int argc, char **argv) {
         auto state = blocked.wait_for(100ms);
         release_write.set_value();
         blocked.get();
-        w.finish();
+        w.finish(false, &meter);
         auto metrics = parse_json(read(root / "writer.json"));
         if (state != std::future_status::timeout || read(root / "item") != "end" ||
+            metrics.at("meter").at("writer_wait_ns") == 0 ||
             metrics.at("backpressure_waits") != 1 || metrics.at("peak_pending_bytes") != 6 ||
             metrics.at("pending_bytes") != 0 || metrics.at("payload_bytes") != 9)
             return 1;

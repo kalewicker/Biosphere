@@ -42,6 +42,8 @@ class Metal final : public Backend {
             if (!pipeline)
                 throw std::runtime_error(error.localizedDescription.UTF8String);
             queue = [gpu newCommandQueue];
+            meter.device_peak_bytes = 2 * initial.size_bytes();
+            meter.uploaded_bytes = initial.size_bytes();
             current = [gpu newBufferWithBytes:initial.data()
                                        length:initial.size_bytes()
                                       options:MTLResourceStorageModeShared];
@@ -60,6 +62,7 @@ class Metal final : public Backend {
     void replace(std::span<const Cell> cells) override {
         if (cells.size() != grid.size())
             throw std::invalid_argument("field exchange shape mismatch");
+        meter.uploaded_bytes += cells.size_bytes();
         std::memcpy(current.contents, cells.data(), cells.size_bytes());
     }
     std::span<const Cell> step() override {
@@ -82,6 +85,7 @@ class Metal final : public Backend {
             [command waitUntilCompleted];
             if (command.status != MTLCommandBufferStatusCompleted)
                 throw std::runtime_error("Metal gray_scott failed");
+            meter.command(command.GPUStartTime, command.GPUEndTime);
             auto old = current;
             current = next;
             next = old;

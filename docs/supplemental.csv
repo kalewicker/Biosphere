@@ -90,8 +90,8 @@ EVO07,Evaluation,M07,EVO05,Partial,docs/neural-e09.md,Add inherited-state contro
 EVO08,Collective reproduction,M08,EVO04,Gap,-,Establish group reproduction and merger attribution fixtures
 EVO09,Mind development,M08,EVO06,Gap,-,Match embodied and isolated learning exposure
 EVO10,Model interoperability,M09,EVO07,Gap,-,Negotiate learning capabilities and reset semantics across plugins
-MET01,Observation contract,M04,SYS16,Partial,protocols/measurements-v1.md,Match online and replayed series metadata and missingness
-MET02,State and cost,M04,MET01,Partial,docs/storage.md,Reconcile committed work with per-device timing and memory
+MET01,Observation contract,M04,SYS16,Implemented,docs/instruments.md,Extend native series definitions to plugin observers
+MET02,State and cost,M04,MET01,Implemented,tests/contract/instruments.py,Extend CPU and Metal worker meters to CUDA and HIP
 MET03,Structural diversity,M06,MET01,Implemented,tests/contract/e06.py,Retain seven histogram and unknown-label cases
 MET04,Information,M06,MET01,Partial,science/measurements/histograms.py,Add predictive information on known sequence fixtures
 MET05,Dynamics,M06,MET01,Partial,science/measurements/campaign.py,Add random-motion controls for translated recurrence
@@ -103,7 +103,7 @@ MET10,Emergent structures,M08,MET05,Partial,tests/contract/e10.py,Verify replace
 MET11,Causal inference,M08,MET10,Partial,docs/attribution.md,Present correlation separately from dependency and intervention
 MET12,Complexity across models,M08,MET04,Partial,docs/complexity.md,Validate size-matched controls across incompatible model axes
 MET13,Standalone analysis SDK,M09,MET01,Partial,science/measurements/__main__.py,Package a standalone engine-free report reader
-DIS01,Campaign planning,M04,SYS04,Partial,runtime/plan.py,Add resumable bounded random and grid generation
+DIS01,Campaign planning,M04,SYS04,Implemented,tests/contract/design.py,Retain bounded admission and resume checks for additional proposers
 DIS02,Paired interventions,M05,DIS01 UI08,Partial,tests/contract/environment_fork.py,Explicitly test missing-parent blocking for all branch forms
 DIS03,Evaluator,M06,MET03,Partial,science/measurements/regimes.py,Cover every evaluator abstention and action precondition
 DIS04,Search algorithms,M06,DIS01,Partial,discovery/e07.py,Unify algorithm continuation across the five proposed methods
