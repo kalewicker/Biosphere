@@ -59,6 +59,9 @@ class Timeline:
         task = library.project(entry).inspect(row["task"])
         attempts = [a for a in task["attempts"] if a["id"] == row["attempt"]]
         require(len(attempts) == 1 and task["state"] == "completed", "Incomplete attempt")
+        self.worker = row["worker"]
+        self.source = task.get("source")
+        self.fork = attempts[0]["report"].get("fork")
         traces = {t["run_id"]: t for t in attempts[0]["report"]["life"]}
         peers = library.streams(library.refresh(entry), only_attempt=row["attempt"])
         self.lanes = [

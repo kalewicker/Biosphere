@@ -34,7 +34,7 @@ UI04,Validation and diff,M05,UI03,Implemented,tests/contract/builder.py,Extend p
 UI05,Controls and inspector,M05,UI02,Implemented,tests/contract/interactive.py,Retain worker identity and safe points through UI06–08 editing and comparison
 UI06,Selection and brush,M05,UI05,Implemented,tests/contract/regions.py,Extend Life region gestures to other editable substrates
 UI07,Timeline,M05,UI05 SYS09,Implemented,tests/contract/regions.py,Keep replayed Life grids separate from saved evidence in UI08
-UI08,Branch comparison,M05,UI07,Partial,tests/contract/e05.py,Add an in-app comparison and non-destructive undo workflow
+UI08,Branch comparison,M05,UI07,Implemented,tests/contract/regions.py,Extend matched comparison beyond Life and retain replay provenance
 UI09,Experiment queue,M05,UI01,Partial,runtime/project.py,Add stable-ID selection and batch actions to the queue UI
 UI10,Analysis,M05,UI07,Gap,-,Add linked brushing and unit-preserving export
 UI11,Visual-only mode,M05,UI06,Gap,-,Add persistent layouts and visual editing without observers

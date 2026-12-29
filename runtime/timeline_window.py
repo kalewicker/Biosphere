@@ -34,6 +34,8 @@ class TimelineWindow(W.QDialog):
             tools.addWidget(jump)
         self.replay = button("Replay gap", lambda: self.render(True), True)
         tools.addWidget(self.replay)
+        self.compare = button("Compare", self.show_comparison)
+        tools.addWidget(self.compare)
         self.open = button("Open in Laboratory", self.open_record)
         tools.addWidget(self.open)
         self.status = label("", "muted", True)
@@ -101,6 +103,14 @@ class TimelineWindow(W.QDialog):
         self.table.setCurrentCell(0, tick - self.model.start)
         self.table.scrollToItem(self.table.currentItem(), W.QAbstractItemView.PositionAtCenter)
 
+    def show_comparison(self):
+        from .comparison_window import CompareWindow
+
+        try:
+            CompareWindow(self.lab, self.model, self.tick).exec()
+        except ERRORS as exc:
+            self.status.setText(str(exc))
+
     def open_record(self):
         self.lab.follow.setChecked(False)
         self.lab.slider.setValue(self.lab.ticks.index(self.tick))
@@ -109,6 +119,10 @@ class TimelineWindow(W.QDialog):
     def render(self, replay=False):
         model = self.model
         tick = self.tick = model.start + self.table.currentColumn()
+        self.compare.setEnabled(bool(model.fork) or tick in model.anchors and tick < model.stop)
+        self.compare.setToolTip(
+            "Compare E05 branches or select a shared nonfinal boundary checkpoint"
+        )
         span = model.span(tick)
         self.replay.setEnabled(bool(span))
         self.open.setEnabled(False)

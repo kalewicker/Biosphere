@@ -242,6 +242,44 @@ leaves the gap visible. Replayed states stay in memory.
    control, sham and intervention together. The parent stays intact.
    To change the edit, start another draft at the parent checkpoint.
 
+### Compare Life branches
+
+In **Life boundaries**, open the completed torus worker in Laboratory.
+Choose **Timeline**, select checkpoint 24 with the arrow keys or pointer,
+then activate **Compare**. The selected worker is the control. The other
+treatment must have the same cells at the pin and the opposite boundary.
+
+Studio runs a bounded CPU diagnostic from the pinned grid. The control
+keeps its boundary, the sham explicitly sets the same boundary, and the
+intervention switches it. Studio checks the entire suffix against both
+recorded count tracks and every available grid. It checks the sham
+against control byte for byte at each tick. This sham is reconstructed.
+It has no separate worker or independent replicate. The three lanes
+together are limited to 500,000 cell updates including their initial grids.
+
+- Jump to **First count** (25), then **Replay gaps** to reveal the
+  verified grids. Cell (7, 0) is alive in control and sham and dead
+  under the fixed wall. **First saved grid** (28) jumps to the first
+  recorded difference in cell values.
+- Uncheck **Lock clocks** to step panes separately. Site differences
+  require aligned ticks. Studio counts every difference and lists up to
+  64 in row-major order. **Lock cameras** separately links pan, zoom
+  and fit. Re-enabling either lock uses the control pane as reference.
+- **Save comparison** creates a new JSON file with a digest, pinned
+  starting frames, input IDs and hashes, role assignments, commands,
+  live-count chart data and playhead evidence. Each cursor distinguishes
+  recorded, reconstructed and missing states. This is an evidence export.
+  It contains no live references that follow later attempts.
+
+For a completed **E05** cell or region fork, open **Timeline → Compare**
+on any child worker. The three panes use the native control, sham and
+intervention journals and begin at their original fork tick.
+**Undo in draft** (Ctrl/Cmd+Z) verifies the original parent and opens
+a private editor with the last gesture removed. Undoing a single-cell
+plan starts with the original grid. Queue a changed draft and run it
+from Home to make a sibling branch. The original history remains
+available. Undo requires the original parent to be online.
+
 ## Experiment builder
 
 Choose **Build an experiment** in Home. Start with **Life boundaries**,

@@ -1,4 +1,4 @@
-"""Installed UI06–07 timeline, gesture accounting and independent matched Life oracle."""
+"""Installed UI06–08 timeline, gesture accounting and independent matched Life oracle."""
 
 import copy
 import hashlib
@@ -140,8 +140,28 @@ def test():
     timeline = Timeline(lib, entry, branch)
     assert timeline.grid_change == 12 and len(timeline.lanes) == 3
     assert {l.row["treatment"] for l in timeline.lanes} == {"sham", "intervention", "control"}
+    comparison = Comparison(timeline, 12)
+    assert comparison.grid_change == 12 and comparison.fork["plan"] == plan
+    assert comparison.difference(comparison.frames(12))[0] == len(source ^ edited)
+    prior_head = project.status()["head"]
+    undo_parent, undo_draft = comparison.undo(lib, entry)
+    assert undo_parent["worker"] == row["worker"] and undo_draft.events == d.events[:-1]
+    assert project.status()["head"] == prior_head
+    comparison.save(tmp / "fork.json", [12, 13, 14], set())
+    saved = json.loads((tmp / "fork.json").read_text())
+    assert saved["comparison"]["commands"] == [
+        t["journal"]["commands"] for t in task["attempts"][0]["report"]["life"]
+    ]
     assert fingerprints() == before
     parent.rename(tmp / "offline")
+    from runtime.studio import ERRORS
+
+    try:
+        comparison.undo(lib, entry)
+    except ERRORS:
+        pass
+    else:
+        raise AssertionError("Undo with missing parent")
     replay = tmp / "replay"
     call("replay", result, replay)
     call("reindex", replay)
@@ -175,6 +195,49 @@ def desktop():
         dialog.grab().save(os.environ["UI07_CAPTURE"])
     dialog.seek(26)
     assert all(v.frame is None for v in dialog.views)
+    from runtime.comparison_window import CompareWindow
+
+    dialog.seek(24)
+    assert dialog.compare.isEnabled()
+    from PySide6.QtCore import QTimer
+
+    opened = []
+
+    def close_comparison():
+        active = app.activeModalWidget()
+        opened.append(isinstance(active, CompareWindow))
+        active.accept()
+
+    QTimer.singleShot(10, close_comparison)
+    dialog.compare.setFocus()
+    QTest.keyClick(dialog.compare, Qt.Key_Space)
+    assert opened == [True]
+    window = CompareWindow(lab, dialog.model, 24)
+    window.show()
+    app.processEvents()
+    QTest.mouseClick(window.jumps[0], Qt.LeftButton)
+    assert window.ticks() == [25] * 3 and all(v.frame is None for v in window.views)
+    window.replay.setFocus()
+    QTest.keyClick(window.replay, Qt.Key_Space)
+    assert "1 changed site" in window.status.text(), window.status.text()
+    assert "1 → 0" in window.sites.toPlainText()
+    if os.getenv("UI08_CAPTURE"):
+        assert window.grab().save(os.environ["UI08_CAPTURE"])
+    window.lock_time.click()
+    QTest.keyClick(window.clocks[1], Qt.Key_Up)
+    assert window.ticks() == [25, 26, 25] and not window.sites.toPlainText()
+    window.views[2].magnify(1.25)
+    assert all(v.zoom == 1.25 for v in window.views)
+    window.lock_view.click()
+    window.views[2].magnify(2)
+    assert window.views[0].zoom == 1.25 and window.views[2].zoom == 2.5
+    window.lock_time.click()
+    assert window.ticks() == [25] * 3 and window.views[2].zoom == 2.5
+    window.lock_view.click()
+    assert window.views[2].zoom == 1.25
+    window.jumps[1].click()
+    assert window.ticks() == [28] * 3 and all(v.frame.tick == 28 for v in window.views)
+    window.close()
     dialog.seek(28)
     dialog.open.click()
     assert lab.target() == 28
@@ -221,6 +284,33 @@ def desktop():
     editor.queue.click()
     assert not editor.isVisible(), editor.note.text()
     assert len(project.status()["tasks"]) == 2
+    assert all(t["state"] == "completed" for t in project.run()["tasks"].values())
+    branch = next(r for r in lib.streams(lib.refresh(entry)) if r["task"] != row["task"])
+    matched = CompareWindow(lab, Timeline(lib, entry, branch), 12)
+    matched.show()
+    app.processEvents()
+    assert matched.undo.isVisible() and matched.model.grid_change == 12
+    drafts = []
+
+    def inspect_draft():
+        active = app.activeModalWidget()
+        drafts.append(active.draft.events)
+        active.queue.click()
+        if active.isVisible():
+            active.accept()
+
+    QTimer.singleShot(10, inspect_draft)
+    matched.undo.click()
+    assert drafts == [editor.draft.events[:-1]]
+    second = project.run()["tasks"]
+    assert len(second) == 3 and all(t["state"] == "completed" for t in second.values())
+    assert (
+        project.inspect(branch["task"])["attempts"][0]["report"]["fork"]["plan"]["events"]
+        == editor.draft.events
+    )
+    sibling = next(key for key in second if key not in (row["task"], branch["task"]))
+    assert project.inspect(sibling)["attempts"][0]["report"]["fork"]["plan"]["events"] == drafts[0]
+    matched.close()
     lab.close()
     app.processEvents()
 
@@ -258,6 +348,7 @@ with TemporaryDirectory() as folder:
     rows = {r["treatment"]: r for r in lib.streams(lib.refresh(entry))}
     row = rows["torus"]
     frame = read_frame(root, row, 12)
+    from runtime.comparison import Comparison
     from runtime.timeline import Timeline
 
     timeline = Timeline(lib, entry, row)
@@ -268,8 +359,32 @@ with TemporaryDirectory() as folder:
     assert sorted(sum(f.raw[28:]) for f in grids) == [4, 5]
     assert all("25" not in l.row["frames"] for l in timeline.lanes)
     bad(lambda: timeline.frames(49))
+    bad(lambda: Comparison(timeline, 25))
+    bad(lambda: Comparison(timeline, 36))
+    comparison = Comparison(timeline, 24)
+    assert comparison.count_change == 25 and comparison.grid_change == 28
+    assert (
+        comparison.frames(25) == [] and comparison.difference(comparison.frames(25, True))[0] == 1
+    )
+    assert (
+        comparison.initial[0].raw == comparison.initial[1].raw
+        and not comparison.initial[2].periodic
+    )
+    export = tmp / "compare.json"
+    comparison.save(export, [25] * 3, {25})
+    saved = json.loads(export.read_text())
+    assert regions.digest(saved["comparison"]) == saved["sha256"]
+    assert saved["comparison"]["plot"]["rows"][1] == [25, 5, 5, 4]
+    assert all(cursor["state"] == "replayed" for cursor in saved["comparison"]["playheads"])
+    try:
+        comparison.save(export, [24] * 3, set())
+    except FileExistsError:
+        pass
+    else:
+        raise AssertionError("Overwrote comparison")
     lane = timeline.lanes[0]
     lane.trace["counts"][26] += 1
+    bad(lambda: Comparison(timeline, 24))
     bad(lambda: timeline.frames(25, True))
     lane.trace["counts"][26] -= 1
     lane.row["frames"]["28"] = "0" * 64
