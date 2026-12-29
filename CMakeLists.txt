@@ -16,7 +16,7 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core sdk/host/expression.cpp engines/vm/machine.cpp engines/neural/sparse.cpp
+add_library(biosphere_core sdk/host/expression.cpp engines/hypergraph/rewrite.cpp engines/vm/machine.cpp engines/neural/sparse.cpp
             engines/coupled/transport.cpp engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
@@ -55,7 +55,8 @@ endforeach()
 add_dependencies(biosphere biosphere-trace)
 install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
         RUNTIME DESTINATION bin)
-install(FILES examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json
+install(FILES examples/swap-middle.yaml examples/split-edge.yaml examples/ordered-world.yaml
+              examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json
               examples/recursive.json examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
 install(PROGRAMS examples/live/walk.py examples/live/stateful.py DESTINATION share/biosphere/examples/live)
@@ -271,6 +272,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/e04.py $<TARGET_FILE:biosphere>
              ${PROJECT_BINARY_DIR}/viewer-e04.json)
     set_tests_properties(viewer_e04 PROPERTIES TIMEOUT 90)
+    add_test(NAME ordered_rewrites COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/rewrites.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(ordered_rewrites PROPERTIES TIMEOUT 90)
     add_test(NAME hypergraph_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/hypergraph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)

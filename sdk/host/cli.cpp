@@ -1,4 +1,5 @@
 #include "sdk/host/cli.hpp"
+#include "engines/hypergraph/rewrite.hpp"
 #include "sdk/host/expression.hpp"
 #include "sdk/host/rule.hpp"
 #include <chrono>
@@ -315,15 +316,31 @@ int command(int argc, char **argv, const fs::path &bin) {
                   {"rule_sha256", digest(spec.dump())},
                   {"frames", execute(engine, &observer, rule)}};
     } else if (op == "compile" && argc == 4) {
-        result = compile_expression(argv[3]);
-    } else if (op == "execute" && argc == 6) {
+        auto source = read(argv[3], 16384);
+        auto doc = draft_source(source).at("document");
+        result = doc.value("target", "") == "ordered_hypergraph" || doc.contains("rules")
+                     ? hypergraph::compile_rewrites(source)
+                     : compile_expression(source);
+    } else if (op == "execute" && (argc == 6 || argc == 7)) {
         const std::string backend = argv[5];
         check(backend == "cpu" || backend == "metal" || backend == "cuda" || backend == "rocm",
               "invalid rule target");
-        auto exe = bin / (backend == "cpu" ? "biosphere-life" : "biosphere-life-" + backend);
-        execl(exe.c_str(), exe.c_str(), "--expression", argv[3], argv[4], argv[5],
-              static_cast<char *>(nullptr));
-        throw std::runtime_error("lattice.local.v1 unavailable on required backend " + backend);
+        auto program = parse_json(read(argv[3], 262144));
+        if (program.at("schema") == "rewrite-program.v1") {
+            check(backend == "cpu", "ordered.rewrite.v1 requires cpu");
+            check(argc == 6 || *argv[6], "missing previous result");
+            result = hypergraph::execute_rewrites(program, argv[4], argc == 7 ? argv[6] : "");
+            if (result.at("status") != "completed" && result.at("status") != "quiescence") {
+                std::cout << result.dump() << '\n';
+                return 1;
+            }
+        } else {
+            check(argc == 6, "previous result requires ordered.rewrite.v1");
+            auto exe = bin / (backend == "cpu" ? "biosphere-life" : "biosphere-life-" + backend);
+            execl(exe.c_str(), exe.c_str(), "--expression", argv[3], argv[4], argv[5],
+                  static_cast<char *>(nullptr));
+            throw std::runtime_error("lattice.local.v1 unavailable on required backend " + backend);
+        }
     } else if (op == "normalize" && argc == 4) {
         auto rule = lower(parse_json(read(argv[3], 16384)));
         auto canonical = normalized(rule);
@@ -344,7 +361,7 @@ int command(int argc, char **argv, const fs::path &bin) {
     else
         throw std::runtime_error("sdk new engine|observer DIR | describe|check|bench PLUGIN | run "
                                  "ENGINE OBSERVER RULE cpu | "
-                                 "compile SOURCE | execute PROGRAM WORLD BACKEND | normalize RULE | rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
+                                 "compile SOURCE | execute PROGRAM WORLD BACKEND [PREVIOUS] | normalize RULE | rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
     std::cout << result.dump() << '\n';
     return 0;
 }

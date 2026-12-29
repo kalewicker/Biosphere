@@ -137,7 +137,11 @@ class Laws:
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "rule.yaml"
             path.write_text(source)
-            return self.sdk("compile", path)
+            program = self.sdk("compile", path)
+            require(
+                program.get("schema") == "local-program.v1", "Expected a local lattice expression"
+            )
+            return program
 
     def run(self, program, world):
         with tempfile.TemporaryDirectory() as d:
@@ -169,6 +173,10 @@ class Laws:
         return self.append(history, tick, "continue", history["branches"][-1]["program"])
 
     def append(self, history, tick, action, program, world=None):
+        require(
+            isinstance(program, dict) and program.get("schema") == "local-program.v1",
+            "Expected a local lattice expression",
+        )
         branches = history["branches"]
         require(len(branches) < MAX_BRANCHES, "Branch budget exhausted")
         row = {

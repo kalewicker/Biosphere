@@ -1,0 +1,14 @@
+rule_schema: 1
+id: split.edge
+version: 1
+target: ordered_hypergraph
+phase: rewrite
+match:
+  - {edge: x, pins: [a, b, c]}
+fresh: [middle]
+replace:
+  - {create: left, pins: [a, b, middle]}
+  - {create: right, pins: [middle, b, c]}
+order: [x]
+conflict: ranked_disjoint_writes
+limits: {emits: 2, fresh_nodes: 1}

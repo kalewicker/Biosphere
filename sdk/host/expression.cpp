@@ -272,8 +272,8 @@ struct Expression {
 };
 } // namespace
 
-Json compile_expression(const fs::path &source) {
-    return Expression{}.validate(read(source, 16384));
+Json compile_expression(const std::string &source) {
+    return Expression{}.validate(source);
 }
 Json run_expression(const fs::path &artifact, const fs::path &world, std::string_view target,
                     life::Factory &factory) {

@@ -1,0 +1,17 @@
+rule_schema: 1
+id: swap.middle
+version: 1
+target: ordered_hypergraph
+phase: rewrite
+match:
+  - {edge: x, pins: [a, b, c]}
+  - {edge: y, pins: [c, d, e]}
+guard:
+  distinct: [a, b, c, d, e]
+  less_than: [b, d]
+replace:
+  - {preserve: x, pins: [a, d, c]}
+  - {preserve: y, pins: [c, b, e]}
+order: [x, y]
+conflict: ranked_disjoint_writes
+limits: {emits: 2, fresh_nodes: 0}

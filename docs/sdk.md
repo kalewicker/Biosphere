@@ -161,6 +161,13 @@ Run `ctest --preset linux-cuda -R portable_expressions` or the
 `linux-rocm` equivalent on a configured device build to check the
 remaining providers. Both physical Linux accelerator gates are open.
 
+## Ordered hypergraph replacements
+
+The [relational rule profile](rewrites.md) uses the same SDK compile and
+execute commands for ordered patterns, guarded replacements and fresh
+identities. Its CPU results support checkpoint continuation, snapshot
+arbitration and serial rematching.
+
 ## Dynamic rule edits
 
 RUL03 records experimenter edits to a binary lattice transition rule. A fork at

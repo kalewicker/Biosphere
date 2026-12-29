@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[RUL04](rewrites.md) adds a CPU reference interpreter for authored ordered hypergraph replacements. The [installed test](../tests/contract/rewrites.py) compares both rank orders with independent enumeration and checks atomic rollback, fresh identities and restoration. The fixed H1/H2 device paths remain separate.
+
 [UI13](studio.md#rule-workspace) links the editable expression tree to YAML, a frozen neighborhood and a diff in Rule lab. The [installed test](../tests/contract/workspace.py) checks compiler round trips, all 512 local outputs, error navigation, undo and the first write of a fork.
 
 [DIS02](project.md#paired-interventions) checks the parent before admitting or recovering a matched fork. [Life](../tests/contract/paired.py), [regional edits](../tests/contract/regions.py), [environment actions and flows](../tests/contract/environment_fork.py), [replicated pairs](../tests/contract/replication.py) and [factorial cells](../tests/contract/factorial.py) cover missing evidence and failed or cancelled parents.
