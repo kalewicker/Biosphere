@@ -54,6 +54,35 @@ the latest branch. **Replay from tick** checks the selected continuation.
 is excluded. **Open history** verifies the saved file before displaying it.
 See [dynamic rule edits](sdk.md#dynamic-rule-edits) for limits and CLI replay.
 
+### Rule workspace
+
+In a fresh **Rule lab**, select tick 12 and choose **Visual editor**.
+The left pane holds YAML. The tree shows the inputs and the ordered
+expression that writes the center cell. Select a node label to find it in
+the text. Moving the text cursor to a value selects its node.
+
+1. Choose **Set v2**. The diff shows a new version with zero changed outputs.
+2. In the first equality test change **Number** from 3 to 4 and press Return.
+   The preview should report 252 changed outputs among 512 possible inputs.
+   The recorded and draft values are next states of the center cell.
+   Added, removed or preserved describes the draft relative to the input center.
+3. Toggle cells in the frozen 3 × 3 sample, or use **Next changed case**.
+   Try **Undo** and **Redo**. The sample is independent of the recorded grid.
+4. Choose **Use draft** to return the verified YAML to Rule lab.
+   **Fork with patch** creates a child. The first changed update is tick 13.
+   **Cancel** in the workspace leaves the Rule lab text as it was.
+
+The tree edits literals, variable references, directional indices and
+related operators. Add or remove operands and bindings in YAML. Single
+token edits preserve comments and formatting. Ambiguous replacements
+are rejected. The compiler checks each draft and a reconstruction from
+the tree for identical typed program digests and all 512 output bits.
+A changed program can still give identical outputs. **Find error** jumps
+to the source when a compiler diagnostic includes a mapped node.
+Only [local binary lattice expressions](sdk.md#portable-expressions)
+are supported. The rule ID, version and original instruction budget
+are checked before returning a draft.
+
 ## Visual Life
 
 Choose **Visual Life** on Home to watch a glider without creating a

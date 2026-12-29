@@ -44,7 +44,10 @@ class RuleLab(W.QDialog):
         body = line(shell)
         editor = W.QVBoxLayout()
         body.addLayout(editor, 4)
-        editor.addWidget(label("Transition rule   /   YAML", "section"))
+        heading = line(editor)
+        heading.addWidget(label("Rule   /   YAML", "section"), 1)
+        self.visual = button("Visual editor", self.workspace)
+        heading.addWidget(self.visual)
         self.text = W.QPlainTextEdit()
         self.text.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
         self.text.setAccessibleName("Rule source")
@@ -132,6 +135,7 @@ class RuleLab(W.QDialog):
             except ERRORS as exc:
                 self.status.setText(str(exc))
                 if not self.history:
+                    self.visual.setEnabled(False)
                     self.save_button.setEnabled(False)
                     self.apply.setEnabled(False)
                     self.restore.setEnabled(False)
@@ -213,6 +217,7 @@ class RuleLab(W.QDialog):
             and len(rows) < laws.MAX_BRANCHES
             and len(rows) == len(self.history["branches"])
         )
+        self.visual.setEnabled(allowed)
         self.apply.setEnabled(allowed)
         self.restore.setEnabled(allowed and self.version.count() > 0)
         self.undo.setEnabled(allowed)
@@ -224,6 +229,21 @@ class RuleLab(W.QDialog):
             else "Read only · select a later tick on the latest branch to edit"
         )
         self.details.setText(f"{n} differing cells   /   {hint}")
+
+    def workspace(self):
+        from PySide6.QtGui import QTextCursor
+
+        from .rule_workspace import Workspace
+
+        dialog = Workspace(self)
+        if dialog.exec():
+            cursor = self.text.textCursor()
+            cursor.select(QTextCursor.Document)
+            cursor.insertText(dialog.draft.source)
+            self.status.setText(
+                "Draft verified. Fork with patch to commit it at the selected tick."
+            )
+        dialog.deleteLater()
 
     def fork(self, restore):
         source = None if restore else self.text.toPlainText()
