@@ -435,6 +435,25 @@ plan starts with the original grid. Queue a changed draft and run it
 from Home to make a sibling branch. The original history remains
 available. Undo requires the original parent to be online.
 
+### Inspecting layers
+
+In **Laboratory**, enable **Purple mask** to highlight live Life cells,
+Gray–Scott values at or above 0.5 on the displayed channel, or nodes
+repeated within a sampled ordered triple. These exact predicates run on
+the frame data. The color readout describes the base palette before
+the mask and selection outline.
+
+Right-click the world to list subjects under the pointer, front to back.
+Use the list to choose an obscured node, a specific ordered pin or the
+cell beneath a mask. Pin and arrow hits identify the original edge.
+A periodic copy and its original share a canonical cell ID. **Inspect**
+still accepts exact coordinates or graph IDs outside the visible sample.
+
+Each asynchronous CPU lookup retains its frame and a copy of the visible
+geometry. Camera, layer, frame and source changes invalidate pending
+results and the depth list. A new request supersedes the previous request.
+Picking only changes the inspector. Editing requires a separate action.
+
 ## Experiment builder
 
 Choose **Build an experiment** in Home. Start with **Life boundaries**,

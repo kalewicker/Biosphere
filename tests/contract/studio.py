@@ -112,6 +112,7 @@ def launch_example(tmp):
 
 def verify_frames(root, rows):
     from runtime.frames import decode, frame_path, read_frame
+    from runtime.picking import graph_table, grid_stack, mask_tile
 
     for row in rows:
         frames = [read_frame(root, row, int(t)) for t in sorted(row["frames"], key=int)]
@@ -121,13 +122,30 @@ def verify_frames(root, rows):
             assert len(frames) == 13 and first.pick(1, 0) == (1, 0, (1,))
             if first.periodic:
                 assert first.pick(-0.1, 9.2) == first.pick(10, 0)
+                assert grid_stack(first, -0.1, 9.2, 0, True) == grid_stack(first, 10, 0, 0, True)
+                assert not grid_stack(first, -1.1, 0, 0, True)
             else:
                 assert first.pick(-0.1, 9.2) is None
+                assert not grid_stack(first, first.width, 0, 0, True)
         elif first.profile == "field":
             assert len(frames) == 17 and first.pick(4, 3) == (4, 3, (0.5, 0.25))
             assert first.pick(9.25, -0.2) == first.pick(0, 6)
+            assert mask_tile(first, 4, 3, 1, 1, 0) == bytes([1])
+            assert mask_tile(first, 4, 3, 1, 1, 1) == bytes([0])
+            raw = bytearray(first.raw)
+            struct.pack_into("<6f", raw, 36, 0.49999, 0, 0.5, 0, 0.50001, 0)
+            near = decode("field", bytes(raw), 0, 1)
+            assert mask_tile(near, 0, 0, 3, 1, 0) == bytes([0, 1, 1])
+            assert near.tile(1, 0, 1, 1, 0) == near.tile(2, 0, 1, 1, 0)
+            assert near.inspect("1 0") != near.inspect("2 0")
+            assert near.pick(1, 0)[2] != near.pick(2, 0)[2]
+            assert grid_stack(near, 1, 0, 0, True) != grid_stack(near, 2, 0, 0, True)
+            assert grid_stack(first, 4, 3, 0, True)[0].parent == 1 + 3 * first.width + 4
         else:
             assert len(frames) == 2 and first.edges[0] == (10, 0, 1, 2)
+            table = graph_table(first, 0, True)
+            assert sorted(h.draw for h in table.values()) == list(range(1, len(table) + 1))
+            assert table[10, 1].parent == table["edge", 10].draw
         path = frame_path(root, row, 0)
         bad = {**row, "frames": {"0": "0" * 64}}
         try:
@@ -141,6 +159,123 @@ def verify_frames(root, rows):
     raw = struct.pack("<8sIIIQ", b"BSLIFE01", 259, 3, 1, 0) + bytes(i % 2 for i in range(259 * 3))
     wide = decode("life", raw, 0, 1)
     assert wide.tile(256, 0, 3, 3, 0) == bytes([0, 1, 0, 1, 0, 1, 0, 1, 0])
+
+
+def layer_checks(app, lab, screen):
+    from threading import Event
+    from unittest.mock import patch
+
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtTest import QTest
+
+    from runtime import viewport
+
+    canvas = lab.canvas
+    frame, source = canvas.frame, canvas.source
+
+    def pick(pos):
+        app.processEvents()
+        canvas.grab()
+        QTest.mouseClick(canvas, Qt.RightButton, pos=pos)
+        assert canvas.ticket
+        wait_for(lambda: app.processEvents() is None and canvas.ticket is None)
+        assert lab.depth.count() == len(canvas.stack)
+        return canvas.stack
+
+    lab.mask.click()
+    if frame.profile == "hypergraph":
+
+        def project(p):
+            return screen(p.x(), p.y())
+
+        canvas.grab()
+        pin = canvas.links[1, 2].currentPosition()
+        assert pick(project(pin))[0].pin == 2
+        hits = pick(project(canvas.positions["node", 8]))
+        assert hits[0].parent == hits[1].draw and hits[1].key == ("node", 8)
+        canvas.positions["node", 9] = QPointF(canvas.positions["node", 8])
+        hits = pick(project(canvas.positions["node", 8]))
+        bottom = next(i for i, h in enumerate(hits) if h.key == ("node", 8) and not h.parent)
+        assert hits[0].key == ("node", 9)
+        lab.depth.setCurrentIndex(bottom)
+        lab.depth.activated.emit(bottom)
+        assert canvas.selection == ("node", 8)
+        canvas.reset()
+        lab.mode.setCurrentIndex(1)
+        canvas.grab()
+        for eid in (1, 2, 3):
+            path = canvas.links[eid, 0]
+            hits = pick(project(path.pointAtPercent(0.5)))
+            assert any(h.key == ("edge", eid) for h in hits)
+        lab.mode.setCurrentIndex(0)
+    else:
+        x, y = (1, 0) if frame.profile == "life" else (4, 3)
+        if frame.profile == "field":
+            lab.mode.setCurrentIndex(0)
+        app.processEvents()
+        center = screen(x + 0.5, y + 0.5)
+        canvas.magnify(1.4, QPointF(center))
+        hits = pick(center)
+        assert len(hits) == 2 and hits[0].parent == hits[1].draw and hits[0].key == (x, y)
+        assert canvas.image(0, 0, True).pixelIndex(x, y) == 1
+        canvas.reset()
+        lab.resize(lab.width() + 115, lab.height() + 51)
+        app.processEvents()
+        start = screen(3, 3)
+        QTest.mousePress(canvas, Qt.LeftButton, pos=start)
+        QTest.mouseMove(canvas, start + QPointF(23, 12).toPoint())
+        QTest.mouseRelease(canvas, Qt.LeftButton, pos=start + QPointF(23, 12).toPoint())
+        assert canvas.pan != QPointF()
+        assert pick(screen(x + 0.5, y + 0.5)) == hits
+        if frame.periodic:
+            assert pick(screen(-0.5, 0.5)) == pick(screen(frame.width - 0.5, 0.5))
+        else:
+            assert not pick(screen(-0.5, 0.5))
+        canvas.reset()
+
+        # Even a running job that cannot be cancelled must lose ownership.
+        original = viewport.depth
+        for alter in (
+            lambda: canvas.display(frame, ("other",)),
+            lambda: canvas.display(frame, source),
+            lambda: canvas.magnify(1.1),
+            lambda: lab.mask.click(),
+            lambda: lab.resize(lab.width() + 10, lab.height()),
+        ):
+            started, release = Event(), Event()
+
+            def delayed(*args, started=started, release=release):
+                started.set()
+                assert release.wait(4)
+                return original(*args)
+
+            canvas.display(frame, source)
+            canvas.selection = None
+            canvas.grab()
+            with patch.object(viewport, "depth", delayed):
+                canvas.request_pick(QPointF(screen(x + 0.5, y + 0.5)))
+                future = canvas.ticket[1]
+                try:
+                    assert started.wait(2)
+                    alter()
+                finally:
+                    release.set()
+                assert future.result(timeout=2)
+                canvas.finish_pick()
+                assert not canvas.stack and canvas.selection is None
+        canvas.reset()
+        canvas.grab()
+        # A newer pick supersedes an unconsumed result in the same generation.
+        canvas.request_pick(QPointF(screen(x + 0.5, y + 0.5)))
+        canvas.ticket[1].result(timeout=2)
+        canvas.request_pick(QPointF(screen(0.5, 0.5)))
+        canvas.ticket[1].result(timeout=2)
+        canvas.finish_pick()
+        assert canvas.selection == (0, 0)
+        lab.mask.setChecked(True)
+        canvas.display(frame, source)
+        assert pick(screen(x + 0.5, y + 0.5)) == hits
+    assert canvas.frame.raw == frame.raw
 
 
 def laboratory(app, lib, root):
@@ -208,6 +343,7 @@ def laboratory(app, lib, root):
                 QTest.mouseClick(canvas, Qt.LeftButton, pos=anchor)
                 assert canvas.selection == (frame.width - 1, 0)
                 canvas.reset()
+            layer_checks(app, lab, screen)
         assert not lab.grab().isNull()
         if os.getenv("BIOSPHERE_LAB_CAPTURE"):
             assert lab.grab().save(
@@ -222,6 +358,7 @@ def laboratory(app, lib, root):
             assert len(canvas.positions) == 6 and not canvas.grab().isNull()
             assert len(canvas.links) == 9
             assert canvas.links[1, 1].currentPosition() != canvas.links[1, 2].currentPosition()
+            layer_checks(app, lab, screen)
             lab.mode.setCurrentIndex(1)
             assert not canvas.grab().isNull() and canvas.frame.raw == raw
             assert len(canvas.links) == 3

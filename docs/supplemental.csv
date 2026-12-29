@@ -49,7 +49,7 @@ UI19,Research notebook,M09,UI01,Gap,-,Store research notes against immutable evi
 REN01,Preview transport,M04,SYS12,Implemented,tests/contract/slow_preview.py,Qualify preview transport on physical device routes
 REN02,Raster tiles,M04,REN01,Implemented,runtime/viewport.py,Extend tiled CPU picking to aggregate overview layers
 REN03,Graph views,M04,REN01,Implemented,tests/contract/studio.py,Extend sampled incidence views to rewrite tracking
-REN04,Overlays and picking,M05,REN02,Gap,-,Add generation-bound asynchronous overlay picking
+REN04,Overlays and picking,M05,REN02,Implemented,tests/contract/studio.py,Extend CPU layer picking to physical device readback routes
 REN05,Plots and differences,M05,REN01,Partial,apps/viewer/view.py,Preserve outliers gaps and incompatible units under resampling
 REN06,Bodies and connections,M07,REN04,Gap,-,Add separately selectable body flux and weight layers
 REN07,Nested and causal views,M08,REN03,Gap,-,Render recursive cycles and incomplete causal histories

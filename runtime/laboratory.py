@@ -7,6 +7,7 @@ from PySide6 import QtWidgets as W
 from PySide6.QtCore import Qt, QTimer
 
 from .frames import EXTENSIONS, read_frame
+from .picking import mask_name
 from .plan import require
 from .studio import ERRORS
 from .studio_window import STYLE, button, label, line
@@ -108,6 +109,29 @@ class Laboratory(W.QMainWindow):
         body.addWidget(identity)
         self.worker = WorkerPanel(self)
         body.addWidget(self.worker)
+        if kind in EXTENSIONS:
+            self.canvas.picker = self.pool
+            layers = line(body)
+            self.mask = W.QCheckBox()
+
+            def legend():
+                self.mask.setText("Purple mask   /   " + mask_name(kind, self.canvas.mode))
+
+            legend()
+            self.mode.currentIndexChanged.connect(legend)
+            self.mask.toggled.connect(self.canvas.show_mask)
+            layers.addWidget(self.mask)
+            layers.addStretch()
+            layers.addWidget(label("Right-click to inspect layers", "muted"))
+            self.depth = W.QComboBox()
+            self.depth.setAccessibleName("Subjects under pointer, front to back")
+            self.depth.setMinimumWidth(280)
+            self.depth.setSizeAdjustPolicy(W.QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            self.depth.setPlaceholderText("No layer selected")
+            self.depth.activated.connect(self.canvas.choose_layer)
+            self.canvas.layers.connect(self.populate_depth)
+            self.populate_depth(())
+            layers.addWidget(self.depth)
         body.addWidget(self.canvas, 1)
         self.metadata = label("", "muted", True)
         body.addWidget(self.metadata)
@@ -145,6 +169,14 @@ class Laboratory(W.QMainWindow):
         self.replace(row)
         self.timer.start(60)
         self.poll()
+
+    def populate_depth(self, hits):
+        self.depth.clear()
+        for hit in hits:
+            self.depth.addItem(hit.label())
+        self.depth.setEnabled(bool(hits))
+        if hits:
+            self.depth.setCurrentIndex(0)
 
     def visual_copy(self):
         from .visual_window import VisualWindow
@@ -283,6 +315,7 @@ class Laboratory(W.QMainWindow):
         return self.ticks[self.slider.value()] if self.ticks else None
 
     def seek(self):
+        self.canvas.invalidate()
         if not self.timer.isActive():
             self.timer.start(60)
         self.follow.setChecked(False)
@@ -326,7 +359,7 @@ class Laboratory(W.QMainWindow):
         )
 
     def present(self, frame, live=None):
-        self.canvas.display(frame)
+        self.canvas.display(frame, (self.entry["id"], self.row["stream"], self.row["worker"]))
         self.worker.preview_hash = live
         if live:
             self.loaded = None
@@ -405,6 +438,7 @@ class Laboratory(W.QMainWindow):
                 self.timer.stop()
 
     def closeEvent(self, event):
+        self.canvas.invalidate()
         self.stop()
         self.timer.stop()
         self.pool.shutdown(wait=False, cancel_futures=True)

@@ -4,8 +4,18 @@ import math
 from collections import OrderedDict, defaultdict
 
 from PySide6 import QtWidgets as W
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPolygonF
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QColor,
+    QImage,
+    QPainter,
+    QPainterPath,
+    QPainterPathStroker,
+    QPen,
+    QPolygonF,
+)
+
+from .picking import graph_table, grid_stack, mask_tile, symbol_hit
 
 TILE = 128
 PINS = ("#007c70", "#cb6328", "#6154bd")
@@ -36,12 +46,52 @@ def layout(edges):
     return {**column(nodes, -180, 48, "node"), **column([e[0] for e in edges], 180, 92, "edge")}
 
 
+def depth(frame, point, scale, mode, overlay, positions, links):
+    """Worker input owns the immutable frame and detached camera geometry."""
+    if frame.profile != "hypergraph":
+        return grid_stack(frame, point.x(), point.y(), mode, overlay)
+    table = graph_table(frame, mode, overlay)
+    hits = []
+    for key, pos in reversed(positions.items()):
+        if mode and key[0] == "edge":
+            continue
+        delta = point - pos
+        if (
+            key[0] == "node"
+            and ("repeat", key[1]) in table
+            and math.hypot(delta.x(), delta.y()) <= 24
+        ):
+            hits.append(table["repeat", key[1]])
+        if symbol_hit(key[0], delta.x(), delta.y()):
+            hits.append(table[key])
+    stroke = QPainterPathStroker()
+    stroke.setWidth(max(2, 6 / scale))
+    for key, path in reversed(links.items()):
+        delta = point - path.currentPosition()
+        if (key[1] and math.hypot(delta.x(), delta.y()) <= 10) or stroke.createStroke(
+            path
+        ).contains(point):
+            hits.append(table[key])
+    return tuple(hits)
+
+
 class Viewport(W.QWidget):
+    layers = Signal(object)
     inspected = Signal(str)
 
     def __init__(self):
         super().__init__()
         self.frame = None
+        self.picker = None
+        self.overlay = False
+        self.generation = 0
+        self.source = None
+        self.painted = None
+        self.active_hit = None
+        self.stack = ()
+        self.ticket = None
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.finish_pick)
         self.links = {}
         self.tiles = OrderedDict()
         self.positions = {}
@@ -54,7 +104,103 @@ class Viewport(W.QWidget):
         self.setAccessibleName("Spatial viewport")
         self.setCursor(Qt.OpenHandCursor)
 
-    def display(self, frame):
+    def invalidate(self):
+        self.generation += 1
+        self.active_hit = None
+        if self.ticket:
+            self.ticket[1].cancel()
+            self.ticket = None
+            self.timer.stop()
+        if self.stack:
+            self.stack = ()
+            self.layers.emit(())
+            self.describe()
+
+    def stamp(self):
+        return (
+            self.generation,
+            self.source,
+            self.width(),
+            self.height(),
+            self.devicePixelRatioF(),
+            self.pan.x(),
+            self.pan.y(),
+            self.zoom,
+            self.mode,
+            self.overlay,
+        )
+
+    def resizeEvent(self, event):
+        self.invalidate()
+        super().resizeEvent(event)
+
+    def hideEvent(self, event):
+        self.invalidate()
+        super().hideEvent(event)
+
+    def show_mask(self, on):
+        self.overlay = on
+        self.change(self.mode)
+
+    def request_pick(self, pos):
+        if not self.picker or not self.frame or self.painted != self.stamp():
+            return
+        if self.ticket:
+            self.ticket[1].cancel()
+        self.stack = ()
+        self.active_hit = None
+        self.layers.emit(())
+        self.describe()
+        future = self.picker.submit(
+            depth,
+            self.frame,
+            self.world(pos),
+            self.geometry_world()[1],
+            self.mode,
+            self.overlay,
+            {k: QPointF(v) for k, v in self.positions.items()},
+            {k: QPainterPath(v) for k, v in self.links.items()},
+        )
+        self.ticket = (self.stamp(), future)
+        self.timer.start(12)
+
+    def finish_pick(self):
+        if not self.ticket or not self.ticket[1].done():
+            return
+        stamp, future = self.ticket
+        self.timer.stop()
+        self.ticket = None
+        if stamp != self.stamp() or future.cancelled():
+            return
+        self.stack = future.result()
+        self.layers.emit(self.stack)
+        if self.stack:
+            self.choose_layer(0)
+        else:
+            self.selection = None
+            self.describe()
+            self.update()
+
+    def choose_layer(self, index):
+        if 0 <= index < len(self.stack) and self.painted == self.stamp():
+            hit = self.stack[index]
+            self.active_hit = hit
+            self.selection = hit.key
+            self.describe()
+            self.update()
+
+    def display(self, frame, source=None):
+        self.invalidate()
+        if (
+            source != self.source
+            or not frame
+            or not self.frame
+            or (frame.profile, frame.width, frame.height)
+            != (self.frame.profile, self.frame.width, self.frame.height)
+        ):
+            self.positions.clear()
+            self.selection = None
+        self.source = source
         self.frame = frame
         self.drag = None
         self.links.clear()
@@ -69,6 +215,7 @@ class Viewport(W.QWidget):
         self.update()
 
     def change(self, mode):
+        self.invalidate()
         self.mode = mode
         if mode and self.selection and self.selection[0] == "edge":
             self.selection = None
@@ -77,6 +224,7 @@ class Viewport(W.QWidget):
         self.update()
 
     def reset(self):
+        self.invalidate()
         self.pan = QPointF()
         self.zoom = 1.0
         if self.frame and self.frame.profile == "hypergraph":
@@ -101,6 +249,7 @@ class Viewport(W.QWidget):
         return center + (point - self.origin()) / scale
 
     def magnify(self, factor, anchor=None):
+        self.invalidate()
         anchor = anchor if anchor is not None else QPointF(self.width() / 2, self.height() / 2)
         level = max(0.2, min(128.0, self.zoom * factor))
         self.pan += (anchor - self.origin()) * (1 - level / self.zoom)
@@ -111,27 +260,27 @@ class Viewport(W.QWidget):
         self.magnify(1.25 if event.angleDelta().y() > 0 else 0.8, event.position())
 
     def mousePressEvent(self, event):
+        if event.button() == Qt.RightButton:
+            self.request_pick(event.position())
+            return
         if not self.frame or event.button() != Qt.LeftButton:
             return
+        self.invalidate()
         self.drag = event.position()
         point = self.world(self.drag)
         if self.frame.profile == "hypergraph":
             self.selection = next(
                 (
                     k
-                    for k, p in self.positions.items()
-                    if (not self.mode or k[0] == "node") and (point - p).manhattanLength() <= 28
+                    for k, p in reversed(self.positions.items())
+                    if (not self.mode or k[0] == "node")
+                    and symbol_hit(k[0], point.x() - p.x(), point.y() - p.y())
                 ),
                 None,
             )
         else:
-            margin = int(self.frame.periodic)
-            inside = (
-                -margin <= point.x() < self.frame.width + margin
-                and -margin <= point.y() < self.frame.height + margin
-            )
-            cell = self.frame.pick(point.x(), point.y()) if inside else None
-            self.selection = cell[:2] if cell else None
+            stack = grid_stack(self.frame, point.x(), point.y(), self.mode, False)
+            self.selection = stack[0].key if stack else None
         self.setCursor(Qt.ClosedHandCursor)
         self.describe()
         self.update()
@@ -139,6 +288,7 @@ class Viewport(W.QWidget):
     def mouseMoveEvent(self, event):
         if self.drag is None or not self.frame:
             return
+        self.invalidate()
         delta = event.position() - self.drag
         self.drag = event.position()
         if self.frame.profile == "hypergraph" and self.selection in self.positions:
@@ -163,8 +313,13 @@ class Viewport(W.QWidget):
             index = self.frame.tile(x, y, 1, 1, self.mode)[0]
             text = (
                 self.frame.inspect(f"{x} {y}")
-                + f"   ·   Display   {QColor(self.colors[index]).name()}"
+                + f"   ·   Base color   {QColor(self.colors[index]).name()}"
             )
+        if self.active_hit:
+            text += f"   ·   {self.active_hit.layer}"
+            if self.active_hit.pin:
+                text += f" {self.active_hit.pin}"
+            text += f"   ·   {len(self.stack)} layer hits"
         self.inspected.emit(text)
 
     def paintEvent(self, _):
@@ -181,18 +336,23 @@ class Viewport(W.QWidget):
                 self.graph(p)
             else:
                 self.raster(p, scale)
+            self.painted = self.stamp()
         finally:
             p.end()
 
-    def image(self, x, y):
-        key = x, y
+    def image(self, x, y, mask=False):
+        key = x, y, mask
         if key in self.tiles:
             self.tiles.move_to_end(key)
             return self.tiles[key]
         w, h = min(TILE, self.frame.width - x), min(TILE, self.frame.height - y)
-        data = self.frame.tile(x, y, w, h, self.mode)
+        data = (
+            mask_tile(self.frame, x, y, w, h, self.mode)
+            if mask
+            else self.frame.tile(x, y, w, h, self.mode)
+        )
         image = QImage(data, w, h, w, QImage.Format_Indexed8).copy()
-        image.setColorTable(self.colors)
+        image.setColorTable([0, QColor(154, 51, 189, 185).rgba()] if mask else self.colors)
         if len(self.tiles) >= 256:
             self.tiles.popitem(last=False)
         self.tiles[key] = image
@@ -216,6 +376,8 @@ class Viewport(W.QWidget):
                 for y in range(int(rect.top()) // TILE * TILE, math.ceil(rect.bottom()), TILE):
                     for x in range(int(rect.left()) // TILE * TILE, math.ceil(rect.right()), TILE):
                         p.drawImage(QPointF(x + dx, y + dy), self.image(x, y))
+                        if self.overlay:
+                            p.drawImage(QPointF(x + dx, y + dy), self.image(x, y, True))
         p.setOpacity(1)
         if scale >= 10:
             p.setPen(QPen(QColor(118, 157, 155, 94), 0))
@@ -254,10 +416,21 @@ class Viewport(W.QWidget):
                 p.drawEllipse(end, 10, 10)
                 p.setPen(Qt.white)
                 p.drawText(QRectF(end.x() - 10, end.y() - 10, 20, 20), Qt.AlignCenter, str(i + 1))
+        if self.active_hit and self.active_hit.key[0] == "edge":
+            path = self.links.get((self.active_hit.key[1], self.active_hit.pin))
+            if path:
+                p.setPen(QPen(QColor("#fa832e"), 4))
+                p.setBrush(Qt.NoBrush)
+                p.drawPath(path)
+        table = graph_table(self.frame, self.mode, self.overlay)
         for key, point in self.positions.items():
             node = key[0] == "node"
             if not node and self.mode:
                 continue
+            if node and ("repeat", key[1]) in table:
+                p.setBrush(QColor("#9a33bd"))
+                p.setPen(Qt.NoPen)
+                p.drawEllipse(point, 24, 24)
             p.setPen(
                 QPen(
                     QColor("#fa832e" if key == self.selection else "#164446"),
