@@ -1,0 +1,67 @@
+{
+  "schema": "rul02-verification.v1",
+  "worker_sha256": "7cc42479f2834829e1abca76ec9c17d9f13e2c0186460e5f1fa8cb2a757c89e2",
+  "l1_frames": 49,
+  "runs": [
+    {
+      "architecture": "registry 4294969831",
+      "backend": "metal",
+      "checked_writes": 9216,
+      "device": "Apple M1 Pro",
+      "kernel": "local_step",
+      "program_sha256": "d26de8339921f08a93046d53f935e645ea7969e8f67ac53b9e8e245a91723b14",
+      "runtime": "Version 15.8.3 (Build 24H241)",
+      "schema": "local-run.v1",
+      "semantic_sha256": "cb2f6418ddabdb323f71470b0cb5faa4788ceef5808ea7c7e2178fd54fc3b77a",
+      "steps": 2,
+      "world_sha256": "43318046c584d7e05b001e50573e06ea7c95a3fb4f481fe51fabb8c79d2bdb12",
+      "center_cases": 512,
+      "output_sha256": "9c21e56c4592f20eb072a3ebd794d4480ca4b21f40256edac099a8fe1ce1d286"
+    },
+    {
+      "architecture": "registry 4294969831",
+      "backend": "metal",
+      "checked_writes": 9216,
+      "device": "Apple M1 Pro",
+      "kernel": "local_step",
+      "program_sha256": "1bdf66db658b15bb979286a01961aea750797b427dd6a8e4e95b1f1893939eb4",
+      "runtime": "Version 15.8.3 (Build 24H241)",
+      "schema": "local-run.v1",
+      "semantic_sha256": "14f4e34eea41781bf235c73ff5af0625aa0c17f15da4e28f0df48dfc0c7d685c",
+      "steps": 2,
+      "world_sha256": "43318046c584d7e05b001e50573e06ea7c95a3fb4f481fe51fabb8c79d2bdb12",
+      "center_cases": 512,
+      "output_sha256": "965fbe14131bdc6f88567f818b1e1c043851841681205213623f3efe00a48242"
+    },
+    {
+      "architecture": "registry 4294969831",
+      "backend": "metal",
+      "checked_writes": 9216,
+      "device": "Apple M1 Pro",
+      "kernel": "local_step",
+      "program_sha256": "799f83113f65dc5f34e76a4f73676b87ee7c035f0f3dce4e5c93b60c17e3147d",
+      "runtime": "Version 15.8.3 (Build 24H241)",
+      "schema": "local-run.v1",
+      "semantic_sha256": "59e640d344d647f4a99d3a3c2f876c5a79eacfc6039b0bf7304dec5cdcae815e",
+      "steps": 2,
+      "world_sha256": "43318046c584d7e05b001e50573e06ea7c95a3fb4f481fe51fabb8c79d2bdb12",
+      "center_cases": 512,
+      "output_sha256": "5733dec659947acf0f24b6aa2b9fb6202f1cc74559a688f898eb5198cbcb1b7e"
+    },
+    {
+      "architecture": "registry 4294969831",
+      "backend": "metal",
+      "checked_writes": 9216,
+      "device": "Apple M1 Pro",
+      "kernel": "local_step",
+      "program_sha256": "65788ca94e6c6fbfcaa37b4eff64c8f4f5c5fc70b2d1e6965928061e34055d11",
+      "runtime": "Version 15.8.3 (Build 24H241)",
+      "schema": "local-run.v1",
+      "semantic_sha256": "e5c296a30ff055596c096a0c75fd5eed1f35af4549c49952b75921bbc41fc6dd",
+      "steps": 2,
+      "world_sha256": "43318046c584d7e05b001e50573e06ea7c95a3fb4f481fe51fabb8c79d2bdb12",
+      "center_cases": 512,
+      "output_sha256": "b7225e7866b74d916bfbe5108aa668d82f5cc8515583fe72b314c186fa4d8c8d"
+    }
+  ]
+}

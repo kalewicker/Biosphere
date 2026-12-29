@@ -272,7 +272,7 @@ CPU and Metal recovery passed on the M1 Pro. The [mixed queue receipt](benchmark
 
 The [composable experiment guide](docs/composition.md) shows how to combine observers, initializers, scheduled edits and feedback controllers with SDK engines.
 
-Use [extension discovery](docs/extensions.md) to select installed C engines and observers by capability and run them through the project queue. Use the [project engine SDK](docs/project-engines.md) to add a trusted Python simulation to the campaign queue with checkpoint recovery and offline reports. The [developer SDK guide](docs/sdk.md) covers installation, C engine and observer scaffolds, [checked read leases](docs/sdk.md#checked-read-leases), [static rule tables](docs/sdk.md#static-rule-tables), portable rule placement and read-only migration of the BS-009 campaign. Native plugins execute with the host's permissions. Load only trusted code.
+Use [extension discovery](docs/extensions.md) to select installed C engines and observers by capability and run them through the project queue. Use the [project engine SDK](docs/project-engines.md) to add a trusted Python simulation to the campaign queue with checkpoint recovery and offline reports. The [developer SDK guide](docs/sdk.md) covers installation, C engine and observer scaffolds, [checked read leases](docs/sdk.md#checked-read-leases), [static rule tables](docs/sdk.md#static-rule-tables), [portable expressions](docs/sdk.md#portable-expressions) and read-only migration of the BS-009 campaign. Native plugins execute with the host's permissions. Load only trusted code.
 
 ```sh
 cmake --install build/cpu-dev --prefix "$PWD/build/installed"

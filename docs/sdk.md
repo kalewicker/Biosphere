@@ -92,6 +92,76 @@ The [compiler tests](../tests/contract/static_tables.py) exercise every
 input pair, conflicting wildcards, permutations and unbound variables.
 General expressions and runtime rule edits remain separate capabilities.
 
+## Portable expressions
+
+Use the [local Life example](../sdk/templates/local.yaml) and its
+[initial world](../sdk/templates/world.yaml) from a new SDK scaffold.
+The host compiles the rule separately from the initial state. Keep the
+program file and pass the same file to each installed target.
+
+```sh
+biosphere sdk new engine local-demo
+biosphere sdk compile local-demo/local.yaml > life-v1.json
+biosphere sdk execute life-v1.json local-demo/world.yaml cpu > cpu-run.json
+biosphere sdk execute life-v1.json local-demo/world.yaml metal > metal-run.json
+```
+
+Choose a single required backend from `cpu`, `metal`, `cuda` and `rocm`.
+An unavailable worker fails. To try a directional law, add this binding
+under `inputs`, increment `version` and replace the expression under
+`emit.next.alive` with `{select: [{lt: [{var: n}, 4]}, {var: se}, {not: [{var: alive}]}]}`.
+Compile into a fresh file so an invalid edit leaves your last program intact.
+
+```yaml
+  se: {read: neighbors.alive, type: bool, index: 7}
+```
+
+The experimental `lattice.local.v1` profile has a single exclusive
+transition on the whole binary lattice from tick zero. A read sees the
+frozen previous grid. Every cell emits one Boolean into the next buffer.
+A world has unique zero-based live coordinates, periodic or fixed-zero
+boundaries, dimensions 3–256 per axis and 1–256 updates. The complete
+trajectory including the initial frame is limited to 1,048,576 cell values.
+
+| Form | Meaning |
+|---|---|
+| `self.alive` | Boolean at the center |
+| `neighbors.alive` | Boolean by Moore index 0–7, row-major from northwest through southeast, skipping the center |
+| `count_true` with `moore8` | Unsigned count over eight neighbors |
+| `{var: name}` | A declared input binding |
+| Boolean, nonnegative integer, `{u32: n}`, `{i32: n}` | Boolean, unsigned 32-bit or explicitly signed 32-bit literal |
+| `eq`, `lt`, `all`, `any`, `not`, `select` | Typed predicates and conditional selection. Both branches must be defined |
+| `add`, `sub`, `mul` | Checked signed arithmetic |
+| `add_mod`, `sub_mod`, `mul_mod` | Explicit unsigned arithmetic modulo 2³² |
+| `min`, `max`, `abs`, `div` | Like-typed integers. Division truncates toward zero |
+
+Operators take ordered operand lists. The compiler rejects undeclared
+reads and writes, duplicate bindings, invalid types, zero divisors and
+signed overflow. It checks all 512 possible neighborhoods with widened
+host arithmetic and compares each result with the register interpreter.
+This includes inputs absent from the initial world. Floating-point,
+stochastic and effectful operators are outside this profile.
+
+The artifact contains the original YAML, revision, source paths and
+zero-based byte/line/column locations, register types, resource bounds
+and truth vector. Up to 64 instructions each contain four 32-bit words.
+The instruction position is the destination register. The semantic
+digest covers the typed stream and execution policy. The program digest
+also binds source and diagnostics. The worker checks the supplied
+instructions against the source before dispatch, then checks every
+returned cell against the host reference. The receipt includes the
+world digest, device and row-major bit strings for every tick.
+
+The [contract](../tests/contract/expressions.py) exercises Life, a
+directional edit, integer arithmetic and a full 64-register program.
+Compare the corresponding program, world and output digests in the
+[CPU](../benchmarks/receipts/rul02-cpu-arm64.json) and
+[Metal](../benchmarks/receipts/rul02-metal-m1-pro.json) receipts.
+Run `ctest --preset linux-cuda -R portable_expressions` or the
+`linux-rocm` equivalent on a configured device build to check the
+remaining providers. Both physical Linux accelerator gates are open.
+Mid-run rule changes and checkpointing the active law belong to RUL03.
+
 ## Rule placement
 
 The [rule example](../sdk/templates/rule.json) uses B36/S23. Birth and survival lists compile to two nine-bit tables indexed by live Moore-neighbor count. Coordinate pairs are zero-based. The validator requires a 16 × 16 periodic grid, unique sites, neighbor counts in 0–8 and 1–24 updates. The maximum work is 6,144 cell updates per invocation. The file supplies data only.

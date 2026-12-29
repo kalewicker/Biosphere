@@ -232,7 +232,7 @@ int main(int argc, char **argv) {
         } else {
             std::cerr << "Usage: biosphere version | operations | validate RECIPE | plan RECIPE [--dry-run]\n"
                       << "       validate, plan and run accept repeated --set /pointer=JSON\n"
-                      << "       biosphere sdk new|check|bench|run|rule|migrate|inspect ...\n"
+                      << "       biosphere sdk new|check|bench|run|rule|compile|execute|migrate|inspect ...\n"
                       << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere fork LIFE_CAMPAIGN PLAN.json NEW_CAMPAIGN\n"
                       << "       biosphere replay FORK_CAMPAIGN NEW_CAMPAIGN\n"

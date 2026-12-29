@@ -5,46 +5,16 @@
 
 namespace biosphere::life {
 namespace {
-constexpr auto source = R"msl(
-#include <metal_stdlib>
-using namespace metal;
-kernel void life_step(device const uchar *src [[buffer(0)]],
-                      device uchar *dst [[buffer(1)]],
-                      device atomic_uint *live [[buffer(2)]],
-                      constant uint4 &args [[buffer(3)]],
-                      constant uint2 &rule [[buffer(4)]],
-                      uint i [[thread_position_in_grid]]) {
-    if (i >= args.x * args.y) return;
-    uchar value = src[i];
-    if (args.w) {
-        int w = int(args.x), h = int(args.y);
-        int x = int(i % args.x), y = int(i / args.x);
-        uint n = 0;
-        for (int dy = -1; dy <= 1; ++dy) {
-            for (int dx = -1; dx <= 1; ++dx) {
-                if (dx == 0 && dy == 0) continue;
-                int a = x + dx, b = y + dy;
-                if (args.z) {
-                    a = (a + w) % w;
-                    b = (b + h) % h;
-                } else if (a < 0 || a >= w || b < 0 || b >= h) continue;
-                n += src[b*w+a];
-            }
-        }
-        value = uchar(((value ? rule.y : rule.x) >> n) & 1u);
-        dst[i] = value;
-    }
-    if (value) atomic_fetch_add_explicit(live, 1u, memory_order_relaxed);
-}
-)msl";
+#include "life_msl.hpp"
 
 class Metal final : public Backend {
     Grid grid;
     id<MTLCommandQueue> queue;
-    id<MTLComputePipelineState> pipeline;
+    id<MTLLibrary> library;
+    id<MTLComputePipelineState> pipeline, localPipeline;
     id<MTLBuffer> current, next, total;
     Dispatch info;
-    void dispatch(bool advance) {
+    void dispatch(bool advance, const Program *program = nullptr) {
         @autoreleasepool {
             *static_cast<uint32_t *>(total.contents) = 0;
             auto command = [queue commandBuffer];
@@ -53,13 +23,16 @@ class Metal final : public Backend {
                 throw std::runtime_error("Metal command allocation failed");
             const uint32_t args[] = {grid.width, grid.height, static_cast<uint32_t>(grid.boundary),
                                      advance};
-            [encoder setComputePipelineState:pipeline];
+            [encoder setComputePipelineState:(program ? localPipeline : pipeline)];
             [encoder setBuffer:current offset:0 atIndex:0];
             [encoder setBuffer:next offset:0 atIndex:1];
             [encoder setBuffer:total offset:0 atIndex:2];
             [encoder setBytes:args length:sizeof(args) atIndex:3];
             const uint32_t rule[] = {grid.birth, grid.survival};
-            [encoder setBytes:rule length:sizeof(rule) atIndex:4];
+            if (program)
+                [encoder setBytes:program length:sizeof(*program) atIndex:4];
+            else
+                [encoder setBytes:rule length:sizeof(rule) atIndex:4];
             [encoder dispatchThreadgroups:MTLSizeMake(info.groups, 1, 1)
                     threadsPerThreadgroup:MTLSizeMake(info.group_width, 1, 1)];
             [encoder endEncoding];
@@ -86,7 +59,7 @@ class Metal final : public Backend {
             if (grid.size() > device.maxBufferLength)
                 throw std::runtime_error("Metal grid exceeds maxBufferLength");
             NSError *error = nil;
-            auto library = [device newLibraryWithSource:[NSString stringWithUTF8String:source]
+            library = [device newLibraryWithSource:[NSString stringWithUTF8String:source]
                                                 options:nil
                                                   error:&error];
             if (!library)
@@ -123,6 +96,24 @@ class Metal final : public Backend {
     }
     std::string_view name() const override { return "metal"; }
     Dispatch receipt() const override { return info; }
+    void expression(const Program &program) override {
+        @autoreleasepool {
+            if (!localPipeline) {
+                NSError *error = nil;
+                auto function = [library newFunctionWithName:@"local_step"];
+                if (!function)
+                    throw std::runtime_error("missing Metal local_step");
+                localPipeline = [queue.device newComputePipelineStateWithFunction:function
+                                                                            error:&error];
+                if (!localPipeline)
+                    throw std::runtime_error(error.localizedDescription.UTF8String);
+                if (info.group_width > localPipeline.maxTotalThreadsPerThreadgroup)
+                    throw std::runtime_error("invalid Metal expression group width");
+                info.kernel = "local_step";
+            }
+            dispatch(true, &program);
+        }
+    }
     void step() override { dispatch(true); }
     uint32_t count() const override { return *static_cast<const uint32_t *>(total.contents); }
     std::span<const uint8_t> cells() const override {

@@ -1,4 +1,5 @@
 #include "sdk/host/cli.hpp"
+#include "sdk/host/expression.hpp"
 #include "sdk/host/rule.hpp"
 #include <chrono>
 #include <cstddef>
@@ -283,8 +284,11 @@ int command(int argc, char **argv, const fs::path &bin) {
             fs::copy_file(templates / name, dest / name);
         for (auto name : {"manifest.json", "plugin.c"})
             fs::copy_file(templates / kind / name, dest / name);
-        if (kind == "engine")
+        if (kind == "engine") {
             fs::copy_file(templates / kind / "step.h", dest / "step.h");
+            for (auto name : {"local.yaml", "world.yaml"})
+                fs::copy_file(templates / name, dest / name);
+        }
         result = {{"kind", kind}, {"created", dest.string()}};
     } else if ((op == "check" || op == "bench") && argc == 4) {
         result = exercise(Plugin(argv[3]), op == "bench");
@@ -310,6 +314,16 @@ int command(int argc, char **argv, const fs::path &bin) {
                   {"observer", observer.manifest},
                   {"rule_sha256", digest(spec.dump())},
                   {"frames", execute(engine, &observer, rule)}};
+    } else if (op == "compile" && argc == 4) {
+        result = compile_expression(argv[3]);
+    } else if (op == "execute" && argc == 6) {
+        const std::string backend = argv[5];
+        check(backend == "cpu" || backend == "metal" || backend == "cuda" || backend == "rocm",
+              "invalid rule target");
+        auto exe = bin / (backend == "cpu" ? "biosphere-life" : "biosphere-life-" + backend);
+        execl(exe.c_str(), exe.c_str(), "--expression", argv[3], argv[4], argv[5],
+              static_cast<char *>(nullptr));
+        throw std::runtime_error("lattice.local.v1 unavailable on required backend " + backend);
     } else if (op == "normalize" && argc == 4) {
         auto rule = lower(parse_json(read(argv[3], 16384)));
         auto canonical = normalized(rule);
@@ -330,7 +344,7 @@ int command(int argc, char **argv, const fs::path &bin) {
     else
         throw std::runtime_error("sdk new engine|observer DIR | describe|check|bench PLUGIN | run "
                                  "ENGINE OBSERVER RULE cpu | "
-                                 "normalize RULE | rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
+                                 "compile SOURCE | execute PROGRAM WORLD BACKEND | normalize RULE | rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
     std::cout << result.dump() << '\n';
     return 0;
 }

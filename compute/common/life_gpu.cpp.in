@@ -44,6 +44,16 @@ __global__ void life_step(const uint8_t *src, uint8_t *dst, unsigned *live, int 
         atomicAdd(live, 1u);
 }
 
+__global__ void local_step(const uint8_t *src, uint8_t *dst, unsigned *live, int w, int h,
+                           bool periodic, Program program) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= w * h)
+        return;
+    dst[i] = local_eval(program, local_bits(src, w, h, periodic, i));
+    if (dst[i])
+        atomicAdd(live, 1u);
+}
+
 void check(@api@Error_t status) {
     if (status != @api@Success)
         throw std::runtime_error(@api@GetErrorString(status));
@@ -74,11 +84,17 @@ class Device final : public Backend {
     unsigned live = 0;
     mutable std::vector<uint8_t> staging;
 
-    void dispatch(bool advance) {
+    void dispatch(bool advance, const Program *program = nullptr) {
         check(@api@MemsetAsync(gpu.total, 0, sizeof(live), gpu.stream));
-        life_step<<<info.groups, info.group_width, 0, gpu.stream>>>(
-            gpu.current, gpu.next, gpu.total, grid.width, grid.height,
-            grid.boundary == Boundary::periodic, advance, grid.birth, grid.survival);
+        if (program) {
+            local_step<<<info.groups, info.group_width, 0, gpu.stream>>>(
+                gpu.current, gpu.next, gpu.total, grid.width, grid.height,
+                grid.boundary == Boundary::periodic, *program);
+        } else {
+            life_step<<<info.groups, info.group_width, 0, gpu.stream>>>(
+                gpu.current, gpu.next, gpu.total, grid.width, grid.height,
+                grid.boundary == Boundary::periodic, advance, grid.birth, grid.survival);
+        }
         check(@api@GetLastError());
         check(@api@MemcpyAsync(&live, gpu.total, sizeof(live), @api@MemcpyDeviceToHost, gpu.stream));
         check(@api@StreamSynchronize(gpu.stream));
@@ -119,6 +135,10 @@ class Device final : public Backend {
 
     std::string_view name() const override { return "@BIOSPHERE_PROBE@"; }
     Dispatch receipt() const override { return info; }
+    void expression(const Program &program) override {
+        dispatch(true, &program);
+        info.kernel = "local_step";
+    }
     void step() override { dispatch(true); }
     uint32_t count() const override { return live; }
     std::span<const uint8_t> cells() const override {

@@ -13,6 +13,7 @@ on:
       - 'apps/cli/rewrite_benchmark.hpp'
       - 'apps/cli/field_worker.cpp'
       - 'sdk/host/rule.hpp'
+      - 'sdk/host/expression.*'
       - 'sdk/include/biosphere.h'
       - 'compute/common/**'
       - 'compute/api/**'

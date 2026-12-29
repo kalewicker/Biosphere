@@ -1,0 +1,17 @@
+rule_schema: 1
+id: life.local
+version: 1
+target: lattice.cell
+phase: transition
+scope: {region: all, start_tick: 0}
+reads: [self.alive, neighbors.alive]
+writes: [next.alive]
+inputs:
+  alive: {read: self.alive, type: bool}
+  n: {count_true: neighbors.alive, neighborhood: moore8}
+emit:
+  next.alive:
+    any:
+      - {eq: [{var: n}, 3]}
+      - {all: [{var: alive}, {eq: [{var: n}, 2]}]}
+limits: {instructions: 32, emits: 1}

@@ -72,7 +72,7 @@ SUB14,Conservation,M07,SUB13,Implemented,tests/contract/environment.py,Recheck o
 SUB15,Dynamic subworlds,M08,SUB10 SUB13,Partial,docs/open-systems.md,Support dynamic creation and retirement with pending traffic
 SUB16,New substrate contract,M09,SUB11 SUB12,Partial,docs/extensions.md,Require examples and device evidence for every family
 RUL01,Static rule tables,M02,SYS07,Implemented,tests/contract/static_tables.py,Retain exhaustive input and normalized table checks as expressions expand
-RUL02,Portable expressions,M05,SUB01,Partial,tests/contract/e12.py,Generalize bounded portable rules and qualify all providers
+RUL02,Portable expressions,M05,SUB01,Hardware,tests/contract/expressions.py,Verify identical lattice.local.v1 streams on physical CUDA and AMD HIP
 RUL03,Dynamic edits,M05,RUL02,Partial,docs/composition.md,Version and restore the law itself alongside state edits
 RUL04,Rewriting,M06,RUL02 SUB04,Partial,tests/contract/hypergraph.py,Extend deterministic greedy fixtures to general rule replacement
 RUL05,Regional laws,M06,RUL03,Gap,-,Implement recorded spatial precedence and timed overrides

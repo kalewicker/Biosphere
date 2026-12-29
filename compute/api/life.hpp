@@ -7,6 +7,8 @@
 #include <string_view>
 
 namespace biosphere::life {
+#include "compute/common/local.h"
+static_assert(sizeof(Program) == 1028);
 enum class Boundary : uint32_t { fixed_zero = 0, periodic = 1 };
 struct Grid {
     uint32_t width, height;
@@ -27,6 +29,7 @@ struct Backend {
     virtual Dispatch receipt() const = 0;
     virtual uint32_t count() const = 0;
     virtual void step() = 0;
+    virtual void expression(const Program &program) = 0;
     virtual std::span<const uint8_t> cells() const = 0;
 };
 using Factory = std::unique_ptr<Backend>(Grid, std::span<const uint8_t>);

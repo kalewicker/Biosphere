@@ -1,0 +1,45 @@
+constexpr auto source = R"msl(
+#include <metal_stdlib>
+using namespace metal;
+@LOCAL_VM@
+kernel void local_step(device const uchar *src [[buffer(0)]],
+                       device uchar *dst [[buffer(1)]],
+                       device atomic_uint *live [[buffer(2)]],
+                       constant uint4 &args [[buffer(3)]],
+                       constant Program &program [[buffer(4)]],
+                       uint i [[thread_position_in_grid]]) {
+    if (i >= args.x * args.y) return;
+    uchar v = uchar(local_eval(program, local_bits(src, int(args.x), int(args.y), args.z != 0, int(i))));
+    dst[i] = v;
+    if (v) atomic_fetch_add_explicit(live, 1u, memory_order_relaxed);
+}
+
+kernel void life_step(device const uchar *src [[buffer(0)]],
+                      device uchar *dst [[buffer(1)]],
+                      device atomic_uint *live [[buffer(2)]],
+                      constant uint4 &args [[buffer(3)]],
+                      constant uint2 &rule [[buffer(4)]],
+                      uint i [[thread_position_in_grid]]) {
+    if (i >= args.x * args.y) return;
+    uchar value = src[i];
+    if (args.w) {
+        int w = int(args.x), h = int(args.y);
+        int x = int(i % args.x), y = int(i / args.x);
+        uint n = 0;
+        for (int dy = -1; dy <= 1; ++dy) {
+            for (int dx = -1; dx <= 1; ++dx) {
+                if (dx == 0 && dy == 0) continue;
+                int a = x + dx, b = y + dy;
+                if (args.z) {
+                    a = (a + w) % w;
+                    b = (b + h) % h;
+                } else if (a < 0 || a >= w || b < 0 || b >= h) continue;
+                n += src[b*w+a];
+            }
+        }
+        value = uchar(((value ? rule.y : rule.x) >> n) & 1u);
+        dst[i] = value;
+    }
+    if (value) atomic_fetch_add_explicit(live, 1u, memory_order_relaxed);
+}
+)msl";

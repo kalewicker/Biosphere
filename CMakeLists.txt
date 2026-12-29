@@ -16,7 +16,7 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core engines/vm/machine.cpp engines/neural/sparse.cpp
+add_library(biosphere_core sdk/host/expression.cpp engines/vm/machine.cpp engines/neural/sparse.cpp
             engines/coupled/transport.cpp engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
@@ -45,7 +45,7 @@ target_link_libraries(biosphere-neural PRIVATE nlohmann_json::nlohmann_json)
 add_executable(biosphere-rules apps/cli/rule_worker.cpp)
 target_link_libraries(biosphere-rules PRIVATE biosphere_core)
 add_executable(biosphere apps/cli/main.cpp sdk/host/cli.cpp sdk/host/migrate.cpp)
-foreach(asset IN ITEMS CMakeLists.txt rule.json engine/manifest.json engine/plugin.c engine/step.h
+foreach(asset IN ITEMS CMakeLists.txt rule.json local.yaml world.yaml engine/manifest.json engine/plugin.c engine/step.h
                        observer/manifest.json observer/plugin.c
                        environment/project.json environment/recipe.json environment/valve.json
                        environment/intake.json environment/reservoir.json environment/pump.json
@@ -191,6 +191,15 @@ if(BUILD_TESTING)
       set_tests_properties(release_e13_${backend} PROPERTIES TIMEOUT 180)
       if(NOT backend STREQUAL "cpu")
         set_tests_properties(release_e13_${backend} PROPERTIES LABELS hardware)
+      endif()
+    endforeach()
+    foreach(backend IN ITEMS cpu ${BIOSPHERE_PROBE})
+      add_test(NAME portable_expressions_${backend} COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/expressions.py $<TARGET_FILE:biosphere>
+               ${backend} ${PROJECT_BINARY_DIR}/rul02-${backend}.json)
+      set_tests_properties(portable_expressions_${backend} PROPERTIES TIMEOUT 120)
+      if(NOT backend STREQUAL "cpu")
+        set_tests_properties(portable_expressions_${backend} PROPERTIES LABELS hardware)
       endif()
     endforeach()
     add_test(NAME sdk_e12_cpu COMMAND ${Python3_EXECUTABLE}

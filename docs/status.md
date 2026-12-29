@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[RUL02](sdk.md#portable-expressions) compiles typed binary lattice expressions into a bounded register stream. The [contract](../tests/contract/expressions.py) compares CPU and physical Apple Metal outputs across all 512 neighborhoods. Physical CUDA and AMD HIP execution remains open.
+
 [REN05](studio.md#comparing-series) adds pixel-based plot reduction and numerical contrasts on native observation windows. The [installed checks](../tests/contract/analysis.py) cover a single spike among 100,000 zeros, partial coverage, different units, delayed branch origins and unchanged raw exports.
 
 [REN04](studio.md#inspecting-layers) adds read-only CPU mask and depth inspection in Laboratory. The [installed checks](../tests/contract/studio.py) cover overlapping graph objects, ordered pins, directed links, periodic copies, raw field thresholds and delayed results across view changes.

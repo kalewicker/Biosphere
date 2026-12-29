@@ -1,0 +1,6 @@
+schema: binary-world.v1
+width: 11
+height: 9
+boundary: periodic
+steps: 48
+cells: [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]

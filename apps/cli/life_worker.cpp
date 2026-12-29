@@ -7,6 +7,7 @@
 #include "endurance.hpp"
 #include "engines/lattice/life.hpp"
 #include "io/storage/writer.hpp"
+#include "sdk/host/expression.hpp"
 #include "sdk/host/rule.hpp"
 #include <iostream>
 
@@ -38,6 +39,11 @@ int main(int argc, char **argv) {
 #endif
         if (argc == 4 && std::string_view(argv[1]) == "--endurance") {
             std::cout << endurance(factory, argv[2], argv[3]).dump() << '\n';
+            return 0;
+        }
+        if (argc == 5 && std::string_view(argv[1]) == "--expression") {
+            std::cout << biosphere::sdk::run_expression(argv[2], argv[3], argv[4], factory).dump()
+                      << '\n';
             return 0;
         }
         if (argc == 4 && std::string_view(argv[1]) == "--rule") {
