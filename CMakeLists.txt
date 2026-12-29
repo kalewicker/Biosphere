@@ -46,7 +46,10 @@ add_executable(biosphere-rules apps/cli/rule_worker.cpp)
 target_link_libraries(biosphere-rules PRIVATE biosphere_core)
 add_executable(biosphere apps/cli/main.cpp sdk/host/cli.cpp sdk/host/migrate.cpp)
 foreach(asset IN ITEMS CMakeLists.txt rule.json engine/manifest.json engine/plugin.c engine/step.h
-                       observer/manifest.json observer/plugin.c)
+                       observer/manifest.json observer/plugin.c
+                       environment/project.json environment/recipe.json environment/valve.json
+                       environment/intake.json environment/reservoir.json environment/pump.json
+                       environment/valve.py environment/intake.py environment/reservoir.py environment/pump.py)
   configure_file(sdk/templates/${asset} sdk-templates/${asset} COPYONLY)
 endforeach()
 add_dependencies(biosphere biosphere-trace)
@@ -336,6 +339,9 @@ if(BUILD_TESTING)
     set_tests_properties(plugin_project PROPERTIES TIMEOUT 90)
     add_test(NAME supplemental_register COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/scripts/supplemental.py)
+    add_test(NAME builder_drafts COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/builder.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(builder_drafts PROPERTIES TIMEOUT 90)
     add_test(NAME starter_gallery COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/gallery.py $<TARGET_FILE:biosphere>)
     set_tests_properties(starter_gallery PROPERTIES TIMEOUT 120)

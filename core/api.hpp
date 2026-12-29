@@ -18,6 +18,7 @@ const Json &operation_catalog();
 Json parse_json(const std::string &data);
 Json evidence(const fs::path &dir, const Json &outcome);
 enum class RecipeUse { study, fork, historical };
+Json draft_source(const std::string &recipe);
 Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study,
              const Json &overrides = Json::object());
 Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false,

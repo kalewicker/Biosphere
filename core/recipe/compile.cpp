@@ -12,10 +12,16 @@ void require(bool ok, const std::string &error) {
     if (!ok)
         throw std::runtime_error(error);
 }
-Json convert(const YAML::Node &node, int &remaining, size_t &bytes, int depth = 0) {
+Json convert(const YAML::Node &node, int &remaining, size_t &bytes, int depth = 0,
+             Json *locations = nullptr, const std::string &path = "") {
     require(--remaining >= 0 && depth < 40, "YAML expansion or nesting limit exceeded");
     require(node.Tag() == "?" || node.Tag() == "!" || node.Tag().empty(),
             "explicit YAML tags are unsupported");
+    if (locations) {
+        require(path.size() <= 4096 && locations->size() < 8192, "draft field limit exceeded");
+        auto mark = node.Mark();
+        (*locations)[path] = {mark.pos, mark.line, mark.column};
+    }
     if (node.IsNull())
         return nullptr;
     if (node.IsMap()) {
@@ -26,14 +32,16 @@ Json convert(const YAML::Node &node, int &remaining, size_t &bytes, int depth = 
             require(name.is_string(), "expected string key");
             auto key = name.get<std::string>();
             require(!obj.contains(key), "duplicate key: " + key);
-            obj[key] = convert(p.second, remaining, bytes, depth + 1);
+            auto child = locations ? (Json::json_pointer(path) / key).to_string() : "";
+            obj[key] = convert(p.second, remaining, bytes, depth + 1, locations, child);
         }
         return obj;
     }
     if (node.IsSequence()) {
         auto a = Json::array();
         for (auto v : node)
-            a.push_back(convert(v, remaining, bytes, depth + 1));
+            a.push_back(convert(v, remaining, bytes, depth + 1, locations,
+                                locations ? path + "/" + std::to_string(a.size()) : ""));
         return a;
     }
     const auto &text = node.Scalar();
@@ -163,12 +171,22 @@ void apply_overrides(Json &doc, const Json &overrides) {
     }
 }
 } // namespace
-Json compile(const std::string &recipe, RecipeUse use, const Json &overrides) {
+static Json parse_source(const std::string &recipe, Json *locations) {
     auto docs = YAML::LoadAll(recipe);
     require(docs.size() == 1, "expected one YAML document");
     int remaining = 100000;
     size_t bytes = 1024 * 1024;
-    Json doc = convert(docs.front(), remaining, bytes);
+    return convert(docs.front(), remaining, bytes, 0, locations);
+}
+
+Json draft_source(const std::string &recipe) {
+    auto locations = Json::object();
+    auto doc = parse_source(recipe, &locations);
+    return {{"document", doc}, {"locations", locations}};
+}
+
+Json compile(const std::string &recipe, RecipeUse use, const Json &overrides) {
+    Json doc = parse_source(recipe, nullptr);
     const auto &engine = doc.at("model").at("engine");
     bool life = engine == "biosphere.lattice.life";
     bool field = engine == "biosphere.field.gray_scott";

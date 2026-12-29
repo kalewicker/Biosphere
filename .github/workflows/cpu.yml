@@ -35,6 +35,7 @@ jobs:
         run: |
           python3 -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
           python3 -I -B tests/contract/studio.py dist/cpu-dev/bin/biosphere --qt
+          python3 -I -B tests/contract/builder.py dist/cpu-dev/bin/biosphere --qt
       - name: Round-trip Life exports with an independent Parquet reader
         run: |
           python3 -m pip install --only-binary=:all: pyarrow==19.0.1

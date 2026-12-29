@@ -287,7 +287,8 @@ class Home(W.QMainWindow):
             ("Starter gallery", lambda: Gallery(self).exec()),
             ("Open a world", self.open_folder),
             ("Bring a simulator", self.import_worker),
-            ("Build an experiment", self.import_manifest),
+            ("Import manifest", self.import_manifest),
+            ("Build an experiment", self.build_experiment),
         ]:
             header.addWidget(button(title, lambda f=fn: self.guard(f), title == "Open a world"))
         columns = line(body)
@@ -689,6 +690,11 @@ class Home(W.QMainWindow):
         if root:
             queue_example(self.library.binary, root, recipe, executable)
             self.open(root)
+
+    def build_experiment(self):
+        from .builder_window import open_builder
+
+        open_builder(self)
 
     def import_manifest(self):
         manifest, _ = W.QFileDialog.getOpenFileName(

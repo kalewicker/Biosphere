@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI03–04](studio.md#experiment-builder) add Studio recipe editing, undo, field diagnostics and source and resolved diffs. Installed tests edit both boundary treatments and repair a missing water connection before queueing. The full process canvas and the no-code E05 comparison remain open.
+
 [DIS01](project.md#bounded-campaign-designs) captures bounded grids and seeded random designs in the project journal and resumes unfinished tasks.
 
 [LIB01](gallery.md) provides seven verified starter projects in Studio and the CLI. [SUB03](gallery.md#directed-multigraph) checks CPU multigraph reductions, relabeling and staged topology changes.

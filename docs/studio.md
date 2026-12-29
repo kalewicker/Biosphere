@@ -26,7 +26,8 @@ positions. Deleting it loses that local context.
 - **Open a world** opens an existing project folder. For a legacy
   project, assign its identity once with `biosphere project open PROJECT`.
 - **Bring a simulator** takes a trusted external study YAML and executable.
-  **Build an experiment** takes an existing project manifest.
+  **Import manifest** takes an existing project manifest.
+- **Build an experiment** opens the [recipe editor](#experiment-builder).
 - **[Starter gallery](gallery.md)** offers seven reproducible projects. Use
   **Project actions → Check starter results** after the run finishes.
 - **Create project** on a sample card queues Life, Gray–Scott or ordered
@@ -140,3 +141,61 @@ It checks canonical seam picks after zoom, display channel indices against
 the source FP32 pair, playback, repeated pins, parallel lanes, loops and
 unchanged checkpoint bytes after dragging. The live worker exercise closes
 Home and the last Laboratory window before reopening the same attempt.
+
+## Experiment builder
+
+Choose **Build an experiment** in Home. Start with **Life boundaries**,
+**Gray–Scott**, **Ordered rewrites** or **Water environment**, or open
+your own study YAML or water recipe JSON. Use **Import manifest** for a
+whole project. The JSON editor binds only the bundled water template,
+including its restore task. Selecting a recipe cannot load user-supplied
+plugin code. External study YAML requires a trusted simulator at queue time.
+
+### Change both boundary treatments
+
+1. Open **Life boundaries**. Under **Treatments**, activate the torus row
+   and enter `fixed_zero`. Choose **Apply field**. Change the wall row to
+   `periodic`. This deliberately swaps the settings while keeping the
+   original arm identifiers for comparison.
+2. Inspect **Changes** for both the source edits and changes to the
+   compiled models by arm. **Dry run** shows the job identities and
+   available placement, budget and storage estimates. The estimates
+   describe the proposed study. Resource admission happens at submission.
+3. Choose **Export copy** to write the authored recipe to a new file.
+   Field edits replace just the selected scalar. The editor reparses each
+   candidate and compares the whole document to the intended change.
+   Comments, unused device budgets, line endings and untouched extension
+   fields survive. If a YAML alias or multiline representation makes a
+   local replacement ambiguous, use **Source**.
+4. Choose **Queue project** to submit to a fresh directory, then
+   **Project actions → Run queued tasks** to execute. The project captures
+   the submitted inputs. Subsequent source edits have their own revision.
+
+### Correct a draft
+
+Field changes and **Apply source** each make one undoable revision.
+**Undo** first discards a pending edit, then walks up to 32 revisions.
+Fields show allowed values, constants and numeric limits when the study
+schema declares them. In Level 1 external studies use **Add treatment**
+to pick a scalar parameter, enter a new treatment ID and set its value.
+The new arm comes first in the recipe and inherits the base model's
+other parameters. Activate a row in **Treatments** to set an explicit
+override. Use **Source** for other structural changes.
+Source editing uses the text editor's normalized line endings. Unapplied
+edits disable queueing. A parse failure suspends the forms, keeps the
+last successful preview marked stale and leaves the text editable.
+A schema violation can still be exported for repair. Unknown properties
+must satisfy the compiler before queueing.
+
+In **Water environment**, delete the line containing `fast/inlet` in
+**Source** and apply. Select the missing-output diagnostic. The editor
+focuses the missing input and lists compatible outputs. Enter
+`source/outlet` and apply. The same project planner checks the fixed
+template's typed links and restore settings before submission.
+
+The builder accepts UTF-8 recipes up to 1 MiB, with up to 8,192 source
+locations and 4,096 bytes per JSON Pointer. It uses the native
+`biosphere draft-source FILE` parser to locate fields. A successful
+parse alone does not authorize execution. The [study compiler](recipes.md)
+and project planner enforce the execution contract. General process
+graph editing is tracked under UI14.

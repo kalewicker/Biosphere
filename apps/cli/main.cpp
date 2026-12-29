@@ -68,6 +68,10 @@ int main(int argc, char **argv) {
     using namespace biosphere;
     const std::string_view command = argc > 1 ? argv[1] : "";
     try {
+        if (command == "draft-source" && argc == 3) {
+            std::cout << draft_source(read(argv[2])).dump() << '\n';
+            return 0;
+        }
         if (command == "substrate" && (argc == 3 || argc == 4)) {
             auto request = parse_json(read(argv[2], 32 * 1024 * 1024));
             Json previous;
