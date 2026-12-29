@@ -202,6 +202,11 @@ def main():
     portfolio.add_argument("project", type=Path)
     portfolio.add_argument("config", type=Path)
     portfolio.add_argument("--preview", action="store_true")
+    cells = sub.add_parser("search-archive", help="freeze or reevaluate a completed search archive")
+    cells.add_argument("project", type=Path)
+    cells.add_argument("--definition", type=Path)
+    cells.add_argument("--parent")
+    cells.add_argument("--id")
     search = sub.add_parser("search", help="register a finite native search")
     search.add_argument("project", type=Path)
     search.add_argument("config", type=Path)
@@ -389,6 +394,10 @@ def main():
             from .portfolio import register
 
             result = register(Project(args.project, args.bin), args.config, args.preview)
+        elif action == "search-archive":
+            from .search_archive import archive
+
+            result = archive(Project(args.project, args.bin), args.definition, args.parent, args.id)
         elif action == "search":
             from .search import register
 

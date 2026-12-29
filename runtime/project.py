@@ -38,6 +38,9 @@ class State:
         self.batches = {}
         self.sequence = None
         self.looks = []
+        self.search_archives = {}
+        self.cohort_times = []
+        self.archive_index = []
         self.tasks = {}
         self.revisions = {}
         self.paused = False
@@ -64,8 +67,37 @@ class State:
         if op == "sequence":
             self.sequence = e["registration"]
             self.limits = self.sequence["limits"]
+        elif op == "search_archive":
+            snapshot = e["snapshot"]
+            key = snapshot["id"]
+            require(
+                key not in self.search_archives
+                and key == digest({k: v for k, v in snapshot.items() if k != "id"})
+                and (
+                    snapshot["parent"] in self.search_archives
+                    if self.search_archives
+                    else snapshot["parent"] is None
+                ),
+                "broken archive lineage",
+            )
+            self.search_archives[key] = snapshot
+            self.archive_index.append(
+                {
+                    "id": key,
+                    "parent": snapshot["parent"],
+                    "time_ns": e["time_ns"],
+                    "descriptor": snapshot["scale"]["version"],
+                    "occupied": len(snapshot["champions"]),
+                }
+            )
         elif op == "look":
             self.looks.append(e["decision"])
+            if (
+                self.sequence
+                and self.sequence["method"] == "search.v1"
+                and "results" in e["decision"]
+            ):
+                self.cohort_times.append(e["time_ns"])
         elif op == "submit":
             plan = e["plan"]
             self.limits = plan["limits"]
@@ -206,6 +238,11 @@ class State:
                 row["selected"] = t["attempts"][-1]["id"]
             rows[key] = row
         return {
+            **(
+                {"search_archives": self.archive_index, "cohort_times_ns": self.cohort_times}
+                if self.archive_index
+                else {}
+            ),
             **({"sequence": self.sequence, "looks": self.looks} if self.sequence else {}),
             "head": self.tip,
             "paused": self.paused,

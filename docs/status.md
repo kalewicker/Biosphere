@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[DIS04](search.md) adds six resumable search methods. The [installed test](../tests/contract/search.py) checks interrupted proposals, reversed feedback, lineage, replacement history, storage limits and changed native evidence. Cross-version archive management remains open under DIS05.
+[DIS05](search.md#versioned-archives-dis05) preserves the original search membership when reevaluating completed results under new descriptors, scales, bins or fixed affine models. The [installed contract](../tests/contract/search.py) checks reversed deliveries, exact ties, changed winners, empty archives and reopening previous versions.
+
+[DIS04](search.md) adds six resumable search methods. The [installed test](../tests/contract/search.py) checks interrupted proposals, reversed feedback, lineage, replacement history, storage limits and changed native evidence.
 
 [DIS03](regimes.md) records regime evidence, persistence and action refusals across complete observation windows. The [installed test](../tests/contract/evaluator.py) covers all eleven categories and removes required measurements and policy fields. The evaluator issues no commands. Execution authority and review remain open under DIS06.
 

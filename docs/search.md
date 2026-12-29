@@ -54,8 +54,7 @@ training vectors. Min–max normalization freezes before proposal. Constant
 axes are inactive. Missing active coordinates exclude the candidate.
 Distances allow extrapolation. Quality-diversity uses normalized bin edges,
 includes each lower edge and the final upper edge, and excludes values
-outside the specified range. Search history belongs to this project.
-Archive migration across descriptor versions remains separate work.
+outside the specified range. Search history belongs to this project. See the archive commands below.
 
 ## Feedback and restoration
 
@@ -77,3 +76,68 @@ recomputes decisions. Use `pending()` to recover issued work still
 missing feedback. See the [installed test](../tests/contract/search.py)
 for interrupted execution and replay checks. These tests establish
 selection behavior and make no claim of scientific improvement.
+
+## Versioned archives (DIS05)
+
+After the terminal advance, freeze the original quality-diversity
+archive and inspect the version list.
+
+```sh
+biosphere project search-archive campaigns/qd
+biosphere project status campaigns/qd
+```
+
+Copy the returned `id` into `PARENT` below. This example changes the
+descriptor to terminal V and recalibrates it with two explicit reference
+values. It keeps the original objective and every observed candidate.
+
+```sh
+PARENT='replace-with-the-original-archive-id'
+cat > center-v.json <<'JSON'
+{
+  "descriptor": {
+    "version": "terminal-v.v1",
+    "training": {"low": {"center_v": 0}, "high": {"center_v": 0.02}}
+  },
+  "bins": {"center_v": [0, 0.4, 0.5, 1]},
+  "model": null
+}
+JSON
+biosphere project search-archive campaigns/qd --definition center-v.json --parent "$PARENT"
+biosphere project search-archive campaigns/qd --id "$PARENT"
+```
+
+For other search methods, supply a definition without a parent to
+create the first archive. The project keeps up to 32 versions.
+Each read verifies the underlying observations and rebuilds the selected
+archive. Identical requests reuse the committed version. Revisions start
+with empty bins and reconsider all recorded results, including displaced
+candidates. They cannot change parent selection or launch tasks.
+
+Each member references its result digest and records its cell and score
+or a reason for exclusion. A child lists which champion IDs entered,
+left or stayed. Changes to the descriptor version, calibration, edges or
+model change archive identity. The project status lists creation times
+and `cohort_times_ns` indexed by the zero-based cohort on each replacement.
+Timing of archive creation does not affect ties. The source digest binds
+actual result receipts including attempt costs, so a separate execution
+may produce different IDs even with identical winners.
+
+Use `model: null` for direct outcomes. The optional frozen affine model
+maps outcomes to active descriptor coordinates before normalization.
+For example, a feature named `difference` can use the following model
+with calibration and bins supplied in the corresponding feature space.
+
+```json
+{
+  "version": "contrast.v1",
+  "training_ids": ["reference-a", "reference-b"],
+  "features": {
+    "difference": {"bias": 0, "weights": {"center_u": 1, "center_v": -1}}
+  }
+}
+```
+
+The caller supplies the coefficients and ordered training IDs. No fitting
+or executable model loading occurs. A missing input excludes that
+candidate. An archive with zero champions is a valid result.

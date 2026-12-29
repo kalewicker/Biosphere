@@ -80,6 +80,85 @@ def exercise(spec):
     return state
 
 
+def archive_contract(build, descriptor):
+    def row(key, x, quality=10):
+        result = feedback({"ordinal": 0, "id": key})
+        result["outcomes"] = {"x": x, "quality": quality}
+        return result
+
+    batches = [
+        [row("z", 0), row("b", 0.5), row("c", 1)],
+        [row("a", 0.1), row("outside", 1.1, 42), row("bad", 0, 50)],
+    ]
+    batches[1][-1]["validity"]["valid"] = False
+    policy = {"descriptor": descriptor, "bins": {"x": [0, 0.5, 1]}, "model": None}
+    root = build(policy, "quality", batches)
+    assert root == build(policy, "quality", [batch[::-1] for batch in batches])
+    assert [c["id"] for c in root["champions"]] == ["a", "b"]
+    assert root["members"]["c"]["cell"] == [1]
+    assert root["members"]["outside"]["excluded"] == "outside_bins"
+    assert root["members"]["bad"]["excluded"] == "invalid"
+    assert root["replacements"][-1]["displaced"]["id"] == "z"
+    refuse(build, policy, "quality", batches + [batches[0]])
+    refuse(build, policy, "quality", batches, root)
+    revised = deepcopy(policy)
+    revised["descriptor"]["version"] = "v2"
+    child = build(revised, "quality", batches, root)
+    assert child["parent"] == root["id"] and child["change"]["retained"] == ["a", "b"]
+    revised["descriptor"]["training"]["high"]["x"] = 2
+    rescaled = build(revised, "quality", batches, child)
+    assert rescaled["change"] == {"entered": ["outside"], "left": ["b"], "retained": ["a"]}
+    revised["bins"]["x"] = [0, 1]
+    merged = build(revised, "quality", batches, rescaled)
+    assert merged["change"]["left"] == ["a"]
+    revised["model"] = {
+        "version": "linear1",
+        "training_ids": ["train"],
+        "features": {"x": {"weights": {"x": 2}, "bias": 0}},
+    }
+    projected = build(revised, "quality", batches, merged)
+    assert projected["champions"][0]["id"] == "a"
+    revised["model"]["features"]["x"]["weights"]["x"] = 1
+    refit = build(revised, "quality", batches, projected)
+    assert refit["champions"][0]["id"] == "outside"
+    assert len({a["id"] for a in (root, child, rescaled, merged, projected, refit)}) == 6
+    assert root == build(policy, "quality", batches)
+    refuse(build, revised, "quality", batches[:1], root)
+    root["members"]["a"]["score"] = 999
+    refuse(build, revised, "quality", batches, root)
+
+
+def project_archives(root, tmp, second, final):
+    initial = project("search-archive", root)
+    assert (
+        initial["replacements"]
+        == second["decision"]["replacements"] + final["decision"]["replacements"]
+    )
+    first = initial["id"]
+    file = tmp / "definition.json"
+    definition = deepcopy(initial["definition"])
+    definition["bins"] = {"center_u": [0, 0.1]}
+    file.write_text(json.dumps(definition))
+    assert "parent" in project("search-archive", root, "--definition", file, code=2)
+    assert "unknown" in project(
+        "search-archive", root, "--definition", file, "--parent", "absent", code=2
+    )
+    args = ("search-archive", root, "--definition", file, "--parent", first)
+    empty = project(*args)
+    assert empty["parent"] == first and not empty["champions"]
+    assert len(empty["members"]) == 8
+    assert empty["change"]["left"] == sorted(c["id"] for c in initial["champions"])
+    before = project("status", root)
+    assert len(before["cohort_times_ns"]) == 2
+    assert [a["id"] for a in before["search_archives"]] == [first, empty["id"]]
+    assert project(*args) == empty
+    file.unlink()
+    assert project("search-archive", root, "--id", first) == initial
+    assert project("search-archive", root, "--id", empty["id"]) == empty
+    assert project("advance", root) == final
+    assert project("status", root) == before
+
+
 with TemporaryDirectory() as work:
     tmp = Path(work)
     subprocess.run(
@@ -89,6 +168,7 @@ with TemporaryDirectory() as work:
     )
     cli = tmp / "bin/biosphere"
     sys.path.insert(0, str(tmp / "share/biosphere/project-runtime"))
+    from discovery.cells import build
     from discovery.search import Search
     from runtime.plan import digest
 
@@ -125,6 +205,7 @@ with TemporaryDirectory() as work:
         "training": {"low": {"x": 0, "constant": 2}, "high": {"x": 1, "constant": 2}},
     }
     novelty = dict(evo, method="novelty", count=6, cohort=3, k=2, descriptor=descriptor)
+    archive_contract(build, descriptor)
     exercise(novelty)
     qd = dict(evo, method="quality_diversity", descriptor=descriptor, bins={"x": [0, 0.5, 1]})
     state = exercise(qd)
@@ -208,6 +289,7 @@ with TemporaryDirectory() as work:
     (examples / "gray-scott.yaml").unlink()
     project("run", root, "--limit", "2", code=1)
     assert "finish the current" in project("advance", root, code=2)
+    assert "terminal" in project("search-archive", root, code=2)
     project("resume", root)
     second = project("advance", root)
     assert len(second["next"]) == 4 and not second["stop"]
@@ -222,7 +304,9 @@ with TemporaryDirectory() as work:
     final = project("advance", root)
     assert final["stop"] == "exhausted" and final["next"] == []
     assert project("advance", root) == final
+    project_archives(root, tmp, second, final)
     report = next(root.glob("attempts/*/result/reports/summary.json"))
     with report.open("a") as stream:
         stream.write(" ")
     assert "changed" in project("advance", root, code=2)
+    assert "changed" in project("search-archive", root, code=2)
