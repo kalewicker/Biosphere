@@ -7,6 +7,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen, QShortcut
 
 from .comparison import ROLES, Comparison
+from .plots import envelope
 from .studio import ERRORS
 from .studio_window import button, label, line
 from .viewport import Viewport
@@ -44,6 +45,14 @@ class Plot(W.QWidget):
         self.setAccessibleName("Live cells by tick. Dashed sham overlays control.")
         self.data = [window.model.counts(t) for t in window.model.ticks]
         self.maximum = max(max(row) for row in self.data)
+        self.setMouseTracking(True)
+        self.cache_width = None
+
+    def mouseMoveEvent(self, event):
+        last = len(self.data) - 1
+        i = min(last, max(0, round((event.position().x() - 36) * last / max(1, self.width() - 64))))
+        raw = "   ·   ".join(f"{name} {v}" for name, v in zip(ROLES, self.data[i], strict=True))
+        self.setToolTip(f"Tick {self.window.model.start + i}   /   {raw}")
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -56,14 +65,24 @@ class Plot(W.QWidget):
         p.drawText(4, h + 12, "0")
         p.drawText(32, h + 30, str(self.window.model.start))
         p.drawText(w + 28, h + 30, str(self.window.model.timeline.stop))
+        pixels = max(1, round(w * self.devicePixelRatioF()))
+        if self.cache_width != pixels:
+            self.runs = [
+                envelope(enumerate(channel), 0, len(self.data) - 1, pixels)
+                for channel in zip(*self.data, strict=True)
+            ]
+            self.cache_width = pixels
         for j, color in enumerate(("#007c70", "#6154bd", "#cb6328")):
             p.setPen(QPen(QColor(color), 2, Qt.DashLine if j == 1 else Qt.SolidLine))
-            prev = None
-            for i, row in enumerate(self.data):
-                point = QPointF(x(i), 12 + h * (1 - row[j] / max(1, self.maximum)))
-                if prev is not None:
-                    p.drawLine(prev, point)
-                prev = point
+            for run in self.runs[j]:
+                prev = None
+                for i, value in run:
+                    point = QPointF(x(i), 12 + h * (1 - value / max(1, self.maximum)))
+                    if prev is not None:
+                        p.drawLine(prev, point)
+                    if len(run) == 1:
+                        p.drawEllipse(point, 2, 2)
+                    prev = point
             at = x(self.window.clocks[j].value() - self.window.model.start)
             p.setPen(QPen(QColor(color), 1, Qt.DotLine))
             p.drawLine(QPointF(at, 8), QPointF(at, h + 15))

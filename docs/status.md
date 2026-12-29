@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[REN05](studio.md#comparing-series) adds pixel-based plot reduction and numerical contrasts on native observation windows. The [installed checks](../tests/contract/analysis.py) cover a single spike among 100,000 zeros, partial coverage, different units, delayed branch origins and unchanged raw exports.
+
 [REN04](studio.md#inspecting-layers) adds read-only CPU mask and depth inspection in Laboratory. The [installed checks](../tests/contract/studio.py) cover overlapping graph objects, ordered pins, directed links, periodic copies, raw field thresholds and delayed results across view changes.
 
 [LIB02](gallery.md#guided-tutorial) connects W01, the L1 fixture, linked observations, native checkpoint forks and Museum transfers. The [installed walkthrough](../tests/contract/tutorial.py) verifies queue isolation, report links and reopening from the private library. Independent first-use evaluation remains open under SYS28.

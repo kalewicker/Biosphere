@@ -359,6 +359,32 @@ Field studies offer both center channels.
    Status, reason, exposure, units, inheritance and right censoring are
    explicit. Frame hashes are empty when no local frame was recorded.
 
+### Comparing series
+
+Choose **Laboratory → Analysis → Compare series**. A starts on the
+selected worker. B can come from another sealed attempt in this project.
+Studio verifies the selected attempt against its recorded segments before
+showing the new series. Click a plot to read a time on both axes when
+their clock and phase agree.
+
+- The lower chart shows **B − A** for distinct workers in the same task
+  and project attempt with identical seed and measure definitions.
+  The coordinate map pairs equal logical times, including the original
+  tick of a fork. It never pairs by array position. Both windows must
+  match the declared width and have full coverage at the requested time.
+  Hatching marks incomplete pairs. In W01 choose torus for A and wall
+  for B to see a difference of −1 cell at tick 25.
+- For incompatible sources, inspect the independent value axes and
+  percentile ranks within each series. Ties share the midpoint of the
+  occupied percentile range. Different clocks or phases have independent
+  cursors. These are descriptive comparisons.
+- Analysis and Life branch plots retain the first, lowest, highest and
+  last sample in each horizontal device pixel in time order. Invalid
+  windows split the line even within one pixel. Hover to read a source
+  sample. Analysis exports retain the original observations in the
+  selection. The comparison view does not add derived values to the
+  observation archive.
+
 ### Life regions and timeline
 
 Open **Laboratory** on a completed Life run. Select **Timeline** to

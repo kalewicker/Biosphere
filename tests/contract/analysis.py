@@ -6,10 +6,138 @@ import os
 import subprocess
 import sys
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 os.environ["PATH"] = str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"]
+
+
+def test_plots(tracks):
+    from runtime.plots import difference, envelope, midranks, values
+
+    raw = [0] * 100001
+    raw[51437] = 93
+    for pixels in (1, 98, 417):
+        (run,) = envelope(enumerate(raw), 0, 100000, pixels)
+        assert len(run) <= 4 * pixels and (51437, 93) in run
+        assert run[0] == (0, 0) and run[-1] == (100000, 0)
+    assert envelope(enumerate([5, 8, 9, 6, -2, 3]), 0, 5, 1) == [[(0, 5), (2, 9), (4, -2), (5, 3)]]
+    assert envelope([(1, 9), (2, None), (3, 5), (5, 1), (6, float("nan"))], 1, 6, 1) == [
+        [(1, 9)],
+        [(3, 5)],
+        [(5, 1)],
+    ]
+    assert midranks({0: 1, 1: 1, 2: 3, 3: 3, 4: None}) == {0: 25, 1: 25, 2: 75, 3: 75}
+    a, b = tracks
+    delta = values(difference(a, b))
+    assert delta[24] == 0 and delta[25] == -1 and values(difference(b, a))[25] == 1
+    changed = dict(b.samples)
+    del changed[21]
+    for t, fields in enumerate(
+        [
+            {"status": "missing"},
+            {"fraction": 0.5},
+            {"actual_time": 23},
+            {"window": [25, 27]},
+            {"observed": 0},
+        ],
+        22,
+    ):
+        changed[t] = {**changed[t], **fields}
+    partial = replace(b, samples=changed)
+    assert all(x is None for t, x in values(difference(a, partial)).items() if 21 <= t <= 26)
+    for key in ("phase", "clock", "units", "observer", "subject", "normalization"):
+        bad = replace(b, definition={**b.definition, key: "different"})
+        reject_pair(a, bad)
+    reject_pair(a, replace(b, row={**b.row, "seed": 100}))
+    reject_pair(a, a)
+    if app:
+        from PySide6.QtCore import QPoint, Qt
+        from PySide6.QtTest import QTest
+
+        from runtime.analysis_window import Series
+
+        chart = Series()
+        chart.resize(480, 250)
+        chart.hatched = True
+        chart.load([difference(a, partial)])
+        chart.show()
+        app.processEvents()
+        assert chart.gaps == [[(21, 26)]]
+        masked = chart.grab().toImage()
+        chart.hatched = False
+        assert masked != chart.grab().toImage()
+        try:
+            chart.load([a, bad])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Incompatible definitions shared a scale")
+        samples = {
+            t: {**a.samples[0], "actual_time": t, "window": [t, t + 1], "value": v}
+            for t, v in enumerate(raw)
+        }
+        chart.load([replace(a, samples=samples)])
+        rendered = chart.grab().toImage()
+        ratio = chart.devicePixelRatioF()
+        # Verify the rendered spike halfway up, away from the cursor and zero line.
+        x = round(chart.x(51437) * ratio)
+        y = round(chart.y(46) * ratio)
+        assert any(rendered.pixelColor(k, y).name() == "#007c70" for k in range(x - 3, x + 4))
+        pos = QPoint(round(chart.x(51437)), round(chart.y(93)))
+        QTest.mouseMove(chart, pos)
+        app.processEvents()
+        assert "51437" in chart.toolTip() and "93 cells" in chart.toolTip(), chart.toolTip()
+        selected = []
+        chart.brushed.connect(lambda x, y, i: selected.append((x, y, i)))
+        QTest.mouseClick(chart, Qt.LeftButton, pos=pos)
+        assert selected == [(51437, 51437, 0)]
+        chart.close()
+
+
+def reject_pair(a, b):
+    from runtime.plots import difference
+
+    try:
+        difference(a, b)
+    except ValueError:
+        return
+    raise AssertionError("Unsafe subtraction")
+
+
+def compare_axes(dialog):
+    import time
+
+    from runtime.pair_window import PairWindow
+
+    pair = PairWindow(dialog)
+    pair.show()
+    app.processEvents()
+    pair.seek(0, 25)
+    assert pair.charts[2].isVisible()
+    assert [c.data[0][25] for c in pair.charts] == [5, 4, -1]
+    assert all(c.cursor == 25 for c in pair.charts)
+    if os.getenv("REN05_CAPTURE"):
+        assert pair.grab().save(os.environ["REN05_CAPTURE"])
+    pair.boxes[1].setCurrentIndex(0)
+    assert pair.charts[2].isHidden()
+    if backend == "cpu":
+        assert pair.attempt.count() == 2
+        pair.attempt.setCurrentIndex(1)
+        deadline = time.monotonic() + 10
+        while not pair.attempt.isEnabled() and time.monotonic() < deadline:
+            time.sleep(0.01)
+            app.processEvents()
+        assert pair.attempt.isEnabled()
+        assert [c.tracks[0].definition["units"] for c in pair.charts[:2]] == [
+            "cells",
+            "dimensionless",
+        ], pair.notice.text()
+        assert pair.charts[2].isHidden() and "rank" in pair.readouts[1].text()
+        pair.seek(0, 25)
+        assert pair.charts[1].cursor == 0
+    pair.close()
 
 
 def desktop(entry, row, slug):
@@ -27,6 +155,7 @@ def desktop(entry, row, slug):
     app.processEvents()
     chart = dialog.chart
     if slug == "boundary":
+        compare_axes(dialog)
 
         def point(t, value):
             return QPoint(round(chart.x(t)), round(chart.y(value)))
@@ -115,6 +244,25 @@ def exercise(slug):
         studio.queue_example(binary, root, recipe)
     entry = lib.remember(root)
     project = lib.project(entry)
+    if app and slug == "boundary" and backend == "cpu":
+        manifest = tmp / "secondary.json"
+        manifest.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "name": "secondary",
+                    "limits": project.status()["limits"],
+                    "tasks": [
+                        {
+                            "id": "field",
+                            "kind": "study",
+                            "recipe": str(gallery.BUNDLE / "pulse/study.yaml"),
+                        }
+                    ],
+                }
+            )
+        )
+        project.submit(manifest)
     project.run()
     head = project.status()["head"]
     rows = lib.streams(lib.refresh(entry))
@@ -148,6 +296,7 @@ def exercise(slug):
                 assert records[-1]["reason"] == "edge_capacity" and records[-1]["actual_time"] == ""
                 assert records[-1]["right_censored"] == "True" and records[-1]["observed"] == "0"
             if slug == "boundary":
+                test_plots(tracks)
                 assert not data.world(tracks[0], 25) and data.world(tracks[0], 24).tick == 24
                 assert tracks[0].record(25)["value"] == 5
                 assert Path(data.evidence(tracks[0], 24)["frame"]).is_file()
@@ -163,6 +312,7 @@ def exercise(slug):
     if slug == "boundary":
         from runtime import regions
         from runtime.frames import read_frame
+        from runtime.plots import difference, values
 
         parent = next(r for r in rows if r["treatment"] == "torus")
         draft = regions.Draft(read_frame(root, parent, 12)).preview("erase", [(4, 3)])
@@ -170,6 +320,10 @@ def exercise(slug):
         assert project.run()["tasks"][fork]["state"] == "completed"
         branch = next(r for r in lib.streams(lib.refresh(entry)) if r["task"] == fork)
         tracks = Dataset(lib, entry, branch).observers["live_cells"]
+        lanes = {t.row["treatment"]: t for t in tracks}
+        sham = values(difference(lanes["control"], lanes["sham"]))
+        assert min(sham) == 12 and set(sham.values()) == {0}
+        assert values(difference(lanes["control"], lanes["intervention"]))[12] == -1
         records = Interval(tracks, 13, 12).records()
         assert len(records) == 6 and all(r["start"] == 12 + r["ordinal"] for r in records)
         assert {r["treatment"] for r in records} == {"control", "sham", "intervention"}

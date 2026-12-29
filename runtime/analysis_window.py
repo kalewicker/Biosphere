@@ -16,9 +16,11 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap
 
 from .analysis import Dataset, Interval
+from .plan import require
+from .plots import envelope, values
 from .studio import ERRORS
 from .studio_window import button, label, line
 from .viewport import Viewport
@@ -35,17 +37,83 @@ class Series(W.QWidget):
         self.setAccessibleName("Time series. Drag to select or use the interval fields.")
         self.anchor = None
 
-    def load(self, tracks):
+        self.setMouseTracking(True)
+        self.hatched = False
+        self.color_offset = 0
+
+    def load(self, tracks, domain=None):
+        require(
+            tracks and all(t.definition == tracks[0].definition for t in tracks),
+            "Use separate axes for unlike measures",
+        )
         self.anchor = None
         self.tracks = tracks
-        self.start = min(min(t.samples) for t in tracks)
-        self.end = max(max(t.samples) for t in tracks)
-        values = [s["value"] for t in tracks for s in t.samples.values() if s["value"] is not None]
-        self.low = min(values, default=0)
-        self.high = max(values, default=1)
+        self.data = [values(t) for t in tracks]
+        self.start, self.end = domain or (
+            min(min(d) for d in self.data),
+            max(max(d) for d in self.data),
+        )
+        self.first, self.last = self.start, self.end
+        self.cursor = self.start
+        self.cache = None
+        self.setToolTip("")
+        numeric = [v for d in self.data for v in d.values() if v is not None]
+        self.low = min(numeric, default=0)
+        self.high = max(numeric, default=1)
         if self.low == self.high:
-            self.low -= 0.5
-            self.high += 0.5
+            pad = max(0.5, abs(self.low) * 0.01)
+            self.low -= pad
+            self.high += pad
+        self.update()
+
+    def reduced(self):
+        width = max(1, round((self.width() - 92) * self.devicePixelRatioF()))
+        if self.cache != width:
+            self.runs = []
+            self.gaps = []
+            self.hits = {}
+            for data, track in zip(self.data, self.tracks, strict=True):
+                stride = track.definition["stride"]
+                runs = envelope(data.items(), self.start, self.end, width, stride)
+                self.runs.append(runs)
+                gaps = []
+                left = self.start
+                for run in runs:
+                    for t, v in run:
+                        self.hits.setdefault(round(self.x(t)), []).append((t, v))
+                    if left < run[0][0]:
+                        gaps.append((left, run[0][0] - stride))
+                    left = run[-1][0] + stride
+                if left <= self.end:
+                    gaps.append((left, self.end))
+                self.gaps.append(gaps)
+            self.cache = width
+        return self.runs
+
+    def probe(self, pos):
+        # Prefer visible extrema near the pointer. Always return original values.
+        t = self.time_at(pos)
+        self.reduced()
+        x = round(pos.x())
+        nearby = (
+            (abs(self.y(v) - pos.y()), abs(self.x(k) - pos.x()), k)
+            for pixel in range(x - 2, x + 3)
+            for k, v in self.hits.get(pixel, ())
+            if abs(self.x(k) - pos.x()) <= 1.5 and abs(self.y(v) - pos.y()) <= 5
+        )
+        return min(nearby, default=(0, 0, t))[2]
+
+    def readout(self, t):
+        lines = [f"{self.tracks[0].definition['clock']} {t}"]
+        for track, data in zip(self.tracks, self.data, strict=True):
+            sample = track.samples.get(t, {})
+            text = (
+                repr(data[t])
+                if data.get(t) is not None
+                else sample.get("reason") or "No valid sample"
+            )
+            lines.append(f"{track.name}   ·   {text} {track.definition['units']}")
+        return "\n".join(lines)
 
     def x(self, tick):
         return 66 + (self.width() - 92) * (tick - self.start) / max(1, self.end - self.start)
@@ -64,24 +132,26 @@ class Series(W.QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
-            self.anchor = self.time_at(event.position())
+            self.anchor = self.probe(event.position())
             self.edge = self.anchor
             self.update()
 
     def mouseMoveEvent(self, event):
         if self.anchor is not None:
-            self.edge = self.time_at(event.position())
+            self.edge = self.probe(event.position())
             self.update()
+        else:
+            self.setToolTip(self.readout(self.probe(event.position())))
 
     def mouseReleaseEvent(self, event):
         if self.anchor is None:
             return
         pos = event.position()
-        end = self.time_at(pos)
+        end = self.probe(pos)
         first, self.anchor = self.anchor, None
 
         def distance(i):
-            value = self.tracks[i].samples.get(end, {}).get("value")
+            value = self.data[i].get(end)
             return abs(pos.y() - (self.y(value) if value is not None else self.height() - 33))
 
         self.brushed.emit(first, end, min(range(len(self.tracks)), key=distance))
@@ -109,23 +179,31 @@ class Series(W.QWidget):
             p.drawText(QRectF(0, y(v) - 10, 61, 20), Qt.AlignRight | Qt.AlignVCenter, f"{v:.4g}")
         for t in sorted({round(self.start + i * (self.end - self.start) / 4) for i in range(5)}):
             p.drawText(QRectF(x(t) - 27, self.height() - 29, 54, 20), Qt.AlignCenter, str(t))
-        for i, track in enumerate(self.tracks):
-            color = QColor(COLORS[i % len(COLORS)])
-            prev = None
-            for t, s in track.samples.items():
-                if s["value"] is None:
-                    prev = None
-                    p.setPen(QPen(color, 2))
-                    p.drawText(QPointF(x(t) - 4, self.height() - 30), "×")
-                    continue
-                point = QPointF(x(t), y(s["value"]))
-                p.setPen(QPen(color, 2, Qt.DashLine if i % 2 else Qt.SolidLine))
-                if prev is not None and prev[0] + 1 == t:
-                    p.drawLine(prev[1], point)
-                if len(track.samples) < 150 or t == self.cursor:
-                    p.setBrush(color)
-                    p.drawEllipse(point, 2.5, 2.5)
-                prev = t, point
+        for i, runs in enumerate(self.reduced()):
+            color = QColor(COLORS[(i + self.color_offset) % len(COLORS)])
+            p.setPen(QPen(color, 2, Qt.DashLine if i % 2 else Qt.SolidLine))
+            p.setBrush(color)
+            for left, right in self.gaps[i]:
+                if self.hatched:
+                    a = max(66, x(left - 0.5))
+                    b = min(self.width() - 26, x(right + 0.5))
+                    p.fillRect(
+                        QRectF(a, 32, max(1, b - a), self.height() - 70),
+                        QBrush(QColor("#92694f"), Qt.BDiagPattern),
+                    )
+                p.drawText(QPointF(x(left) - 4, self.height() - 30), "×")
+            for run in runs:
+                prev = None
+                for t, value in run:
+                    point = QPointF(x(t), y(value))
+                    if prev is not None:
+                        p.drawLine(prev, point)
+                    if len(self.data[i]) < 150 or len(run) == 1:
+                        p.drawEllipse(point, 2.5, 2.5)
+                    prev = point
+            value = self.data[i].get(self.cursor)
+            if value is not None:
+                p.drawEllipse(QPointF(x(self.cursor), y(value)), 2.5, 2.5)
         p.setPen(QPen(QColor("#153b37"), 1, Qt.DotLine))
         p.drawLine(QPointF(x(self.cursor), 26), QPointF(x(self.cursor), self.height() - 27))
         p.end()
@@ -145,7 +223,7 @@ class Series(W.QWidget):
         ]
         tracks = [t for t in tracks if t.samples]
         chart.resize(1000, 360)
-        chart.load(tracks)
+        chart.load(tracks, (interval.first, interval.last))
         chart.cursor = self.cursor
         chart.first = interval.first
         chart.last = interval.last
@@ -220,6 +298,8 @@ class Analysis(W.QDialog):
         top.addWidget(label("Analysis", "title"))
         top.addWidget(label(lab.row["task"] + "   /   " + lab.row["attempt"][:10], "muted"))
         top.addStretch()
+        self.paired = button("Compare series", self.compare_series)
+        top.addWidget(self.paired)
         top.addWidget(button("Distribution", self.distribution))
         top.addWidget(button("Evidence", self.evidence))
         top.addWidget(button("Export CSV", lambda: self.save(False)))
@@ -294,6 +374,14 @@ class Analysis(W.QDialog):
         self.measure.currentIndexChanged.connect(self.populate)
         self.cohort.currentIndexChanged.connect(self.reset)
         self.populate()
+
+    def compare_series(self):
+        from .pair_window import PairWindow
+
+        try:
+            PairWindow(self).exec()
+        except ERRORS as exc:
+            self.notice.setText(str(exc))
 
     def populate(self):
         tracks = self.dataset.observers[self.measure.currentText()]
