@@ -244,6 +244,12 @@ def main():
     ):
         cmd = sub.add_parser(name)
         cmd.add_argument("project", type=Path)
+        if name == "run":
+            cmd.add_argument(
+                "--interactive",
+                action="store_true",
+                help="pause native workers at their first boundary",
+            )
         if name == "submit":
             cmd.add_argument("manifest", type=Path)
         if name in ("run", "resume"):
@@ -252,6 +258,13 @@ def main():
             cmd.add_argument("task")
         if name == "retry":
             cmd.add_argument("attempt")
+    control = sub.add_parser("controls", help="inspect interactive workers or request a safe point")
+    control.add_argument("project", type=Path)
+    control.add_argument("--worker")
+    control.add_argument("--revision", type=int)
+    control.add_argument("--tick", type=int)
+    control.add_argument("--action", dest="command", choices=["pause", "step", "pace", "resume"])
+    control.add_argument("--request-id")
     gallery = sub.add_parser("gallery", help="browse and verify bundled starter projects")
     lessons = gallery.add_subparsers(dest="lesson", required=True)
     lessons.add_parser("list")
@@ -382,7 +395,11 @@ def main():
             )
         else:
             project = Project(args.project, args.bin)
-            if action == "create":
+            if action == "controls":
+                from .controls import query
+
+                result = query(project, args)
+            elif action == "create":
                 result = project.create(args.name)
             elif action == "open":
                 result = project.open()
@@ -399,7 +416,9 @@ def main():
             elif action in ("run", "resume"):
                 if args.limit is not None:
                     integer(args.limit)
-                result = project.run(args.limit, action == "resume")
+                result = project.run(
+                    args.limit, action == "resume", getattr(args, "interactive", False)
+                )
                 code = int(any(t["state"] != "completed" for t in result["tasks"].values()))
             elif action == "journal":
                 result = project.journal()

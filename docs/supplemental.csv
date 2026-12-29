@@ -31,7 +31,7 @@ UI01,Home and reconnect,M04,SYS03,Implemented,docs/studio.md,Verify reconnect on
 UI02,Basic laboratory,M04,SYS18,Implemented,docs/studio.md,Extend independent Laboratory windows to linked panes
 UI03,Builder forms,M05,UI01,Implemented,tests/contract/builder.py,Extend the scalar forms to the UI14 process canvas
 UI04,Validation and diff,M05,UI03,Implemented,tests/contract/builder.py,Extend port diagnostics beyond the water template with UI14
-UI05,Controls and inspector,M05,UI02,Partial,docs/viewer.md,Separate live controls from recorded playback and add exact inspection
+UI05,Controls and inspector,M05,UI02,Implemented,tests/contract/interactive.py,Retain worker identity and safe points through UI06–08 editing and comparison
 UI06,Selection and brush,M05,UI05,Partial,protocols/life-fork-v1.md,Extend single-cell edits to journaled region tools
 UI07,Timeline,M05,UI05 SYS09,Partial,tests/contract/e04.py,Distinguish sampled and replayed states on an interactive timeline
 UI08,Branch comparison,M05,UI07,Partial,tests/contract/e05.py,Add an in-app comparison and non-destructive undo workflow

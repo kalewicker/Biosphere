@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–04, REN01–03, MET01–02, DIS01 and LIB01. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–05, REN01–03, MET01–02, DIS01 and LIB01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -24,7 +24,7 @@ proposals remain separate from the public engineering assessment.
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
-| Studio and interaction | 4 | 8 | 0 | 7 |
+| Studio and interaction | 5 | 7 | 0 | 7 |
 | Rendering | 3 | 1 | 0 | 5 |
 | Substrates | 7 | 4 | 3 | 2 |
 | Rules | 1 | 5 | 0 | 3 |
@@ -32,7 +32,7 @@ proposals remain separate from the public engineering assessment.
 | Instruments | 4 | 8 | 0 | 1 |
 | Discovery | 2 | 7 | 0 | 2 |
 | Example library | 1 | 4 | 0 | 1 |
-| Required through v1.0 | **47** | **41** | **6** | **27** |
+| Required through v1.0 | **48** | **40** | **6** | **27** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -98,7 +98,8 @@ missing device runs. The counts measure rows, not effort.
    expands bounded grid and random designs.
    [SUB03](gallery.md#directed-multigraph) checks CPU multigraph updates.
    [UI03–04](studio.md#experiment-builder) cover draft editing, validation
-   and comparison. Continue with UI05 controls and exact inspection.
+   and comparison. [UI05](studio.md#interactive-workers) controls native workers and
+   inspects exact values. Continue with UI06 selection and brush tools.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

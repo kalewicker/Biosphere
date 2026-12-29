@@ -53,7 +53,7 @@ def checked(root, t, attempt):
     return read_json(report)
 
 
-def execute(binary, t, folder, source, lease, recover):
+def execute(binary, t, folder, source, lease, recover, interactive=None):
     folder.mkdir(parents=True, exist_ok=recover)
     out = folder / "result"
     kind = t["kind"]
@@ -66,6 +66,16 @@ def execute(binary, t, folder, source, lease, recover):
     )
 
     env = os.environ.copy()
+    env.pop("BIOSPHERE_INTERACTIVE", None)
+    if interactive and t.get("profile") in ("life", "field", "hypergraph") and kind in NATIVE:
+        directory = folder / "controls"
+        directory.mkdir(mode=0o700)
+        env["BIOSPHERE_INTERACTIVE"] = json.dumps(
+            {
+                "directory": str(directory),
+                "target": {"project": interactive, "attempt": folder.name, "task": t["key"]},
+            }
+        )
     env.pop("BIOSPHERE_WRITER_POLICY", None)
     if "writer_policy" in t:
         env["BIOSPHERE_WRITER_POLICY"] = json.dumps(t["writer_policy"])

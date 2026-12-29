@@ -99,8 +99,8 @@ Each window follows one attempt. Open another to compare views with
 independent cameras. Closing Home leaves those windows open. Closing the
 last window leaves the scheduler and workers running.
 
-**Follow latest** displays the newest available committed generation.
-Move the slider to review retained frames. **Play** advances only the
+For unattended runs **Follow latest** displays the newest available committed generation.
+Move the slider to review retained frames. **Play recording** advances only the
 local recording. As the worker publishes its outcome, retained observations
 between checkpoints become available. The clock gives the logical time
 and the position among available frames. There is no interpolation.
@@ -127,7 +127,7 @@ The bottom line gives the SHA-256 of the displayed bytes.
   show a read-only table of sample number, tick, total and value.
 
 The reader binds each frame to the selected attempt and tick using
-`biosphere progress CAMPAIGN --samples`. Native previews use verified
+`biosphere progress CAMPAIGN --samples`. Recorded native previews use verified
 checkpoint manifests. Terminal observations use the evidence digest and
 the listed frame hashes. The reader checks bytes again before decoding,
 with a local limit of 16 MiB plus header per source frame. A missing or
@@ -141,6 +141,68 @@ It checks canonical seam picks after zoom, display channel indices against
 the source FP32 pair, playback, repeated pins, parallel lanes, loops and
 unchanged checkpoint bytes after dragging. The live worker exercise closes
 Home and the last Laboratory window before reopening the same attempt.
+
+### Interactive workers
+
+From **Starter gallery** create **The edge of the world**. Choose
+**Project actions → Start interactive** and open the current worker in
+**Laboratory**. Each newly dispatched native Life, Gray–Scott or ordered
+hypergraph worker waits at its initial boundary, including a restored
+boundary. In the boundary example, finish the torus run, then select
+the wall worker in Home and open its own Laboratory. Each window stays
+bound to one attempt.
+
+**The wall-time budget continues while paused.** Closing the window
+detaches. Reopen the same worker before the budget expires to resume.
+The ordinary **Run queued tasks** action keeps the original unattended
+behavior. External, plugin and analytical tasks follow their existing
+contracts. Use ordinary execution for timing comparisons.
+
+| Control | Effect |
+|---|---|
+| Step or period | Request one tick, solver step or rewrite batch. At a stopping condition the worker can finish without another transition. |
+| Run at 5 Hz or Space | Advance at most five boundaries per second. The solver uses the original timestep and update order. |
+| Pause worker or Space | Wait for the current transition to finish. Check the requested and effective boundaries in the acknowledgment. |
+| Full speed | Release the pacing delay. A short run may finish before another command arrives. |
+| Preview rate | Limit live frame reads to 1, 2 or 5 Hz. A pause or step brings the exact frame up to date immediately. |
+| Follow latest | Return to the live worker. Uncheck to review the saved timeline with worker commands disabled. |
+| Inspect | Enter canonical cell coordinates, or an edge or node ID such as `edge 10`. The lookup pins the displayed frame and reads all graph records, including edges omitted from the layout. |
+
+Interactive frames are transient. The header tracks the worker and the
+lower clock identifies the displayed frame, which can lag. The worker
+atomically replaces a preview file and publishes its digest. Only a
+matching read reaches the canvas. This extra I/O and the command journal
+take space in the attempt directory. They do not create extra scientific
+observations, change checkpoint cadence or enable restoration from a
+preview. Full-speed runs fall back to the recorded frames.
+
+The CLI exposes the same controls. Run the scheduler in one terminal.
+
+```sh
+biosphere gallery create boundary campaigns/interactive
+biosphere project run campaigns/interactive --interactive
+```
+
+In another terminal, query the available workers. Use the full
+`target.worker` ID, revision and tick from the current response. For
+example, a new Life worker starts at revision 0 and tick 0.
+
+```sh
+biosphere project controls campaigns/interactive
+biosphere project controls campaigns/interactive --worker "$worker" --revision 0 --tick 0 --action step
+biosphere project controls campaigns/interactive --worker "$worker"
+biosphere project controls campaigns/interactive --worker "$worker" --revision 1 --tick 1 --action resume
+```
+
+Available actions are `step`, `pace`, `pause` and `resume`. Only one
+request can claim a revision. Request IDs are 32 lowercase hex digits.
+Query the original ID after a timeout. Repeating the same active request
+with `--request-id` returns the original submission. A pending request
+does not prove the worker advanced. A request racing termination may
+never take effect. The sealed `controls.json` lists acknowledged commands
+by revision and effective boundary. The CLI checks captured project
+evidence before returning completed receipts. Each interactive worker
+accepts up to 512 commands, reserving the last for full speed.
 
 ## Experiment builder
 

@@ -1,3 +1,4 @@
+#include "core/interactive.hpp"
 #include "engines/field/field.hpp"
 #include "io/storage/writer.hpp"
 #include <cmath>
@@ -52,6 +53,7 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
     Json centers = Json::array(), frames = Json::array(), checkpoints = Json::array(),
          hashes = Json::object();
     const auto frame = grid.size() * sizeof(Cell) + header_size;
+    Interactive interactive(output, job);
     storage::Writer writer(output, frame, storage::policy());
     const auto manifest = storage::field_manifest_bytes(stop);
     for (uint32_t step = start; step <= stop; ++step) {
@@ -96,6 +98,7 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                 writer.enqueue(output / (std::to_string(step) + ".field"), std::move(bytes));
             }
         }
+        interactive.boundary(step, step == stop, [&] { return snapshot(grid, step, cells); });
     }
     writer.finish(false, &backend->meter);
     if (backend->completed != stop - start)

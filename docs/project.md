@@ -175,7 +175,8 @@ independent project directories. Native wall-time limits still apply.
 | `status DIR` | Read committed task states, IDs, reservations and missing prerequisites during execution |
 | `storage DIR` | Measure attempt files, remaining reservations, free space and protection thresholds |
 | `inspect DIR NAME` | Read the planned logical runs, attempt paths and verified workflow reports |
-| `run DIR [--limit N]` | Drain ready work in the foreground, optionally limiting new starts |
+| `run DIR [--limit N] [--interactive]` | Drain ready work in the foreground. [Interactive mode](studio.md#interactive-workers) starts newly dispatched native workers paused. |
+| `controls DIR` | Query safe points, pending requests and sealed command receipts. Use `--worker`, `--revision`, `--tick` and `--action` to control one worker. |
 | `pause DIR` | Stop new launches at workflow boundaries. Active jobs finish. |
 | `resume DIR [--limit N]` | Clear pause, reconcile interrupted attempts and drain ready work |
 | `cancel DIR NAME` | Cancel a queued task |

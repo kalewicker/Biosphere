@@ -36,6 +36,29 @@ class Frame:
             return x, y, (self.raw[28 + index],)
         return x, y, struct.unpack_from("<ff", self.raw, 36 + 8 * index)
 
+    def records(self):
+        require(self.profile == "hypergraph", "Expected a graph")
+        return struct.iter_unpack("<4I", memoryview(self.raw)[28:])
+
+    def inspect(self, query):
+        """Exact lookup on this immutable frame, including edges omitted from the layout."""
+        parts = query.replace(",", " ").split()
+        if self.profile == "hypergraph":
+            require(len(parts) == 2 and parts[0] in ("edge", "node"), "Enter edge ID or node ID")
+            key = int(parts[1])
+            if parts[0] == "edge":
+                triple = next((e[1:] for e in self.records() if e[0] == key), None)
+                require(triple is not None, "No such edge in this batch")
+                return f"Edge {key}   ·   Ordered pins {triple}"
+            count = sum(e[1:].count(key) for e in self.records())
+            return f"Node {key}   ·   {count} incidences in full frame"
+        require(len(parts) == 2, "Enter integer cell coordinates x, y")
+        x, y = map(int, parts)
+        require(0 <= x < self.width and 0 <= y < self.height, "Outside the canonical grid")
+        values = self.pick(x, y)[2]
+        raw = f"U {values[0]!r}   V {values[1]!r}" if len(values) == 2 else f"Alive {values[0]}"
+        return f"Cell ({x}, {y})   ·   Model value   {raw}"
+
     def tile(self, x, y, w, h, channel):
         require(0 <= x < x + w <= self.width and 0 <= y < y + h <= self.height, "Outside raster")
         data = bytearray()

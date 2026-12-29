@@ -157,17 +157,14 @@ class Viewport(W.QWidget):
             return
         if self.frame.profile == "hypergraph":
             kind, key = self.selection
-            if kind == "edge":
-                triple = next(e[1:] for e in self.frame.edges if e[0] == key)
-                text = f"Edge {key}   ·   Ordered pins {triple}"
-            else:
-                count = sum(e[1:].count(key) for e in self.frame.edges)
-                text = f"Node {key}   ·   {count} incidences in sample"
+            text = self.frame.inspect(f"{kind} {key}")
         else:
-            x, y, values = self.frame.pick(*self.selection)
-            raw = f"U {values[0]!r}   V {values[1]!r}" if len(values) == 2 else f"Alive {values[0]}"
+            x, y = self.selection
             index = self.frame.tile(x, y, 1, 1, self.mode)[0]
-            text = f"Cell ({x}, {y})   ·   Model value   {raw}   ·   Display   {QColor(self.colors[index]).name()}"
+            text = (
+                self.frame.inspect(f"{x} {y}")
+                + f"   ·   Display   {QColor(self.colors[index]).name()}"
+            )
         self.inspected.emit(text)
 
     def paintEvent(self, _):

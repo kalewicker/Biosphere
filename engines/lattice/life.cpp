@@ -1,3 +1,4 @@
+#include "core/interactive.hpp"
 #include "engines/lattice/life.hpp"
 #include "engines/lattice/fork.hpp"
 #include "io/storage/writer.hpp"
@@ -115,6 +116,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
          hashes = Json::object();
     Schedule schedule(record, start, stop);
     const auto frame = grid.size() + 28;
+    Interactive interactive(output, job);
     storage::Writer writer(output, frame, storage::policy());
     int rolling = -1;
     for (int tick = start; tick <= stop; ++tick) {
@@ -128,8 +130,14 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
         bool protect = tick < stop && writer.pressure(frame, frame + 8192);
         if (observe)
             frames.push_back(tick);
-        if (!observe && !save && !protect)
+        auto boundary = [&] {
+            interactive.boundary(tick, tick == stop,
+                                 [&] { return snapshot(grid, tick, backend->cells()); });
+        };
+        if (!observe && !save && !protect) {
+            boundary();
             continue;
+        }
         auto bytes = snapshot(grid, tick, backend->cells());
         std::string hash;
         if (save || protect) {
@@ -152,6 +160,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
         }
         if (observe || schedule.retain(tick))
             hashes[std::to_string(tick)] = hash;
+        boundary();
     }
     writer.finish(false, &backend->meter);
     Json trace = {

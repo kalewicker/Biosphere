@@ -1,3 +1,4 @@
+#include "core/interactive.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
 #include "io/storage/writer.hpp"
 #include <algorithm>
@@ -81,6 +82,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
          hashes = Json::object(), logs = Json::array();
     backend->meter.observe([&] { counts.push_back(s.edges.size()); });
     auto largest = s.grow ? 28 + 16 * cap : 128 + 48 * s.edges.size() * s.edges.size();
+    Interactive interactive(output, job);
     storage::Writer writer(output, largest, storage::policy());
     auto save = [&]() {
         auto key = std::to_string(s.batch);
@@ -99,6 +101,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
     std::string reason = "horizon";
     uint32_t attempts = 0, candidates = 0, won = 0;
     while (s.batch < stop) {
+        interactive.boundary(s.batch, false, [&] { return snapshot(s); });
         ++attempts;
         auto n = static_cast<uint32_t>(s.edges.size());
         if (!n) {
@@ -159,6 +162,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
             save();
     }
     save();
+    interactive.boundary(s.batch, true, [&] { return snapshot(s); });
     writer.finish(false, &backend->meter);
     Json trace = {{"protocol", 1},
                   {"manifest_version", 1},

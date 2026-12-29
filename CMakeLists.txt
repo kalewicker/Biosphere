@@ -21,7 +21,7 @@ add_library(biosphere_core engines/vm/machine.cpp engines/neural/sparse.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
             compute/cpu/field.cpp engines/field/field.cpp io/checkpoint/field.cpp io/checkpoint/life.cpp
-            core/recipe/compile.cpp core/identity/files.cpp
+            core/recipe/compile.cpp core/identity/files.cpp core/interactive.cpp
             engines/external/process.cpp engines/external/live.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp io/catalog/segments.cpp io/catalog/instruments.cpp io/reports/summary.cpp io/reports/table.cpp)
 target_include_directories(biosphere_core PUBLIC ${PROJECT_SOURCE_DIR} PRIVATE ${PROJECT_BINARY_DIR})
 target_link_libraries(biosphere_core PUBLIC nlohmann_json::nlohmann_json
@@ -345,6 +345,9 @@ if(BUILD_TESTING)
     add_test(NAME starter_gallery COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/gallery.py $<TARGET_FILE:biosphere>)
     set_tests_properties(starter_gallery PROPERTIES TIMEOUT 120)
+    add_test(NAME interactive_cpu COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/interactive.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(interactive_cpu PROPERTIES TIMEOUT 120)
     add_test(NAME studio_reconnect COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/studio.py $<TARGET_FILE:biosphere>)
     set_tests_properties(studio_reconnect PROPERTIES TIMEOUT 100)
@@ -368,6 +371,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(project_runtime PROPERTIES TIMEOUT 180)
     if(BIOSPHERE_PROBE)
+      add_test(NAME interactive_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/interactive.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
+      set_tests_properties(interactive_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)
       add_test(NAME placement_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
                ${PROJECT_SOURCE_DIR}/tests/contract/placement.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(placement_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 240 LABELS hardware)

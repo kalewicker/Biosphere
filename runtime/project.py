@@ -419,7 +419,7 @@ class Project:
                 s.record(action, key=key)
             return s.status()
 
-    def dispatch(self, t, lease, recover):
+    def dispatch(self, t, lease, recover, interactive=None):
         folder = self.root / "attempts" / t["attempts"][-1]["id"]
         try:
             source = None
@@ -429,7 +429,7 @@ class Project:
                 a = parent["attempts"][-1]
                 source = self.root / "attempts" / a["id"] / "result"
                 checked(source, parent, a)
-            outcome = execute(self.binary, t, folder, source, lease, recover)
+            outcome = execute(self.binary, t, folder, source, lease, recover, interactive)
         except PublicationDeferred:
             # Leave the launch open. The next drain reconciles the engine
             # journal, including any failed attempt, before selecting children.
@@ -439,9 +439,10 @@ class Project:
         with self.transaction() as s:
             s.record("finish", key=t["key"], outcome=outcome)
 
-    def run(self, limit=None, resume=False):
+    def run(self, limit=None, resume=False, interactive=False):
         with self.lease() as lease:
             with self.transaction() as s:
+                project_id = lifecycle.read(s.db)["id"] if interactive else None
                 if resume and s.paused:
                     s.record("resume")
                 pending = [t for t in s.tasks.values() if t["state"] == "running"]
@@ -455,7 +456,7 @@ class Project:
                         with self.transaction() as s:
                             t = s.select(self.root)
                         if t:
-                            active.add(pool.submit(self.dispatch, t, lease, False))
+                            active.add(pool.submit(self.dispatch, t, lease, False, project_id))
                             count += 1
                             continue
                     if not active:

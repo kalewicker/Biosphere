@@ -737,6 +737,7 @@ class Home(W.QMainWindow):
         active = any(j["state"] == "running" for j in jobs)
         for name in (
             "Run queued tasks",
+            "Start interactive",
             "Check starter results",
             "Notes",
             "Duplicate",
@@ -752,9 +753,17 @@ class Home(W.QMainWindow):
             item = actions.addAction(name)
             if name == "Check starter results":
                 item.setEnabled(not active and all(j["state"] != "queued" for j in jobs))
-            if name == "Run queued tasks":
+            if name in ("Run queued tasks", "Start interactive"):
                 item.setEnabled(
                     not active
+                    and (
+                        name != "Start interactive"
+                        or any(
+                            j["profile"] in ("life", "field", "hypergraph")
+                            and j["state"] == "queued"
+                            for j in jobs
+                        )
+                    )
                     and not entry["archived"]
                     and any(j["state"] == "queued" for j in jobs)
                 )
@@ -786,19 +795,29 @@ class Home(W.QMainWindow):
                 self.library.note(entry["id"], text)
             return
         p = self.library.project(entry)
-        if action == "Run queued tasks":
+        if action in ("Run queued tasks", "Start interactive"):
+            interactive = action == "Start interactive"
+            warning = (
+                "\nNative workers start paused. Open Laboratory for each worker to resume. "
+                "Paused time counts against the recipe wall limit. Other tasks run normally."
+                if interactive
+                else ""
+            )
             if (
                 W.QMessageBox.question(
                     self,
                     "Run trusted project?",
-                    f"Run queued tasks and their configured programs in {p.root}? Only run trusted projects.",
+                    f"Run queued tasks and their configured programs in {p.root}? Only run trusted projects."
+                    + warning,
                 )
                 != W.QMessageBox.Yes
             ):
                 return
             runner = QProcess()
             runner.setProgram(str(self.library.binary / "biosphere"))
-            runner.setArguments(["project", "run", str(p.root)])
+            runner.setArguments(
+                ["project", "run", str(p.root)] + (["--interactive"] if interactive else [])
+            )
             runner.setStandardOutputFile(QProcess.nullDevice())
             ok = runner.startDetached()
             if not ok:

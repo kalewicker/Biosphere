@@ -1,4 +1,4 @@
-"""Independent, read-only Studio viewer pinned to one worker attempt."""
+"""Independent Studio viewer pinned to one worker attempt."""
 
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +11,7 @@ from .plan import require
 from .studio import ERRORS
 from .studio_window import STYLE, button, label, line
 from .viewport import Viewport
+from .worker_panel import WorkerPanel
 
 TITLES = {"life": "Life lattice", "field": "Gray–Scott field", "hypergraph": "Ordered hypergraph"}
 
@@ -80,6 +81,7 @@ class Laboratory(W.QMainWindow):
             ("−", lambda: self.canvas.magnify(0.8)),
             ("+", lambda: self.canvas.magnify(1.25)),
             ("Reset view", self.canvas.reset),
+            ("Inspect", self.inspect),
         ]:
             control = button(text, fn)
             control.setVisible(kind in EXTENSIONS)
@@ -94,6 +96,8 @@ class Laboratory(W.QMainWindow):
         )
         identity.setToolTip(row["run"] + "\n" + row["worker"])
         body.addWidget(identity)
+        self.worker = WorkerPanel(self)
+        body.addWidget(self.worker)
         body.addWidget(self.canvas, 1)
         self.metadata = label("", "muted", True)
         body.addWidget(self.metadata)
@@ -116,7 +120,7 @@ class Laboratory(W.QMainWindow):
         self.follow = W.QCheckBox("Follow latest")
         self.follow.setChecked(not row["sealed"])
         controls.addWidget(self.follow)
-        self.play = button("Play", self.toggle)
+        self.play = button("Play recording", self.toggle)
         controls.addWidget(self.play)
         self.follow.toggled.connect(self.follow_changed)
         self.slider.valueChanged.connect(self.seek)
@@ -129,12 +133,34 @@ class Laboratory(W.QMainWindow):
         self.timer.start(60)
         self.poll()
 
+    def inspect(self):
+        frame = self.canvas.frame
+        if frame is None:
+            self.statusBar().showMessage("Wait for a frame to inspect")
+            return
+        # Retain the displayed generation while a modal dialog runs its own event loop.
+        title = f"Inspect {self.row['worker'][:10]}   ·   Boundary {frame.tick}"
+        hint = (
+            "Enter edge ID or node ID, e.g. edge 10"
+            if frame.profile == "hypergraph"
+            else "Cell x, y"
+        )
+        query, ok = W.QInputDialog.getText(self, title, hint)
+        if ok:
+            try:
+                result = frame.inspect(query)
+            except ValueError as error:
+                W.QMessageBox.warning(self, title, str(error))
+            else:
+                W.QMessageBox.information(self, title, result)
+
     def replace(self, row):
         old = self.target()
         self.row = row
-        self.state.setText(
-            "RECORDED   /   READ ONLY" if row["sealed"] else "LIVE PREVIEW   /   READ ONLY"
-        )
+        if row["sealed"] or not self.worker.view:
+            self.state.setText(
+                "RECORDED   /   READ ONLY" if row["sealed"] else "LIVE PREVIEW   /   READ ONLY"
+            )
         if row["profile"] not in EXTENSIONS:
             self.metadata.setText(
                 f"No spatial view for {row['profile']}. Showing published progress samples."
@@ -158,6 +184,8 @@ class Laboratory(W.QMainWindow):
         self.slider.blockSignals(False)
         self.play.setEnabled(len(self.ticks) > 1)
         self.slider.setEnabled(len(self.ticks) > 1)
+        if self.worker.preview_hash and self.follow.isChecked() and not row["sealed"]:
+            return
         if self.loaded in self.ticks:
             self.set_clock(self.loaded)
         if not self.ticks:
@@ -178,13 +206,17 @@ class Laboratory(W.QMainWindow):
         self.poll()
 
     def follow_changed(self, on):
+        self.worker.disable()
+        if not on:
+            self.worker.preview_hash = None
+            self.loaded = None
         if on:
             self.stop()
             self.replace(self.row)
 
     def stop(self):
         self.playback.stop()
-        self.play.setText("Play")
+        self.play.setText("Play recording")
 
     def toggle(self):
         if self.playback.isActive():
@@ -193,7 +225,7 @@ class Laboratory(W.QMainWindow):
             self.follow.setChecked(False)
             if self.slider.value() == self.slider.maximum():
                 self.slider.setValue(0)
-            self.play.setText("Pause")
+            self.play.setText("Pause recording")
             self.playback.start(450)
 
     def advance(self):
@@ -210,10 +242,15 @@ class Laboratory(W.QMainWindow):
             f"{unit} {tick}    ·    {self.ticks.index(tick) + 1} / {len(self.ticks)}"
         )
 
-    def present(self, frame):
+    def present(self, frame, live=None):
         self.canvas.display(frame)
-        self.loaded = frame.tick
-        self.set_clock(frame.tick)
+        self.worker.preview_hash = live
+        if live:
+            self.loaded = None
+            self.clock.setText(f"Live state   ·   {frame.tick}")
+        else:
+            self.loaded = frame.tick
+            self.set_clock(frame.tick)
         if frame.profile == "hypergraph":
             self.metadata.setText(
                 f"{len(frame.edges)} of {frame.population} edges   ·   Circles are nodes   ·   Drag to rearrange the view"
@@ -228,10 +265,14 @@ class Laboratory(W.QMainWindow):
             self.metadata.setText(
                 f"{frame.width} × {frame.height}   ·   {boundary}   ·   {legend}   ·   Drag to pan"
             )
-        self.statusBar().showMessage(f"Frame SHA-256   {self.row['frames'][str(frame.tick)]}")
+        checksum = live or self.row["frames"][str(frame.tick)]
+        self.statusBar().showMessage(
+            ("Live preview" if live else "Recorded frame") + f"   ·   SHA-256   {checksum}"
+        )
 
     def poll(self):
         try:
+            self.worker.update_status()
             if self.pending:
                 if not self.pending.done():
                     return
@@ -240,16 +281,32 @@ class Laboratory(W.QMainWindow):
                 if isinstance(value, dict):
                     self.replace(value)
                     self.timer.setInterval(60)
-                elif value.tick == self.target():
+                elif isinstance(value, tuple):
+                    view, frame = value
+                    if (
+                        frame
+                        and self.worker.wants_frame()
+                        and view["sha256"] == self.worker.view["sha256"]
+                    ):
+                        self.present(frame, view["sha256"])
+                elif not self.worker.wants_frame() and value.tick == self.target():
                     self.present(value)
             now = time.monotonic()
             tick = self.target()
-            if tick is not None and self.loaded != tick:
+            if self.worker.wants_frame():
+                self.worker.fetch(now)
+                if self.pending:
+                    return
+            elif tick is not None and self.loaded != tick:
                 self.pending = self.pool.submit(read_frame, self.entry["path"], self.row, tick)
-            elif not self.row["sealed"] and now >= self.next_refresh:
+            if not self.pending and not self.row["sealed"] and now >= self.next_refresh:
                 self.next_refresh = now + 1
                 self.pending = self.pool.submit(refresh, self.library, self.entry, self.row)
         except ERRORS as error:
+            self.worker.disable()
+            self.worker.preview_hash = None
+            self.state.setText("UNKNOWN")
+            self.pending = None
             self.stop()
             self.loaded = None
             self.canvas.display(None)
