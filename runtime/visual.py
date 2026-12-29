@@ -203,6 +203,10 @@ class Store:
         return key
 
     def load(self, key):
+        world, layout, _ = self.snapshot(key)
+        return world, layout
+
+    def snapshot(self, key):
         with self.library.db() as db:
             item = db.execute(
                 "SELECT name,payload,checksum FROM visual_marks WHERE id=?", (key,)
@@ -212,4 +216,4 @@ class Store:
         data = json.loads(payload)
         require(digest([key, title, data]) == checksum, "Bookmark digest mismatch")
         check_layout(data["layout"])
-        return World.restore(data["world"]), data["layout"]
+        return World.restore(data["world"]), data["layout"], checksum

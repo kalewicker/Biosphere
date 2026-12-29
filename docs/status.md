@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI12](studio.md#museum) adds immutable Life specimens, clones, photograph references and a checked target picker. The [installed test](../tests/contract/museum.py) compares thirteen translated E10 glider frames with the native CPU worker and rejects incompatible or changed targets.
+
 [UI11](studio.md#visual-life) adds a local Life workspace without scientific observers. The [installed test](../tests/contract/visual.py) checks periodic tracking, release on ambiguous motion, edit replay, private bookmark restoration and agreement with native saved frames on both boundaries.
 
 [UI10](studio.md#linked-analysis) links native measurements, a bounded world cursor and raw observation rows. The [installed test](../tests/contract/analysis.py) compares exported samples with the native reader, including stopped and inherited observations and the nonzero origin of an E05 branch.

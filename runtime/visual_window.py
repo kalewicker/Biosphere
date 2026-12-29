@@ -87,6 +87,8 @@ class VisualWindow(W.QDialog):
         bar.addStretch()
         self.run = button("Run", self.toggle, True)
         self.single = button("Step", self.advance)
+        self.museum = button("Museum", self.show_museum)
+        bar.addWidget(self.museum)
         bar.addWidget(self.run)
         bar.addWidget(self.single)
         self.speed = W.QSpinBox()
@@ -180,6 +182,15 @@ class VisualWindow(W.QDialog):
         self.choose("follow")
         self.render()
 
+    def show_museum(self):
+        from .museum_window import MuseumWindow
+
+        self.pause()
+        try:
+            MuseumWindow(self, self.store.library, self).exec()
+        except ERRORS as exc:
+            self.message(str(exc))
+
     def panels(self, hidden):
         self.header.setVisible(not hidden)
         self.footer.setVisible(not hidden)
@@ -262,7 +273,15 @@ class VisualWindow(W.QDialog):
             )
             self.history.item(self.history.count() - 1).setToolTip(event["mask_sha256"])
         self.history.scrollToBottom()
-        for b in (self.run, self.single, self.save, self.load, self.radius, *self.tools.values()):
+        for b in (
+            self.museum,
+            self.run,
+            self.single,
+            self.save,
+            self.load,
+            self.radius,
+            *self.tools.values(),
+        ):
             b.setEnabled(self.pending is None)
         self.load.setEnabled(not self.pending and self.marks.count() > 0)
         self.cancel.setEnabled(bool(self.pending))

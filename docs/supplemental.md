@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–11, REN01–03, MET01–02, DIS01 and LIB01. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01, EVO06, UI01–12, REN01–03, MET01–02, DIS01 and LIB01. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -24,7 +24,7 @@ proposals remain separate from the public engineering assessment.
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
-| Studio and interaction | 11 | 3 | 0 | 5 |
+| Studio and interaction | 12 | 2 | 0 | 5 |
 | Rendering | 3 | 1 | 0 | 5 |
 | Substrates | 7 | 4 | 3 | 2 |
 | Rules | 1 | 5 | 0 | 3 |
@@ -32,7 +32,7 @@ proposals remain separate from the public engineering assessment.
 | Instruments | 4 | 8 | 0 | 1 |
 | Discovery | 2 | 7 | 0 | 2 |
 | Example library | 1 | 4 | 0 | 1 |
-| Required through v1.0 | **54** | **36** | **6** | **25** |
+| Required through v1.0 | **55** | **35** | **6** | **25** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -106,7 +106,9 @@ missing device runs. The counts measure rows, not effort.
    adds queue selection and batch actions. [UI10](studio.md#linked-analysis)
    links chart selection to worlds and exports the contributing samples.
    [UI11](studio.md#visual-life) supports visual Life exploration without
-   observers. Continue with UI12 specimen capture and compatible restoration.
+   observers. [UI12](studio.md#museum) preserves and restores Life
+   specimens in compatible empty worlds. Continue with LIB02, the
+   guided no-code fork, comparison and preservation tutorial.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

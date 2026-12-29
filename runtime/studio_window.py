@@ -277,6 +277,8 @@ class Home(W.QMainWindow):
         top.addWidget(label("LOCAL WORKSPACE", "tag"))
         self.visual = button("Visual Life", lambda: self.guard(self.visual_life))
         top.addWidget(self.visual)
+        self.museum = button("Museum", lambda: self.guard(self.show_museum))
+        top.addWidget(self.museum)
         shell.addWidget(bar)
         body = W.QVBoxLayout()
         body.setContentsMargins(28, 16, 28, 18)
@@ -587,6 +589,11 @@ class Home(W.QMainWindow):
         self.stream.setCurrentIndex(index)
         self.stream.blockSignals(False)
         self.present()
+
+    def show_museum(self):
+        from .museum_window import MuseumWindow
+
+        MuseumWindow(self, self.library).exec()
 
     def visual_life(self):
         from .visual_window import VisualWindow

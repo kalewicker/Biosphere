@@ -2,6 +2,8 @@
 
 The [comparison design](../protocols/specimens-e10.md) and [fixed inputs](../examples/specimens-e10.json) were recorded at `58715ff`. The [CPU receipt](../benchmarks/receipts/e10-cpu.json) contains the forecast scores, restoration counts and all ten isolation outcomes.
 
+For the no-code glider comparison, choose **Museum → Add E10 glider** in [Studio](studio.md#museum). The card uses the frozen E10 design and template detector.
+
 ## Reproduce and inspect
 
 After building the CPU preset, run from the repository root. Use a fresh directory and a new HTML filename.

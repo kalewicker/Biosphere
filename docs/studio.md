@@ -20,8 +20,9 @@ From a development build, substitute `build/cpu-dev/biosphere`. Pass
 a project directory to open it directly. Use `--library DIRECTORY`
 to keep a separate private library outside the projects. The default
 is the platform's local application data folder for Biosphere Studio.
-The library contains paths, private notes, journal digests and observation
-positions. Deleting it loses that local context.
+The library contains paths, private notes, journal digests, observation
+positions, visual bookmarks and Museum specimens. Deleting it loses all
+of that local data.
 
 - **Open a world** opens an existing project folder. For a legacy
   project, assign its identity once with `biosphere project open PROJECT`.
@@ -82,6 +83,47 @@ observation series. Population history, growth and other unrecorded
 measurements remain unknown. To measure those quantities, rerun with
 the appropriate instruments and the same initial conditions and edits.
 A bookmark alone is insufficient evidence for such analyses.
+
+## Museum
+
+From Home, open **Museum** and choose **Add E10 glider** to try the
+[periodic boundary example](specimens-e10.md). To preserve your own
+pattern, open **Visual Life**, click a live cell with **Follow**, then
+open **Museum**. Opening the collection pauses the visual session.
+
+1. Choose **Capture pattern** to preserve the followed eight-connected
+   component. With no selection, **Capture live cells** takes every
+   live cell. **Save photograph** stores the current view as a PNG with
+   provenance. Photographs and their clones cannot be resumed.
+2. **Clone** makes a new card with its own ID and transfer history.
+   It references the same immutable data and retains the parent ID.
+   Search by name, source, date, selector or ID. Turn off **Contact
+   sheet** for a list. **Evidence** shows the selector, source interval,
+   checkpoint digest, cell indices and transfer records.
+3. **Restore** opens a preview. Choose a new matching empty grid or an
+   empty visual bookmark. Targets must use Life B3/S23 with the same
+   dimensions and boundary. On periodic grids try shifting X by 5
+   and Y by 4. Choose **Check target** after changing the destination
+   or offsets. **Cell mapping** shows the row-major source and target
+   indices. A grid cell has no separate entity ID.
+4. Scrub the insertion frame and twelve subsequent updates. Both panes
+   advance from their own starting tick. Studio compares all cells
+   after aligning the translation. For the E10 glider all thirteen
+   frames should match. For a selected component the intact source may
+   include other structures. A difference can reflect those omitted
+   cells. This comparison alone cannot establish independent persistence.
+5. **Confirm insertion** rechecks the target and opens a separate,
+   paused Visual Life window at the insertion boundary, regardless of
+   where you left the preview. The original world and target bookmark
+   stay unchanged. Rejected checks and successful transfers remain
+   available under **Evidence**.
+
+State cards retain the original visual state and edit history for
+comparison. The extract contains the selected sites with no surrounding
+halo. Studio stores cards, photographs and transfer records in the
+private library. They are outside project exports. The Museum currently
+supports local Life restoration. Field context experiments remain in
+the separate E10 workflow.
 
 ## Experiment queue
 
