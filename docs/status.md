@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI06–07](studio.md#life-regions-and-timeline) add Life region drafts, matched checkpoint forks and a timeline with bounded replay. The [installed contract](../tests/contract/regions.py) checks all 111 branch frames against an independent oracle and distinguishes the count difference at tick 25 from the saved grid difference at 28. UI08 still needs dedicated comparison controls.
+
 [UI05](studio.md#interactive-workers) adds worker pause, single-step, paced and full-speed execution with a separate preview rate. Installed CPU and Metal tests compare every retained sample and frame hash with unattended runs on the same backend. Laboratory can query exact cells and ordered pins outside the displayed graph sample.
 
 [UI03–04](studio.md#experiment-builder) add Studio recipe editing, undo, field diagnostics and source and resolved diffs. Installed tests edit both boundary treatments and repair a missing water connection before queueing. The full process canvas and the no-code E05 comparison remain open.

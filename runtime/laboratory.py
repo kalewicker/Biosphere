@@ -86,6 +86,13 @@ class Laboratory(W.QMainWindow):
             control = button(text, fn)
             control.setVisible(kind in EXTENSIONS)
             tools.addWidget(control)
+        self.timeline = button("Timeline", self.show_timeline)
+        self.timeline.setVisible(kind == "life")
+        tools.addWidget(self.timeline)
+        self.edit = button("Edit region", self.edit_region, True)
+        self.edit.setVisible(kind == "life")
+        self.edit.setEnabled(False)
+        tools.addWidget(self.edit)
         world = row["task"]
         if row["treatment"] is not None:
             world += f"   /   {row['treatment']}   ·   Seed {row['seed']}"
@@ -133,6 +140,31 @@ class Laboratory(W.QMainWindow):
         self.timer.start(60)
         self.poll()
 
+    def show_timeline(self):
+        from .timeline_window import TimelineWindow
+
+        self.stop()
+        try:
+            TimelineWindow(self).exec()
+        except ERRORS as exc:
+            self.statusBar().showMessage(str(exc))
+
+    def edit_region(self):
+        from .region_window import Editor
+        from .regions import checkpoint
+
+        self.stop()
+        frame = self.canvas.frame
+        try:
+            require(
+                frame and self.loaded == frame.tick == self.target(), "Wait for a recorded frame"
+            )
+            project = self.library.project(self.entry)
+            checkpoint(project, self.row, frame.tick)
+            Editor(self, project, self.row, frame).exec()
+        except ERRORS as exc:
+            self.statusBar().showMessage(str(exc))
+
     def inspect(self):
         frame = self.canvas.frame
         if frame is None:
@@ -157,6 +189,8 @@ class Laboratory(W.QMainWindow):
     def replace(self, row):
         old = self.target()
         self.row = row
+        self.timeline.setEnabled(row["sealed"])
+        self.edit.setEnabled(row["sealed"])
         if row["sealed"] or not self.worker.view:
             self.state.setText(
                 "RECORDED   /   READ ONLY" if row["sealed"] else "LIVE PREVIEW   /   READ ONLY"

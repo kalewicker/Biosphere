@@ -393,8 +393,9 @@
         return;
       }
       $("panels").classList.add("branches");
-      $("checkpoints").textContent =
-        "At tick " +
+      $("checkpoints").textContent = p.version === 2
+        ? `At tick ${p.tick} · ${p.events.length} region gestures. Sham rewrites original values. `
+        : "At tick " +
         p.tick +
         " · Control makes no edit. Sham rewrites " +
         p.expected +

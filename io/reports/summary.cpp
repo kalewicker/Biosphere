@@ -134,10 +134,14 @@ void render(const fs::path &root, const Json &lock, const Json &summary) {
             md << "## Matched branches\n\nThe branches share one history from `"
                << text(p.at("treatment")) << "`"
                << " with seed " << p.at("seed") << ". At tick " << p.at("tick")
-               << " the control makes no write. "
-               << "The sham writes " << p.at("expected") << " back to (" << p.at("x") << ", "
-               << p.at("y") << ") and the intervention writes " << p.at("value") << " there. "
-               << "The first sample follows the edit, before the next Life update.\n\n";
+               << " the control makes no write. ";
+            if (p.at("version") == 2)
+                md << "The intervention applies the net changes from " << p.at("events").size()
+                   << " region gestures. The sham rewrites the original values at those sites. ";
+            else
+                md << "The sham writes " << p.at("expected") << " back to (" << p.at("x") << ", "
+                   << p.at("y") << ") and the intervention writes " << p.at("value") << " there. ";
+            md << "The first sample follows the edit, before the next Life update.\n\n";
             if (summary.contains("comparison")) {
                 auto &stats = summary.at("comparison");
                 md << "Control matched every parent count and " << stats.at("parent_grids_checked")

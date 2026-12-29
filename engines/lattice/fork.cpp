@@ -1,5 +1,6 @@
 #include "engines/lattice/fork.hpp"
 #include <algorithm>
+#include <map>
 #include <numeric>
 
 namespace biosphere::life {
@@ -9,7 +10,88 @@ void check(bool valid, const std::string &message) {
         throw std::runtime_error("Life fork: " + message);
 }
 } // namespace
+// Replay the ordered write masks, then reduce the draft to one simultaneous
+// intervention. Transient brush changes do not become simulated events.
+static Json region(const Json &plan, Grid grid, const std::vector<uint8_t> *initial = nullptr) {
+    const auto &events = plan.at("events");
+    const Json brush = {{"version", 1}, {"quantization", "floor"}, {"interpolation", "bresenham"},
+                        {"radius_unit", "cell"}, {"collision", "replace"}, {"rng", "none"}};
+    check(plan.at("brush") == brush && plan.at("events_sha256") == digest(events.dump()),
+          "unrecognized brush or altered region history");
+    check(events.is_array() && !events.empty() && events.size() <= 128 &&
+              plan.at("periodic") == (grid.boundary == Boundary::periodic),
+          "invalid region history or boundary");
+    std::map<size_t, std::pair<int, int>> sites;
+    size_t total = 0;
+    for (const auto &event : events) {
+        auto &writes = event.at("writes");
+        auto &points = event.at("points");
+        auto &tool = event.at("tool");
+        auto &radius = event.at("radius");
+        check(event.size() == 7 && (tool == "rectangle" || tool == "lasso" || tool == "paint" ||
+                  tool == "erase" || tool == "copy" || tool == "paste" || tool == "move") &&
+                  points.is_array() && points.size() <= 2048 && radius.is_number_integer() &&
+                  radius >= 0 && radius <= 32 && event.at("add").is_boolean() &&
+                  event.at("clipped").is_number_unsigned() && writes.is_array() &&
+                  !writes.empty() && writes.size() <= 4096,
+              "invalid region gesture");
+        check((tool == "copy" ? points.empty() : !points.empty()) &&
+                  (tool != "lasso" || points.size() >= 3) &&
+                  ((tool != "move" && tool != "paste") || points.size() == 1) &&
+                  (tool == "paint" || tool == "erase" || radius == 0) &&
+                  (tool == "lasso" || tool == "rectangle" || !event.at("add").get<bool>()),
+              "inconsistent gesture options");
+        for (auto &point : points)
+            check(point.is_array() && point.size() == 2 && point[0].is_number_integer() &&
+                      point[1].is_number_integer(), "invalid world point");
+        auto mask = Json::array();
+        bool select = tool == "rectangle" || tool == "lasso" || tool == "copy";
+        total += writes.size();
+        check(total <= 16384, "region history too large");
+        for (const auto &write : writes) {
+            check(write.is_array() && write.size() == 3 && write[0].is_number_unsigned() &&
+                      write[0] < grid.size() && (mask.empty() || mask.back() < write[0]) &&
+                      write[1].is_number_unsigned() && write[1] <= 1 &&
+                      write[2].is_number_unsigned() && write[2] <= 1, "invalid region write");
+            size_t index = write[0];
+            int old = write[1], value = write[2];
+            mask.push_back(index);
+            auto [it, inserted] = sites.try_emplace(index, old, old);
+            if (inserted && initial)
+                check(initial->at(index) == old, "region checkpoint precondition failed");
+            check(it->second.second == old && (!select || old == value) &&
+                      (tool != "paint" || value == 1) && (tool != "erase" || value == 0),
+                  "region precondition or tool mismatch");
+            it->second.second = value;
+        }
+        check(event.at("mask_sha256") == digest(mask.dump()), "region mask digest mismatch");
+    }
+    auto commands = Json::array();
+    for (auto [i, values] : sites) {
+        if (values.first != values.second)
+            commands.push_back({{"operation", "set_cell"}, {"x", i % grid.width},
+                                {"y", i / grid.width}, {"old", values.first}, {"new", values.second}});
+    }
+    check(!commands.empty() && commands.size() <= 4096, "expected 1 to 4096 changed cells");
+    return commands;
+}
+
+void verify_region(const Json &plan, Grid grid, std::vector<uint8_t> &cells) {
+    auto commands = region(plan, grid, &cells);
+    for (const auto &c : commands)
+        cells.at(c.at("y").get<size_t>() * grid.width + c.at("x").get<size_t>()) = c.at("new");
+    check(digest(snapshot(grid, plan.at("tick"), cells)) == plan.at("post_sha256").get<std::string>(),
+          "region result digest mismatch");
+}
+
 void validate_plan(const Json &p, Grid grid, int stop) {
+    if (p.is_object() && p.at("version").is_number_integer() && p.at("version") == 2) {
+        check(p.size() == 11 && p.at("operation") == "set_region" && p.at("treatment").is_string()
+                  && p.at("tick").is_number_unsigned() && p.at("tick") < stop &&
+                  p.at("seed").is_number_unsigned() && p.at("checkpoint_sha256").is_string()
+                  && p.at("post_sha256").is_string(), "invalid v2 region plan");
+        return;
+    }
     check(p.is_object() && p.size() == 9 && p.at("version").is_number_integer() &&
               p.at("version") == 1 && p.at("operation") == "set_cell" &&
               p.at("treatment").is_string(),
@@ -29,10 +111,17 @@ Json fork_lock(const Json &source) {
     check(lock.at("profile") == "life" && lock.at("jobs").size() == 3 &&
               lock.at("models").size() == 1,
           "expected three matched Life jobs");
-    auto &p = source.at("life_fork_v1");
+    bool multi = source.contains("life_fork_v2");
+    auto &p = source.at(multi ? "life_fork_v2" : "life_fork_v1");
+    check(p.at("version") == (multi ? 2 : 1), "fork version mismatch");
     auto &ref = source.at("reference");
     auto grid = grid_of(lock.at("models").begin().value());
     validate_plan(p, grid, lock.at("recipe").at("execution").at("stop").at("at"));
+    Json edits;
+    if (multi) {
+        check(p.at("checkpoint_sha256") == ref.at("checkpoint_sha256"), "wrong region checkpoint");
+        edits = region(p, grid);
+    }
     lock["fork"] = {{"plan", p}, {"reference", ref}};
     auto study = digest(lock.dump());
     lock["study_sha256"] = study;
@@ -44,14 +133,19 @@ Json fork_lock(const Json &source) {
         job["run_id"] = id;
         hashes[id] = ref.at("checkpoint_sha256");
         auto commands = Json::array();
-        if (role != "control") {
+        if (multi && role != "control") {
+            commands = edits;
+            if (role == "sham")
+                for (auto &c : commands)
+                    c["new"] = c.at("old");
+        } else if (role != "control") {
             commands.push_back({{"operation", "set_cell"},
                                 {"x", p.at("x")},
                                 {"y", p.at("y")},
                                 {"old", p.at("expected")},
                                 {"new", role == "sham" ? p.at("expected") : p.at("value")}});
         }
-        job["branch"] = {{"version", 1},
+        job["branch"] = {{"version", p.at("version")},
                          {"role", role},
                          {"tick", p.at("tick")},
                          {"commands", commands},
@@ -90,7 +184,10 @@ Json apply_branch(const Json &job, Grid grid, std::vector<uint8_t> &cells) {
           "pre-intervention checkpoint mismatch");
     auto &commands = journal.at("commands");
     auto &role = journal.at("role");
-    check(commands.size() == (role == "control" ? 0u : 1u), "unexpected command count");
+    check(role == "control" ? commands.empty()
+                            : (journal.at("version") == 2 ? !commands.empty() && commands.size() <= 4096
+                                                          : commands.size() == 1),
+          "unexpected command count");
     for (auto &command : commands) {
         auto x = command.at("x").get<uint32_t>(), y = command.at("y").get<uint32_t>();
         check(command.at("operation") == "set_cell" && x < grid.width && y < grid.height,
@@ -168,7 +265,12 @@ void compare_branches(const fs::path &root, Json &summary) {
     }
     if (summary.at("restore").contains("replay_of"))
         summary["replay_verified"] = true;
-    check(differences.at(0) == 1, "expected a single edited site");
+    auto &plan = summary.at("fork").at("plan");
+    if (plan.at("version") == 2)
+        check(edit.at("journal").at("post_intervention").at("sha256") == plan.at("post_sha256"),
+              "region digest differs after execution");
+    check(differences.at(0) == edit.at("journal").at("commands").size(),
+          "unexpected number of changed sites");
     summary["comparison"] = {
         {"first_frame_difference", first_grid}, {"first_count_difference", first_count},
         {"control_matches_parent", true},       {"sham_matches_control", true},

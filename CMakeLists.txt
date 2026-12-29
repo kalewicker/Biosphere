@@ -231,9 +231,15 @@ if(BUILD_TESTING)
                ${PROJECT_SOURCE_DIR}/tests/contract/e06.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(observe_e06_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)
     endif()
+    add_test(NAME regions_cpu COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/regions.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(regions_cpu PROPERTIES TIMEOUT 90)
     add_test(NAME fork_e05_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e05.py $<TARGET_FILE:biosphere> cpu)
     if(BIOSPHERE_PROBE)
+      add_test(NAME regions_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/regions.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
+      set_tests_properties(regions_${BIOSPHERE_PROBE} PROPERTIES LABELS hardware TIMEOUT 180)
       add_test(NAME fork_e05_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
                ${PROJECT_SOURCE_DIR}/tests/contract/e05.py $<TARGET_FILE:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(fork_e05_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)

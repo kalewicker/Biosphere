@@ -204,6 +204,44 @@ by revision and effective boundary. The CLI checks captured project
 evidence before returning completed receipts. Each interactive worker
 accepts up to 512 commands, reserving the last for full speed.
 
+### Life regions and timeline
+
+Open **Laboratory** on a completed Life run. Select **Timeline** to
+compare the workers for that attempt and seed. Click a column or use the
+arrow keys. Each live-count row is an observation track. Diamonds mark
+checkpoints. A triangle marks a fork, with per-arm write counts on hover.
+
+In **Life boundaries**, jump to **First count** at tick 25. The torus
+has five live cells and the wall has four. Hatching means no grid was
+saved. The nearest saved grid is at 24. **Replay gap** runs deterministic
+Life from that checkpoint, checking every count and each saved grid
+through tick 28 before displaying the reconstructed cells. Moving away
+clears the reconstruction. **First saved grid** jumps to 28, the first
+saved difference in cell values. Header differences such as boundary
+mode are excluded from this comparison.
+
+Replay needs a retained checkpoint, a later saved grid and at most
+500,000 cell updates across all lanes. The viewer supports up to eight
+aligned lanes, 10,000 ticks and 64 MiB of grid cells. A failed check
+leaves the gap visible. Replayed states stay in memory.
+
+1. Select tick 12 or 24 and choose **Open in Laboratory**. Choose
+   **Edit region** on a retained, nonfinal checkpoint of the original run.
+2. Drag a rectangle or lasso. Hold Shift to extend the selection.
+   Use **Apply preview** or Return to confirm a gesture. Escape cancels
+   the preview. Undo removes one draft action.
+3. **Copy** takes a private snapshot. Place a paste or move by its
+   upper-left corner. Selected zeros also overwrite their targets.
+   A move clears its source before placing the snapshot. Periodic
+   cells wrap. A move across a fixed wall is rejected.
+4. Paint with B or erase with X. Radius is in cells. Zoom or pan
+   with the middle button to inspect the preview. **Save plan** exports
+   a [region plan](../protocols/life-fork-v1.md#region-plans).
+5. **Queue fork** requires a net change. In Home choose **Project
+   actions → Run queued tasks**. Open a child worker's timeline to see
+   control, sham and intervention together. The parent stays intact.
+   To change the edit, start another draft at the parent checkpoint.
+
 ## Experiment builder
 
 Choose **Build an experiment** in Home. Start with **Life boundaries**,

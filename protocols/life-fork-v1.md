@@ -41,3 +41,27 @@ A v1 plan identifies one parent treatment and seed, one tick and one binary `set
 - `biosphere replay` verifies the original fork records, runs the three branches from the pinned pre-edit checkpoint in a new campaign, and checks every trajectory digest. The original parent directory may be offline. The logical study and run IDs stay fixed. The replay has a new campaign ID, new attempt IDs and a link to the prior campaign.
 
 The [contract](../tests/contract/e05.py) compares every grid with an independent Python Life implementation. It also tests the last cell at (10, 8), invalid plans, unchanged parent files, detached replay and journal corruption. See the [CPU](../benchmarks/receipts/fork-e05-cpu-arm64.json) and [M1 Pro Metal](../benchmarks/receipts/fork-e05-metal-m1-pro.json) receipts. CUDA and ROCm execution remain unverified.
+
+## Region plans
+
+The same CLI accepts a version 2 `set_region` plan exported by
+[Studio](../docs/studio.md#life-regions-and-timeline). The plan binds the
+parent treatment, seed, tick, boundary and checkpoint digest. Gestures use
+integer world cells, floor quantization, Bresenham paths, disk radii
+0–32 and deterministic replacement. Each event records its path, options,
+clipping count, mask digest and sorted triples of row-major index, old
+bit and new bit. Selection and copy preserve their values.
+
+Studio rederives the masks from gestures before submission. Native
+replay treats the explicit write masks as authoritative. It checks the
+event and mask digests, bounds, old-value chain against the checkpoint
+and final grid digest. It does not independently rasterize the paths.
+Transient edits cancel out. The remaining changed cells become one
+simultaneous intervention in row-major order. The sham writes the
+original values at the same sites. Control has no commands.
+
+Plans are bounded to 512 KiB, 128 events, 2,048 points and 4,096 sites
+per gesture, 16,384 total writes and 1–4,096 net changes.
+The [installed test](../tests/contract/regions.py) checks the complete
+three-arm suffix, rejects stale or damaged edits and replays after
+the parent goes offline.

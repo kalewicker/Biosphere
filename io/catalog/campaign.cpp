@@ -712,7 +712,8 @@ bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path
     auto origin = open_lock(parent);
     if (origin.at("profile") != "life" || origin.contains("fork"))
         throw std::runtime_error("choose a Life campaign before intervention");
-    auto plan = parse_json(read(plan_file, 4096));
+    auto plan = parse_json(read(plan_file, 512 * 1024));
+    const bool multi = plan.at("version") == 2;
     auto recipe = origin.at("recipe");
     int stop = recipe.at("execution").at("stop").at("at");
     life::validate_plan(plan, life::grid_of(recipe.at("model")), stop);
@@ -747,6 +748,10 @@ bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path
         hashes[key] = hash;
         if (t == tick) {
             auto cells = life::decode(grid, tick, raw);
+            if (multi) {
+                life::verify_region(plan, grid, cells);
+                continue;
+            }
             auto offset = plan.at("y").get<size_t>() * grid.width + plan.at("x").get<size_t>();
             if (cells.at(offset) != plan.at("expected"))
                 throw std::runtime_error("cell precondition failed at fork checkpoint");
@@ -776,7 +781,12 @@ bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path
     recipe["analysis"]["compare"] = {"control", "sham", "intervention"};
     for (auto &obs : recipe["record"]["observations"])
         obs["every"] = 1;
-    Json source = {{"life_fork_v1", plan}, {"study", recipe}, {"reference", reference}};
+    if (multi) {
+        recipe["study"]["id"] = "life_region_fork";
+        recipe["study"]["question"] = "How does a region edit change the Life trajectory?";
+    }
+    Json source = {{multi ? "life_fork_v2" : "life_fork_v1", plan},
+                   {"study", recipe}, {"reference", reference}};
     auto lock = life::fork_lock(source);
     if (origin.contains("placement"))
         lock["placement"] = origin.at("placement");
