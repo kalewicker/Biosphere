@@ -11,10 +11,10 @@ class Metal final : public Backend {
     Grid grid;
     id<MTLCommandQueue> queue;
     id<MTLLibrary> library;
-    id<MTLComputePipelineState> pipeline, localPipeline;
+    id<MTLComputePipelineState> pipeline, localPipeline, regionalPipeline;
     id<MTLBuffer> current, next, total;
     Dispatch info;
-    void dispatch(bool advance, const Program *program = nullptr) {
+    void dispatch(bool advance, const Program *program = nullptr, id<MTLBuffer> regional = nil) {
         @autoreleasepool {
             *static_cast<uint32_t *>(total.contents) = 0;
             auto command = [queue commandBuffer];
@@ -23,13 +23,17 @@ class Metal final : public Backend {
                 throw std::runtime_error("Metal command allocation failed");
             const uint32_t args[] = {grid.width, grid.height, static_cast<uint32_t>(grid.boundary),
                                      advance};
-            [encoder setComputePipelineState:(program ? localPipeline : pipeline)];
+            [encoder setComputePipelineState:(regional  ? regionalPipeline
+                                              : program ? localPipeline
+                                                        : pipeline)];
             [encoder setBuffer:current offset:0 atIndex:0];
             [encoder setBuffer:next offset:0 atIndex:1];
             [encoder setBuffer:total offset:0 atIndex:2];
             [encoder setBytes:args length:sizeof(args) atIndex:3];
             const uint32_t rule[] = {grid.birth, grid.survival};
-            if (program)
+            if (regional)
+                [encoder setBuffer:regional offset:0 atIndex:4];
+            else if (program)
                 [encoder setBytes:program length:sizeof(*program) atIndex:4];
             else
                 [encoder setBytes:rule length:sizeof(rule) atIndex:4];
@@ -60,8 +64,8 @@ class Metal final : public Backend {
                 throw std::runtime_error("Metal grid exceeds maxBufferLength");
             NSError *error = nil;
             library = [device newLibraryWithSource:[NSString stringWithUTF8String:source]
-                                                options:nil
-                                                  error:&error];
+                                           options:nil
+                                             error:&error];
             if (!library)
                 throw std::runtime_error(error.localizedDescription.UTF8String);
             auto function = [library newFunctionWithName:@"life_step"];
@@ -112,6 +116,32 @@ class Metal final : public Backend {
                 info.kernel = "local_step";
             }
             dispatch(true, &program);
+        }
+    }
+    void regional(std::span<const uint8_t> plan) override {
+        @autoreleasepool {
+            if (!regionalPipeline) {
+                NSError *error = nil;
+                auto function = [library newFunctionWithName:@"regional_step"];
+                if (!function)
+                    throw std::runtime_error("missing Metal regional_step");
+                regionalPipeline = [queue.device newComputePipelineStateWithFunction:function
+                                                                               error:&error];
+                if (!regionalPipeline)
+                    throw std::runtime_error(error.localizedDescription.UTF8String);
+                if (info.group_width > regionalPipeline.maxTotalThreadsPerThreadgroup)
+                    throw std::runtime_error("invalid Metal regional group width");
+            }
+            auto buffer = [queue.device newBufferWithBytes:plan.data()
+                                                    length:plan.size()
+                                                   options:MTLResourceStorageModeShared];
+            if (!buffer)
+                throw std::runtime_error("Metal regional allocation failed");
+            info.kernel = "regional_step";
+            meter.uploaded_bytes += plan.size();
+            info.buffer_bytes = grid.size() * 2 + 4 + plan.size();
+            meter.device_peak_bytes = std::max(meter.device_peak_bytes, info.buffer_bytes);
+            dispatch(true, nullptr, buffer);
         }
     }
     void step() override { dispatch(true); }

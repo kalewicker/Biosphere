@@ -217,7 +217,8 @@ class RuleLab(W.QDialog):
             and len(rows) < laws.MAX_BRANCHES
             and len(rows) == len(self.history["branches"])
         )
-        self.visual.setEnabled(allowed)
+        self.visual.setEnabled(allowed and "owners" not in row)
+        self.visual.setToolTip("Edit regional schedules in YAML" if "owners" in row else "")
         self.apply.setEnabled(allowed)
         self.restore.setEnabled(allowed and self.version.count() > 0)
         self.undo.setEnabled(allowed)
@@ -228,6 +229,15 @@ class RuleLab(W.QDialog):
             if allowed
             else "Read only · select a later tick on the latest branch to edit"
         )
+        active = laws.active(h, tick)
+        if "owners" in active and tick < row["stop"]:
+            owners = active["owners"][tick - active["tick"]]
+            parts = [
+                f"{name} × {count}"
+                for index, name in enumerate(active["program"]["keys"])
+                if (count := owners.count(format(index, "x")))
+            ]
+            hint += "\nRecorded owners for next update   ·   " + "   ·   ".join(parts)
         self.details.setText(f"{n} differing cells   /   {hint}")
 
     def workspace(self):

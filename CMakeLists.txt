@@ -16,7 +16,7 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core sdk/host/expression.cpp engines/hypergraph/rewrite.cpp engines/vm/machine.cpp engines/neural/sparse.cpp
+add_library(biosphere_core sdk/host/regional.cpp sdk/host/expression.cpp engines/hypergraph/rewrite.cpp engines/vm/machine.cpp engines/neural/sparse.cpp
             engines/coupled/transport.cpp engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
@@ -55,7 +55,8 @@ endforeach()
 add_dependencies(biosphere biosphere-trace)
 install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
         RUNTIME DESTINATION bin)
-install(FILES examples/swap-middle.yaml examples/split-edge.yaml examples/ordered-world.yaml
+install(FILES examples/regional-life.yaml examples/regional-increments.yaml examples/increment-world.yaml
+              examples/swap-middle.yaml examples/split-edge.yaml examples/ordered-world.yaml
               examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json
               examples/recursive.json examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
@@ -198,6 +199,12 @@ if(BUILD_TESTING)
       endif()
     endforeach()
     foreach(backend IN ITEMS cpu ${BIOSPHERE_PROBE})
+      add_test(NAME regional_laws_${backend} COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/regional.py $<TARGET_FILE:biosphere> ${backend})
+      set_tests_properties(regional_laws_${backend} PROPERTIES TIMEOUT 120)
+      if(NOT backend STREQUAL "cpu")
+        set_tests_properties(regional_laws_${backend} PROPERTIES LABELS hardware)
+      endif()
       add_test(NAME dynamic_laws_${backend} COMMAND ${Python3_EXECUTABLE} -I -B
                ${PROJECT_SOURCE_DIR}/tests/contract/laws.py $<TARGET_FILE:biosphere> ${backend})
       set_tests_properties(dynamic_laws_${backend} PROPERTIES TIMEOUT 120)

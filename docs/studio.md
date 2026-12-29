@@ -54,6 +54,13 @@ the latest branch. **Replay from tick** checks the selected continuation.
 is excluded. **Open history** verifies the saved file before displaying it.
 See [dynamic rule edits](sdk.md#dynamic-rule-edits) for limits and CLI replay.
 
+To inspect a [regional schedule](sdk.md#regional-laws), open
+`examples/regional-life.yaml` and `sdk/templates/world.yaml` together.
+At tick 8 the next update assigns 14 sites to freeze and two to invert.
+At tick 10 all 16 freeze. Rule lab counts the recorded assignments even
+when two laws would write the same bit. Edit schedules in YAML. The
+visual editor handles a single local expression.
+
 ### Rule workspace
 
 In a fresh **Rule lab**, select tick 12 and choose **Visual editor**.

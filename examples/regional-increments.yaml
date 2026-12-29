@@ -1,0 +1,15 @@
+schema: regional-rules.v1
+id: line
+version: 1
+profile: increment_i32
+width: 7
+height: 1
+default: baseline
+rules:
+  baseline: {increment: 1}
+  boost: {increment: 3}
+  brake: {increment: -2}
+overrides:
+  - {rule: boost, rect: [2, 0, 5, 1], ticks: [4, 8], precedence: 2}
+  - {rule: brake, cells: [[3, 0], [4, 0]], ticks: [4, 6], precedence: 1}
+  - {rule: brake, cells: [[3, 0], [4, 0]], ticks: [6, 8], precedence: 3}

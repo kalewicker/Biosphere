@@ -1,8 +1,10 @@
 #include "sdk/host/expression.hpp"
+#include "sdk/host/regional.hpp"
 #include "sdk/host/rule.hpp"
 #include <array>
 #include <bit>
 #include <map>
+#include <optional>
 #include <set>
 
 namespace biosphere::sdk {
@@ -272,23 +274,39 @@ struct Expression {
 };
 } // namespace
 
-Json compile_expression(const std::string &source) {
-    return Expression{}.validate(source);
-}
+Json compile_expression(const std::string &source) { return Expression{}.validate(source); }
 Json run_expression(const fs::path &artifact, const fs::path &world, std::string_view target,
                     life::Factory &factory) {
     auto saved = parse_json(read(artifact, 262144));
     Expression expression;
-    expression.validate(saved.at("source").get<std::string>(), &saved);
+    bool regional = saved.at("schema") == "regional-program.v1";
+    std::optional<Schedule> schedule;
+    std::vector<uint8_t> tables, owners;
+    if (regional) {
+        check(compile_regional(saved.at("source").get<std::string>()).dump() == saved.dump() &&
+                  saved.at("plan").at("profile") == "binary",
+              "changed regional program");
+        expression.limit = saved.at("instruction_limit").get<unsigned>();
+        for (auto &program : saved.at("programs"))
+            for (char v : program.at("truth").get<std::string>())
+                tables.push_back(v - '0');
+    } else
+        expression.validate(saved.at("source").get<std::string>(), &saved);
     auto spec = draft_source(read(world, 262144)).at("document");
     bool dense = spec.is_object() && spec.value("schema", "") == "binary-grid.v1";
-    check(spec.is_object() && spec.size() == (dense ? 7u : 6u) &&
+    check(spec.is_object() && spec.size() == (dense ? (regional ? 8u : 7u) : 6u) &&
               (dense || spec.at("schema") == "binary-world.v1"),
           "expected binary-world.v1");
     unsigned w = bounded(spec.at("width"), 256, "width"),
              h = bounded(spec.at("height"), 256, "height");
     unsigned steps = bounded(spec.at("steps"), 256, "steps");
     check(w >= 3 && h >= 3 && steps && w * h * (steps + 1) <= 1048576, "invalid world budget");
+    unsigned start = 0;
+    if (regional) {
+        schedule.emplace(saved, w, h);
+        if (dense)
+            start = bounded(spec.at("start_tick"), UINT32_MAX - steps, "start tick");
+    }
     bool periodic = spec.at("boundary") == "periodic";
     check(periodic || spec.at("boundary") == "fixed_zero", "unknown boundary");
     std::vector<uint8_t> initial(w * h);
@@ -315,7 +333,12 @@ Json run_expression(const fs::path &artifact, const fs::path &world, std::string
     Json frames = Json::array();
     std::string previous;
     for (unsigned t = 0; t <= steps; ++t) {
-        if (t)
+        if (t && regional) {
+            owners = schedule->resolve(start + t - 1);
+            auto packed = owners;
+            packed.insert(packed.end(), tables.begin(), tables.end());
+            backend->regional(packed);
+        } else if (t)
             backend->expression(expression.program);
         auto state = backend->cells();
         check(state.size() == grid.size(), "wrong grid size");
@@ -333,7 +356,8 @@ Json run_expression(const fs::path &artifact, const fs::path &world, std::string
                         if (previous[j] == '1')
                             mask |= 1u << ((dy + 1) * 3 + dx + 1);
                     }
-                expected = expression.values.back()[mask];
+                expected =
+                    regional ? tables[512 * owners[i] + mask] : expression.values.back()[mask];
             }
             if (state[i] != expected)
                 throw std::runtime_error("device mismatch at tick " + std::to_string(t) + " cell " +
@@ -343,25 +367,32 @@ Json run_expression(const fs::path &artifact, const fs::path &world, std::string
             bits.push_back(char('0' + state[i]));
         }
         frames.push_back({{"tick", t}, {"bits", bits}});
+        if (regional && t)
+            frames.back()["owners"] = Schedule::record(owners);
         previous = std::move(bits);
     }
     auto receipt = backend->receipt();
     check(receipt.steps == steps, "incomplete rule execution");
-    return {{"schema", "local-run.v1"},
-            {"backend", target},
-            {"device", receipt.device},
-            {"architecture", receipt.architecture},
-            {"runtime", receipt.runtime},
-            {"kernel", receipt.kernel},
-            {"program_sha256", digest(saved.dump())},
-            {"semantic_sha256", saved.at("semantic_sha256")},
-            {"world_sha256", digest(spec.dump())},
-            {"width", w},
-            {"height", h},
-            {"boundary", spec.at("boundary")},
-            {"instruction_limit", expression.limit},
-            {"steps", steps},
-            {"checked_writes", steps * w * h},
-            {"frames", frames}};
+    Json result = {{"schema", regional ? "regional-run.v1" : "local-run.v1"},
+                   {"backend", target},
+                   {"device", receipt.device},
+                   {"architecture", receipt.architecture},
+                   {"runtime", receipt.runtime},
+                   {"kernel", receipt.kernel},
+                   {"program_sha256", digest(saved.dump())},
+                   {"semantic_sha256", saved.at("semantic_sha256")},
+                   {"world_sha256", digest(spec.dump())},
+                   {"width", w},
+                   {"height", h},
+                   {"boundary", spec.at("boundary")},
+                   {"instruction_limit", expression.limit},
+                   {"steps", steps},
+                   {"checked_writes", steps * w * h},
+                   {"frames", std::move(frames)}};
+    if (regional) {
+        result["start_tick"] = start;
+        result["keys"] = saved.at("keys");
+    }
+    return result;
 }
 } // namespace biosphere::sdk

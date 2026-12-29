@@ -2,6 +2,7 @@
 #include "engines/hypergraph/rewrite.hpp"
 #include "sdk/host/expression.hpp"
 #include "sdk/host/rule.hpp"
+#include "sdk/host/regional.hpp"
 #include <chrono>
 #include <cstddef>
 #include <cstdlib>
@@ -318,15 +319,23 @@ int command(int argc, char **argv, const fs::path &bin) {
     } else if (op == "compile" && argc == 4) {
         auto source = read(argv[3], 16384);
         auto doc = draft_source(source).at("document");
-        result = doc.value("target", "") == "ordered_hypergraph" || doc.contains("rules")
-                     ? hypergraph::compile_rewrites(source)
-                     : compile_expression(source);
+        if (doc.value("schema", "") == "regional-rules.v1")
+            result = compile_regional(source);
+        else
+            result = doc.value("target", "") == "ordered_hypergraph" || doc.contains("rules")
+                         ? hypergraph::compile_rewrites(source)
+                         : compile_expression(source);
     } else if (op == "execute" && (argc == 6 || argc == 7)) {
         const std::string backend = argv[5];
         check(backend == "cpu" || backend == "metal" || backend == "cuda" || backend == "rocm",
               "invalid rule target");
         auto program = parse_json(read(argv[3], 262144));
-        if (program.at("schema") == "rewrite-program.v1") {
+        if (program.at("schema") == "regional-program.v1" &&
+            program.at("plan").at("profile") == "increment_i32") {
+            check(backend == "cpu", "checked increments require cpu");
+            check(argc == 6 || *argv[6], "missing previous result");
+            result = run_increments(program, argv[4], argc == 7 ? argv[6] : "");
+        } else if (program.at("schema") == "rewrite-program.v1") {
             check(backend == "cpu", "ordered.rewrite.v1 requires cpu");
             check(argc == 6 || *argv[6], "missing previous result");
             result = hypergraph::execute_rewrites(program, argv[4], argc == 7 ? argv[6] : "");
@@ -335,7 +344,7 @@ int command(int argc, char **argv, const fs::path &bin) {
                 return 1;
             }
         } else {
-            check(argc == 6, "previous result requires ordered.rewrite.v1");
+            check(argc == 6, "use project laws for binary history restoration");
             auto exe = bin / (backend == "cpu" ? "biosphere-life" : "biosphere-life-" + backend);
             execl(exe.c_str(), exe.c_str(), "--expression", argv[3], argv[4], argv[5],
                   static_cast<char *>(nullptr));

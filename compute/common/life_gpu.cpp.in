@@ -54,6 +54,17 @@ __global__ void local_step(const uint8_t *src, uint8_t *dst, unsigned *live, int
         atomicAdd(live, 1u);
 }
 
+__global__ void regional_step(const uint8_t *src, uint8_t *dst, unsigned *live, int w, int h,
+                              bool periodic, const uint8_t *plan) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= w * h)
+        return;
+    auto bits = local_bits(src, w, h, periodic, i);
+    dst[i] = plan[w * h + 512 * plan[i] + bits];
+    if (dst[i])
+        atomicAdd(live, 1u);
+}
+
 void check(@api@Error_t status) {
     if (status != @api@Success)
         throw std::runtime_error(@api@GetErrorString(status));
@@ -63,6 +74,8 @@ struct Resources {
     @api@Stream_t stream{};
     uint8_t *current = nullptr, *next = nullptr;
     unsigned *total = nullptr;
+    uint8_t *plan = nullptr;
+    size_t plan_size = 0;
     Resources() = default;
     Resources(const Resources &) = delete;
     ~Resources() {
@@ -72,6 +85,8 @@ struct Resources {
             @api@Free(current);
         if (next)
             @api@Free(next);
+        if (plan)
+            @api@Free(plan);
         if (total)
             @api@Free(total);
     }
@@ -84,9 +99,13 @@ class Device final : public Backend {
     unsigned live = 0;
     mutable std::vector<uint8_t> staging;
 
-    void dispatch(bool advance, const Program *program = nullptr) {
+    void dispatch(bool advance, const Program *program = nullptr, bool regional = false) {
         check(@api@MemsetAsync(gpu.total, 0, sizeof(live), gpu.stream));
-        if (program) {
+        if (regional) {
+            regional_step<<<info.groups, info.group_width, 0, gpu.stream>>>(
+                gpu.current, gpu.next, gpu.total, grid.width, grid.height,
+                grid.boundary == Boundary::periodic, gpu.plan);
+        } else if (program) {
             local_step<<<info.groups, info.group_width, 0, gpu.stream>>>(
                 gpu.current, gpu.next, gpu.total, grid.width, grid.height,
                 grid.boundary == Boundary::periodic, *program);
@@ -138,6 +157,20 @@ class Device final : public Backend {
     void expression(const Program &program) override {
         dispatch(true, &program);
         info.kernel = "local_step";
+    }
+    void regional(std::span<const uint8_t> plan) override {
+        if (!gpu.plan) {
+            check(@api@Malloc(reinterpret_cast<void **>(&gpu.plan), plan.size()));
+            gpu.plan_size = plan.size();
+            info.buffer_bytes += plan.size();
+            meter.device_peak_bytes = info.buffer_bytes;
+        }
+        if (gpu.plan_size != plan.size())
+            throw std::runtime_error("regional plan size changed");
+        check(@api@MemcpyAsync(gpu.plan, plan.data(), plan.size(), @api@MemcpyHostToDevice, gpu.stream));
+        meter.uploaded_bytes += plan.size();
+        dispatch(true, nullptr, true);
+        info.kernel = "regional_step";
     }
     void step() override { dispatch(true); }
     uint32_t count() const override { return live; }

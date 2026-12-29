@@ -49,9 +49,8 @@ class Cpu final : public Backend {
     std::string_view name() const override { return "cpu"; }
     std::span<const uint8_t> cells() const override { return current; }
     Dispatch receipt() const override {
-        return {
-            "host CPU", "scalar",       "C++20", kernel, 1, static_cast<uint32_t>(grid.size()),
-            steps,      2 * grid.size()};
+        return {"host CPU", "scalar",       "C++20", kernel, 1, static_cast<uint32_t>(grid.size()),
+                steps,      2 * grid.size()};
     }
     uint32_t count() const override {
         return std::accumulate(current.begin(), current.end(), uint32_t{0});
@@ -62,6 +61,16 @@ class Cpu final : public Backend {
             unsigned bits = local_bits(current.data(), grid.width, grid.height,
                                        grid.boundary == Boundary::periodic, i);
             next[i] = local_eval(program, bits);
+        }
+        current.swap(next);
+        ++steps;
+    }
+    void regional(std::span<const uint8_t> plan) override {
+        kernel = "regional_step";
+        for (unsigned i = 0; i < current.size(); ++i) {
+            auto bits = local_bits(current.data(), grid.width, grid.height,
+                                   grid.boundary == Boundary::periodic, i);
+            next[i] = plan[current.size() + 512 * plan[i] + bits];
         }
         current.swap(next);
         ++steps;

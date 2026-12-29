@@ -14,6 +14,20 @@ kernel void local_step(device const uchar *src [[buffer(0)]],
     if (v) atomic_fetch_add_explicit(live, 1u, memory_order_relaxed);
 }
 
+kernel void regional_step(device const uchar *src [[buffer(0)]],
+                          device uchar *dst [[buffer(1)]],
+                          device atomic_uint *live [[buffer(2)]],
+                          constant uint4 &args [[buffer(3)]],
+                          device const uchar *plan [[buffer(4)]],
+                          uint i [[thread_position_in_grid]]) {
+    uint size = args.x * args.y;
+    if (i >= size) return;
+    uint bits = local_bits(src, int(args.x), int(args.y), args.z != 0, int(i));
+    uchar value = plan[size + 512u * plan[i] + bits];
+    dst[i] = value;
+    if (value) atomic_fetch_add_explicit(live, 1u, memory_order_relaxed);
+}
+
 kernel void life_step(device const uchar *src [[buffer(0)]],
                       device uchar *dst [[buffer(1)]],
                       device atomic_uint *live [[buffer(2)]],

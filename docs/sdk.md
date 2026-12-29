@@ -209,7 +209,48 @@ and 24 MiB total. The first edit can start at zero. Subsequent edits must
 advance and leave at least one update. Patches require a higher version
 than any on the lineage and respect the original instruction budget.
 These archives are separate from scheduler attempts and cover global
-lattice laws. See [Studio](studio.md#rule-lab) for interactive editing.
+and regional binary lattice laws. See [Studio](studio.md#rule-lab) for interactive editing.
+
+## Regional laws
+
+RUL05 assigns one rule to each destination cell before the update. Every
+rule reads the same frozen grid, including neighbors outside its mask.
+Run this example from the checkout with an installed CLI.
+
+```sh
+biosphere project laws start sdk/templates/local.yaml sdk/templates/world.yaml base.json
+biosphere project laws fork base.json 4 patch.json --rule examples/regional-life.yaml
+biosphere project laws fork patch.json 9 restored.json --restore 1
+biosphere project laws replay restored.json --from-tick 8
+```
+
+A [binary schedule](../examples/regional-life.yaml) names up to 16 local
+expressions, a default and up to 32 overrides. Its dimensions must match
+the world. Each override names a rule, unsigned precedence, absolute
+source ticks `[first, until)` and either a rectangle `[x0, y0, x1, y1]`
+(exclusive upper bounds) or distinct `cells` pairs. Highest precedence
+wins. Equal ranks must be disjoint in space or time. Declaration order
+does not break ties. A fork preserves the absolute clock.
+
+The host resolves the mask and sends it with the compiled neighborhood
+tables to the selected backend. Each destination frame records `owners`
+as row-major hexadecimal indices into `keys`. In a branch starting at
+tick t, entry zero records the update from t to t + 1. Replay verifies
+both assignments and bits. CPU and Metal have passed the fixture.
+CUDA and HIP need physical runs.
+
+The CPU-only [integer fixture](../examples/regional-increments.yaml)
+uses checked signed 32-bit addition. Site 2 receives +3 on advances
+starting at ticks 4 through 7. Site 5 always receives +1. Overflow
+rejects the run. To resume, supply a step count and the previous result
+bound to the same compiled law.
+
+```sh
+biosphere sdk compile examples/regional-increments.yaml > increments.json
+biosphere sdk execute increments.json examples/increment-world.yaml cpu > first.json
+echo '{"schema":"increment-world.v1","steps":2}' > more.json
+biosphere sdk execute increments.json more.json cpu first.json
+```
 
 ## Rule placement
 

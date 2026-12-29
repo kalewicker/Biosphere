@@ -201,6 +201,24 @@ def desktop():
     window.branch.setCurrentIndex(0)
     assert window.text.toPlainText() == source and not window.apply.isEnabled()
     window.close()
+    window = RuleLab(home)
+    window.show()
+    wait()
+    schedule = prefix / "share/biosphere/examples/regional-life.yaml"
+    with patch.object(
+        QFileDialog,
+        "getOpenFileName",
+        side_effect=[(str(schedule), ""), (str(templates / "world.yaml"), "")],
+    ):
+        window.new_button.click()
+    wait()
+    window.tick.setValue(8)
+    assert "invert × 2" in window.details.text() and "freeze × 14" in window.details.text()
+    assert window.apply.isEnabled() and not window.visual.isEnabled()
+    window.tick.setValue(10)
+    assert "freeze × 16" in window.details.text() and "invert" not in window.details.text()
+    window.dirty = False
+    window.close()
     home.close()
     app.processEvents()
 

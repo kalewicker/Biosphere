@@ -30,6 +30,8 @@ struct Backend {
     virtual uint32_t count() const = 0;
     virtual void step() = 0;
     virtual void expression(const Program &program) = 0;
+    // One validated owner byte per cell, followed by 512 binary outputs per rule.
+    virtual void regional(std::span<const uint8_t> plan) = 0;
     virtual std::span<const uint8_t> cells() const = 0;
 };
 using Factory = std::unique_ptr<Backend>(Grid, std::span<const uint8_t>);

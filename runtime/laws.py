@@ -14,6 +14,18 @@ MAX_BRANCHES = 16
 MAX_BYTES = 24 * MIB
 
 
+def kernel(program):
+    require(isinstance(program, dict), "Expected a local lattice expression")
+    if program.get("schema") == "regional-program.v1":
+        require(
+            isinstance(program.get("plan"), dict) and program["plan"].get("profile") == "binary",
+            "Expected binary regional rules",
+        )
+        return "regional_step"
+    require(program.get("schema") == "local-program.v1", "Expected a local lattice expression")
+    return "local_step"
+
+
 def publish(path, history):
     """Install a complete archive without replacing an existing history."""
     raw = encode(history).encode()
@@ -58,7 +70,7 @@ def load(path, expect=None):
             and device.keys() == {"backend", "device", "architecture", "runtime", "kernel"}
             and all(isinstance(v, str) for v in device.values())
             and device["backend"] in TARGETS
-            and device["kernel"] == "local_step",
+            and device["kernel"] == kernel(row.get("program")),
             "Invalid execution receipt",
         )
     require(expect is None or branches[-1]["head"] == expect, "Unexpected history head")
@@ -85,13 +97,14 @@ def snapshot(history, tick):
     }
 
 
-def dense(state, steps):
+def dense(state, steps, program):
     return encode(
         {
             "schema": "binary-grid.v1",
             **state["grid"],
             "instruction_limit": state["instruction_limit"],
             "steps": steps,
+            **({"start_tick": state["tick"]} if kernel(program) == "regional_step" else {}),
             "bits": state["bits"],
         }
     )
@@ -138,9 +151,7 @@ class Laws:
             path = Path(d) / "rule.yaml"
             path.write_text(source)
             program = self.sdk("compile", path)
-            require(
-                program.get("schema") == "local-program.v1", "Expected a local lattice expression"
-            )
+            kernel(program)
             return program
 
     def run(self, program, world):
@@ -150,7 +161,7 @@ class Laws:
             w.write_text(world)
             result = self.sdk("execute", p, w, self.backend)
         require(
-            result["backend"] == self.backend and result["kernel"] == "local_step",
+            result["backend"] == self.backend and result["kernel"] == kernel(program),
             "Wrong law worker",
         )
         return result
@@ -173,10 +184,7 @@ class Laws:
         return self.append(history, tick, "continue", history["branches"][-1]["program"])
 
     def append(self, history, tick, action, program, world=None):
-        require(
-            isinstance(program, dict) and program.get("schema") == "local-program.v1",
-            "Expected a local lattice expression",
-        )
+        regional = kernel(program) == "regional_step"
         branches = history["branches"]
         require(len(branches) < MAX_BRANCHES, "Branch budget exhausted")
         row = {
@@ -214,8 +222,11 @@ class Laws:
                 require(
                     action == "continue" and program == parent["program"], "Invalid continuation"
                 )
-            world = dense(state, root["stop"] - tick)
+            world = dense(state, root["stop"] - tick, program)
         result = self.run(program, world)
+        if regional:
+            require(result["start_tick"] == tick, "Regional clock mismatch")
+            row["owners"] = [f["owners"] for f in result["frames"][1:]]
         row.update(
             grid={k: result[k] for k in ("width", "height", "boundary")},
             stop=tick + result["steps"],
@@ -235,7 +246,10 @@ class Laws:
             require(row["bits"][0] == state["bits"], "Patch changed the committed boundary")
             if action == "continue":
                 require(
-                    row["bits"] == parent["bits"][tick - parent["tick"] :],
+                    row["bits"] == parent["bits"][tick - parent["tick"] :]
+                    and (
+                        not regional or row["owners"] == parent["owners"][tick - parent["tick"] :]
+                    ),
                     "Unchanged continuation diverged",
                 )
         row["head"] = digest(row)
@@ -264,7 +278,16 @@ class Laws:
         transitions = []
         for event in [*future, None]:
             end = event["tick"] if event else stop
-            result = self.run(program, dense(state, end - tick))
+            result = self.run(program, dense(state, end - tick, program))
+            if kernel(program) == "regional_step":
+                row = active(history, tick)
+                start = tick - row["tick"]
+                require(
+                    result["start_tick"] == tick
+                    and [f["owners"] for f in result["frames"][1:]]
+                    == row["owners"][start : start + end - tick],
+                    "Restored regional ownership diverged",
+                )
             for frame in result["frames"]:
                 require(
                     frame["bits"] == snapshot(history, tick + frame["tick"])["bits"],

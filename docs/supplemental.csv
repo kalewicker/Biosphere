@@ -75,7 +75,7 @@ RUL01,Static rule tables,M02,SYS07,Implemented,tests/contract/static_tables.py,R
 RUL02,Portable expressions,M05,SUB01,Hardware,tests/contract/expressions.py,Verify identical lattice.local.v1 streams on physical CUDA and AMD HIP
 RUL03,Dynamic edits,M05,RUL02,Implemented,tests/contract/laws.py,Retain CPU and Metal boundary replay checks as law targets expand
 RUL04,Rewriting,M06,RUL02 SUB04,Implemented,tests/contract/rewrites.py,Retain ordered CPU oracle and atomic rollback checks as new providers are added
-RUL05,Regional laws,M06,RUL03,Gap,-,Implement recorded spatial precedence and timed overrides
+RUL05,Regional laws,M06,RUL03,Implemented,tests/contract/regional.py,Retain ownership replay and qualify physical CUDA and AMD HIP
 RUL06,Mixed dynamics,M07,RUL04 SUB13,Partial,docs/environments.md,Add stochastic and numeric coupling conflict tests
 RUL07,Higher-order laws,M08,RUL04,Gap,-,Enforce generated-law lifetime and next-batch activation
 RUL08,Rule ancestry,M08,RUL07,Gap,-,Persist parent and rejection records for inherited rules

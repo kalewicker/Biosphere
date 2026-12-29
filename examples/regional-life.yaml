@@ -1,0 +1,56 @@
+schema: regional-rules.v1
+id: life.local
+version: 2
+profile: binary
+width: 11
+height: 9
+default: life
+rules:
+  life:
+    rule_schema: 1
+    id: life.local
+    version: 1
+    target: lattice.cell
+    phase: transition
+    scope: {region: all, start_tick: 0}
+    reads: [self.alive, neighbors.alive]
+    writes: [next.alive]
+    inputs:
+      alive: {read: self.alive, type: bool}
+      n: {count_true: neighbors.alive, neighborhood: moore8}
+    emit:
+      next.alive:
+        any:
+          - {eq: [{var: n}, 3]}
+          - {all: [{var: alive}, {eq: [{var: n}, 2]}]}
+    limits: {instructions: 32, emits: 1}
+  freeze:
+    rule_schema: 1
+    id: hold
+    version: 1
+    target: lattice.cell
+    phase: transition
+    scope: {region: all, start_tick: 0}
+    reads: [self.alive]
+    writes: [next.alive]
+    inputs:
+      alive: {read: self.alive, type: bool}
+    emit: {next.alive: {var: alive}}
+    limits: {instructions: 1, emits: 1}
+  invert:
+    rule_schema: 1
+    id: flip
+    version: 1
+    target: lattice.cell
+    phase: transition
+    scope: {region: all, start_tick: 0}
+    reads: [self.alive]
+    writes: [next.alive]
+    inputs:
+      alive: {read: self.alive, type: bool}
+    emit: {next.alive: {not: [{var: alive}]}}
+    limits: {instructions: 2, emits: 1}
+overrides:
+  - {rule: freeze, rect: [2, 1, 6, 5], ticks: [4, 12], precedence: 2}
+  - {rule: invert, cells: [[3, 3], [5, 4]], ticks: [4, 8], precedence: 1}
+  - {rule: invert, cells: [[3, 3], [5, 4]], ticks: [8, 10], precedence: 3}
