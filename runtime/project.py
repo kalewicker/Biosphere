@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import lifecycle
 from .adapters import PublicationDeferred, checked, execute
-from .plan import MIB, compile_plan, digest, encode, public_plan, require
+from .plan import MIB, NATIVE, compile_plan, digest, encode, public_plan, require
 
 
 def disk_bytes(root):
@@ -30,7 +30,9 @@ def disk_bytes(root):
 
 
 class State:
-    def __init__(self, db):
+    def __init__(self, db, root=None):
+        self.root = root
+        self.fork_reports = {}
         self.db = db
         self.tip = ""
         self.batches = {}
@@ -131,6 +133,45 @@ class State:
                 deps.append(t["source"])
         return deps
 
+    def fork_block(self, task):
+        """Verify the selected parent once per snapshot, before spending a fork attempt."""
+        if task["kind"] != "fork":
+            return None
+        parent = self.tasks[task["source"]]
+        if parent["state"] != "completed":
+            return None  # waiting() handles terminal and transient dependencies
+        attempt = parent["attempts"][-1]
+        aid = attempt["id"]
+        if aid not in self.fork_reports:
+            folder = self.root / "attempts" / aid / "result"
+            try:
+                self.fork_reports[aid] = checked(folder, parent, attempt)
+            except (OSError, ValueError, KeyError, TypeError):
+                self.fork_reports[aid] = None
+        report = self.fork_reports[aid]
+        if report is None:
+            return "parent evidence missing or changed"
+        runs = report["runs"]
+        if task["profile"] == "life":
+            spec = json.loads(task["input"])
+            if not isinstance(spec, dict):
+                return "invalid fork selector"
+            runs = [
+                r
+                for r in runs
+                if r["treatment"] == spec.get("treatment") and r["seed"] == spec.get("seed")
+            ]
+            step = spec.get("tick")
+        else:
+            step = task["step"]
+        if len(runs) != 1 or runs[0]["state"] != "completed":
+            return "parent run unavailable"
+        if not any(
+            c["run_id"] == runs[0]["run_id"] and c["step"] == step for c in report["checkpoints"]
+        ):
+            return "parent checkpoint unavailable"
+        return None
+
     def status(self):
         rows = {}
         for key, t in self.tasks.items():
@@ -142,6 +183,25 @@ class State:
                     for s in row["waiting_for"]
                 ):
                     row["state"] = "blocked"
+            # Offline v1 history reproduces the journal view without live admission checks.
+            if (
+                self.root is not None
+                and t["state"] in ("queued", "running")
+                and t["kind"] == "fork"
+            ):
+                reason = self.fork_block(t)
+                if reason:
+                    row["state"] = "blocked"
+                    row["waiting_for"] = list(
+                        dict.fromkeys([*row.get("waiting_for", []), t["source"]])
+                    )
+                    row["block_reason"] = reason
+                if row["state"] == "blocked" and not t["attempts"]:
+                    row["blocked_arms"] = [
+                        "control",
+                        "sham",
+                        "intervention" if t["profile"] == "life" else "treatment",
+                    ]
             if t["state"] == "completed":
                 row["selected"] = t["attempts"][-1]["id"]
             rows[key] = row
@@ -194,6 +254,8 @@ class State:
             if any(t[k] > free[k] for k in free):
                 continue
             if t["backend"] != "cpu" and any(a["backend"] == t["backend"] for a in active):
+                continue
+            if self.fork_block(t):
                 continue
             if space is None:
                 space = self.storage(root)
@@ -278,7 +340,7 @@ class Project:
                 )
                 db.execute("CREATE TABLE head(checksum TEXT NOT NULL)")
                 db.execute("INSERT INTO head VALUES('')")
-            state = State(db)
+            state = State(db, self.root)
             if create and not allow_empty and lifecycle.read(db) is None:
                 lifecycle.save(db, lifecycle.identity(self.root.name))
             require(
@@ -487,6 +549,7 @@ class Project:
                     s.record("resume")
                 pending = [t for t in s.tasks.values() if t["state"] == "running"]
                 require(only is None or not pending, "Recover interrupted tasks in the queue first")
+                pending = [t for t in pending if not s.fork_block(t)]
                 for t in pending:
                     s.record("recover", key=t["key"])
             with ThreadPoolExecutor(max_workers=s.limits["slots"]) as pool:
@@ -514,14 +577,23 @@ class Project:
             return self.publish(lease, False)
 
     def publish(self, lease, rebuild):
-        from .catalog import publish
+        from .catalog import publish, rebuild_result
 
-        with self.transaction() as s:
-            snapshot = s.status()
-        for key, t in s.tasks.items():
+        # Pin the journal snapshot, then read evidence outside the write lock.
+        with self.transaction() as state:
+            tasks = state.tasks
+        if rebuild:
+            for task in tasks.values():
+                if task["kind"] in NATIVE:
+                    for attempt in task["attempts"]:
+                        if "evidence" in attempt:
+                            root = self.root / "attempts" / attempt["id"] / "result"
+                            rebuild_result(self.binary, root, task, attempt, lease)
+        snapshot = state.status()
+        for key, t in tasks.items():
             if "jobs" in t:
                 snapshot["tasks"][key]["jobs"] = t["jobs"]
-        publish(self.root, self.binary, snapshot, lease, rebuild)
+        publish(self.root, snapshot)
         return snapshot
 
     def report(self, rebuild=False):

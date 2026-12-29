@@ -34,7 +34,7 @@ def reader(path):
 def snapshot(root, expected=None, ancestor=None):
     root = Path(root).resolve(strict=True)
     with reader(root / "journal.sqlite") as db:
-        state = State(db)
+        state = State(db, root)
         identity = lifecycle.read(db)
         require(identity, "Open this legacy project with biosphere project open first")
         require(not expected or identity["id"] == expected, "Project identity changed")

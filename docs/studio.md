@@ -154,9 +154,10 @@ selection so a hidden job cannot be included accidentally.
   tasks can run. **Resume selected** releases the hold. If the scheduler
   has exited, choose **Run queued tasks** in Home. A project-wide pause
   still requires a project-wide resume.
-- **Cancel tasks** cancels queued or held work. A blocked task is still
-  queued behind a dependency. There is no forced termination of live
-  processes. **Retry** queues another eligible attempt after a failure.
+- **Cancel tasks** cancels queued or held work, including forks blocked
+  before launch. Select a blocked fork to see its parent and any evidence
+  diagnostic. An interrupted attempt waiting for its parent must recover
+  in place. There is no forced termination of live processes. **Retry** queues another eligible attempt after a failure.
   The original attempt stays in the log. Attempt limits and a study's
   own retry policy still apply.
 - The confirmation lists the original task IDs. Sorting or changing

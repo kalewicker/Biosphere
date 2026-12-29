@@ -184,6 +184,20 @@ with TemporaryDirectory() as work:
     )
     assert all(r["state"] == "unstarted" for r in failed["runs"][24:])
     assert not list(bad.glob("attempts/*/result/confirmation*"))
+    # A missing founder blocks its own cells. Confirmation is withheld separately.
+    design = json.loads(original)
+    design["cohorts"]["discovery"]["d0"] = {"reserve": 0, "outlet": 0}
+    spec.write_text(json.dumps(design))
+    lost = tmp / "lost"
+    project("submit", lost, path)
+    assert project("run", lost, code=1)["blocked_runs"] == 5
+    result = project("inspect", lost, key)["attempts"][0]["report"]
+    source, *children = result["runs"][:6]
+    assert source["state"] == "failed" and result["blocked"] == 5
+    assert all(r["state"] == "unstarted" and r["blocked_by"] == source["run_id"] for r in children)
+    assert result["pending"] == 29 and result["confirmed"] is None
+    assert all("blocked_by" not in r for r in result["runs"][6:])
+    assert project("reindex", lost)["blocked_runs"] == 5
     shutil.rmtree(base)
     (root / "catalog.sqlite").unlink()
     project("reindex", root)

@@ -63,7 +63,20 @@ def reconcile(task, report, files):
         if not seq:
             require(state in {"unstarted", "pending"}, "missing run attempt")
             counts["unstarted"] += 1
-            records.append((run, None, "unstarted", "missing", []))
+            reason = "unstarted"
+            if "blocked_by" in r:
+                source = runs.get(r["blocked_by"])
+                require(
+                    source
+                    and source["arm"] == "source"
+                    and source["state"] == "failed"
+                    and source["founder"] == r["founder"]
+                    and source.get("cohort") == r.get("cohort"),
+                    "invalid blocked parent",
+                )
+                counts["blocked"] += 1
+                reason = "blocked by " + r["blocked_by"]
+            records.append((run, None, reason, "missing", []))
             continue
         require(
             state == seq[-1]["state"] or (state == "pending" and seq[-1]["state"] == "failed"),
@@ -106,6 +119,7 @@ def reconcile(task, report, files):
             records.append((run, a, a["reason"] or a["state"], value, links))
     require(not chunks, "orphan observation segment")
     for key in (
+        "blocked",
         "planned",
         "started",
         "completed",
@@ -181,14 +195,17 @@ def consolidate(root, snapshot, studies):
         rows = [a for a in t["attempts"] if a["id"] in studies]
         require(len(rows) <= 1, "multiple engine campaigns for one task")
         if not rows:
-            if "jobs" not in t or t["attempts"]:
+            if t["kind"] == "fork" and not t["attempts"]:
+                counts = Counter(planned=3, unstarted=3, blocked=len(t.get("blocked_arms", [])))
+            elif "jobs" not in t or t["attempts"]:
                 planned = len(t["jobs"]) if "jobs" in t else "unknown"
                 detail.append(
                     f"**{key}** has no verified engine report yet. Planned runs {planned}. "
                     "Excluded from run totals."
                 )
                 continue
-            counts = Counter(planned=len(t["jobs"]), unstarted=len(t["jobs"]))
+            else:
+                counts = Counter(planned=len(t["jobs"]), unstarted=len(t["jobs"]))
         else:
             task_attempt = rows[0]
             counts, records = studies[task_attempt["id"]]
@@ -214,6 +231,8 @@ def consolidate(root, snapshot, studies):
         totals.update(counts)
         lines.append(table_row(key, counts))
     lines.extend([table_row("Total", totals), "", *detail])
+    snapshot["blocked_runs"] = totals["blocked"]
+    lines.extend(["", f"Dependencies blocked {totals['blocked']} unstarted intervention runs."])
     if attempts:
         lines.extend(
             [

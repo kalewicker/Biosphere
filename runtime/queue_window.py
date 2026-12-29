@@ -206,6 +206,8 @@ class QueueWindow(W.QDialog):
             lines.append(f"{row['task']}   ·   {row['state']}   ·   {row['id']}")
             if row["waiting"]:
                 lines.append("Waiting for " + ", ".join(row["waiting"]))
+            if row.get("block_reason"):
+                lines.append(row["block_reason"])
             if "row" in row:
                 target = row["target"]
                 lines.append(f"Worker {row['row']['worker']}   ·   tick {target['tick']}")

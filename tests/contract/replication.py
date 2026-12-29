@@ -153,9 +153,15 @@ with TemporaryDirectory() as work:
     )
     bad = tmp / "bad"
     project("submit", bad, path)
-    project("run", bad, code=1)
+    assert project("run", bad, code=1)["blocked_runs"] == 3
     failed = project("inspect", bad, key)["attempts"][0]["report"]
     assert failed["inference"] is None and len(failed["runs"]) == 12
+    blocked = [r for r in failed["runs"] if "blocked_by" in r]
+    assert failed["blocked"] == len(blocked) == 3
+    assert {r["arm"] for r in blocked} == {"control", "sham", "treatment"}
+    assert {r["blocked_by"] for r in blocked} == {
+        r["run_id"] for r in failed["runs"] if r["arm"] == "source" and r["state"] == "failed"
+    }
     assert failed["pending"] == 3 and failed["failed"] == 3 and failed["valid_pairs"] == 0
     assert [b["error"] for b in failed["blocks"]] == ["source failed", "arm failed", "arm failed"]
     assert sum(r["state"] == "unstarted" for r in failed["runs"]) == 3

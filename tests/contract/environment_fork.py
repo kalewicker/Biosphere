@@ -49,6 +49,19 @@ def recovery(tmp, path):
     assert task["state"] == "running"
     out = lab.root / "attempts" / task["attempts"][0]["id"] / "result"
     existing = {p: file_id(p) for p in out.rglob("*.json")}
+    # Recovery must also wait for the original source, without consuming a recovery.
+    parent = lab.status()["tasks"]["branches/loop"]["selected"]
+    source = lab.root / "attempts" / parent / "result"
+    source.rename(tmp / "offline")
+    try:
+        lab.run()
+    except ValueError as exc:
+        assert "changed evidence" in str(exc)
+    else:
+        raise AssertionError("published missing source")
+    wait = lab.status()["tasks"]["branches/valve"]
+    assert wait["state"] == "blocked" and wait["attempts"] == task["attempts"]
+    (tmp / "offline").rename(source)
     after = lab.run()["tasks"]["branches/valve"]
     assert after["state"] == "completed" and after["attempts"][0]["recoveries"] == 1
     assert all(file_id(p) == h for p, h in existing.items())
@@ -71,6 +84,16 @@ with TemporaryDirectory() as d:
     base = tmp / "share/biosphere/sdk-templates/open-water"
     path = base / "branches.json"
     recovery(tmp, path)
+    cancelled = tmp / "cancelled"
+    project("submit", cancelled, path)
+    project("cancel", cancelled, "branches/loop")
+    snapshot = project("run", cancelled, code=1)
+    assert snapshot["blocked_runs"] == 6
+    for key in ("branches/valve", "branches/rain"):
+        row = snapshot["tasks"][key]
+        assert row["state"] == "blocked" and row["attempts"] == []
+        assert row["waiting_for"] == ["branches/loop"]
+        assert row["blocked_arms"] == ["control", "sham", "treatment"]
     root = tmp / "study"
     valve = base / "valve-fork.json"
     spec = json.loads(valve.read_text())

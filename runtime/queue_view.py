@@ -15,7 +15,7 @@ def values(jobs, field):
 def snapshot(library, entry, workers=False):
     root = Path(entry["path"])
     with reader(root / "journal.sqlite") as db:
-        state = State(db)
+        state = State(db, root)
         identity = lifecycle.read(db)
         require(identity and identity["id"] == entry["id"], "Project identity changed")
         if entry["head"]:
@@ -51,6 +51,7 @@ def snapshot(library, entry, workers=False):
                 "limit": t["max_attempts"],
                 "history": t["attempts"],
                 "waiting": t.get("waiting_for", []),
+                "block_reason": t.get("block_reason"),
             }
             records.append(record)
     if workers:
@@ -94,6 +95,11 @@ def actions(rows, workers):
         if states <= {"paused", "paced"}:
             result.add("resume")
         return result
+    if any(
+        r["state"] == "blocked" and r["history"] and r["history"][-1]["state"] == "running"
+        for r in rows
+    ):
+        return set()
     if states == {"failed"} and all(not r["retry_block"] for r in rows):
         return {"retry"}
     if states <= {"queued", "blocked", "held"}:

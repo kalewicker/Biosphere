@@ -343,6 +343,9 @@ if(BUILD_TESTING)
     add_test(NAME replication COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/replication.py $<TARGET_FILE:biosphere>)
     set_tests_properties(replication PROPERTIES TIMEOUT 180)
+    add_test(NAME paired_interventions COMMAND ${Python3_EXECUTABLE}
+             ${PROJECT_SOURCE_DIR}/tests/contract/paired.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(paired_interventions PROPERTIES TIMEOUT 90)
     add_test(NAME environment_fork COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/environment_fork.py $<TARGET_FILE:biosphere>)
     set_tests_properties(environment_fork PROPERTIES TIMEOUT 120)

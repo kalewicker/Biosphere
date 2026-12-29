@@ -76,17 +76,14 @@ def rows(kind, root, report):
             yield "scene", run, r["state"], r
 
 
-def index_result(db, binary, folder, t, a, lease, rebuild, studies):
-    kind = t["kind"]
-    aid = a["id"]
-    root = folder / "result"
-    files = evidence(root, kind in NATIVE)
-    require(digest(files) == a["evidence"], "changed evidence for " + t["key"])
-    if rebuild and "plugin" in t:
+def rebuild_result(binary, root, t, attempt, lease):
+    """Rebuild derived reports before computing the availability of dependent forks."""
+    require(digest(evidence(root, True)) == attempt["evidence"], "changed evidence for " + t["key"])
+    if "plugin" in t:
         from . import plugin
 
         plugin.rebuild(root)
-    elif rebuild and kind in NATIVE:
+    else:
         proc = subprocess.run(
             [binary / "biosphere", "reindex", root],
             capture_output=True,
@@ -94,7 +91,14 @@ def index_result(db, binary, folder, t, a, lease, rebuild, studies):
             pass_fds=(lease,),
         )
         require(proc.returncode in (0, 1), "engine reindex failed for " + t["key"])
-        require(files == evidence(root, True), "reindex changed evidence")
+
+
+def index_result(db, folder, t, a, studies):
+    kind = t["kind"]
+    aid = a["id"]
+    root = folder / "result"
+    files = evidence(root, kind in NATIVE)
+    require(digest(files) == a["evidence"], "changed evidence for " + t["key"])
     path = report_path(t)
     require(file_id(root / path) == a["report_sha256"], "changed report for " + t["key"])
     files[path] = a["report_sha256"]
@@ -272,7 +276,7 @@ def index_result(db, binary, folder, t, a, lease, rebuild, studies):
     return counts
 
 
-def publish(root, binary, snapshot, lease, rebuild):
+def publish(root, snapshot):
     studies = {}
     lines = [
         "# Campaign project",
@@ -299,9 +303,7 @@ def publish(root, binary, snapshot, lease, rebuild):
                 for a in t["attempts"]:
                     rel = "attempts/" + a["id"]
                     if "evidence" in a:
-                        a["counts"] = index_result(
-                            db, binary, root / rel, t, a, lease, rebuild, studies
-                        )
+                        a["counts"] = index_result(db, root / rel, t, a, studies)
                         a["report"] = rel + "/result/" + report_path(t)
                         label = ", ".join(f"{k} × {n}" for k, n in a["counts"].items())
                         links.append(
@@ -343,6 +345,8 @@ def publish(root, binary, snapshot, lease, rebuild):
                 )
                 if t.get("waiting_for"):
                     links.append("waiting for " + ", ".join(t["waiting_for"]))
+                if t.get("block_reason"):
+                    links.append(reporting.cell(t["block_reason"]))
                 lines.append(
                     f"| {key} | {t['profile']} | {t['state']} | {' · '.join(links) or '—'} |"
                 )

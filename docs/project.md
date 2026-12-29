@@ -286,6 +286,34 @@ run counts and link targets before replacing the report. The
 checks digests against SQLite, reconciles missing samples and rebuilds the
 report offline. Standalone campaign reports also list observation ranges.
 
+## Paired interventions
+
+A Life cell edit, Life region edit or environment fork launches a matched
+control, sham and treatment from one parent checkpoint. Life calls the
+treated arm `intervention`. The control continues unchanged. The sham
+processes the edit without applying it. The comparison checks the control
+against the parent and the sham against the control.
+
+Before admission and recovery the scheduler checks the selected parent
+attempt, evidence inventory, report and requested checkpoint. Life also
+requires the requested treatment and seed. Inspect `project status DIR` for
+`waiting_for`, `blocked_arms` and any `block_reason`. A blocked launch uses
+no attempt. An interrupted fork keeps its existing attempt until recovery.
+A downstream observer waits for the fork.
+
+If a parent report alone is missing, use `biosphere project reindex DIR`.
+Missing or changed underlying evidence prevents report publication. Restore
+the exact original files before running again. A different seed, treatment
+or checkpoint requires a separate plan.
+
+Project reports count `blocked_runs` as a subset of unstarted intervention
+runs. The planned denominator includes all three arms before launch.
+Within replicated and factorial studies, a failed source leaves its three
+or five children unstarted. Each child records the source run ID in
+`blocked_by`. A withheld confirmation cohort stays unstarted and is counted
+separately from children blocked by a failed source. Incomplete sets cannot
+produce a paired inference or confirmation.
+
 ## Bounded campaign designs
 
 A project manifest can replace its explicit task list with a finite

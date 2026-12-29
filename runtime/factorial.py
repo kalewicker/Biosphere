@@ -168,7 +168,7 @@ def run_block(task, folder, lease, binary, aid, jobs, report, seen):
     for job in jobs:
         arm = job["arm"]
         if parent is not None and parent["state"] != "completed":
-            report["runs"].append(dict(job, state="unstarted"))
+            report["runs"].append(dict(job, state="unstarted", blocked_by=jobs[0]["run_id"]))
             continue
         plugin = task["plugin"]
         source = None
@@ -279,6 +279,7 @@ def execute(task, out, lease, binary, aid):
         [r["run_id"] for r in report["runs"]] == [j["run_id"] for j in task["jobs"]],
         "incomplete factorial denominator",
     )
+    report["blocked"] = sum("blocked_by" in r for r in report["runs"])
     report["completed"] = sum(a["selected"] for a in report["attempts"])
     report["failed"] = len(report["attempts"]) - report["completed"]
     report["pending"] = len(report["runs"]) - len(report["attempts"])

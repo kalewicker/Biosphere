@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–03, EVO06, UI01–12, REN01–05, MET01–02, DIS01 and LIB01–02. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–03, EVO06, UI01–12, REN01–05, MET01–02, DIS01–02 and LIB01–02. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -30,9 +30,9 @@ proposals remain separate from the public engineering assessment.
 | Rules | 2 | 3 | 1 | 3 |
 | Evolution and learning | 2 | 2 | 0 | 6 |
 | Instruments | 4 | 8 | 0 | 1 |
-| Discovery | 2 | 7 | 0 | 2 |
+| Discovery | 3 | 6 | 0 | 2 |
 | Example library | 2 | 4 | 0 | 0 |
-| Required through v1.0 | **59** | **32** | **7** | **23** |
+| Required through v1.0 | **60** | **31** | **7** | **23** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -115,7 +115,9 @@ missing device runs. The counts measure rows, not effort.
    runs local expressions on CPU and Metal. CUDA and HIP execution remain
    open alongside SUB01 device qualification. [RUL03](sdk.md#dynamic-rule-edits)
    preserves parent histories and restores versioned lattice laws at committed ticks.
-   Continue with DIS02, missing-parent checks across paired interventions.
+   [DIS02](project.md#paired-interventions) checks parent availability before
+   admitting a fork and reports blocked arms. Continue with M06 UI13,
+   synchronized graphical and text rule editing with semantic diffs.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

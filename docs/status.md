@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[DIS02](project.md#paired-interventions) checks the parent before admitting or recovering a matched fork. [Life](../tests/contract/paired.py), [regional edits](../tests/contract/regions.py), [environment actions and flows](../tests/contract/environment_fork.py), [replicated pairs](../tests/contract/replication.py) and [factorial cells](../tests/contract/factorial.py) cover missing evidence and failed or cancelled parents.
+
 [RUL03](sdk.md#dynamic-rule-edits) adds versioned binary lattice laws to the CLI and [Studio Rule lab](studio.md#rule-lab). The [contract](../tests/contract/laws.py) checks edits, restoration, unchanged forks and replay across CPU and physical Apple Metal.
 
 [RUL02](sdk.md#portable-expressions) compiles typed binary lattice expressions into a bounded register stream. The [contract](../tests/contract/expressions.py) compares CPU and physical Apple Metal outputs across all 512 neighborhoods. Physical CUDA and AMD HIP execution remains open.

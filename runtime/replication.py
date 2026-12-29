@@ -164,7 +164,7 @@ def execute(task, out, lease, binary, aid):
             block["error"] = "source failed"
             report["pending"] += 3
             for job in jobs[1:]:
-                report["runs"].append(dict(job, state="unstarted"))
+                report["runs"].append(dict(job, state="unstarted", blocked_by=jobs[0]["run_id"]))
         else:
             fork = branch.execute(
                 dict(base, jobs=jobs[1:]), path, path / "source", lease, binary, prefix
@@ -196,6 +196,7 @@ def execute(task, out, lease, binary, aid):
         and len(task["jobs"]) == len(report["runs"]),
         "incomplete founder accounting",
     )
+    report["blocked"] = sum("blocked_by" in r for r in report["runs"])
     report["completed"] = sum(a["selected"] for a in report["attempts"])
     report["failed"] = len(report["attempts"]) - report["completed"]
     report["planned_pairs"] = len(report["blocks"])

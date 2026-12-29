@@ -130,6 +130,19 @@ def test():
     key = regions.submit(project, row, d)
     head = project.status()["head"]
     assert regions.submit(project, row, d) == key and project.status()["head"] == head
+    parent.rename(tmp / "absent")
+    blocked = project.status()["tasks"][key]
+    assert blocked["state"] == "blocked" and not blocked["attempts"]
+    from runtime import queue_view
+
+    waiting = next(r for r in queue_view.snapshot(lib, entry)["rows"] if r["task"] == key)
+    assert (
+        waiting["state"] == "blocked"
+        and waiting["block_reason"] == "parent evidence missing or changed"
+    )
+    bad(lambda: project.run())
+    assert project.status()["head"] == head
+    (tmp / "absent").rename(parent)
     assert project.run()["tasks"][key]["state"] == "completed"
     task = project.inspect(key)
     result = root / task["attempts"][0]["path"] / "result"
