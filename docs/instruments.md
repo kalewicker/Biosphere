@@ -256,3 +256,89 @@ The [installed test](../tests/contract/dynamics.py) compares all 37
 trajectory frames with a separate E05 fork, checks a restored campaign,
 and exercises saturation, interrupted recovery and a truncated horizon.
 Run it with `ctest --preset cpu-dev -R '^dynamics$' --output-on-failure`.
+
+## Persistent innovation
+
+MET06 asks which structural classes first appear and then remain present
+for a declared number of subsequent complete observations. The population
+may contain different instances of a class at each observation. Use
+[track persistence](complexity.md) for survival of an individual object.
+A claim about new behavior also needs a functional test.
+
+```sh
+biosphere project innovation examples/innovation.json --survival 2 --seed 17
+biosphere run examples/construction.yaml campaigns/tub
+biosphere project innovation campaigns/tub --survival 2 --seed 17
+archive=$(biosphere project record campaigns/tub --run wall | python3 -c 'import json, sys; print(json.load(sys.stdin)["path"])')
+biosphere project innovation "$archive" --recording --survival 2 --seed 17
+```
+
+The [four-window fixture](../examples/innovation.json) starts with A.
+B enters at tick 1 and is confirmed at tick 3. C enters at tick 2 and
+fails at tick 3. D first appears at tick 3 and remains pending. Only
+tick 1 has two complete follow-ups. Its observed rate is one confirmed
+class per eligible window. The seeded shuffle gives zero.
+
+The construction example shows why the choice of detector matters.
+The Life neighbor census finds no new class in either run. The wall
+archive records a new four-cell component at tick 1 and confirms it
+at tick 3. The cells can form a new shape using only neighbor counts
+already present in the baseline.
+
+### Choosing a projection
+
+- Supply a version 1 [E06 census dataset](../protocols/measurements-v1.md)
+  or call `science.measurements.innovation.analyze(series, survival=2, seed=17)`.
+  Each census supplies counts or individual objects. Instance IDs must
+  be unique within a census. Only structural type keys enter class counts.
+- For a native campaign the E06 reader measures Life neighbor counts,
+  field bands or ordered edge diversity at the recorded cadence.
+  Missing snapshots remain missing. For full event archives use
+  `--recording` with an optional `--expect HEAD` to pin the archive.
+  This uses the translation-normalized Life component detector or H2
+  ordered node triples from the construction analysis. These projections
+  answer different questions and have separate vocabulary versions.
+- Select the vocabulary and radius before analysis. Categorical keys use
+  exact equality at radius zero. To group nearby types, include
+  `descriptors` in each series, mapping every type key to an equal-length
+  integer vector, and set `--radius R`. Sort the declared vectors
+  lexicographically, breaking ties by key. Retain each as a representative
+  if its Manhattan distance from every prior representative exceeds R.
+  Assign each key to its nearest representative, breaking ties by vector.
+  The report includes this fixed mapping. A vocabulary can have up to
+  512 vectors of 1–16 coordinates each.
+
+### Reading the ledger
+
+A first appearance after baseline opens one provisional birth per class.
+An observed absence before confirmation decides failure immediately.
+A gap during follow-up makes an unresolved birth unassessable. First
+sightings after a gap also lack a complete history. A known class that
+returns after an observed absence counts as a recurrence and never gets
+a second birth. A gap alone cannot demonstrate absence. An observed
+empty census can. A complete but short follow-up leaves a birth pending.
+
+Each rate divides confirmed classes by eligible **birth windows**,
+including windows with no innovation. Eligibility requires complete
+history through the last required follow-up. Use the birth time to
+assign a confirmation to its exposure. Rates may exceed one. A zero
+denominator gives a null rate and a reason.
+
+For multiple runs the detector, vocabulary, descriptors, clock,
+cadence and start must agree. Matched rates use only shared eligible
+times with equal population counts at birth and each follow-up. The
+report lists those times alongside the individual rates. Earlier
+population histories can differ.
+
+The control holds the baseline fixed, pools class labels across the
+remaining complete prefix and permutes them with the MET04 index
+shuffle in domain `innovation.v1`. It preserves the pooled class counts
+and each window's population. Later windows stay unchanged and cannot
+affect eligible rates. A single shuffle provides a diagnostic comparison.
+It does not establish statistical significance.
+
+The [installed test](../tests/contract/innovation.py) checks 729 possible
+six-window histories at three survival lengths, matched exposure, label
+controls and renamed and duplicated instances from both archive detectors.
+The comparison supports 128 runs and one million census rows. Shuffling
+allows 250,000 pooled labels per run and one million in total.
