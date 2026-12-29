@@ -194,6 +194,12 @@ if(BUILD_TESTING)
       endif()
     endforeach()
     foreach(backend IN ITEMS cpu ${BIOSPHERE_PROBE})
+      add_test(NAME dynamic_laws_${backend} COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/laws.py $<TARGET_FILE:biosphere> ${backend})
+      set_tests_properties(dynamic_laws_${backend} PROPERTIES TIMEOUT 120)
+      if(NOT backend STREQUAL "cpu")
+        set_tests_properties(dynamic_laws_${backend} PROPERTIES LABELS hardware)
+      endif()
       add_test(NAME portable_expressions_${backend} COMMAND ${Python3_EXECUTABLE} -I -B
                ${PROJECT_SOURCE_DIR}/tests/contract/expressions.py $<TARGET_FILE:biosphere>
                ${backend} ${PROJECT_BINARY_DIR}/rul02-${backend}.json)

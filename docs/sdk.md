@@ -160,7 +160,49 @@ Compare the corresponding program, world and output digests in the
 Run `ctest --preset linux-cuda -R portable_expressions` or the
 `linux-rocm` equivalent on a configured device build to check the
 remaining providers. Both physical Linux accelerator gates are open.
-Mid-run rule changes and checkpointing the active law belong to RUL03.
+
+## Dynamic rule edits
+
+RUL03 records experimenter edits to a binary lattice transition rule. A fork at
+tick t inherits the committed grid at t. The new law first writes tick t + 1.
+Restoring a version preserves the intervening state changes. To remove their
+history, fork from the earlier parent.
+
+```sh
+biosphere sdk new engine local-demo
+biosphere project laws start local-demo/local.yaml local-demo/world.yaml original.json
+cp local-demo/local.yaml freeze.yaml
+```
+
+In `freeze.yaml` set `version: 2` and replace the entire `emit` block with
+`emit: {next.alive: {var: alive}}`. Keep the inputs, ID and limits unchanged.
+
+```sh
+biosphere project laws fork original.json 12 frozen.json --rule freeze.yaml
+biosphere project laws fork frozen.json 16 restored.json --restore 1
+biosphere project laws replay restored.json --from-tick 12
+biosphere project laws replay restored.json --branch 0 --from-tick 12
+biosphere project laws replay restored.json --branch 1 --from-tick 12
+```
+
+The first replay freezes four updates and resumes version 1 at tick 16.
+Branches 0 and 1 reproduce the original and frozen futures independently.
+Replay verifies every archived branch before resuming the selected grid
+and active program. Only subsequent edits fire. Omit both fork options for
+an unchanged continuation checked against its parent. Use `--branch` to
+fork from an ancestor and `--expect` to pin the input archive head.
+Each command defaults to CPU. Select `--backend metal`, `cuda` or `rocm`
+explicitly on supported hosts. Recorded device metadata describes the
+original execution.
+
+Each new file embeds the original world, compiled programs with source,
+parent and checkpoint digests and all grids, including each parent's future.
+Choose a fresh output path. Archives allow 16 branches including the root
+and 24 MiB total. The first edit can start at zero. Subsequent edits must
+advance and leave at least one update. Patches require a higher version
+than any on the lineage and respect the original instruction budget.
+These archives are separate from scheduler attempts and cover global
+lattice laws. See [Studio](studio.md#rule-lab) for interactive editing.
 
 ## Rule placement
 

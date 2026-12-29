@@ -288,6 +288,8 @@ class Home(W.QMainWindow):
         top.addWidget(label("LOCAL WORKSPACE", "tag"))
         self.visual = button("Visual Life", lambda: self.guard(self.visual_life))
         top.addWidget(self.visual)
+        self.laws = button("Rule lab", lambda: self.guard(self.rule_lab))
+        top.addWidget(self.laws)
         self.museum = button("Museum", lambda: self.guard(self.show_museum))
         top.addWidget(self.museum)
         shell.addWidget(bar)
@@ -601,6 +603,11 @@ class Home(W.QMainWindow):
         self.stream.setCurrentIndex(index)
         self.stream.blockSignals(False)
         self.present()
+
+    def rule_lab(self):
+        from .law_window import RuleLab
+
+        RuleLab(self).exec()
 
     def show_museum(self):
         from .museum_window import MuseumWindow

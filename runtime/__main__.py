@@ -265,6 +265,9 @@ def main():
     control.add_argument("--tick", type=int)
     control.add_argument("--action", dest="command", choices=["pause", "step", "pace", "resume"])
     control.add_argument("--request-id")
+    from . import laws
+
+    laws.arguments(sub)
     gallery = sub.add_parser("gallery", help="browse and verify bundled starter projects")
     lessons = gallery.add_subparsers(dest="lesson", required=True)
     lessons.add_parser("list")
@@ -287,7 +290,9 @@ def main():
                 ) from exc
             return launch(args.bin, args.directory, args.library)
         code = 0
-        if action == "gallery":
+        if action == "laws":
+            result = laws.execute(args)
+        elif action == "gallery":
             from . import gallery
 
             if args.lesson == "list":

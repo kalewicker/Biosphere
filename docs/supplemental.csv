@@ -73,7 +73,7 @@ SUB15,Dynamic subworlds,M08,SUB10 SUB13,Partial,docs/open-systems.md,Support dyn
 SUB16,New substrate contract,M09,SUB11 SUB12,Partial,docs/extensions.md,Require examples and device evidence for every family
 RUL01,Static rule tables,M02,SYS07,Implemented,tests/contract/static_tables.py,Retain exhaustive input and normalized table checks as expressions expand
 RUL02,Portable expressions,M05,SUB01,Hardware,tests/contract/expressions.py,Verify identical lattice.local.v1 streams on physical CUDA and AMD HIP
-RUL03,Dynamic edits,M05,RUL02,Partial,docs/composition.md,Version and restore the law itself alongside state edits
+RUL03,Dynamic edits,M05,RUL02,Implemented,tests/contract/laws.py,Retain CPU and Metal boundary replay checks as law targets expand
 RUL04,Rewriting,M06,RUL02 SUB04,Partial,tests/contract/hypergraph.py,Extend deterministic greedy fixtures to general rule replacement
 RUL05,Regional laws,M06,RUL03,Gap,-,Implement recorded spatial precedence and timed overrides
 RUL06,Mixed dynamics,M07,RUL04 SUB13,Partial,docs/environments.md,Add stochastic and numeric coupling conflict tests

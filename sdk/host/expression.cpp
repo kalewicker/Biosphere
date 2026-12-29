@@ -281,23 +281,33 @@ Json run_expression(const fs::path &artifact, const fs::path &world, std::string
     Expression expression;
     expression.validate(saved.at("source").get<std::string>(), &saved);
     auto spec = draft_source(read(world, 262144)).at("document");
-    check(spec.is_object() && spec.size() == 6 && spec.at("schema") == "binary-world.v1",
+    bool dense = spec.is_object() && spec.value("schema", "") == "binary-grid.v1";
+    check(spec.is_object() && spec.size() == (dense ? 7u : 6u) &&
+              (dense || spec.at("schema") == "binary-world.v1"),
           "expected binary-world.v1");
     unsigned w = bounded(spec.at("width"), 256, "width"),
              h = bounded(spec.at("height"), 256, "height");
     unsigned steps = bounded(spec.at("steps"), 256, "steps");
-    const auto &cells = spec.at("cells");
-    check(w >= 3 && h >= 3 && steps && w * h * (steps + 1) <= 1048576 && cells.is_array() &&
-              cells.size() <= w * h,
-          "invalid world budget");
+    check(w >= 3 && h >= 3 && steps && w * h * (steps + 1) <= 1048576, "invalid world budget");
     bool periodic = spec.at("boundary") == "periodic";
     check(periodic || spec.at("boundary") == "fixed_zero", "unknown boundary");
     std::vector<uint8_t> initial(w * h);
-    for (const auto &xy : cells) {
-        check(xy.is_array() && xy.size() == 2, "expected cell coordinate");
-        auto i = bounded(xy[1], h - 1, "y") * w + bounded(xy[0], w - 1, "x");
-        check(!initial[i], "duplicate cell");
-        initial[i] = 1;
+    if (dense) {
+        check(expression.limit <= bounded(spec.at("instruction_limit"), 64, "instruction limit"),
+              "Instruction limit exceeds original authority");
+        auto bits = spec.at("bits").get<std::string>();
+        check(bits.size() == initial.size() && bits.find_first_not_of("01") == std::string::npos,
+              "invalid dense grid");
+        std::transform(bits.begin(), bits.end(), initial.begin(), [](char v) { return v - '0'; });
+    } else {
+        const auto &cells = spec.at("cells");
+        check(cells.is_array() && cells.size() <= w * h, "invalid cells");
+        for (const auto &xy : cells) {
+            check(xy.is_array() && xy.size() == 2, "expected cell coordinate");
+            auto i = bounded(xy[1], h - 1, "y") * w + bounded(xy[0], w - 1, "x");
+            check(!initial[i], "duplicate cell");
+            initial[i] = 1;
+        }
     }
     life::Grid grid{w, h, periodic ? life::Boundary::periodic : life::Boundary::fixed_zero};
     auto backend = factory(grid, initial);
@@ -346,6 +356,10 @@ Json run_expression(const fs::path &artifact, const fs::path &world, std::string
             {"program_sha256", digest(saved.dump())},
             {"semantic_sha256", saved.at("semantic_sha256")},
             {"world_sha256", digest(spec.dump())},
+            {"width", w},
+            {"height", h},
+            {"boundary", spec.at("boundary")},
+            {"instruction_limit", expression.limit},
             {"steps", steps},
             {"checked_writes", steps * w * h},
             {"frames", frames}};

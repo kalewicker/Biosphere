@@ -39,6 +39,21 @@ of that local data.
   projects and programs you trust. Closing Studio leaves work running.
   The CLI remains available for scheduling, recovery and reports.
 
+## Rule lab
+
+Open **Rule lab** from Home for a glider, or use **New from files** with
+a local expression rule and its world. At tick 12, change the version to 2
+and replace the whole emit block with `emit: {next.alive: {var: alive}}`.
+Choose **Fork with patch**. Move to tick 16 to compare the moving parent
+and frozen child. Select version 1 and **Restore in fork**. Step forward
+to see motion resume from the frozen position.
+
+Use the branch selector to inspect earlier futures. Editing is available on
+the latest branch. **Replay from tick** checks the selected continuation.
+**Save history** writes all committed branches to a new file. Draft text
+is excluded. **Open history** verifies the saved file before displaying it.
+See [dynamic rule edits](sdk.md#dynamic-rule-edits) for limits and CLI replay.
+
 ## Visual Life
 
 Choose **Visual Life** on Home to watch a glider without creating a

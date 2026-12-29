@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[RUL03](sdk.md#dynamic-rule-edits) adds versioned binary lattice laws to the CLI and [Studio Rule lab](studio.md#rule-lab). The [contract](../tests/contract/laws.py) checks edits, restoration, unchanged forks and replay across CPU and physical Apple Metal.
+
 [RUL02](sdk.md#portable-expressions) compiles typed binary lattice expressions into a bounded register stream. The [contract](../tests/contract/expressions.py) compares CPU and physical Apple Metal outputs across all 512 neighborhoods. Physical CUDA and AMD HIP execution remains open.
 
 [REN05](studio.md#comparing-series) adds pixel-based plot reduction and numerical contrasts on native observation windows. The [installed checks](../tests/contract/analysis.py) cover a single spike among 100,000 zeros, partial coverage, different units, delayed branch origins and unchanged raw exports.
