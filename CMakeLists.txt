@@ -169,6 +169,8 @@ if(BUILD_TESTING)
     set_tests_properties(environment_recovery PROPERTIES TIMEOUT 120)
     add_test(NAME campaign_design COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/design.py $<TARGET_FILE:biosphere>)
+    add_test(NAME regime_evaluator COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/evaluator.py $<TARGET_FILE:biosphere>)
     add_test(NAME innovation COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/innovation.py $<TARGET_FILE:biosphere>)
     add_test(NAME dynamics COMMAND ${Python3_EXECUTABLE} -I -B

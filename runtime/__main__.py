@@ -17,6 +17,10 @@ def main():
 
     from . import dynamics, information, innovation
 
+    evaluator = sub.add_parser(
+        "regimes", help="evaluate persistent regimes and action prerequisites"
+    )
+    evaluator.add_argument("source", type=Path)
     dynamics.register(sub)
     information.register(sub)
     innovation.register(sub)
@@ -298,6 +302,12 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "regimes":
+            from discovery.evaluator import evaluate
+
+            from .plan import read, unique
+
+            result = evaluate(json.loads(read(args.source), object_pairs_hook=unique))
         elif action == "dynamics":
             result = dynamics.execute(args)
         elif action == "innovation":

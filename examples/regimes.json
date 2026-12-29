@@ -1,0 +1,43 @@
+{
+  "schema": "biosphere.evaluation.v1",
+  "detectors": ["frozen"],
+  "width": 4,
+  "series": {
+    "run": "absorbing-control",
+    "clock": "tick",
+    "producer": "fixed-point-fixture",
+    "vocabulary_version": "binary.v1",
+    "types": {"A": "occupied"},
+    "state_scope": "full",
+    "absorbing": true,
+    "autonomous": true,
+    "pending_changes": false,
+    "samples": [
+      {"time": 0, "state": "a", "counts": {"A": 1}},
+      {"time": 1, "state": "a", "counts": {"A": 1}},
+      {"time": 2, "state": "a", "counts": {"A": 1}},
+      {"time": 3, "state": "a", "counts": {"A": 1}},
+      {"time": 4, "state": "a", "counts": {"A": 1}},
+      {"time": 5, "state": "a", "counts": {"A": 1}},
+      {"time": 6, "state": "a", "counts": {"A": 1}},
+      {"time": 7, "state": "a", "counts": {"A": 1}},
+      {"time": 8, "state": "a", "counts": {"A": 1}},
+      {"time": 9, "state": "a", "counts": {"A": 1}},
+      {"time": 10, "state": "a", "counts": {"A": 1}},
+      {"time": 11, "state": "a", "counts": {"A": 1}},
+      {"time": 12, "state": "a", "counts": {"A": 1}},
+      {"time": 13, "state": "a", "counts": {"A": 1}},
+      {"time": 14, "state": "a", "counts": {"A": 1}},
+      {"time": 15, "state": "a", "counts": {"A": 1}},
+      {"time": 16, "state": "a", "counts": {"A": 1}},
+      {"time": 17, "state": "a", "counts": {"A": 1}},
+      {"time": 18, "state": "a", "counts": {"A": 1}},
+      {"time": 19, "state": "a", "counts": {"A": 1}}
+    ]
+  },
+  "action": {
+    "target": "frozen", "mode": "observe", "role": "control",
+    "operation": "checkpoint", "permitted": ["checkpoint"],
+    "cost": 1, "remaining": 10, "calibrated": false, "authorized": false, "locked": true
+  }
+}

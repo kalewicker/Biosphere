@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[DIS03](regimes.md) records regime evidence, persistence and action refusals across complete observation windows. The [installed test](../tests/contract/evaluator.py) covers all eleven categories and removes required measurements and policy fields. The evaluator issues no commands. Execution authority and review remain open under DIS06.
+
 [MET06](instruments.md#persistent-innovation) tracks structural class persistence in censuses and verified event windows. The [installed test](../tests/contract/innovation.py) checks first appearances, recurrence, missing follow-up, population matching and invariance to renaming and duplication. Individual track survival remains a separate [construction measurement](complexity.md).
 
 [MET05](instruments.md#dynamics) checks Life recurrence against randomized motion and measures the response to a one-cell flip. The [installed test](../tests/contract/dynamics.py) compares both arms against a separate E05 fork and checks recovery censoring. The native path uses bounded CPU replay.

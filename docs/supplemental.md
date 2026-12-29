@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–06, DIS01–02 and LIB01–02. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–06, DIS01–03 and LIB01–02. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -30,9 +30,9 @@ proposals remain separate from the public engineering assessment.
 | Rules | 4 | 2 | 1 | 2 |
 | Evolution and learning | 2 | 2 | 0 | 6 |
 | Instruments | 7 | 5 | 0 | 1 |
-| Discovery | 3 | 6 | 0 | 2 |
+| Discovery | 4 | 5 | 0 | 2 |
 | Example library | 2 | 4 | 0 | 0 |
-| Required through v1.0 | **66** | **27** | **7** | **21** |
+| Required through v1.0 | **67** | **26** | **7** | **21** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -128,7 +128,9 @@ missing device runs. The counts measure rows, not effort.
    tests random motion and measures checkpoint perturbations and recovery.
    [MET06](instruments.md#persistent-innovation) tracks first appearances
    through gaps and compares matched populations against shuffled labels.
-   Continue M06 with DIS03, regime evidence, abstentions and action prerequisites.
+   [DIS03](regimes.md) checks persistent regime evidence and abstention
+   across successive windows and records hypothetical action eligibility.
+   Continue M06 with DIS04, resumable search methods and ordered feedback.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 
