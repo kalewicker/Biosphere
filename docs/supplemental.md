@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–04, DIS01–02 and LIB01–02. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–05, DIS01–02 and LIB01–02. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -29,10 +29,10 @@ proposals remain separate from the public engineering assessment.
 | Substrates | 7 | 4 | 3 | 2 |
 | Rules | 4 | 2 | 1 | 2 |
 | Evolution and learning | 2 | 2 | 0 | 6 |
-| Instruments | 5 | 7 | 0 | 1 |
+| Instruments | 6 | 6 | 0 | 1 |
 | Discovery | 3 | 6 | 0 | 2 |
 | Example library | 2 | 4 | 0 | 0 |
-| Required through v1.0 | **64** | **29** | **7** | **21** |
+| Required through v1.0 | **65** | **28** | **7** | **21** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -124,7 +124,9 @@ missing device runs. The counts measure rows, not effort.
    winning rule at every site on CPU and Metal.
    [MET04](instruments.md#predictive-information-and-compression) checks
    matched information, train-only quantization and compression controls.
-   Continue M06 with MET05, recurrence, motion controls and perturbation dynamics.
+   [MET05](instruments.md#dynamics) separates exact and translated recurrence,
+   tests random motion and measures checkpoint perturbations and recovery.
+   Continue M06 with MET06, persistent innovation and structural controls.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

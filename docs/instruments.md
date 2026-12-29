@@ -178,3 +178,81 @@ Limits are 65,536 input slots, 1–64 slots per word, 0–65,536 gap slots,
 pairs. The [installed contract](../tests/contract/information.py) checks
 frequency ratios independently, reproduces the compressed lengths from
 raw DEFLATE, and compares native observations, restore and segment replay.
+
+## Dynamics
+
+MET05 measures a finite window of a completed CPU Life campaign. Start
+at a retained checkpoint and optionally choose an inclusive final tick
+with `--through`. The CLI verifies a dense replay against recorded outputs
+before analyzing every update. A snapshot alone cannot establish what
+happened between samples.
+
+```sh
+biosphere run examples/life.yaml campaigns/motion
+biosphere project dynamics campaigns/motion --run torus --at 12
+biosphere project dynamics campaigns/motion --run torus --at 12 \
+  --flip 4 3 --fit 0 4 --band 1 20 --tolerance 0 --hold 3
+```
+
+The report binds the campaign, attempt, source evidence, checkpoint,
+worker binaries, analysis code and settings to a plan digest. The
+[Python instrument](../science/measurements/dynamics.py) also accepts
+complete sequences of binary frames as row-major bytes. The CPU replay
+limit is 256 updates and 50,000 cell observations including the initial
+grid over the original horizon.
+
+### Recurrence and the motion control
+
+The first return is the earliest positive lag matching the initial grid.
+For a confirmed period p, require at least 2p elapsed ticks and agreement
+between **every** pair of frames p ticks apart from the checkpoint to
+the end. Choose the shortest qualifying lag. Transients count against
+this test. A later checkpoint defines a different analysis window.
+
+Exact recurrence compares every cell in place. On a torus the second
+test permits one fixed translation per period, with no rotations or
+reflections. Positive coordinates move right and down. Offsets use
+the shortest signed representative, with negative half-width ties.
+Prefer zero when exact equality holds. If several nonzero shifts fit,
+leave displacement undefined and flag the ambiguity. Fixed walls
+disable the translation test.
+
+The motion control retains the first frame and independently shifts
+each later frame on the torus. It preserves counts and shape at every
+tick. For elapsed tick t the first two little-endian 64-bit words of
+SHA-256 over UTF-8 `motion.v1/seed/t` give x and y offsets modulo the
+grid dimensions. The seed defaults to zero. A single randomized control
+provides a diagnostic comparison without a significance estimate.
+
+In the example the glider returns to its shape every four ticks with
+displacement (+1, +1). The control also returns to its shape at tick
+offset four but has no consistent period over the window. An anchored
+blinker has exact and translation-reduced period two with zero displacement.
+
+### Perturbation and recovery
+
+The final command flips one cell at the checkpoint. A fresh
+replay and a same-value write at that site must both reproduce the entire
+baseline byte for byte. Their distances are deterministic reproducibility
+checks. They provide no estimate of stochastic variability.
+
+Each sample carries absolute tick, elapsed ticks, full-grid Hamming
+distance in cells and both control distances. Select the fit and band
+before interpreting the trajectory. Both are half-open intervals.
+The fit uses elapsed ticks, starting at zero for the edited grid.
+Ordinary least squares fits natural log distance against elapsed time
+only if all requested samples exist, at least three ticks are included
+and every count is inside the declared positive band. The upper bound
+cannot exceed the grid size. The instrument leaves the slope null if
+these checks fail. A positive finite-window slope cannot establish chaos.
+
+Recovery starts with a distance above tolerance. The first subsequent
+run of at least `--hold` consecutive distances at or below tolerance
+yields the first return and confirmation in elapsed ticks. Without a
+complete run by the horizon, recovery is right-censored. A trajectory
+that never leaves tolerance receives `no_departure`.
+
+The [installed test](../tests/contract/dynamics.py) compares all 37
+trajectory frames with a separate E05 fork, checks a restored campaign,
+and exercises saturation, interrupted recovery and a truncated horizon.
+Run it with `ctest --preset cpu-dev -R '^dynamics$' --output-on-failure`.

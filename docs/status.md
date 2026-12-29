@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[MET05](instruments.md#dynamics) checks Life recurrence against randomized motion and measures the response to a one-cell flip. The [installed test](../tests/contract/dynamics.py) compares both arms against a separate E05 fork and checks recovery censoring. The native path uses bounded CPU replay.
+
 [MET04](instruments.md#predictive-information-and-compression) measures entropy, predictive information and compressed bytes per site on regular traces and native observations. The [installed test](../tests/contract/information.py) checks matched counts, controls, training boundaries, restored fields and censored hypergraphs.
 
 [RUL05](sdk.md#regional-laws) records the winning rule for every lattice update. The [installed test](../tests/contract/regional.py) checks timed overlaps, absolute ticks across forks and rejection of altered ownership on CPU and Metal. Checked integer increments run on CPU. CUDA and AMD HIP still require physical qualification.

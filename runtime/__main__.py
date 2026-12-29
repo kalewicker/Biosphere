@@ -15,8 +15,9 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     from engines.assembler.world import WORLDS
 
-    from . import information
+    from . import dynamics, information
 
+    dynamics.register(sub)
     information.register(sub)
 
     chemistry = sub.add_parser(
@@ -296,6 +297,8 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "dynamics":
+            result = dynamics.execute(args)
         elif action == "information":
             result = information.execute(args)
         elif action == "gallery":
