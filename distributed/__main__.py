@@ -22,6 +22,11 @@ def main():
             c.add_argument("root", type=Path)
         if op == "init":
             c.add_argument("profile", choices=PROFILES)
+            c.add_argument(
+                "--policy",
+                action="store_true",
+                help="select a boundary and verify both reflections",
+            )
             c.add_argument("--ttl", type=int, default=60)
         if op in ("work", "submit"):
             c.add_argument("destination")
@@ -39,7 +44,7 @@ def main():
     a = p.parse_args()
     try:
         if a.cmd == "init":
-            result = initialize(a.root, a.profile, a.ttl)
+            result = initialize(a.root, a.profile, a.ttl, policy=a.policy)
         elif a.cmd == "describe":
             result = describe(a.bin, a.backend, a.memory_mib)
         elif a.cmd == "enroll":

@@ -124,7 +124,13 @@ def work(directory, backend, memory, name, spool, send, hold=False):
         return {"status": "idle"}
     validate_worker(desc, lease["profile"])
     expected = assignment(
-        lease["campaign"], lease["profile"], name, desc, lease["scene"], lease["generation"]
+        lease["campaign"],
+        lease["profile"],
+        name,
+        desc,
+        lease["scene"],
+        lease["generation"],
+        lease.get("decision"),
     )
     require(
         encode(expected) == encode(lease) and 1 <= lease["generation"] <= PLAN["max_attempts"],

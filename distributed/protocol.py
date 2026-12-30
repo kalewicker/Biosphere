@@ -48,11 +48,15 @@ def parse(raw):
     return json.loads(raw, object_pairs_hook=unique)
 
 
-def frames(scene):
+def reflect(cells, axis):
+    return [[10 - x if axis == "x" else x, 8 - y if axis == "y" else y] for x, y in cells]
+
+
+def frames(scene, axis=None):
     result = {}
     for t in range(0, 49, 4):
         cells = bytearray(99)
-        for x, y in ORACLE[scene][t]:
+        for x, y in reflect(ORACLE[scene][t], axis):
             cells[y * 11 + x] = 1
         raw = struct.pack("<8sIIIQ", b"BSLIFE01", 11, 9, scene == "torus", t) + cells
         result[str(t)] = raw
@@ -99,14 +103,34 @@ def validate_worker(desc, profile):
     require(re.fullmatch("[a-f0-9]{64}", desc["binary"]), "invalid plugin digest")
 
 
-def assignment(campaign, profile, name, desc, scene, generation):
+def assignment(campaign, profile, name, desc, scene, generation, decision=None):
     backend = desc["backend"]
-    run = digest([PROFILE, campaign, backend, scene])
+    dispatch = {}
+    if decision is None:
+        model = PLAN["models"][scene]
+        run = digest([PROFILE, campaign, backend, scene])
+    else:
+        from .policy import proposal
+
+        base, axis = scene.split("-")
+        require(
+            base in EXPECTED
+            and axis in ("x", "y")
+            and isinstance(decision, str)
+            and re.fullmatch("[a-f0-9]{64}", decision),
+            "invalid policy lease",
+        )
+        parent = PLAN["models"][base]
+        model = dict(
+            parent, initial=dict(parent["initial"], cells=reflect(parent["initial"]["cells"], axis))
+        )
+        dispatch = {"decision": decision, "child": proposal(backend, scene, decision)["id"]}
+        run = digest([PROFILE, campaign, dispatch])
     attempt = digest([run, generation, name, desc])
     job = {
         "protocol": 1,
         "backend": backend,
-        "model": PLAN["models"][scene],
+        "model": model,
         "seed": PLAN["seed"],
         "record": PLAN["record"],
         "stop": PLAN["stop"],
@@ -115,6 +139,7 @@ def assignment(campaign, profile, name, desc, scene, generation):
         "attempt_id": attempt,
     }
     return {
+        **dispatch,
         "campaign": campaign,
         "profile": profile,
         "scene": scene,
@@ -131,7 +156,9 @@ def validate_output(lease, output, chunks):
     scene = lease["scene"]
     trace = output["trace"]
     backend = job["backend"]
-    counts = list(map(len, ORACLE[scene]))
+    base, _, axis = scene.partition("-")
+    expected_frames = frames(base, axis) if axis else EXPECTED[scene]
+    counts = list(map(len, ORACLE[base]))
     result = {
         "protocol": 1,
         "attempt_id": job["attempt_id"],
@@ -139,9 +166,9 @@ def validate_output(lease, output, chunks):
         "value": counts[-1],
     }
     require(encode(output["result"]) == encode(result), "wrong attempt or result")
-    hashes = {k: sha(raw) for k, raw in EXPECTED[scene].items()}
+    hashes = {k: sha(raw) for k, raw in expected_frames.items()}
     require(
-        all(chunks.get(hashes[k]) == raw for k, raw in EXPECTED[scene].items()),
+        all(chunks.get(hashes[k]) == raw for k, raw in expected_frames.items()),
         "incomplete or incorrect frames",
     )
     expected = {

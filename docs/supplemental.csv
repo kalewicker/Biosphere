@@ -112,7 +112,7 @@ DIS06,Controller,M06,DIS03 DIS05,Implemented,tests/contract/controller.py,Retain
 DIS07,Independent validation,M06,DIS06,Implemented,tests/contract/e07.py,Retain E07 selection restart and 432-trial reconciliation
 DIS08,Agent API,M06,SYS20,Implemented,tests/contract/research_client.py,Retain cross-project denials and empty selection checks for new study profiles
 DIS09,Curiosity and learned features,M08,DIS05,Implemented,tests/contract/curiosity.py,Retain measured targets and matched proposals across additional feature models
-DIS10,Distributed policy,M08,DIS06 SYS22,Partial,tests/contract/e11.py,Bind late and duplicate results to a single policy decision
+DIS10,Distributed policy,M08,DIS06 SYS22,Implemented,tests/contract/distributed_policy.py,Retain frozen evidence and dispatch keys for policies beyond the E11 reflection test
 DIS11,Budget accounting,M09,DIS10,Partial,docs/portfolio.md,Reconcile lease expiry and stop costs across local and distributed work
 LIB01,Starter gallery,M04,SYS17,Implemented,tests/contract/gallery.py,Keep all seven copies pinned to their bundled revisions
 LIB02,Guided tutorials,M05,UI08,Implemented,tests/contract/tutorial.py,Retain independent first-use evaluation under SYS28

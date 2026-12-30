@@ -45,3 +45,58 @@ A fresh three-backend campaign starts with `python3 -m distributed init campaign
 5. Inspect the report. The mixed evidence flag requires all six accepted trials, reconciled receipts, a successful replacement followed by the expired result and a repeat delivery. A worker that returns idle may have no eligible work while other placements are still pending.
 
 The optional [SSH loopback test](../tests/contract/e11_ssh.py) runs the OpenSSH client against an ephemeral AsyncSSH server on 127.0.0.1 with temporary keys. Run `uv run --with asyncssh==2.25.0 python tests/contract/e11_ssh.py build/cpu-dev` on a host with OpenSSH at `/usr/bin/ssh`. The normal CLI and CTest suite do not depend on AsyncSSH. The loopback test drops the first finish message before it reaches the coordinator. An SSH disconnect error on that call is expected. After expiry the same enrolled identity receives a fresh generation. The replacement wins and the late delivery brings the trial to 96 reported steps. Repeating delivery leaves both steps and elapsed milliseconds unchanged. The regular contract checks the same accounting across distinct enrolled names using saved receipts, including subtraction of previously reported heartbeat usage. Both tests run locally. Separate GPU hosts, long-running workloads and large resumable uploads remain untested.
+
+## Distributed policy decisions
+
+DIS10 adds an opt-in [two-cohort policy](../distributed/policy.py). Use a
+fresh directory after the CPU build. The example runs four jobs locally.
+Each invocation starts a fresh worker process. The same queue supports
+enrolled remote workers through the existing transport.
+
+```sh
+q=campaigns/e11-policy
+python3 -m distributed init "$q" cpu --policy
+python3 -m distributed describe cpu --bin build/cpu-dev > "$q/host.json"
+python3 -m distributed enroll "$q" host "$q/host.json"
+for trial in 1 2 3 4; do
+  python3 -m distributed work "$q" host cpu --bin build/cpu-dev --spool "$q/spool"
+done
+python3 -m distributed report "$q"
+ctest --preset cpu-dev -R '^(distributed_policy|distributed_e11_cpu)$' --output-on-failure
+```
+
+The initial configuration fixes the objective, sorted candidate IDs,
+required placements, retry limit and follow-up rule. Each placement must
+supply one validated result for each scene. The policy sums terminal
+live counts across placements, with ties resolved by ascending scene name.
+The periodic glider ends with five live cells and wins over four on the
+fixed boundary. The next cohort reflects the winning initial grid along
+each axis on every required backend. Each returned snapshot must match
+the corresponding reflection of the frozen oracle. The second decision
+ranks these checks and stops. Reflections exercise the dispatch protocol
+and add no independent scientific replicates.
+
+The coordinator commits the closing event, decision and child proposals
+in one SQLite transaction. Each decision ID covers the ordered logical
+observations, policy, previous decision, scores and action. Separate
+bindings retain the accepted generation, attempt and receipt digest.
+These bindings enter the queue hash chain. Execution times, delivery order
+and worker names cannot change the logical winner. A child run is keyed
+by campaign, decision and child ID. Each retry changes only its attempt
+identity. Reopening the queue reconstructs the dispatch list from the
+event history and checks the persisted decisions before issuing work.
+
+Late results retain their resource charges. Duplicate receipts increment
+the delivery count once per repeat and add no work. A cohort can close
+while an expired attempt's cost remains outstanding. Inspect
+`unreconciled` and `complete` separately from `decisions`. Exhausting
+either candidate's retry allowance causes abstention at the barrier.
+A report that first observes the final expiry commits that transition
+even if no more workers contact the queue. Repeated reports then leave
+the journal unchanged.
+
+The [installed CPU test](../tests/contract/distributed_policy.py) reverses
+completion order, races duplicate submissions, replaces an expired attempt
+and kills the coordinator immediately before and after commit. It compares
+the logical evidence, decision IDs and child sets across those histories.
+Policy queues cannot issue the original mixed-hardware qualification flag.

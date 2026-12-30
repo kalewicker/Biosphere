@@ -6,6 +6,7 @@ import sqlite3
 import time
 from contextlib import closing
 
+from .policy import Policy
 from .protocol import (
     EXPECTED,
     PLAN,
@@ -26,6 +27,9 @@ class Queue:
     def __init__(self, config):
         require(config["profile_sha256"] == PROFILE, "changed campaign inputs")
         self.config = config
+        self.policy = Policy(config) if "policy" in config else None
+        if self.policy:
+            require(config["policy"] == self.policy.config, "changed cohort design")
         self.workers = {}
         self.tasks = {
             (backend, scene): [] for backend in PROFILES[config["profile"]] for scene in EXPECTED
@@ -53,7 +57,13 @@ class Queue:
             if ids and self.attempts[ids[-1]]["state"] in ("leased", "accepted"):
                 continue
             lease = assignment(
-                self.config["campaign"], self.config["profile"], name, desc, scene, len(ids) + 1
+                self.config["campaign"],
+                self.config["profile"],
+                name,
+                desc,
+                scene,
+                len(ids) + 1,
+                self.policy.dispatch.get((backend, scene)) if self.policy else None,
             )
             key = lease["job"]["attempt_id"]
             ids.append(key)
@@ -73,6 +83,9 @@ class Queue:
     def apply(self, name, msg, now, chunks):
         self.expire(now)
         op = msg["op"]
+        if op == "barrier":
+            require(name is None and self.policy is not None, "invalid internal barrier")
+            return "expired"
         if op == "enroll":
             require(
                 name not in self.workers and re.fullmatch("[a-zA-Z0-9_-]{1,48}", name),
@@ -118,6 +131,11 @@ class Queue:
             disposition = "accepted"
         if a["state"] == "expired":
             disposition = "late"
+        if disposition == "accepted" and self.policy:
+            a["observation"] = {
+                "value": msg["result"]["value"],
+                "frames": digest(msg["trace"]["sha256"]),
+            }
         a.update(
             state=disposition,
             receipt=digest(msg),
@@ -175,13 +193,20 @@ class Queue:
         )
         complete = all(r["accepted"] for r in rows) and all(a["receipt"] for a in attempts)
         return {
+            **(
+                {"decisions": self.policy.decisions, "cohort": self.policy.pending}
+                if self.policy
+                else {}
+            ),
             "config": self.config,
             "workers": self.workers,
             "trials": rows,
             "attempts": attempts,
             "complete": complete,
             "recovery_exercised": recovered,
-            "mixed_evidence": bool(complete and recovered and self.config["profile"] == "mixed"),
+            "mixed_evidence": bool(
+                not self.policy and complete and recovered and self.config["profile"] == "mixed"
+            ),
             "accepted": sum(bool(r["accepted"]) for r in rows),
             "duplicates": self.duplicates,
             "reported_steps": sum(a["steps"] for a in attempts),
@@ -190,7 +215,7 @@ class Queue:
         }
 
 
-def initialize(root, profile, ttl):
+def initialize(root, profile, ttl, *, policy=False):
     require(profile in PROFILES and type(ttl) is int and 2 <= ttl <= 3600, "invalid lease policy")
     config = {
         "campaign": secrets.token_hex(16),
@@ -198,6 +223,8 @@ def initialize(root, profile, ttl):
         "ttl_ms": ttl * 1000,
         "profile_sha256": PROFILE,
     }
+    if policy:
+        config["policy"] = Policy(config).config
     root.mkdir(parents=True, exist_ok=False)
     with closing(sqlite3.connect(root / "queue.sqlite")) as db, db:
         db.executescript("""
@@ -205,6 +232,8 @@ def initialize(root, profile, ttl):
         CREATE TABLE events(seq INTEGER PRIMARY KEY, stamp INTEGER, worker TEXT, request BLOB, chain TEXT);
         CREATE TABLE chunks(hash TEXT PRIMARY KEY, data BLOB);
         """)
+        if policy:
+            db.execute("CREATE TABLE decisions(cohort INTEGER PRIMARY KEY, body BLOB NOT NULL)")
         db.execute("INSERT INTO config VALUES (?,?)", (encode(config), digest(config)))
     return config
 
@@ -219,17 +248,40 @@ def transact(root, name=None, msg=None, *, admin=False):
         require(all(sha(raw) == key for key, raw in chunks.items()), "corrupt chunk")
         chain = digest(q.config)
         count = 0
+
+        def checkpoint(previous, seq, t, actor, request, response):
+            record = [previous, seq, t, actor, request, response]
+            if q.policy and q.policy.advance(q.tasks, q.attempts):
+                record.append(q.policy.decisions[-1])
+            return digest(record)
+
         for seq, t, actor, raw, stored in db.execute("SELECT * FROM events ORDER BY seq"):
             count += 1
             request = parse(raw)
             response = q.apply(actor, request, t, chunks)
-            chain = digest([chain, count, t, actor, request, response])
+            chain = checkpoint(chain, count, t, actor, request, response)
             require(seq == count and chain == stored, "corrupt queue history")
         require(chain == tip, "truncated history")
+        frozen = 0
+        if q.policy:
+            frozen = len(q.policy.decisions)
+            stored = list(db.execute("SELECT cohort,body FROM decisions ORDER BY cohort"))
+            require(
+                stored == [(i, encode(d)) for i, d in enumerate(q.policy.decisions)],
+                "corrupt cohort decisions",
+            )
         now = time.time_ns() // 1_000_000
         q.expire(now)
-        if msg is None:
-            return dict(q.report(), events=count, chain=chain, chunks=len(chunks))
+        reporting = msg is None
+        if reporting:
+            # A final lease can expire with no further worker requests. Record that
+            # clock boundary only when it actually closes the outstanding cohort.
+            if not q.policy or not q.policy.pending:
+                return dict(q.report(), events=count, chain=chain, chunks=len(chunks))
+            name = None
+            msg = {"op": "barrier"}
+        else:
+            require(msg["op"] != "barrier", "internal operation")
         require(msg["op"] != "enroll" or admin, "administrative operation")
         require(len(encode(msg)) <= 65536, "oversized request")
         msg = dict(msg)
@@ -243,7 +295,15 @@ def transact(root, name=None, msg=None, *, admin=False):
                 db.execute("INSERT OR IGNORE INTO chunks VALUES (?,?)", (key, raw))
                 chunks[key] = raw
         response = q.apply(name, msg, now, chunks)
-        chain = digest([chain, count + 1, now, name, msg, response])
+        chain = checkpoint(chain, count + 1, now, name, msg, response)
+        if q.policy and len(q.policy.decisions) > frozen:
+            db.execute(
+                "INSERT INTO decisions VALUES (?,?)", (frozen, encode(q.policy.decisions[-1]))
+            )
+        elif reporting:
+            return dict(q.report(), events=count, chain=tip, chunks=len(chunks))
         db.execute("UPDATE config SET tip=?", (chain,))
         db.execute("INSERT INTO events VALUES (NULL,?,?,?,?)", (now, name, encode(msg), chain))
+        if reporting:
+            return dict(q.report(), events=count + 1, chain=chain, chunks=len(chunks))
         return response
