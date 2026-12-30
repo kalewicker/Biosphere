@@ -5,6 +5,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 
 from . import atlas, museum
+from .desktop import dialog_body
 from .museum_window import MuseumWindow
 from .studio import ERRORS
 from .studio_window import button, label, line
@@ -97,7 +98,7 @@ class Atlas(W.QDialog):
         self.setWindowTitle("Studio · Life Atlas")
         self.setObjectName("base")
         self.resize(1160, 790)
-        layout = W.QVBoxLayout(self)
+        layout = dialog_body(self)
         head = line(layout)
         head.addWidget(label("Life Atlas", "title"))
         self.count = label("", "muted")

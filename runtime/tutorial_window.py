@@ -8,6 +8,7 @@ from PySide6 import QtWidgets as W
 from PySide6.QtCore import Qt, QTimer
 
 from .analysis_window import Series
+from .desktop import dialog_body
 from .studio import ERRORS
 from .studio_window import button, label, line
 from .tutorial import MODEL, Guide, coordinates
@@ -21,7 +22,7 @@ class Tutorial(W.QDialog):
         self.setObjectName("base")
         self.setWindowTitle("Studio • The edge of the world")
         self.resize(960, 650)
-        self.shell = W.QVBoxLayout(self)
+        self.shell = dialog_body(self)
         self.shell.setContentsMargins(22, 20, 22, 20)
         self.heading = label("", "tag")
         self.shell.addWidget(self.heading)
@@ -145,17 +146,38 @@ class Tutorial(W.QDialog):
             self.preview,
             self.links,
         ][i]()
+        # Re-enabling after an asynchronous step can leave the dialog without focus.
+        if i == 3 and self.cells.isEnabled():
+            self.cells.setFocus()
+        elif i in (1, 4):
+            self.views[0].setFocus()
+        elif i == 2:
+            self.slider.setFocus()
+        else:
+            self.next.setFocus()
 
     def panes(self, names):
-        row = line(self.col)
+        compact = len(names) > 1 and self.width() < 390 * len(names)
+        if compact:
+            tabs = W.QTabWidget()
+            tabs.setAccessibleName("Recorded worlds")
+            self.col.addWidget(tabs, 1)
+        else:
+            row = line(self.col)
         self.views = []
         self.labels = []
         for name in names:
             box = W.QVBoxLayout()
-            row.addLayout(box, 1)
+            if compact:
+                page = W.QWidget()
+                page.setLayout(box)
+                tabs.addTab(page, name)
+            else:
+                row.addLayout(box, 1)
             caption = label(name, "section")
             box.addWidget(caption)
             view = Viewport()
+            view.setMinimumSize(230, 180)
             view.setAccessibleName(name)
             box.addWidget(view, 1)
             self.views.append(view)

@@ -13,6 +13,7 @@ from PySide6.QtCore import QProcess, QStandardPaths, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 
 from . import gallery
+from .desktop import WorkspaceLayout, dialog_body
 from .project import Project, disk_bytes
 from .studio import ERRORS, Library, observe, queue_example
 
@@ -33,7 +34,7 @@ QPushButton:hover,QToolButton:hover {background:#e3f1ea;}
 QPushButton#primary {background:#09695d; color:white;border-color:#09695d;}
 QPushButton#primary:hover {background:#12554d;}
 QPushButton#primary:disabled,QPushButton:disabled {color:#8e9e99; background:#eef0ee; border-color:#dce2df;}
-QPushButton:focus,QComboBox:focus,QListWidget:focus {border:2px solid #279987;}
+QPushButton:focus,QComboBox:focus,QListWidget:focus,QToolButton:focus,Viewport:focus {border:2px solid #279987;}
 QListWidget {background:#fff;border:1px solid #dde5df;border-radius:8px;outline:none;}
 QListWidget::item {padding:10px; border-bottom:1px solid #edf0ec;}
 QListWidget::item:selected {color:#09584f; background:#dff2eb;}
@@ -56,6 +57,7 @@ def label(text="", style="", wrap=False):
 
 def button(text, action, primary=False):
     item = W.QPushButton(text)
+    item.setFocusPolicy(Qt.StrongFocus)
     if primary:
         item.setObjectName("primary")
     item.clicked.connect(lambda: action())
@@ -151,7 +153,7 @@ class Gallery(W.QDialog):
         self.setWindowTitle("Studio • Starter gallery")
         self.setObjectName("base")
         self.resize(900, 650)
-        shell = W.QVBoxLayout(self)
+        shell = dialog_body(self)
         shell.setContentsMargins(22, 18, 22, 18)
         shell.setSpacing(14)
         shell.addWidget(label("Starter gallery", "title"))
@@ -280,30 +282,23 @@ class Home(W.QMainWindow):
         shell.setContentsMargins(0, 0, 0, 0)
         bar = W.QFrame()
         bar.setObjectName("bar")
-        top = W.QHBoxLayout(bar)
+        top = W.QGridLayout(bar)
+        self.brand = label("Biosphere   /   Studio", "brand")
+        self.home_title = label("Home", "title")
         top.setContentsMargins(28, 14, 28, 14)
-        top.addWidget(label("Biosphere", "brand"))
-        top.addWidget(label("   STUDIO", "tag"))
-        top.addStretch()
-        top.addWidget(label("LOCAL WORKSPACE", "tag"))
         self.visual = button("Visual Life", lambda: self.guard(self.visual_life))
-        top.addWidget(self.visual)
         self.laws = button("Rule lab", lambda: self.guard(self.rule_lab))
-        top.addWidget(self.laws)
         self.museum = button("Museum", lambda: self.guard(self.show_museum))
-        top.addWidget(self.museum)
         self.atlas = button("Atlas", lambda: self.guard(self.show_atlas))
-        top.addWidget(self.atlas)
         self.trace = button("Traces", lambda: self.guard(self.show_traces))
-        top.addWidget(self.trace)
         shell.addWidget(bar)
         body = W.QVBoxLayout()
         body.setContentsMargins(28, 16, 28, 18)
         body.setSpacing(14)
         shell.addLayout(body, 1)
-        header = line(body)
-        header.addWidget(label("Home", "title"))
-        header.addStretch()
+        header = W.QGridLayout()
+        body.addLayout(header)
+        actions = []
         for title, fn in [
             ("Starter gallery", lambda: Gallery(self).exec()),
             ("Open a world", self.open_folder),
@@ -311,19 +306,25 @@ class Home(W.QMainWindow):
             ("Import manifest", self.import_manifest),
             ("Build an experiment", self.build_experiment),
         ]:
-            header.addWidget(button(title, lambda f=fn: self.guard(f), title == "Open a world"))
-        columns = line(body)
+            actions.append(button(title, lambda f=fn: self.guard(f), title == "Open a world"))
         left = W.QVBoxLayout()
-        right = W.QVBoxLayout()
+        sidebar = W.QWidget()
+        right = W.QVBoxLayout(sidebar)
         left.setSpacing(14)
         right.setSpacing(14)
-        columns.addLayout(left, 2)
-        columns.addLayout(right, 1)
+        body.addLayout(left, 1)
         self.samples = W.QWidget()
         sample_col = W.QVBoxLayout(self.samples)
         sample_col.setContentsMargins(0, 0, 0, 0)
         sample_col.addWidget(label("Start with a model", "section"))
         tiles = line(sample_col)
+        self.home_rows = [
+            (top, self.brand, [self.visual, self.laws, self.museum, self.atlas, self.trace]),
+            (header, self.home_title, actions),
+        ]
+        self.tiles = tiles
+        self.columns = None
+        self.arrange(self.width())
         for name, kind, file, desc in [
             (
                 "Life",
@@ -418,6 +419,7 @@ class Home(W.QMainWindow):
         )
         device.addWidget(button("Run diagnostics", lambda: self.guard(self.diagnostics)))
         self.setStyleSheet(STYLE)
+        self.workspace = WorkspaceLayout(self, "home", sidebar, "Activity")
         self.timer = QTimer(self)
         self.timer.setInterval(150)
         self.timer.timeout.connect(self.poll)
@@ -426,6 +428,27 @@ class Home(W.QMainWindow):
         if root:
             self.open(root)
         self.poll()
+
+    def arrange(self, width):
+        columns = 5 if width >= 930 else 3 if width >= 620 else 2 if width >= 440 else 1
+        if self.columns == columns:
+            return
+        self.columns = columns
+        for grid, heading, buttons in self.home_rows:
+            while grid.count():
+                grid.takeAt(0)
+            grid.addWidget(heading, 0, 0, 1, 1 if columns == 5 else columns)
+            for i, control in enumerate(buttons):
+                row, col = divmod(i, columns)
+                grid.addWidget(control, row + int(columns != 5), col + int(columns == 5))
+        self.tiles.setDirection(
+            W.QBoxLayout.TopToBottom if width < 680 else W.QBoxLayout.LeftToRight
+        )
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "workspace"):
+            self.arrange(self.workspace.tabs.width())
 
     def guard(self, fn):
         try:

@@ -8,6 +8,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 
 from . import organism as model
+from .desktop import dialog_body
 from .plan import digest, require
 from .studio import ERRORS
 from .studio_window import STYLE, button, label, line
@@ -158,7 +159,7 @@ class Editor(W.QDialog):
         self.world = model.blank()
         self.flux = []
         self.layers = {}
-        shell = W.QVBoxLayout(self)
+        shell = dialog_body(self)
         shell.setContentsMargins(20, 18, 20, 18)
         head = line(shell)
         head.addWidget(label("Organism editor", "title"))

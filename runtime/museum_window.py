@@ -8,6 +8,7 @@ from PySide6.QtCore import QBuffer, QIODevice, QSize, Qt
 from PySide6.QtGui import QIcon, QImage, QPixmap
 
 from . import museum
+from .desktop import dialog_body
 from .plan import require
 from .studio import ERRORS
 from .studio_window import STYLE, button, label, line
@@ -54,7 +55,7 @@ class TargetWindow(W.QDialog):
         self.setWindowTitle("Restore specimen")
         self.setObjectName("base")
         self.resize(940, 610)
-        body = W.QVBoxLayout(self)
+        body = dialog_body(self)
         body.addWidget(label("Preview a new world", "title"))
         body.addWidget(
             label(
@@ -185,7 +186,7 @@ class MuseumWindow(W.QDialog):
         self.library = library
         self.store = museum.Museum(library)
         self.key = None
-        body = W.QVBoxLayout(self)
+        body = dialog_body(self)
         body.setContentsMargins(20, 16, 20, 18)
         head = line(body)
         head.addWidget(label("Museum", "title"))

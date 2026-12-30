@@ -7,6 +7,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPen, QShortcut
 
 from . import visual
+from .desktop import dialog_body
 from .region_window import Canvas
 from .regions import Draft
 from .studio import ERRORS
@@ -77,7 +78,7 @@ class VisualWindow(W.QDialog):
         self.tool = "follow"
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.advance)
-        self.shell = W.QVBoxLayout(self)
+        self.shell = dialog_body(self)
         self.header = W.QWidget()
         self.shell.addWidget(self.header)
         bar = W.QHBoxLayout(self.header)

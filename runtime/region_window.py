@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QKeySequence, QPen, QShortcut
 
 from . import regions
+from .desktop import dialog_body
 from .plan import encode
 from .studio import ERRORS
 from .studio_window import button, label, line, panel
@@ -105,7 +106,7 @@ class Editor(W.QDialog):
         self.setWindowTitle("Laboratory • Edit Life region")
         self.resize(1010, 700)
         self.setObjectName("base")
-        shell = W.QVBoxLayout(self)
+        shell = dialog_body(self)
         shell.setContentsMargins(22, 18, 22, 18)
         shell.setSpacing(12)
         heading = line(shell)

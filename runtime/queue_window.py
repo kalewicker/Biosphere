@@ -13,6 +13,7 @@ from PySide6.QtCore import (
 )
 
 from . import queue_view
+from .desktop import dialog_body
 from .studio import ERRORS
 from .studio_window import button, label, line
 
@@ -84,7 +85,7 @@ class QueueWindow(W.QDialog):
         self.setWindowTitle("Experiment queue")
         self.resize(1060, 620)
         self.setObjectName("base")
-        layout = W.QVBoxLayout(self)
+        layout = dialog_body(self)
         top = line(layout)
         top.addWidget(label("Experiment queue", "title"))
         top.addStretch()

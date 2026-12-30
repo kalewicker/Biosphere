@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 
 from .builder import Draft, difference, encode, fields, pointer
+from .desktop import dialog_body
 from .plan import MIB, require
 from .studio_window import button, label, line
 
@@ -78,7 +79,7 @@ class Builder(W.QDialog):
             QTabBar::tab:selected { background:#09695d; color:white; }
             QTabWidget::pane { border:1px solid #cedbd6; background:white; }
         """)
-        shell = W.QVBoxLayout(self)
+        shell = dialog_body(self)
         shell.setContentsMargins(22, 20, 22, 20)
         shell.setSpacing(12)
         head = line(shell)

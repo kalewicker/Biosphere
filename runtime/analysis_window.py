@@ -19,6 +19,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap
 
 from .analysis import Dataset, Interval
+from .desktop import dialog_body
 from .plan import require
 from .plots import envelope, values
 from .studio import ERRORS
@@ -293,7 +294,7 @@ class Analysis(W.QDialog):
         self.setWindowTitle("Analysis")
         self.setObjectName("base")
         self.resize(1120, 770)
-        shell = W.QVBoxLayout(self)
+        shell = dialog_body(self)
         top = line(shell)
         top.addWidget(label("Analysis", "title"))
         top.addWidget(label(lab.row["task"] + "   /   " + lab.row["attempt"][:10], "muted"))

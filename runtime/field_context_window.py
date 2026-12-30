@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 
 from . import field_context
+from .desktop import dialog_body
 from .studio import ERRORS
 from .studio_window import button, label, line
 from .viewport import palette
@@ -59,7 +60,7 @@ class Comparison(W.QDialog):
         self.data = store.get(key)
         self.setWindowTitle("Gray–Scott · Context comparison")
         self.resize(970, 760)
-        layout = W.QVBoxLayout(self)
+        layout = dialog_body(self)
         head = line(layout)
         head.addWidget(label("Field context", "title"))
         head.addStretch()

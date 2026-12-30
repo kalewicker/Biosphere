@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PySide6 import QtWidgets as W
 from PySide6.QtCore import Qt, QTimer
 
+from .desktop import WorkspaceLayout
 from .frames import EXTENSIONS, read_frame
 from .picking import mask_name
 from .plan import require
@@ -132,12 +133,16 @@ class Laboratory(W.QMainWindow):
             self.canvas.layers.connect(self.populate_depth)
             self.populate_depth(())
             layers.addWidget(self.depth)
+        self.body = body
         body.addWidget(self.canvas, 1)
         self.metadata = label("", "muted", True)
-        body.addWidget(self.metadata)
+        inspector = W.QWidget()
+        details = W.QVBoxLayout(inspector)
+        details.addWidget(self.metadata)
         self.info = label("", "section", True)
         self.canvas.inspected.connect(self.info.setText)
-        body.addWidget(self.info)
+        details.addWidget(self.info)
+        details.addStretch()
         self.table = W.QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels(["Sample", "Tick", "Total", "Value"])
         self.table.setEditTriggers(W.QAbstractItemView.NoEditTriggers)
@@ -166,9 +171,43 @@ class Laboratory(W.QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.setStyleSheet(STYLE)
+        self.workspace = WorkspaceLayout(self, "laboratory", inspector, "Inspection")
+        if kind in EXTENSIONS:
+            action = self.workspace.menu.menu().addAction("Observation mode")
+            action.setObjectName("layout.observe")
+            action.setShortcut("F11")
+            self.addAction(action)
+            action.triggered.connect(self.observe)
         self.replace(row)
         self.timer.start(60)
         self.poll()
+
+    def observe(self):
+        # Reuse the live canvas so selection, camera and attempt identity survive Esc.
+        index = self.body.indexOf(self.canvas)
+        if index < 0:
+            return
+        view = W.QDialog(self)
+        view.setWindowTitle(self.windowTitle() + "  /  Esc to return")
+        layout = W.QVBoxLayout(view)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.canvas)
+
+        def restore():
+            self.body.insertWidget(index, self.canvas, 1)
+            self.canvas.show()
+            self.canvas.setFocus()
+            view.deleteLater()
+
+        view.finished.connect(restore)
+        view.showMaximized()
+        self.canvas.setFocus()
+
+    def resizeEvent(self, event):
+        # The scroll viewport may resize without changing the canvas dimensions.
+        if hasattr(self, "canvas"):
+            self.canvas.invalidate()
+        super().resizeEvent(event)
 
     def populate_depth(self, hits):
         self.depth.clear()

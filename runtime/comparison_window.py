@@ -7,6 +7,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QKeySequence, QPainter, QPen, QShortcut
 
 from .comparison import ROLES, Comparison
+from .desktop import dialog_body
 from .plots import envelope
 from .studio import ERRORS
 from .studio_window import button, label, line
@@ -98,7 +99,7 @@ class CompareWindow(W.QDialog):
         self.resize(1040, 685)
         self.setWindowTitle("Compare Life branches")
         self.setObjectName("base")
-        layout = W.QVBoxLayout(self)
+        layout = dialog_body(self)
         header = line(layout)
         header.addWidget(label("Compare", "title"))
         kind = "Native E05" if model.fork else "Boundary replay · CPU sham"

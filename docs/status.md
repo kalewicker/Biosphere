@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI18](studio.md#keyboard-navigation-and-layout) adds saved layouts for Home and Laboratory, keyboard inspection and compact panels. The installed Qt test checks the W01 keyboard journey at 200% scale and recovery from a simulated lost monitor. Physical hot-plug and native file dialogs still need hands-on qualification.
+
 [LIB04](research-templates.md) installs four discovery projects. The editable designs freeze selection before validation, keep a low-scoring comparison and test recovery through the same archive as E07.
 
 [DIS10](../protocols/distributed-e11.md#distributed-policy-decisions) adds optional cohort selection and reflected follow-ups to E11. The [installed contract](../tests/contract/distributed_policy.py) checks interrupted commits, stale work, concurrent duplicates and abstention on exhausted leases.

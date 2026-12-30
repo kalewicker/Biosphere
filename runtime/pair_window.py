@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt, QTimer
 
 from .analysis import Dataset
 from .analysis_window import Series
+from .desktop import dialog_body
 from .frames import EXTENSIONS
 from .plan import require
 from .plots import difference, incompatibility, midranks
@@ -26,7 +27,7 @@ class PairWindow(W.QDialog):
         self.setWindowTitle("Analysis • Compare series")
         self.setObjectName("base")
         self.resize(970, 790)
-        layout = W.QVBoxLayout(self)
+        layout = dialog_body(self)
         header = line(layout)
         header.addWidget(label("Compare series", "title"))
         header.addStretch()

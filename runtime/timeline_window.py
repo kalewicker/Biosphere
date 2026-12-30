@@ -4,6 +4,7 @@ from PySide6 import QtWidgets as W
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor
 
+from .desktop import dialog_body
 from .studio import ERRORS
 from .studio_window import button, label
 from .timeline import Timeline
@@ -18,7 +19,7 @@ class TimelineWindow(W.QDialog):
         model = self.model = Timeline(lab.library, lab.entry, lab.row)
         self.setWindowTitle("Life timeline")
         self.resize(990, 720)
-        layout = W.QVBoxLayout(self)
+        layout = dialog_body(self)
         tools = W.QHBoxLayout()
         layout.addLayout(tools)
         tools.addWidget(label(f"Seed {lab.row['seed']}   /   {lab.row['attempt'][:10]}", "muted"))

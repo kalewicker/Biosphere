@@ -13,6 +13,7 @@ from PySide6.QtGui import (
 )
 
 from .builder import difference, pointer
+from .desktop import dialog_body
 from .laws import Laws
 from .rule_editor import DIRECTIONS, Draft, Node, replace_token
 from .studio import ERRORS
@@ -50,7 +51,7 @@ class Workspace(W.QDialog):
         self.revision = 0
         self.mask = 7
 
-        shell = W.QVBoxLayout(self)
+        shell = dialog_body(self)
         shell.setContentsMargins(20, 18, 20, 18)
         shell.setSpacing(12)
         header = line(shell)

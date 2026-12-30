@@ -10,6 +10,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 
 from . import relations, segments
+from .desktop import dialog_body
 from .plan import require
 from .studio import ERRORS
 from .studio_window import button, label, line
@@ -335,7 +336,7 @@ class Inspector(W.QDialog):
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowTitle("Studio · References and events")
         self.resize(1080, 720)
-        layout = W.QVBoxLayout(self)
+        layout = dialog_body(self)
         layout.addWidget(label("Trace inspector", "title"))
         tabs = W.QTabWidget()
         layout.addWidget(tabs)

@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFontDatabase
 
 from . import laws
+from .desktop import dialog_body
 from .museum import life_frame
 from .studio import ERRORS
 from .studio_window import button, label, line
@@ -26,7 +27,7 @@ class RuleLab(W.QDialog):
         self.pending = None
         self.dirty = False
         self.pool = ThreadPoolExecutor(max_workers=1)
-        shell = W.QVBoxLayout(self)
+        shell = dialog_body(self)
         shell.setContentsMargins(22, 18, 22, 18)
         top = line(shell)
         top.addWidget(label("Rule lab", "title"))

@@ -303,6 +303,15 @@ def laboratory(app, lib, root):
         wait_for(lambda lab=lab: process() and lab.loaded == 0)
         canvas = lab.canvas
         frame = canvas.frame
+        lab.activateWindow()
+        app.processEvents()
+        QTest.keyClick(lab, Qt.Key_F11)
+        app.processEvents()
+        observation = canvas.window()
+        assert observation != lab and canvas.frame is frame
+        QTest.keyClick(observation, Qt.Key_Escape)
+        app.processEvents()
+        assert canvas.window() == lab and canvas.frame is frame
 
         def screen(x, y, canvas=canvas):
             center, scale = canvas.geometry_world()

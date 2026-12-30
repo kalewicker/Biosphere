@@ -39,6 +39,52 @@ of that local data.
   projects and programs you trust. Closing Studio leaves work running.
   The CLI remains available for scheduling, recovery and reports.
 
+## Keyboard navigation and layout
+
+From Home, press Tab until **Starter gallery** has focus and press Space.
+Choose the first study and activate **Guided tutorial**. Choose a new
+project location. Run both arms, inspect the five live cells with the arrow
+keys and use **Link counts** to reach the timeline. Compare ticks 25 and
+28, then choose an occupied cell at tick 24 with the combo box. Run the
+three branches. The control and sham should agree exactly. The cleared
+branch should differ at one site at tick 24. Continue to save, restore and
+verify the original glider, then export the linked report.
+
+Tab and Shift+Tab move between controls. Scrolling follows keyboard focus.
+In narrow tutorial comparisons, focus the tab strip and use Left and Right
+to compare recorded worlds. In a spatial viewport use arrows to select a
+cell or cycle graph objects, + and − to zoom and Home to reset the camera.
+In Laboratory, F11 expands the same spatial view. Esc returns to the controls.
+
+Home and Laboratory each have a **Layout** menu in the status bar. The
+Activity and Inspection panels move into tabs below 1024 logical pixels
+when docked. Drag the dock title to change sides or use the following
+commands. On macOS use Command in place of Ctrl.
+
+| Keys | Action |
+|---|---|
+| F6 | Switch between the workspace and its panel |
+| Ctrl+Shift+U | Undock or dock the panel |
+| Ctrl+Shift+S | Save the current window and panel placement |
+| Ctrl+Shift+0 | Reset to defaults without overwriting the saved layout |
+| Ctrl+Shift+R | Restore the saved layout |
+
+Saved layouts live beside the private Studio library and load when opening
+the corresponding workspace. Removing a screen moves stranded windows
+back into the available desktop. Corrupt layouts fall back to defaults.
+Layout commands leave the project journal and worker untouched.
+
+The installed Qt check uses a 200% offscreen display, simulated monitor
+rectangles and temporary paths in place of native file dialogs. Set
+`UI18_CAPTURE` to retain the focus and command trace and PNGs. For physical
+qualification, save a floating panel on the second display, disconnect it,
+reset and restore on the remaining display and repeat the tutorial using
+the platform file dialogs.
+
+```sh
+UI18_CAPTURE=build/ui18-evidence python3 -I -B tests/contract/accessibility.py build/cpu-dev/biosphere
+```
+
 ## Rule lab
 
 Open **Rule lab** from Home for a glider, or use **New from files** with

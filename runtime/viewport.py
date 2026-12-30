@@ -102,6 +102,10 @@ class Viewport(W.QWidget):
         self.drag = None
         self.setMinimumSize(360, 280)
         self.setAccessibleName("Spatial viewport")
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setAccessibleDescription(
+            "Arrow keys inspect cells or graph objects. Plus and minus zoom. Home resets the camera."
+        )
         self.setCursor(Qt.OpenHandCursor)
 
     def invalidate(self):
@@ -256,6 +260,48 @@ class Viewport(W.QWidget):
         self.zoom = level
         self.update()
 
+    def keyPressEvent(self, event):
+        key = event.key()
+        if not self.frame:
+            return super().keyPressEvent(event)
+        if key in (Qt.Key_Plus, Qt.Key_Equal, Qt.Key_Minus):
+            self.magnify(0.8 if key == Qt.Key_Minus else 1.25)
+            return
+        if key == Qt.Key_Home:
+            self.reset()
+            return
+        delta = {
+            Qt.Key_Left: (-1, 0),
+            Qt.Key_Right: (1, 0),
+            Qt.Key_Up: (0, -1),
+            Qt.Key_Down: (0, 1),
+        }
+        if key not in delta:
+            return super().keyPressEvent(event)
+        dx, dy = delta[key]
+        self.invalidate()
+        if self.frame.profile == "hypergraph":
+            keys = [k for k in self.positions if not self.mode or k[0] == "node"]
+            if not keys:
+                return
+            index = (
+                (keys.index(self.selection) + dx + dy) % len(keys) if self.selection in keys else 0
+            )
+            self.selection = keys[index]
+            point = self.positions[self.selection]
+        else:
+            x, y = self.selection or (0, 0)
+            x = max(0, min(self.frame.width - 1, x + dx))
+            y = max(0, min(self.frame.height - 1, y + dy))
+            self.selection = x, y
+            point = QPointF(x + 0.5, y + 0.5)
+        center, scale = self.geometry_world()
+        offset = (point - center) * scale + self.pan
+        if abs(offset.x()) > self.width() / 2 - 12 or abs(offset.y()) > self.height() / 2 - 12:
+            self.pan -= offset
+        self.describe()
+        self.update()
+
     def wheelEvent(self, event):
         self.magnify(1.25 if event.angleDelta().y() > 0 else 0.8, event.position())
 
@@ -320,6 +366,7 @@ class Viewport(W.QWidget):
             if self.active_hit.pin:
                 text += f" {self.active_hit.pin}"
             text += f"   ·   {len(self.stack)} layer hits"
+        self.setAccessibleDescription(text)
         self.inspected.emit(text)
 
     def paintEvent(self, _):
