@@ -29,6 +29,9 @@ def main():
     population = sub.add_parser("population", help="reconstruct agent lifetimes and descent")
     population.add_argument("source", type=Path)
     population.add_argument("previous", nargs="?", type=Path)
+    ecology = sub.add_parser("ecology", help="audit population origins, turnover and reproduction")
+    ecology.add_argument("source", type=Path)
+    ecology.add_argument("--sample", nargs="*")
     controller.arguments(sub)
     research.arguments(sub)
 
@@ -330,6 +333,10 @@ def main():
             from engines.chemistry.tokens import run
 
             result = run(args.source, args.previous)
+        elif action == "ecology":
+            from engines.coupled.ecology import run
+
+            result = run(args.source, args.sample)
         elif action == "population":
             from engines.coupled.population import run
 

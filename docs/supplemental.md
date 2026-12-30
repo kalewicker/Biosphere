@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB13, RUL01–06, EVO01–04, EVO06, UI01–13, REN01–05, MET01–06, DIS01–08 and LIB01–02. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB13, RUL01–06, EVO01–04, EVO06, UI01–13, REN01–05, MET01–08, DIS01–08 and LIB01–02. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -29,10 +29,10 @@ proposals remain separate from the public engineering assessment.
 | Substrates | 9 | 2 | 3 | 2 |
 | Rules | 5 | 1 | 1 | 2 |
 | Evolution and learning | 6 | 1 | 0 | 3 |
-| Instruments | 7 | 5 | 0 | 1 |
+| Instruments | 8 | 5 | 0 | 0 |
 | Discovery | 8 | 2 | 0 | 1 |
 | Example library | 2 | 4 | 0 | 0 |
-| Required through v1.0 | **78** | **19** | **7** | **17** |
+| Required through v1.0 | **79** | **19** | **7** | **16** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -144,8 +144,9 @@ missing device runs. The counts measure rows, not effort.
    contributions, transfer, vertical state and world stocks separately.
    [EVO03](selection.md) compares reserve-based reproduction, external
    rank and uniform sampling with matched attempts. [EVO04](population.md)
-   reconstructs lineage survival and extinct branches. Continue M07
-   with MET08, ecological origin and immigration accounting.
+   reconstructs lineage survival and extinct branches. [MET08](ecology.md)
+   audits immigration, transfer, fusion and resource inputs. Continue M07
+   with EVO07, inherited-state controls for evaluation and retention.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

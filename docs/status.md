@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[MET08](ecology.md) audits population origins, reproduction, turnover and ancestry coverage. The [installed contract](../tests/contract/ecology.py) checks the nine-member census, reciprocal transfer, fusion, exact immigrant resource inputs and sampled ancestry.
+
 [EVO04](population.md) reconstructs agent ancestry across phases and selection branches. The [installed contract](../tests/contract/population.py) checks distinct descendants after shared ancestry, extinct branches, donor contributions and verified continuation.
 
 [EVO03](selection.md) compares three reproductive policies on one settled agent population. The [installed contract](../tests/contract/selection.py) checks matched attempts, exact inclusion probabilities, rejected conceptions and continuation from saved arms.

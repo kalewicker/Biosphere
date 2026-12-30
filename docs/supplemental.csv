@@ -97,7 +97,7 @@ MET04,Information,M06,MET01,Implemented,tests/contract/information.py,Retain mat
 MET05,Dynamics,M06,MET01,Implemented,tests/contract/dynamics.py,Retain random-motion controls and fork comparisons as state projections expand
 MET06,Persistent novelty,M06,MET03,Implemented,tests/contract/innovation.py,Retain gap and duplication controls as new structural detectors are added
 MET07,Resources,M07,MET02 SUB14,Implemented,tests/contract/open_environment.py,Retain independent residual and hidden-credit tests
-MET08,Ecology,M07,EVO04,Gap,-,Add ecological origin and immigration accounting
+MET08,Ecology,M07,EVO04,Implemented,tests/contract/ecology.py,Keep live transfer and fusion separate from reproductive descent on open boundaries
 MET09,Cognition,M07,EVO07,Partial,docs/neural-e09.md,Hand-check forgetting and failed adaptation costs
 MET10,Emergent structures,M08,MET05,Partial,tests/contract/e10.py,Verify replacement through competing identities and reunion
 MET11,Causal inference,M08,MET10,Partial,docs/attribution.md,Present correlation separately from dependency and intervention

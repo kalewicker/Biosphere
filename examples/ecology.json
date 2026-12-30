@@ -1,0 +1,31 @@
+{
+  "initial": {
+    "activation": "synchronous", "resource": "integer", "capacity": 10,
+    "stocks": {"pool": 0},
+    "agents": [
+      {"id": "a", "population": "west", "store": 2, "genome": {"kind": "sequence", "data": "AA"}},
+      {"id": "b", "population": "west", "store": 2, "genome": {"kind": "sequence", "data": "BB"}},
+      {"id": "c", "population": "west", "store": 2, "genome": {"kind": "sequence", "data": "CC"}},
+      {"id": "d", "population": "east", "store": 2, "genome": {"kind": "sequence", "data": "DD"}},
+      {"id": "e", "population": "east", "store": 2, "genome": {"kind": "sequence", "data": "EE"}}
+    ]
+  },
+  "steps": [
+    {
+      "phase": {"actions": [
+        {"agent": "a", "birth": 1},
+        {"agent": "b", "birth": 1},
+        {"agent": "c", "birth": 1},
+        {"agent": "e", "death": "pool"}
+      ]},
+      "ecology": {
+        "eligible": ["a", "b", "c", "d"],
+        "transfers": [{"donor": "d", "recipient": "a", "at": 1, "start": 0, "length": 1}],
+        "arrivals": [
+          {"source": "north", "event": "one", "agent": {"population": "west", "store": 3, "genome": {"kind": "sequence", "data": "NN"}}},
+          {"source": "south", "event": "two", "agent": {"population": "east", "store": 1, "genome": {"kind": "sequence", "data": "SS"}}}
+        ]
+      }
+    }
+  ]
+}

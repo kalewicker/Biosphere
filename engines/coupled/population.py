@@ -5,7 +5,7 @@ from copy import deepcopy
 
 from runtime.plan import MIB, digest, encode, name, read, require, unique
 
-from . import agents, selection
+from . import agents, ecology, selection
 
 SCHEMA = "biosphere.population.v1"
 
@@ -116,21 +116,31 @@ def rebuild(founders, frames):
             require(key in live, "death outside lifetime")
             nodes[key]["died"] = tick
             live.remove(key)
+        if "ecology" in frame:
+            ecology.rebuild_boundary(nodes, live, frame["ecology"], tick, _node)
         live.update(born)
         counts.append(len(live))
 
     # Propagate sets of terminal survivors backwards. Bitwise union counts a
     # descendant once even if two branches meet again in a subsequent mating.
     bits = {k: 1 << i for i, k in enumerate(sorted(live))}
+    descent = bits.copy()
     for key in reversed(nodes):
         node = nodes[key]
         mask = bits.get(key, 0)
-        last = node["died"] or 0
-        for child in node["children"]:
+        last = node["died"] or node.get("merged", 0)
+        successors = node["children"] + ([node["successor"]] if "successor" in node else [])
+        for child in successors:
             mask |= bits[child]
             last = max(last, nodes[child]["extinct"] or 0)
         bits[key] = mask
-        node["living_descendants"] = mask.bit_count() - int(key in live)
+        direct = descent.get(key, 0)
+        for child in node["children"]:
+            direct |= descent[child]
+        descent[key] = direct
+        node["living_descendants"] = direct.bit_count() - int(key in live)
+        if mask != direct:
+            node["additional_fusion_successors"] = (mask & ~direct).bit_count()
         node["extinct"] = None if mask else last
     return {
         "individuals": nodes,
@@ -141,6 +151,11 @@ def rebuild(founders, frames):
 
 
 def _steps(state, step):
+    if isinstance(step, dict) and "ecology" in step:
+        require(step.keys() == {"phase", "ecology"}, "invalid ecology step")
+        settled, receipt = agents.advance(state, step["phase"])
+        updated, frame = ecology.settle(state, settled, _events(receipt), step["ecology"])
+        return updated, [frame]
     if isinstance(step, dict) and "selection" in step:
         require(
             step.keys() == {"phase", "selection", "arm"}
@@ -194,7 +209,9 @@ def _extend(initial, state, frames, prefix, steps):
     summary = rebuild(founders, frames)
     require(
         summary["survivors"] == sorted(agents.roster(state["agents"]))
-        and sorted(k for k, n in summary["individuals"].items() if n["died"] is not None)
+        and sorted(
+            k for k, n in summary["individuals"].items() if n["died"] is not None or "merged" in n
+        )
         == state["retired"],
         "population reconstruction mismatch",
     )

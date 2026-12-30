@@ -14,6 +14,11 @@ selection policy in `selection` and the chosen label in `arm` (ecological,
 explicit or null). This step commits a resource tick and a birth tick.
 Only the chosen arm enters the pedigree.
 
+An optional [ecology boundary](ecology.md) adds immigrants, live sequence
+transfers and pair mergers. Merged sources retire with a successor and
+a merger tick. Their lineage can persist through fusion while their
+reproductive descendant count remains zero.
+
 ## Reading the report
 
 The example census starts at four. At tick 1, a and b have a child.
