@@ -262,6 +262,8 @@ if(BUILD_TESTING)
     set_tests_properties(neural_e09 PROPERTIES TIMEOUT 120)
     add_test(NAME token_batches COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/tokens.py $<TARGET_FILE:biosphere>)
+    add_test(NAME collective_transfer COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/collective.py $<TARGET_FILE:biosphere>)
     add_test(NAME ecology_audit COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/ecology.py $<TARGET_FILE:biosphere>)
     add_test(NAME population_history COMMAND ${Python3_EXECUTABLE} -I -B

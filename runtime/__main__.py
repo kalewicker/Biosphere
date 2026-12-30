@@ -34,6 +34,9 @@ def main():
     population = sub.add_parser("population", help="reconstruct agent lifetimes and descent")
     population.add_argument("source", type=Path)
     population.add_argument("previous", nargs="?", type=Path)
+    collective = sub.add_parser("collective", help="compare group transfers and fusion controls")
+    collective.add_argument("source", type=Path)
+    collective.add_argument("--verify", action="store_true")
     ecology = sub.add_parser("ecology", help="audit population origins, turnover and reproduction")
     ecology.add_argument("source", type=Path)
     ecology.add_argument("--sample", nargs="*")
@@ -357,6 +360,10 @@ def main():
                 result = {"verified": True}
             else:
                 result = evaluation.evaluate(args.bin.resolve() / "biosphere-neural")
+        elif action == "collective":
+            from engines.coupled.collective import run
+
+            result = run(args.source, args.verify)
         elif action == "ecology":
             from engines.coupled.ecology import run
 

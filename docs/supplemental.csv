@@ -87,7 +87,7 @@ EVO04,Population history,M07,EVO02,Implemented,tests/contract/population.py,Keep
 EVO05,Learning,M07,SUB09,Implemented,tests/contract/e09.py,Repeat E09 oracle learning freeze and reset checks
 EVO06,Development,M07,EVO05,Implemented,tests/contract/substrates.cpp,Exercise structural proposals in larger learning campaigns
 EVO07,Evaluation,M07,EVO05,Implemented,tests/contract/learning.py,Maintain disjoint recall inputs and paired weight controls for new tasks
-EVO08,Collective reproduction,M08,EVO04,Gap,-,Establish group reproduction and merger attribution fixtures
+EVO08,Collective reproduction,M08,EVO04,Implemented,tests/contract/collective.py,Preserve contact and funding controls when extending beyond directed rings
 EVO09,Mind development,M08,EVO06,Gap,-,Match embodied and isolated learning exposure
 EVO10,Model interoperability,M09,EVO07,Gap,-,Negotiate learning capabilities and reset semantics across plugins
 MET01,Observation contract,M04,SYS16,Implemented,docs/instruments.md,Extend native series definitions to plugin observers

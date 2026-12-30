@@ -1,0 +1,9 @@
+{
+  "members": {"a": "A", "b": "B", "c": "C", "d": "D"},
+  "ring": ["a", "b", "c", "d"],
+  "shuffle": ["a", "c", "b", "d"],
+  "isolate": "a",
+  "pool": 8,
+  "merge": ["a", "b"],
+  "grant": 2
+}
