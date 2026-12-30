@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[EVO03](selection.md) compares three reproductive policies on one settled agent population. The [installed contract](../tests/contract/selection.py) checks matched attempts, exact inclusion probabilities, rejected conceptions and continuation from saved arms.
+
 [EVO02](inheritance.md) separates parent intervals, donor transfers, inherited fields and environmental resources at agent births. The [installed contract](../tests/contract/inheritance.py) reconstructs edited children and compares matched founders with different stock histories.
 
 [EVO01](genomes.md) adds five deterministic encodings and sequential mutation to agent births. The [installed contract](../tests/contract/genomes.py) verifies exact clones, replay, rejection accounting and substitution counts over 4,096 seeds.

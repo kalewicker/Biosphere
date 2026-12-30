@@ -169,9 +169,7 @@ def apply(g, edit, actors):
         g["data"] = data[:i] + value + data[end:]
 
 
-def vary(parent, policy, actors, child, tick):
-    """One conception. Invalid policies fail the phase, nonviable edits reject the child."""
-    original = decode(parent)
+def validate_policy(parent, policy, actors):
     require(
         isinstance(policy, dict)
         and policy.keys() == {"seed", "edits"}
@@ -186,6 +184,12 @@ def vary(parent, policy, actors, child, tick):
         len({e["id"] for e in policy["edits"]}) == len(policy["edits"]),
         "duplicate mutation identity",
     )
+
+
+def vary(parent, policy, actors, child, tick):
+    """One conception. Invalid policies fail the phase, nonviable edits reject the child."""
+    original = decode(parent)
+    validate_policy(parent, policy, actors)
     g = deepcopy(parent)
     result = original
     stream = Stream(policy["seed"], child, "mutation")

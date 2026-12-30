@@ -23,6 +23,9 @@ def main():
     agents = sub.add_parser("agents", help="settle one bounded agent phase")
     agents.add_argument("source", type=Path)
     agents.add_argument("previous", nargs="?", type=Path)
+    selection = sub.add_parser("selection", help="compare matched reproductive opportunities")
+    selection.add_argument("source", type=Path)
+    selection.add_argument("previous", nargs="?", type=Path)
     controller.arguments(sub)
     research.arguments(sub)
 
@@ -322,6 +325,10 @@ def main():
             result = laws.execute(args)
         elif action == "tokens":
             from engines.chemistry.tokens import run
+
+            result = run(args.source, args.previous)
+        elif action == "selection":
+            from engines.coupled.selection import run
 
             result = run(args.source, args.previous)
         elif action == "agents":

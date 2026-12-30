@@ -1,0 +1,25 @@
+{
+  "initial": {
+    "activation": "synchronous", "resource": "integer", "capacity": 8,
+    "stocks": {"pool": 6},
+    "agents": [
+      {"id": "a", "population": "west", "store": 2, "genome": {"kind": "sequence", "data": "AAA"}},
+      {"id": "b", "population": "west", "store": 2, "genome": {"kind": "sequence", "data": "B"}},
+      {"id": "c", "population": "east", "store": 2, "genome": {"kind": "sequence", "data": "CC"}},
+      {"id": "d", "population": "east", "store": 2, "genome": {"kind": "sequence", "data": "DDDD"}}
+    ]
+  },
+  "phase": {
+    "actions": [
+      {"agent": "a", "requests": [{"id": "a1", "source": "pool", "amount": 4}]},
+      {"agent": "b", "requests": [{"id": "b1", "source": "pool", "amount": 2}]},
+      {"agent": "c", "requests": [{"id": "c1", "source": "pool", "amount": 4}]},
+      {"agent": "d", "requests": [{"id": "d1", "source": "pool", "amount": 2}]}
+    ]
+  },
+  "policy": {
+    "grant": 2, "reserve": 2, "seed": 11,
+    "scores": {"a": 3, "b": 8, "c": 1, "d": 5},
+    "variation": {"seed": 18, "edits": [{"id": "point", "op": "substitute", "chance": [1, 4]}]}
+  }
+}

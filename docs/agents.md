@@ -58,6 +58,9 @@ updated stocks. The receipt records this order. Births, stock returns
 from deaths and outgoing messages commit at the phase boundary in both
 models. A newborn can first act in the next phase.
 
+For comparisons across reproductive policies, [selection](selection.md)
+branches from the same settled population and records every candidate.
+
 ## Recovery and limits
 
 Messages survive sender death. Recipient death cancels outstanding
