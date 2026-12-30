@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–15, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–13, DIS01–11 and LIB01–05. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–15, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–13, DIS01–11 and LIB01–06. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -31,8 +31,8 @@ proposals remain separate from the public engineering assessment.
 | Evolution and learning | 10 | 0 | 0 | 0 |
 | Instruments | 13 | 0 | 0 | 0 |
 | Discovery | 11 | 0 | 0 | 0 |
-| Example library | 5 | 1 | 0 | 0 |
-| Required through v1.0 | **109** | **4** | **8** | **0** |
+| Example library | 6 | 0 | 0 | 0 |
+| Required through v1.0 | **110** | **3** | **8** | **0** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -188,7 +188,8 @@ missing device runs. The counts measure rows, not effort.
    [SUB16](extensions.md#event-only-engines) exercises an external dated
    event provider and adds [particle recipes](particles.md#particle-recipes).
    [LIB05](gallery.md#substrate-examples) checks all twelve CPU examples at build time.
-   Next, check portable template assets and plugin diagnostics under LIB06.
+   [LIB06](extensions.md#portable-research-templates) verifies data-only
+   template exchange and optional provider diagnostics between fresh installations.
    SUB16 still needs per-family viewer, cost, control and device evidence.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.

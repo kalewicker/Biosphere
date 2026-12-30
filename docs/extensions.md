@@ -192,3 +192,58 @@ The [installed test](../tests/contract/event_provider.py) checks queue
 holds, resume, rollback, offline history and tamper detection. These
 engines support campaign controls and checkpoint restoration. They do
 not advertise a live worker mailbox or a composable state view.
+
+## Portable research templates
+
+Use `biosphere project template` to transfer a single CPU discovery task.
+The four [research examples](../examples/research) and custom designs
+using the same schema are supported. The optional companion is a
+separate Python SDK engine or dated-event study. It has its own project
+and cannot change the base experiment's task list or budget.
+
+On the sending installation, set `prefix` to the installation root and
+put its `bin` directory on PATH. The example includes the event study.
+Omit `--optional` to send just the research template.
+
+```sh
+share="$prefix/share/biosphere"
+biosphere project template pack "$share/examples/research/explore.json" exchange \
+  --optional "$share/sdk-templates/events"
+```
+
+Copy the entire `exchange` directory to the receiving machine. Set
+`prefix` and PATH for that installation. Use fresh output directories.
+
+```sh
+biosphere project template inspect exchange
+biosphere project template unpack exchange received \
+  --provider "$prefix/share/biosphere/sdk-templates/events"
+biosphere project plan received/project.json
+```
+
+`lock.json` lists the byte lengths and SHA-256 digests of the canonical
+manifest, protocol, settings and any optional recipe. For bounded custom
+designs the receiver also regenerates and checks initial grids and rule
+proposals. The full E07 example uses its fixed protocol and settings.
+Extra entries, symlinks, incompatible formats and mismatched assets
+prevent unpacking. A lock checks consistency. Establish the sender's
+identity separately before relying on the supplied design.
+
+The exchange contains no provider code. Packing, inspecting and unpacking
+do not invoke a plugin. Without an explicit local provider the optional
+action reports `missing`. A provider with a changed version, capabilities,
+schema or module digest reports `incompatible` with a reason. In both
+cases the base project remains available. Only a match generates
+`received/optional-project.json`, bound to that local provider path.
+Unpack the original exchange again after moving the provider.
+
+Review the recipe and trust the local provider before planning or
+submitting the optional project. Planning rechecks the descriptor,
+module digest and recipe before invoking provider validation. Neither
+project starts automatically. Submit the desired manifest through
+Studio's **Import manifest** or the regular CLI workflow.
+
+```sh
+biosphere project submit lab received/project.json
+biosphere project run lab
+```

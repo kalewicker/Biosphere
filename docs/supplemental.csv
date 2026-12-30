@@ -119,7 +119,7 @@ LIB02,Guided tutorials,M05,UI08,Implemented,tests/contract/tutorial.py,Retain in
 LIB03,Hybrid examples,M07,SUB13,Implemented,tests/contract/resource_panel.py,Keep six paired fields and independent shape function and accounting checks
 LIB04,Research templates,M08,DIS07,Implemented,tests/contract/research_templates.py,Keep template recovery and frozen E07 selection reproducible
 LIB05,Catalog completeness,M09,SUB16 LIB04,Implemented,tests/contract/families.py,Keep all twelve CPU examples checked at build time and after Studio relocation
-LIB06,Portable exchange,M09,LIB05,Partial,docs/extensions.md,Validate asset locks and diagnostics after template relocation
+LIB06,Portable exchange,M09,LIB05,Implemented,tests/contract/portable.py,Repeat data-only research template exchange across release hosts
 EXT01,Split a single universe across machines,Later,SYS22,Later,-,Distributed single-world partitioning
 EXT02,Speculative rollback,Later,SYS14,Later,-,Speculative scheduling and rollback
 EXT03,Collaborative editing,Later,UI19,Later,-,Conflict handling for shared edits

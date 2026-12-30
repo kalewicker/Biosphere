@@ -52,10 +52,16 @@ def plan(t, path, item, binary, registry):
         return bind(binary, t, registry, item["plugin"])
     descriptor = path.parent / item["plugin"]
     plugin = json.loads(read(descriptor), object_pairs_hook=unique)
-    return python_plan(t, *python_descriptor(descriptor, plugin))
+    spec, module = python_descriptor(descriptor, plugin)
+    if "plugin_lock" in item:
+        require(
+            item["plugin_lock"] == digest([spec, t["input"]]),
+            "optional provider or recipe changed since unpacking",
+        )
+    return python_plan(t, spec, module)
 
 
-def python_descriptor(descriptor, plugin):
+def validate_python_manifest(plugin):
     events = isinstance(plugin, dict) and plugin.get("api") == "biosphere.events.v1"
     require(
         isinstance(plugin, dict)
@@ -89,6 +95,10 @@ def python_descriptor(descriptor, plugin):
     integer(plugin["state_bytes"], 1, MIB // 2)
     integer(plugin["segment_seconds"], 1, 60)
     integer(plugin["host_mib"], 1)
+
+
+def python_descriptor(descriptor, plugin):
+    validate_python_manifest(plugin)
     module = (descriptor.parent / plugin.pop("module")).resolve(strict=True)
     require(module.is_file() and module.stat().st_size <= MIB, "expected module up to 1 MiB")
     plugin["sha256"] = file_id(module)

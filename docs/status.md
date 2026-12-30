@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[LIB05](gallery.md#substrate-examples) checks twelve CPU examples during the default build and launches the same recipes from Studio. Four partial and eight hardware rows remain in the [supplemental register](supplemental.md).
+[LIB06](extensions.md#portable-research-templates) transfers the four research templates between fresh installation prefixes on one host. The receiver verifies inputs, preserves experiment IDs and diagnoses missing or incompatible optional SDK providers. Three partial and eight hardware rows remain in the [supplemental register](supplemental.md).
+
+[LIB05](gallery.md#substrate-examples) checks twelve CPU examples during the default build and launches the same recipes from Studio.
 
 [SUB16](extensions.md#event-only-engines) adds the external event-only example, a queue timeline and [CPU particle replay](particles.md#particle-recipes) in the trace inspector. The full twelve-family contract remains partial, including missing backend implementations and physical device receipts.
 

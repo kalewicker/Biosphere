@@ -340,7 +340,9 @@ def main():
     control.add_argument("--tick", type=int)
     control.add_argument("--action", dest="command", choices=["pause", "step", "pace", "resume"])
     control.add_argument("--request-id")
-    from . import laws
+    from . import laws, portable
+
+    portable.arguments(sub)
 
     laws.arguments(sub)
     gallery = sub.add_parser("gallery", help="browse and verify bundled starter projects")
@@ -367,6 +369,8 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "template":
+            result = portable.execute(args)
         elif action == "families":
             from . import families
 

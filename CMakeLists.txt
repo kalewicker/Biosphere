@@ -321,6 +321,8 @@ if(BUILD_TESTING)
     add_test(NAME coupled_e08 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e08.py)
     set_tests_properties(coupled_e08 PROPERTIES TIMEOUT 60)
+    add_test(NAME portable_templates COMMAND ${Python3_EXECUTABLE} -I -B
+        ${PROJECT_SOURCE_DIR}/tests/contract/portable.py $<TARGET_FILE:biosphere>)
     add_test(NAME research_templates COMMAND ${Python3_EXECUTABLE} -I -B
         ${PROJECT_SOURCE_DIR}/tests/contract/research_templates.py $<TARGET_FILE:biosphere>)
     add_test(NAME discovery_e07 COMMAND ${Python3_EXECUTABLE}

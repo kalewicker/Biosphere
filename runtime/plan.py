@@ -59,7 +59,7 @@ FIELDS = {
     "learner": {"input", "provider"},
     "mesh": {"input"},
     "symbolic": {"input"},
-    "study": {"recipe", "engine", "plugin", "overrides"},
+    "study": {"recipe", "engine", "plugin", "plugin_lock", "overrides"},
     "factorial": {"recipe", "plugin", "plan", "forecast"},
     "replicate": {"recipe", "plugin", "plan", "forecast"},
     "fork": {"source", "plan"},
@@ -271,6 +271,11 @@ def compile_document(path, binary, doc, existing=None, *, search_budget=False):
                 | FIELDS.get(kind, set())
             ),
             "unexpected task field",
+        )
+
+        require(
+            "plugin_lock" not in item or isinstance(item.get("plugin"), str),
+            "plugin lock requires a Python provider path",
         )
 
         def ref(s):
