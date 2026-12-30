@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[RUL07 and RUL08](mixed.md#generated-laws) add bounded constant mutation to CPU mixed environments. The [installed contract](../tests/contract/generated_laws.py) verifies next-batch activation, expiry, inherited permissions and exact restoration of accepted and rejected proposals.
+
 [SUB15](open-systems.md#dynamic-subworlds) adds clocked child reservoirs, shared ancestry and delayed resource messages. [Installed replay](../tests/contract/subworlds.py) and [crash recovery](../tests/contract/environment_recovery.py) check cancellation, refunds and inventory across a restored exchange boundary.
 
 [SUB12](symbolic.md) adds a CPU symbolic reducer, project adapter and Studio occurrence viewer. The [installed contract](../tests/contract/symbolic.py) checks W12, work and capacity stops, damaged checkpoints and project replay.

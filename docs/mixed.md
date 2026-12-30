@@ -62,3 +62,47 @@ the gated signals, proposals, draws, outcomes and final mixed state.
 The [contract](../tests/contract/mixed.py) checks same-runtime CPU replay.
 Cross-device floating point equivalence and continuous event times
 are outside this contract.
+
+## Generated laws
+
+The CPU [generated project](../sdk/templates/environment/generated-project.json)
+uses the [inheritance recipe](../sdk/templates/environment/generated.json).
+From the repository root with a fresh campaign directory, run
+
+```sh
+build/installed/bin/biosphere project submit campaigns/generated sdk/templates/environment/generated-project.json
+build/installed/bin/biosphere project run campaigns/generated
+build/installed/bin/biosphere project inspect campaigns/generated generated/suffix
+```
+
+In `report.runs[0].rule_registry`, follow `versions.heir.parent` to the ID
+of `boost`, then to `pulse`. The journal stores each request and its
+creator row when available. Match the creator event to the corresponding
+mixed law row in the full run. Both accepted and rejected decisions before
+the restore point remain visible. Reindexing stores the full journal per run
+in `rule_proposals`, so a restored run repeats its inherited prefix.
+
+At tick 4 the committed pulse proposes boost for the fast node. Boost
+runs on ticks 5–7. At tick 5 it passes its sampled drive to heir as a
+constant. Heir runs on ticks 6–8, outliving its parent. Twin has the same
+program as boost and a separate identity. At tick 8 heir cannot copy the
+expired boost. The charge sequence is 1, 2, 3, 4, 7, 13, 17, 19, 20, 21.
+
+Only committed rows can issue the recipe's scheduled proposals. Each tick
+freezes eligible parents before evaluating laws. Requests compete for
+capacity in name order after conflict resolution. The parent and creator
+must share an owner. A request may narrow targets and replace one existing
+bias, gain or jump value with a number or `$sample`. Stochastic rate edits
+require a constant resulting rate. The receiver must have explicit read,
+write and effect permissions. Scheduling, priorities and permissions are
+immutable. Each child starts a fresh sampling period next tick and expires
+at its exclusive expiry tick. Generated stochastic laws draw by version ID.
+
+The registry retains at most 16 versions including founders, 16 requests,
+16 children per parent and 16 KiB of encoded programs. Complexity costs
+three units plus one per target and one per stochastic operation, capped
+at 12 per law. Each run allows up to 1024 evaluations and 64 per law.
+Recipes may lower these limits. Exhausted laws skip writes and creation.
+Checkpoint validation replays the recorded switch inputs to reconstruct
+registers, sampling state, versions, decisions and counters. Interval
+verification also checks mixed events against the preceding port snapshots.

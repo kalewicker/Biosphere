@@ -1,0 +1,231 @@
+{
+  "stop": 10,
+  "checkpoint_every": 5,
+  "config": {
+    "source": {
+      "reserve": 12,
+      "outlet": 3
+    },
+    "fast": {},
+    "slow": {}
+  },
+  "links": {
+    "fast/inlet": "source/outlet",
+    "slow/inlet": "source/outlet",
+    "fast/enabled": "source/enabled",
+    "slow/enabled": "source/enabled",
+    "source/left": "fast/hungry",
+    "source/right": "slow/hungry"
+  },
+  "mixed": {
+    "version": 1,
+    "seed": 27,
+    "dt": 1,
+    "conflict": "ranked",
+    "initial": {
+      "charge": 0,
+      "drive": 1
+    },
+    "sensors": {
+      "power": "source/enabled"
+    },
+    "gates": {
+      "fast/enabled": {
+        "register": "charge",
+        "threshold": 6
+      }
+    },
+    "laws": {
+      "pulse": {
+        "kind": "euler",
+        "period": 1,
+        "priority": 1,
+        "sampling": "hold",
+        "input": "drive",
+        "bias": 1,
+        "gain": 0,
+        "targets": [
+          "charge"
+        ]
+      },
+      "silence": {
+        "kind": "probability",
+        "period": 1,
+        "priority": 2,
+        "sampling": "hold",
+        "input": "power",
+        "bias": 0,
+        "gain": 0,
+        "targets": [
+          "drive"
+        ],
+        "op": "set",
+        "value": 9
+      }
+    },
+    "inheritance": {
+      "owners": {
+        "pulse": "source",
+        "silence": "source"
+      },
+      "authority": {
+        "source": {
+          "read": [
+            "drive",
+            "power"
+          ],
+          "write": [
+            "charge",
+            "drive"
+          ],
+          "effects": [
+            "add",
+            "set"
+          ]
+        },
+        "fast": {
+          "read": [
+            "drive"
+          ],
+          "write": [
+            "charge"
+          ],
+          "effects": [
+            "add"
+          ]
+        },
+        "slow": {
+          "read": [
+            "drive"
+          ],
+          "write": [
+            "drive"
+          ],
+          "effects": [
+            "add"
+          ]
+        }
+      },
+      "limits": {
+        "versions": 16,
+        "proposals": 16,
+        "evaluations": 1024,
+        "per_law": 64,
+        "offspring": 16,
+        "complexity": 12,
+        "program_bytes": 16384
+      },
+      "proposals": {
+        "boost": {
+          "tick": 4,
+          "creator": "pulse",
+          "parent": "pulse",
+          "receiver": "fast",
+          "targets": [
+            "charge"
+          ],
+          "field": "bias",
+          "value": 2,
+          "lifetime": 3
+        },
+        "early": {
+          "tick": 4,
+          "creator": "pulse",
+          "parent": "boost",
+          "receiver": "fast",
+          "targets": [
+            "charge"
+          ],
+          "field": "bias",
+          "value": 2,
+          "lifetime": 3
+        },
+        "invalid": {
+          "tick": 4,
+          "creator": "pulse",
+          "parent": "silence",
+          "receiver": "source",
+          "targets": [
+            "drive"
+          ],
+          "field": "bias",
+          "value": 2,
+          "lifetime": 3
+        },
+        "heir": {
+          "tick": 5,
+          "creator": "boost",
+          "parent": "boost",
+          "receiver": "fast",
+          "targets": [
+            "charge"
+          ],
+          "field": "bias",
+          "value": "$sample",
+          "lifetime": 3
+        },
+        "twin": {
+          "tick": 5,
+          "creator": "pulse",
+          "parent": "pulse",
+          "receiver": "fast",
+          "targets": [
+            "charge"
+          ],
+          "field": "bias",
+          "value": 2,
+          "lifetime": 1
+        },
+        "wider": {
+          "tick": 5,
+          "creator": "boost",
+          "parent": "boost",
+          "receiver": "fast",
+          "targets": [
+            "charge",
+            "drive"
+          ],
+          "field": "bias",
+          "value": 2,
+          "lifetime": 3
+        },
+        "denied": {
+          "tick": 5,
+          "creator": "pulse",
+          "parent": "pulse",
+          "receiver": "slow",
+          "targets": [
+            "charge"
+          ],
+          "field": "bias",
+          "value": 2,
+          "lifetime": 3
+        },
+        "unsafe": {
+          "tick": 5,
+          "creator": "pulse",
+          "parent": "pulse",
+          "receiver": "fast",
+          "targets": [
+            "charge"
+          ],
+          "field": "priority",
+          "value": 2,
+          "lifetime": 3
+        },
+        "expired": {
+          "tick": 8,
+          "creator": "heir",
+          "parent": "boost",
+          "receiver": "fast",
+          "targets": [
+            "charge"
+          ],
+          "field": "bias",
+          "value": 2,
+          "lifetime": 3
+        }
+      }
+    }
+  }
+}

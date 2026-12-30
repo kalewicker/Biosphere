@@ -1,7 +1,9 @@
 """Snapshot-coupled dimensionless CPU laws at environment settlement."""
 
 import math
+from copy import deepcopy
 
+from . import rule_registry as registry
 from .event_rng import Stream
 from .plan import encode, integer, name, require
 
@@ -17,7 +19,7 @@ def finite(x):
 def validate(spec, ports, stop):
     require(
         isinstance(spec, dict)
-        and set(spec)
+        and set(spec) - {"inheritance"}
         == {"version", "seed", "dt", "conflict", "initial", "sensors", "gates", "laws"},
         "invalid mixed descriptor",
     )
@@ -59,37 +61,43 @@ def validate(spec, ports, stop):
     kinds = set()
     for key, law in spec["laws"].items():
         name(key)
-        fields = {"kind", "period", "priority", "sampling", "input", "bias", "gain", "targets"}
-        require(
-            isinstance(law, dict) and law.get("kind") in ("euler", "probability", "hazard"),
-            "unknown mixed law",
-        )
+        validate_law(spec, law, stop)
         kinds.add(law["kind"])
-        if law["kind"] != "euler":
-            fields.update(("op", "value"))
-            require(law.get("op") in ("add", "set"), "invalid jump operation")
-            finite(law.get("value"))
-        require(
-            set(law) == fields and law["sampling"] in ("hold", "mean"),
-            "invalid mixed law or sampling",
-        )
-        finite(integer(law["period"], 1, stop) * dt)
-        integer(law["priority"], 0)
-        require(
-            name(law["input"]) in registers.keys() | spec["sensors"].keys(), "unknown mixed input"
-        )
-        targets = law["targets"]
-        require(
-            isinstance(targets, list)
-            and 1 <= len(targets) <= 8
-            and all(name(k) in registers for k in targets)
-            and len(set(targets)) == len(targets),
-            "invalid mixed targets",
-        )
-        finite(law["bias"])
-        if finite(law["gain"]) == 0:
-            probability(law["kind"], finite(law["bias"]), dt * law["period"])
+    if "inheritance" in spec:
+        registry.validate(spec, ports, stop)
     require("euler" in kinds and len(kinds) > 1, "expected numerical and stochastic laws")
+
+
+def validate_law(spec, law, stop):
+    registers = spec["initial"]
+    dt = spec["dt"]
+    fields = {"kind", "period", "priority", "sampling", "input", "bias", "gain", "targets"}
+    require(
+        isinstance(law, dict) and law.get("kind") in ("euler", "probability", "hazard"),
+        "unknown mixed law",
+    )
+    if law["kind"] != "euler":
+        fields.update(("op", "value"))
+        require(law.get("op") in ("add", "set"), "invalid jump operation")
+        finite(law.get("value"))
+    require(
+        set(law) == fields and law["sampling"] in ("hold", "mean"),
+        "invalid mixed law or sampling",
+    )
+    finite(integer(law["period"], 1, stop) * dt)
+    integer(law["priority"], 0)
+    require(name(law["input"]) in registers.keys() | spec["sensors"].keys(), "unknown mixed input")
+    targets = law["targets"]
+    require(
+        isinstance(targets, list)
+        and 1 <= len(targets) <= 8
+        and all(name(k) in registers for k in targets)
+        and len(set(targets)) == len(targets),
+        "invalid mixed targets",
+    )
+    finite(law["bias"])
+    if finite(law["gain"]) == 0:
+        probability(law["kind"], finite(law["bias"]), dt * law["period"])
 
 
 def probability(kind, rate, elapsed):
@@ -102,13 +110,36 @@ def probability(kind, rate, elapsed):
 
 
 def initial(spec):
-    return {
+    state = {
         "values": {k: finite(v) for k, v in spec["initial"].items()},
         "sums": {k: 0.0 for k in spec["laws"]},
     }
 
+    if "inheritance" in spec:
+        state["registry"] = registry.initial(spec)
+    return state
+
 
 def check(spec, state, tick):
+    if "inheritance" in spec:
+        require(
+            isinstance(state, dict) and isinstance(state.get("registry"), dict),
+            "missing law registry",
+        )
+        samples = state["registry"].get("sensors")
+        require(
+            isinstance(samples, list) and len(samples) == tick, "incomplete inheritance history"
+        )
+        restored = initial(spec)
+        for t, sample in enumerate(samples, 1):
+            require(
+                isinstance(sample, list) and all(type(x) is bool for x in sample),
+                "invalid sensor history",
+            )
+            ports = dict(zip(sorted(set(spec["sensors"].values())), sample, strict=True))
+            restored, _, _ = advance(spec, restored, ports, dict.fromkeys(spec["gates"], True), t)
+        require(encode(restored) == encode(state), "generated-law replay mismatch")
+        return
     require(isinstance(state, dict) and set(state) == {"values", "sums"}, "invalid mixed snapshot")
     for key, source in (("values", "initial"), ("sums", "laws")):
         require(
@@ -131,23 +162,34 @@ def advance(spec, state, ports, signals, tick):
     gated = dict(signals)
     for port, gate in spec["gates"].items():
         gated[port] = signals[port] and old[gate["register"]] >= gate["threshold"]
-    sums = dict(state["sums"])
+    reg = None
+    laws = spec["laws"]
+    if "inheritance" in spec:
+        reg = deepcopy(state["registry"])
+        reg["sensors"].append([ports[k] for k in sorted(set(spec["sensors"].values()))])
+        frozen = registry.active(reg, tick)
+        laws = {k: v["program"] for k, v in frozen.items()}
+    sums = {k: state["sums"].get(k, 0.0) for k in laws}
     rows = []
-    for key, law in sorted(spec["laws"].items(), key=lambda pair: (-pair[1]["priority"], pair[0])):
+    for key, law in sorted(laws.items(), key=lambda pair: (-pair[1]["priority"], pair[0])):
         sample = inputs[law["input"]]
         period = law["period"]
         if law["sampling"] == "mean":
             sums[key] = finite(sums[key] + sample)
             sample = sums[key] / period
-        if tick % period:
+        age = tick - frozen[key]["created"] if reg else tick
+        if age % period:
             continue
         sums[key] = 0.0
+        if reg and not registry.claim(reg, spec["inheritance"]["limits"], key):
+            rows.append({"law": key, "status": "exhausted"})
+            continue
         elapsed = period * spec["dt"]
         rate = finite(finite(law["bias"]) + finite(law["gain"]) * sample)
         row = {
             "law": key,
             "sample": sample,
-            "sequence": tick // period,
+            "sequence": age // period,
             "targets": law["targets"],
             "status": "proposed",
         }
@@ -156,7 +198,11 @@ def advance(spec, state, ports, signals, tick):
             row.update(op="add", value=finite(rate * elapsed))
         else:
             p = probability(law["kind"], rate, elapsed)
-            draw = Stream(spec["seed"], key, "simulation").uniform(tick, "mixed", tick // period)
+            draw = Stream(
+                spec["seed"],
+                frozen[key]["id"] if reg and frozen[key]["created"] else key,
+                "simulation",
+            ).uniform(tick, "mixed", age // period)
             row.update(probability=p, draw=draw, op=law["op"], value=finite(law["value"]))
             if draw >= p:
                 row["status"] = "miss"
@@ -166,7 +212,7 @@ def advance(spec, state, ports, signals, tick):
     owners = {}
     values = dict(old)
     for row in rows:
-        if row["status"] == "miss":
+        if row["status"] in ("miss", "exhausted"):
             continue
         blockers = sorted(
             {
@@ -183,4 +229,11 @@ def advance(spec, state, ports, signals, tick):
         for k in row["targets"]:
             owners.setdefault(k, row)
             values[k] = finite(values[k] + row["value"]) if row["op"] == "add" else row["value"]
-    return {"values": values, "sums": sums}, gated, {"laws": rows, "values": values}
+    result = {"values": values, "sums": sums}
+    record = {"laws": rows, "values": values}
+    if reg:
+        record["inheritance"] = registry.emit(
+            spec, reg, frozen, tick, rows, lambda law: validate_law(spec, law, 64)
+        )
+        result["registry"] = reg
+    return result, gated, record

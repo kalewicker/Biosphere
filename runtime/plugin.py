@@ -386,6 +386,8 @@ def execute_one(t, out, source, lease, binary, aid):
     if environment and not reason:
         from .exchange import inventory
 
+        if "inheritance" in plugin.get("mixed", {}):
+            report["runs"][0]["rule_registry"] = previous["state"]["mixed"]["registry"]
         starting = inventory(plugin["ports"], initial_ports)
         ending = inventory(plugin["ports"], previous["state"]["ports"])
         if "subworlds" in plugin:

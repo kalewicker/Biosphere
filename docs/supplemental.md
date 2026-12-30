@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB12–15, RUL01–06, EVO01–07, UI01–17, REN01–07, MET01–09, DIS01–08 and LIB01–03. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB12–15, RUL01–08, EVO01–07, UI01–17, REN01–07, MET01–09, DIS01–08 and LIB01–03. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -27,12 +27,12 @@ proposals remain separate from the public engineering assessment.
 | Studio and interaction | 17 | 0 | 0 | 2 |
 | Rendering | 7 | 0 | 0 | 2 |
 | Substrates | 11 | 1 | 3 | 1 |
-| Rules | 5 | 1 | 1 | 2 |
+| Rules | 7 | 1 | 1 | 0 |
 | Evolution and learning | 7 | 0 | 0 | 3 |
 | Instruments | 9 | 4 | 0 | 0 |
 | Discovery | 8 | 2 | 0 | 1 |
 | Example library | 3 | 3 | 0 | 0 |
-| Required through v1.0 | **90** | **13** | **7** | **11** |
+| Required through v1.0 | **92** | **13** | **7** | **9** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -156,8 +156,9 @@ missing device runs. The counts measure rows, not effort.
    Life campaigns from frozen map selections. [REN07](studio.md#trace-inspector) shows
    recursive references and gaps in event recordings. [SUB12](symbolic.md) covers
    sorted occurrence rewriting and bounded replay. [SUB15](open-systems.md#dynamic-subworlds)
-   checks creation, retirement and in-flight messages. Continue M08 with
-   RUL07 and RUL08, generated laws and their ancestry.
+   checks creation, retirement and in-flight messages. [RUL07 and RUL08](mixed.md#generated-laws)
+   check generated laws, receiver authority and ancestry across restoration.
+   Continue M08 with EVO08, collective reproduction.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

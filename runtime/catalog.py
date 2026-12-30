@@ -22,6 +22,7 @@ CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
 CREATE TABLE measurements(attempt TEXT,run TEXT,tick INTEGER,name TEXT,type TEXT,value TEXT,PRIMARY KEY(attempt,run,tick,name));
 CREATE TABLE decisions(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
+CREATE TABLE rule_proposals(attempt TEXT,run TEXT,tick INTEGER,law TEXT,accepted INTEGER,details TEXT,PRIMARY KEY(attempt,run,law));
 CREATE TABLE exchanges(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE transfers(attempt TEXT,run TEXT,tick INTEGER,source TEXT,target TEXT,unit TEXT,requested TEXT,accepted TEXT,PRIMARY KEY(attempt,run,tick,target));
 CREATE TABLE boundary_flows(attempt TEXT,run TEXT,tick INTEGER,id TEXT,kind TEXT,enabled INTEGER,debit TEXT,credit TEXT,spent TEXT,details TEXT,PRIMARY KEY(attempt,run,tick,id));
@@ -192,6 +193,19 @@ def index_result(db, folder, t, a, studies):
                     counts["transfers"] = counts.get("transfers", 0) + sum(
                         len(e["transfers"]) for e in r["exchanges"]
                     )
+                for decision in r.get("rule_registry", {}).get("journal", []):
+                    db.execute(
+                        "INSERT INTO rule_proposals VALUES(?,?,?,?,?,?)",
+                        (
+                            aid,
+                            key,
+                            decision["tick"],
+                            decision["law"],
+                            decision["accepted"],
+                            encode(decision),
+                        ),
+                    )
+                    counts["rule_proposals"] = counts.get("rule_proposals", 0) + 1
                 for event in r.get("exchanges", []):
                     db.execute(
                         "INSERT INTO exchanges VALUES(?,?,?,?)",

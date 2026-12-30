@@ -147,6 +147,10 @@ def plan(binary, t, registry, selector):
     if "mixed" in recipe:
         mixed.validate(recipe["mixed"], ports, stop)
         size += 8192
+        if "inheritance" in recipe["mixed"]:
+            from .rule_registry import STATE_BYTES
+
+            size += STATE_BYTES
     if "subworlds" in recipe:
         subworlds.validate(recipe["subworlds"], ports, stop)
         size += subworlds.STATE_BYTES
