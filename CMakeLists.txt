@@ -271,6 +271,9 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/genomes.py $<TARGET_FILE:biosphere>)
     add_test(NAME agent_phases COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/agents.py $<TARGET_FILE:biosphere>)
+    add_test(NAME resource_panel COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/resource_panel.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(resource_panel PROPERTIES TIMEOUT 120)
     add_test(NAME coupled_e08 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e08.py)
     set_tests_properties(coupled_e08 PROPERTIES TIMEOUT 60)

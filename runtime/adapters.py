@@ -130,13 +130,16 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
         if kind == "distributed":
             extra = [binary]
         code = 0
-        if not recover or kind == "discovery":
+        if kind == "resource_panel":
+            code = invoke(*cmd, "resume" if recover else "run", out, data)
+        elif not recover or kind == "discovery":
             if kind in ("observe", "evaluate"):
                 code = invoke(*cmd, kind, source or data, out)
             else:
                 code = invoke(*cmd, "resume" if recover else "run", out, *extra)
         if code == 0 or (kind == "discovery" and code == 1):
-            verified = invoke(*cmd, "verify", out, *([binary] if kind == "distributed" else []))
+            verify_args = {"distributed": [binary], "resource_panel": [data]}.get(kind, [])
+            verified = invoke(*cmd, "verify", out, *verify_args)
             if kind == "discovery" and verified == 1 and code == 1:
                 pass  # The independent verifier reproduced the incomplete denominator.
             elif verified:

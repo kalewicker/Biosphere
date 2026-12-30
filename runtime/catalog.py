@@ -58,6 +58,9 @@ def rows(kind, root, report):
     elif kind == "neural":
         for r in read_json(root / "founders.json"):
             yield "arm/founder", f"{r['arm']}/{r['founder']}", "scored", r
+    elif kind == "resource_panel":
+        for trial in report["trials"]:
+            yield trial["branch"], trial["id"], "measured", trial
     elif kind == "coupled":
         for arm, r in report.items():
             yield "arm", arm, "measured", r

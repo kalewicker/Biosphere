@@ -1,5 +1,7 @@
 # Starter gallery
 
+For the M07 hybrid campaign, see the [resource demonstration and four ablations](resource-panel.md).
+
 From Studio Home choose **Starter gallery**, pick a question and select
 **Create project**. Choose a fresh directory. Under **Project actions**
 choose **Run queued tasks**, then **Check starter results** after the

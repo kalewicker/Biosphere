@@ -67,7 +67,7 @@ def diffuse(field):
         yield (12 * value + adjacent) / 16 + SOURCE
 
 
-def step(world, pool=None, reverse=False):
+def step(world, pool=None, reverse=False, *, scheduled_shock=True):
     arm, old, agents = world.arm, world.field, world.agents
     t = world.tick + 1
     require(t <= STOP, "end of study")
@@ -103,7 +103,7 @@ def step(world, pool=None, reverse=False):
         updated.append(Agent(spend(received[i], cost), a.tokens + cost, radius, commands[i]))
     field = tuple(diffuse(cleared))
     loss = Q(0)
-    if t == SHOCK:
+    if scheduled_shock and t == SHOCK:
         loss = sum(field) * Q(DESIGN["shock_fraction"])
         field = tuple(v * (1 - Q(DESIGN["shock_fraction"])) for v in field)
     before = sum(old) + sum(stores)

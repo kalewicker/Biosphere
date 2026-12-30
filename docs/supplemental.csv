@@ -116,7 +116,7 @@ DIS10,Distributed policy,M08,DIS06 SYS22,Partial,tests/contract/e11.py,Bind late
 DIS11,Budget accounting,M09,DIS10,Partial,docs/portfolio.md,Reconcile lease expiry and stop costs across local and distributed work
 LIB01,Starter gallery,M04,SYS17,Implemented,tests/contract/gallery.py,Keep all seven copies pinned to their bundled revisions
 LIB02,Guided tutorials,M05,UI08,Implemented,tests/contract/tutorial.py,Retain independent first-use evaluation under SYS28
-LIB03,Hybrid examples,M07,SUB13,Partial,examples/coupled-e08.json,Expose all resource ablations through one reusable recipe
+LIB03,Hybrid examples,M07,SUB13,Implemented,tests/contract/resource_panel.py,Keep six paired fields and independent shape function and accounting checks
 LIB04,Research templates,M08,DIS07,Partial,docs/replication.md,Provide reusable null exploration and held-out template manifests
 LIB05,Catalog completeness,M09,SUB16 LIB04,Partial,examples/project.json,Enforce headless and interactive coverage for each substrate
 LIB06,Portable exchange,M09,LIB05,Partial,docs/extensions.md,Validate asset locks and diagnostics after template relocation

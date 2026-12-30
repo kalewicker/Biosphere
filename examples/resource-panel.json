@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "resources",
+  "limits": {"slots": 1, "host_mib": 256, "device_mib": 0, "disk_mib": 128},
+  "tasks": [
+    {
+      "id": "repair",
+      "kind": "resource_panel",
+      "design": {
+        "offsets": [0, 1, 2, 3, 4, 5],
+        "boundary": 12,
+        "loss": [1, 2]
+      }
+    }
+  ]
+}

@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[LIB03](resource-panel.md) runs six resource fields, five model variants, matched sham and damage branches and empty backgrounds in one project task. The [installed contract](../tests/contract/resource_panel.py) checks catalog coverage, every trajectory balance and interrupted publication.
+
 [EVO07 and MET09](learning.md) pair inherited and reset readout weights on disjoint delayed cues. The [installed contract](../tests/contract/learning.py) checks held-out actions, lesion budgets, signed forgetting and censored trial costs.
 
 [MET08](ecology.md) audits population origins, reproduction, turnover and ancestry coverage. The [installed contract](../tests/contract/ecology.py) checks the nine-member census, reciprocal transfer, fusion, exact immigrant resource inputs and sampled ancestry.

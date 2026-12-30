@@ -32,6 +32,17 @@ MODULES = {
         ["rules"],
         ["examples/discovery-e07.json", "protocols/discovery-e07.md"],
     ),
+    "resource_panel": (
+        "engines.coupled.panel",
+        [],
+        [
+            "examples/coupled-e08.json",
+            "engines/coupled/world.py",
+            "engines/coupled/ledger.py",
+            "engines/coupled/study.py",
+            "engines/coupled/panel.py",
+        ],
+    ),
     "coupled": ("engines.coupled", [], ["examples/coupled-e08.json"]),
     "neural": ("engines.neural", ["neural"], ["examples/neural-e09.json"]),
     "specimens": ("science.specimens", ["rules", "field"], ["examples/specimens-e10.json"]),
@@ -49,6 +60,7 @@ FIELDS = {
     "restore": {"source", "step", "edge_cap", "patch"},
     "observe": {"source"},
     "evaluate": {"input"},
+    "resource_panel": {"design"},
 }
 NATIVE = {"study", "fork", "restore", "replicate", "factorial"}
 
@@ -478,13 +490,28 @@ def compile_document(path, binary, doc, existing=None):
                     require("cap" in t, "edge cap requires growth")
                     t["cap"] = t["edge_cap"] = integer(item["edge_cap"], t["cap"] + 1)
                     identity.append(t["edge_cap"])
+        elif kind == "resource_panel":
+            from engines.coupled.panel import validate
+
+            config = validate(item.get("design"))
+            identity.append(config)
+            t["input"] = encode(config)
+            disk = 64
         elif kind == "evaluate":
             t["input"] = read(path.parent / item["input"])
             identity.append(json.loads(t["input"], object_pairs_hook=unique))
         if kind in MODULES:
             identity.extend(file_id(ROOT / a) for a in MODULES[kind][2])
         require(
-            kind not in ("discovery", "distributed", "autopsy", "combination", "chemistry")
+            kind
+            not in (
+                "discovery",
+                "distributed",
+                "autopsy",
+                "combination",
+                "chemistry",
+                "resource_panel",
+            )
             or t["max_attempts"] == 1,
             "workflow owns retry policy",
         )
