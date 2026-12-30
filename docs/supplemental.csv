@@ -89,7 +89,7 @@ EVO06,Development,M07,EVO05,Implemented,tests/contract/substrates.cpp,Exercise s
 EVO07,Evaluation,M07,EVO05,Implemented,tests/contract/learning.py,Maintain disjoint recall inputs and paired weight controls for new tasks
 EVO08,Collective reproduction,M08,EVO04,Implemented,tests/contract/collective.py,Preserve contact and funding controls when extending beyond directed rings
 EVO09,Mind development,M08,EVO06,Implemented,tests/contract/development.py,Preserve matched budgets and recorded controls for new interactive worlds
-EVO10,Model interoperability,M09,EVO07,Gap,-,Negotiate learning capabilities and reset semantics across plugins
+EVO10,Model interoperability,M09,EVO07,Implemented,tests/contract/learner.py,Retain frozen probes and channel reset verification as providers expand
 MET01,Observation contract,M04,SYS16,Implemented,docs/instruments.md,Extend native series definitions to plugin observers
 MET02,State and cost,M04,MET01,Implemented,tests/contract/instruments.py,Extend CPU and Metal worker meters to CUDA and HIP
 MET03,Structural diversity,M06,MET01,Implemented,tests/contract/e06.py,Retain seven histogram and unknown-label cases

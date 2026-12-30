@@ -229,6 +229,7 @@ def main():
             "intervention",
             "controller",
             "coupler",
+            "learner",
             "process",
         ),
     )

@@ -43,6 +43,10 @@ def discover(binary, paths):
             from .environment import descriptor
 
             info, spec, module = descriptor(manifest, data)
+        elif data.get("api") == "biosphere.learner.v1":
+            from .learner import descriptor
+
+            info, spec, module = descriptor(manifest, data)
         elif data.get("api") == "biosphere.role.v1":
             from .composition import descriptor
 

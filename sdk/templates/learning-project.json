@@ -1,0 +1,8 @@
+{
+  "version": 1, "name": "adaptive", "extensions": ["reservoir"],
+  "limits": {"slots": 1, "host_mib": 256, "device_mib": 0, "disk_mib": 64},
+  "tasks": [{
+    "id": "echo", "kind": "learner", "input": "reservoir/study.json",
+    "provider": {"id": "example.delay", "capabilities": ["local_learning", "frozen_probe"]}
+  }]
+}

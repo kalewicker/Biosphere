@@ -110,3 +110,44 @@ observer values with an independent Python calculation. It exercises an
 ambiguous observer, a missing checkpoint capability, changed code, an
 update failure, inconsistent saved cells, the maximum unsigned value and
 offline reconstruction after library removal.
+
+## Learning plugins
+
+From the installed `share/biosphere/sdk-templates` directory, run the
+delay-line reservoir with a fresh project directory.
+
+```sh
+biosphere project discover reservoir --kind learner
+biosphere project plan learning-project.json
+biosphere project submit /tmp/biosphere-echo learning-project.json
+biosphere project run /tmp/biosphere-echo
+biosphere project inspect /tmp/biosphere-echo adaptive/echo
+```
+
+The [manifest](../sdk/templates/reservoir/manifest.json) declares a
+`biosphere.learner.v1` module and both reset policies. Discovery reads
+metadata and hashes the module. Planning rejects requests for gradients
+or optimizer state. Submission captures the UTF-8 module and protocol.
+Treat project data as containing that source and use only trusted plugins.
+Fresh Python processes isolate interpreter state but have your file permissions.
+
+Implement three functions as in [model.py](../sdk/templates/reservoir/model.py).
+
+* `initial(config)` returns JSON channels for encoding, development,
+  learned parameters and transient state. Each full state fits in 16 KiB
+  of canonical JSON.
+* `step(state, signal, feedback)` returns the next state and a signed
+  binary prediction. Signals and training targets are −1 or +1.
+  Predict before updating. A frozen probe supplies `None` for feedback.
+* `reset(state, policy)` clears activations on an episode boundary and
+  retains learning. A founder rebuilds from the same encoding and clears
+  learning. The host compares every channel with the expected value.
+
+This CPU conformance study uses one trajectory, 2–32 training pairs and
+1–32 identical probe inputs per reset. Choose training that changes both
+learned and transient state by the end. The host checks the frozen core
+after each step, repeats the suffix from a serialized midpoint, and checks
+that probes preserve learning. The example learns a one-step delay with
+readout `[0, 2]`. The founder returns to `[0, 0]`. Project verification
+replays the complete report. This fixture tests interoperability only.
+Additional solver qualification remains separate under EXT06.

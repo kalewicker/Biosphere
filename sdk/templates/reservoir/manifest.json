@@ -1,0 +1,8 @@
+{
+  "api": "biosphere.learner.v1", "id": "example.delay", "version": "1",
+  "state_schema": "delay.v1", "module": "model.py",
+  "reset": {
+    "episode": {"encoding": "keep", "development": "keep", "learned": "keep", "transient": "initial"},
+    "founder": {"encoding": "keep", "development": "initial", "learned": "initial", "transient": "initial"}
+  }
+}

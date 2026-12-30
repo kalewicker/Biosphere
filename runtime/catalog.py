@@ -60,6 +60,9 @@ def rows(kind, root, report):
     elif kind == "neural":
         for r in read_json(root / "founders.json"):
             yield "arm/founder", f"{r['arm']}/{r['founder']}", "scored", r
+    elif kind == "learner":
+        for policy, record in report["resets"].items():
+            yield "reset", policy, "verified", record
     elif kind == "mesh":
         failure = report["failure"]
         yield (

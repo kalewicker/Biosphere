@@ -132,7 +132,7 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
         if kind == "distributed":
             extra = [binary]
         code = 0
-        if kind in ("resource_panel", "symbolic", "mesh"):
+        if kind in ("resource_panel", "learner", "symbolic", "mesh"):
             code = invoke(*cmd, "resume" if recover else "run", out, data)
         elif not recover or kind == "discovery":
             if kind in ("observe", "evaluate"):
@@ -145,6 +145,7 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
                 "distributed": [binary],
                 "resource_panel": [data],
                 "symbolic": [data],
+                "learner": [data],
                 "mesh": [data],
             }.get(kind, [])
             verified = invoke(*cmd, "verify", out, *verify_args)

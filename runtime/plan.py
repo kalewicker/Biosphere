@@ -18,6 +18,7 @@ ASSEMBLER_ASSETS = [
     "science/measurements/regimes.py",
 ]
 MODULES = {
+    "learner": ("runtime.learner", [], []),
     "mesh": ("runtime.mesh", [], ["engines/mesh/solver.py"]),
     "symbolic": ("runtime.symbolic", [], ["engines/symbolic/reducer.py"]),
     "chemistry": ("runtime.chemistry", [], [*ASSEMBLER_ASSETS, "engines/chemistry/world.py"]),
@@ -55,6 +56,7 @@ MODULES = {
     ),
 }
 FIELDS = {
+    "learner": {"input", "provider"},
     "mesh": {"input"},
     "symbolic": {"input"},
     "study": {"recipe", "engine", "plugin", "overrides"},
@@ -509,6 +511,14 @@ def compile_document(path, binary, doc, existing=None):
             identity.append(config)
             t["input"] = encode(config)
             disk = 64
+        elif kind == "learner":
+            from .learner import bind as bind_learner
+
+            config = bind_learner(registry, item["provider"], path.parent / item["input"])
+            t["learner"] = config["provider"]
+            identity.append([config["provider"], config["protocol"]])
+            t["input"] = encode(config)
+            host, disk = 256, 32
         elif kind == "mesh":
             from .mesh import load
 
