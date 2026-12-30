@@ -294,6 +294,8 @@ class Home(W.QMainWindow):
         top.addWidget(self.museum)
         self.atlas = button("Atlas", lambda: self.guard(self.show_atlas))
         top.addWidget(self.atlas)
+        self.trace = button("Traces", lambda: self.guard(self.show_traces))
+        top.addWidget(self.trace)
         shell.addWidget(bar)
         body = W.QVBoxLayout()
         body.setContentsMargins(28, 16, 28, 18)
@@ -610,6 +612,11 @@ class Home(W.QMainWindow):
         from .law_window import RuleLab
 
         RuleLab(self).exec()
+
+    def show_traces(self):
+        from .relations_window import Inspector
+
+        Inspector(self).exec()
 
     def show_atlas(self):
         from .atlas_window import Atlas

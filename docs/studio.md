@@ -715,3 +715,37 @@ and selected-minus-random differences by boundary. Incomplete pairs
 retain their status without a difference. This is exploratory sampling
 from the same collection used for selection. It provides no independent
 validation or population-level uncertainty estimate.
+
+## Trace inspector
+
+Open **Home → Traces**. Both tabs have a **Run example** button that runs
+a bundled CPU example in temporary storage. Opening existing evidence is
+read-only.
+
+**Recursive worlds** reads a [SUB10 checkpoint](recursive.md) folder
+containing `state.bin` and `report.json`. Studio checks the digest,
+allocation cohorts and ordered links against the versioned growth law.
+Expand a slot to reveal its children. Slot and allocation generation
+identify a node. A reference to an ancestor ends in a cycle marker.
+A second path to a known node ends in a shared marker. Activate either
+marker to jump to its original occurrence. Equal-looking leaves can have
+different identities. The row budget counts markers and collapsed rows.
+Changing it rebuilds the tree from the root. Expand a row only when all
+its immediate children fit.
+
+**Causal events** opens the SQLite path returned by `biosphere project
+record`. Choose a tick and zero-based event index. Follow a solid arrow
+by double-clicking the event at its other end. The example starts at a
+blocked rewrite. Read arrows count recorded inputs and rival arrows
+identify arbitration winners. Multiple links to the same event share a
+label. Event IDs and raw records are available below the diagram.
+
+The viewer checks the primary stream against its opening digest on each
+query. Reopen after a recording resumes. It shows up to twelve distinct
+inputs and twelve consumers, with counts for additional links. Dashed
+arrows mark a checkpoint boundary or an unresolved producer. Notices
+distinguish fixed-zero reads, initial state, missing links in births-only
+recordings, intentionally omitted ticks, interrupted writes and storage
+truncation. A missing consumer beyond a cutoff is unknown. These are
+computational dependencies. The view does not establish intervention
+effects or combine the primary and counterfactual streams.

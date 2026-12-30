@@ -52,7 +52,7 @@ REN03,Graph views,M04,REN01,Implemented,tests/contract/studio.py,Extend sampled 
 REN04,Overlays and picking,M05,REN02,Implemented,tests/contract/studio.py,Extend CPU layer picking to physical device readback routes
 REN05,Plots and differences,M05,REN01,Implemented,tests/contract/analysis.py,Retain spike and missing-pair checks when extending plot capture
 REN06,Bodies and connections,M07,REN04,Implemented,tests/contract/organism.py,Check independent layers and flux direction for additional particle packs
-REN07,Nested and causal views,M08,REN03,Gap,-,Render recursive cycles and incomplete causal histories
+REN07,Nested and causal views,M08,REN03,Implemented,tests/contract/relations.py,Keep explicit cutoff and reference markers when adding alternate event streams
 REN08,3D and volume view,M09,REN04,Gap,-,Implement volume picking and mesh clipping
 REN09,Capture and performance,M09,REN05,Gap,-,Add timestamped capture and measured interactive latency
 SUB01,Lattice,M03,SYS11,Hardware,protocols/life-v1.md,Qualify both lattice fixtures on remaining devices

@@ -2,8 +2,9 @@
 
 The [CPU arena](../engines/recursive/arena.cpp) implements one ordered
 growth law with shared descendants and cycles. It has its own CLI
-and checkpoint format. Campaign scheduling, accelerator operation
-sets, interactive views and arbitrary user-defined growth rules remain
+and checkpoint format. The [Studio trace inspector](studio.md#trace-inspector)
+opens completed checkpoints. Campaign scheduling, accelerator operation
+sets and arbitrary user-defined growth rules remain
 outside this implementation.
 
 ## Run a bounded example
