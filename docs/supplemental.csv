@@ -69,7 +69,7 @@ SUB11,Mesh,M09,SYS11,Gap,-,Implement mesh dynamics and degeneracy checks
 SUB12,Symbolic,M08,SYS11,Implemented,tests/contract/symbolic.py,Retain W12 occurrence and quota controls for K5 device matching
 SUB13,Coupling and clocks,M07,SUB02 SUB06,Implemented,tests/contract/environment_recovery.py,Repeat interrupted exchange across physical providers
 SUB14,Conservation,M07,SUB13,Implemented,tests/contract/environment.py,Recheck open flow ledger and injected imbalance
-SUB15,Dynamic subworlds,M08,SUB10 SUB13,Partial,docs/open-systems.md,Support dynamic creation and retirement with pending traffic
+SUB15,Dynamic subworlds,M08,SUB10 SUB13,Implemented,tests/contract/subworlds.py,Retain message reconciliation and shared ancestry for additional nested models
 SUB16,New substrate contract,M09,SUB11 SUB12,Partial,docs/extensions.md,Require examples and device evidence for every family
 RUL01,Static rule tables,M02,SYS07,Implemented,tests/contract/static_tables.py,Retain exhaustive input and normalized table checks as expressions expand
 RUL02,Portable expressions,M05,SUB01,Hardware,tests/contract/expressions.py,Verify identical lattice.local.v1 streams on physical CUDA and AMD HIP

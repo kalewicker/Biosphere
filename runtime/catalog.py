@@ -25,6 +25,7 @@ CREATE TABLE decisions(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY K
 CREATE TABLE exchanges(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE transfers(attempt TEXT,run TEXT,tick INTEGER,source TEXT,target TEXT,unit TEXT,requested TEXT,accepted TEXT,PRIMARY KEY(attempt,run,tick,target));
 CREATE TABLE boundary_flows(attempt TEXT,run TEXT,tick INTEGER,id TEXT,kind TEXT,enabled INTEGER,debit TEXT,credit TEXT,spent TEXT,details TEXT,PRIMARY KEY(attempt,run,tick,id));
+CREATE TABLE subworld_events(attempt TEXT,run TEXT,tick INTEGER,identity TEXT,action TEXT,details TEXT,PRIMARY KEY(attempt,run,identity,action,tick));
 CREATE TABLE nested_decisions(attempt TEXT,run TEXT,tick INTEGER,node TEXT,local_tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick,node));
 CREATE TABLE state_views(attempt TEXT,run TEXT,tick INTEGER,schema TEXT,bits TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE factorial_blocks(attempt TEXT,cohort TEXT,founder TEXT,stratum TEXT,details TEXT,PRIMARY KEY(attempt,cohort,founder));
@@ -196,6 +197,12 @@ def index_result(db, folder, t, a, studies):
                         "INSERT INTO exchanges VALUES(?,?,?,?)",
                         (aid, key, event["tick"], encode(event)),
                     )
+                    for item in event.get("subworlds", {}).get("events", []):
+                        db.execute(
+                            "INSERT INTO subworld_events VALUES(?,?,?,?,?,?)",
+                            (aid, key, event["tick"], item["id"], item["action"], encode(item)),
+                        )
+                        counts["subworld events"] = counts.get("subworld events", 0) + 1
                     for flow in event.get("flows", []):
                         db.execute(
                             "INSERT INTO boundary_flows VALUES(?,?,?,?,?,?,?,?,?,?)",

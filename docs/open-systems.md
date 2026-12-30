@@ -100,3 +100,56 @@ headroom within the [environment limits](environments.md#bounds).
 Accounting covers holdings exposed by trusted providers. Hidden state,
 recursive environments, distributed exchanges and device execution
 remain outside this profile.
+
+## Dynamic subworlds
+
+The [SUB15 recipe](../sdk/templates/open-water/subworlds.json) adds
+four child reservoirs to the plant. Use the installation from the
+water example and a new project directory.
+
+```sh
+biosphere project plan "$example/subworld-project.json"
+biosphere project submit campaigns/nested "$example/subworld-project.json"
+biosphere project run campaigns/nested
+biosphere project inspect campaigns/nested nested/loop
+biosphere project inspect campaigns/nested nested/suffix
+```
+
+The optional `subworlds` object names a resource output `port`, a
+retirement `policy` of `cancel`, up to 16 named `worlds` and up to 32
+named `messages`. The host coupler must apply debits and returns on
+that port. All amounts use its unit and canonical rational strings.
+The environment reserves another 32 KiB of checkpoint space.
+
+A world's `birth` and optional `retire` are global exchange ticks.
+Use null for `retire` to remain active through the horizon. The
+`parents` list can reference up to four distinct live worlds from
+earlier ticks. Their stable IDs are retained even after retirement.
+The host funds the initial `amount` from opening stock after ordinary
+requests and boundary debits. Starting one `period` after birth, the
+child advances its local clock and returns up to `release` from
+available stock. Aliases cannot be reused.
+
+Each message specifies `from`, `to`, `tick`, `delay` and `amount`.
+Both endpoints must be active at dispatch. Sending debits the sender
+before local release and holds the amount in transit until delivery.
+If either endpoint retires while a message is pending, cancellation
+takes precedence even on its due tick. The original sender receives
+the refund. A retiring sender returns its remaining stock and refunds
+to the host. A surviving child cannot spend incoming credits until
+the next boundary. The whole exchange commits together.
+
+In the example, east and west share a parent and both are parents of
+delta. The tick-5 checkpoint contains 21/4 units in active children
+and 5/4 in three pending messages. One arrives at tick 6. East retires
+at tick 7, cancelling two. Both the full run and the suffix finish
+with 211/8 water and six filtered units, including 17/8 water still
+in children. The run's `subworlds.audit` reconciles dispatches and
+resolutions against the opening and closing queues. The catalog
+indexes individual actions in `subworld_events`. The normal flow
+balance includes both active and in-transit holdings.
+
+This CPU profile schedules child reservoirs inside one SDK environment.
+It supports multiple generations of ancestry and a shared enclosing
+port. It does not dynamically load arbitrary providers or recursively
+instantiate whole SDK environments.

@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SUB15](open-systems.md#dynamic-subworlds) adds clocked child reservoirs, shared ancestry and delayed resource messages. [Installed replay](../tests/contract/subworlds.py) and [crash recovery](../tests/contract/environment_recovery.py) check cancellation, refunds and inventory across a restored exchange boundary.
+
 [SUB12](symbolic.md) adds a CPU symbolic reducer, project adapter and Studio occurrence viewer. The [installed contract](../tests/contract/symbolic.py) checks W12, work and capacity stops, damaged checkpoints and project replay.
 
 [REN07](studio.md#trace-inspector) shows bounded lazy recursion and explicit event dependencies in Studio. The [installed contract](../tests/contract/relations.py) covers shared children, cycles, checkpoint inputs, truncated streams and native rewrite competition.

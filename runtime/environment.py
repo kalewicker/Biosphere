@@ -7,7 +7,7 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import assembly, flows, mixed, parameter_edits, process_graph
+from . import assembly, flows, mixed, parameter_edits, process_graph, subworlds
 from .clock import Event, EventQueue
 from .composition import call, copy
 from .exchange import clear, inspect, totals, validate_ports
@@ -55,7 +55,7 @@ def plan(binary, t, registry, selector):
     recipe = json.loads(t["input"], object_pairs_hook=unique)
     require(
         isinstance(recipe, dict)
-        and set(recipe) - {"flows", "parameter_edits", "mixed", "lags"}
+        and set(recipe) - {"flows", "parameter_edits", "mixed", "lags", "subworlds"}
         == {"stop", "checkpoint_every", "config", "links"}
         and isinstance(recipe["config"], dict)
         and set(recipe["config"]) == set(nodes),
@@ -147,6 +147,9 @@ def plan(binary, t, registry, selector):
     if "mixed" in recipe:
         mixed.validate(recipe["mixed"], ports, stop)
         size += 8192
+    if "subworlds" in recipe:
+        subworlds.validate(recipe["subworlds"], ports, stop)
+        size += subworlds.STATE_BYTES
     require(size <= 256 * 1024 and len(ports) <= 32, "environment exceeds state or port bound")
     require(
         set(links) == {k for k, p in ports.items() if not p["output"]},
@@ -179,6 +182,8 @@ def plan(binary, t, registry, selector):
         "state_bytes": size,
         "segment_bytes": segment,
     }
+    if "subworlds" in recipe:
+        plugin["subworlds"] = recipe["subworlds"]
     if immediate:
         plugin.update(immediate=immediate, settlement=settlement)
     if "mixed" in recipe:
@@ -261,6 +266,7 @@ def verify_clock(plugin, reply, first, last):
 def validate_snapshot(plugin, state):
     fields = {"tick", "clocks", "worlds", "ports"}
     for option, key in (
+        ("subworlds", "subworlds"),
         ("clock", "queue"),
         ("assemblies", "assemblies"),
         ("flows", "spent"),
@@ -279,6 +285,12 @@ def validate_snapshot(plugin, state):
     )
     if "mixed" in plugin:
         mixed.check(plugin["mixed"], state["mixed"], state["tick"])
+    if "subworlds" in plugin:
+        tick = integer(state["tick"], 0, plugin["stop"])
+        require(
+            digest(state["subworlds"]) == digest(subworlds.replay(plugin["subworlds"], tick)),
+            "Invalid subworld snapshot",
+        )
 
 
 def verify_interval(plugin, reply, first, last, previous):
@@ -290,6 +302,7 @@ def verify_interval(plugin, reply, first, last, previous):
     verify_clock(plugin, reply, first, last)
     baseline = previous["state"] if previous else state
     prior = baseline["ports"]
+    nested_worlds = baseline.get("subworlds")
     dynamics = baseline.get("mixed")
     spent = baseline.get("spent", {})
     nested = baseline.get("assemblies", {})
@@ -306,9 +319,17 @@ def verify_interval(plugin, reply, first, last, previous):
             require(encode(record) == encode(event.get("mixed")), "invalid mixed trace")
         else:
             require("mixed" not in event, "unexpected mixed trace")
+        postings = []
         if "flows" in plugin:
             expected, spent, postings = flows.settle(plugin, prior, event["tick"], spent, changes)
             require(event["flows"] == postings, "invalid open-system posting")
+        if "subworlds" in plugin:
+            nested_worlds, record = subworlds.settle(
+                plugin, nested_worlds, event["tick"], prior, changes, expected, rows, postings
+            )
+            require(digest(record) == digest(event.get("subworlds")), "Invalid subworld settlement")
+        else:
+            require("subworlds" not in event, "Unexpected subworld settlement")
         if "immediate" in plugin:
             settled = event["settled_ports"]
             require(inspect(plugin["ports"], settled)[0] == expected, "invalid settlement snapshot")
@@ -331,6 +352,7 @@ def verify_interval(plugin, reply, first, last, previous):
             totals(plugin["ports"], stocks) == totals(plugin["ports"], expected),
             "resource imbalance",
         )
+    require(digest(nested_worlds) == digest(state.get("subworlds")), "Subworld checkpoint mismatch")
     require(encode(state.get("mixed")) == encode(dynamics), "mixed checkpoint mismatch")
     require(state.get("spent", {}) == spent, "inconsistent flow budget")
     children = state.get("assemblies", {})
@@ -491,9 +513,14 @@ def step(plugin, nodes, state, queue):
         dynamics, signals, mixed_record = mixed.advance(
             plugin["mixed"], state["mixed"], state["ports"], signals, tick
         )
+    postings = []
     if "flows" in plugin:
         expected, spent, postings = flows.settle(
             plugin, state["ports"], tick, state["spent"], changes
+        )
+    if "subworlds" in plugin:
+        nested_worlds, nested_record = subworlds.settle(
+            plugin, state["subworlds"], tick, state["ports"], changes, expected, rows, postings
         )
     staged = {}
     settled = {}
@@ -561,6 +588,8 @@ def step(plugin, nodes, state, queue):
         require(stocks == before, "parameter edit changed stocks")
     require(totals(ports, stocks) == totals(ports, expected), "engine resource imbalance")
     result = {"worlds": worlds, "ports": values, "clocks": local, "tick": tick}
+    if "subworlds" in plugin:
+        result["subworlds"] = nested_worlds
     if "mixed" in plugin:
         result["mixed"] = dynamics
     if "parameter_edits" in plugin:
@@ -579,6 +608,8 @@ def step(plugin, nodes, state, queue):
         "ports": values,
         "state_sha256": digest(result),
     }
+    if "subworlds" in plugin:
+        event["subworlds"] = nested_record
     if "clock" in plugin:
         event["events"] = order
     if "immediate" in plugin:
@@ -664,6 +695,8 @@ def simulate(plugin, request, nodes):
             "ports": expose(nodes, worlds),
             "clocks": clocks(plugin, 0),
         }
+        if "subworlds" in plugin:
+            state["subworlds"] = subworlds.initial()
         if "mixed" in plugin:
             state["mixed"] = mixed.initial(plugin["mixed"])
         if "parameter_edits" in plugin:

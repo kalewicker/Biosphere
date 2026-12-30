@@ -313,6 +313,7 @@ def execute_one(t, out, source, lease, binary, aid):
             views.extend(body["views"][1:] if entries else body["views"])
         if environment and not entries:
             initial_ports = body["state"]["ports"]
+            initial_children = body["state"].get("subworlds")
             initial_spent = body["state"].get("spent", {})
         offset = int(bool(entries))
         if composed or environment:
@@ -387,6 +388,17 @@ def execute_one(t, out, source, lease, binary, aid):
 
         starting = inventory(plugin["ports"], initial_ports)
         ending = inventory(plugin["ports"], previous["state"]["ports"])
+        if "subworlds" in plugin:
+            from .subworlds import include
+            from .subworlds import reconcile as audit_children
+
+            include(plugin, starting, initial_children)
+            include(plugin, ending, previous["state"]["subworlds"])
+            report["runs"][0]["subworlds"] = {
+                "audit": audit_children(initial_children, previous["state"]["subworlds"], events),
+                "start": initial_children,
+                "end": previous["state"]["subworlds"],
+            }
         if "flows" in plugin:
             from .flows import reconcile
 

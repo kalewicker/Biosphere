@@ -44,13 +44,28 @@ def interrupt(root, phase):
         assert changes["fast/inlet"] == changes["slow/inlet"]
         stop()
 
+    settle = environment.subworlds.settle
+
+    def cancel(plugin, previous, tick, *args):
+        staged, row = settle(plugin, previous, tick, *args)
+        if tick == 7:
+            assert "east" in previous["active"] and "east" not in staged["active"]
+            assert len(previous["pending"]) == 2 and not staged["pending"]
+            assert sum(e["action"] == "cancel" for e in row["events"]) == 2
+            stop()
+        return staged, row
+
     def segment(binary, task, request, lease=None):
-        if phase != "half_share" or request["last"] == 0:
+        if request["last"] != {"half_share": 5, "half_cancel": 10}.get(phase):
             return call(binary, task, request, lease)
         # Execute this interval in the disposable coordinator so one SIGKILL
         # takes down both parties while the first credit is still tentative.
-        assert request["first"] == 0
-        with patch.object(environment.Node, "apply", prepare):
+        injection = (
+            patch.object(environment.Node, "apply", prepare)
+            if phase == "half_share"
+            else patch.object(environment.subworlds, "settle", cancel)
+        )
+        with injection:
             return environment.run(
                 {
                     "plugin": task["plugin"],
@@ -154,6 +169,7 @@ with TemporaryDirectory() as folder:
     manifest.write_text(json.dumps(doc))
     recipe = manifest.with_name("recipe.json")
     config = read(recipe)
+    config["subworlds"] = read(recipe.with_name("subworlds.json"))["subworlds"]
     config["parameter_edits"] = {
         "seed": 17,
         "commands": [
@@ -170,7 +186,15 @@ with TemporaryDirectory() as folder:
     assert [(row["source"], row["target"], row["requested"], row["accepted"]) for row in first] == [
         ("source/outlet", target + "/inlet", "2", "3/2") for target in ("fast", "slow")
     ]
-    for phase in ("half_share", "staged", "renamed", "durable", "catalog_before", "catalog_after"):
+    for phase in (
+        "half_share",
+        "half_cancel",
+        "staged",
+        "renamed",
+        "durable",
+        "catalog_before",
+        "catalog_after",
+    ):
         root = tmp / phase
         project("submit", root, manifest)
         result = subprocess.run(
@@ -178,10 +202,14 @@ with TemporaryDirectory() as folder:
         )
         assert result.returncode == -signal.SIGKILL
         (output,) = (root / "attempts").glob("*/result")
-        assert (output / "10.json").exists() == (phase not in ("half_share", "staged")), (
+        assert (output / "10.json").exists() == (
+            phase not in ("half_share", "half_cancel", "staged")
+        ), (
             phase,
             list(output.iterdir()),
         )
+        if phase == "half_cancel":
+            assert len(read(output / "5.json")["body"]["state"]["subworlds"]["pending"]) == 3
         if phase == "staged":
             assert read(output / "10.tmp")["body"]["step"] == 10
         pinned = {p: p.read_bytes() for p in output.glob("[0-9]*.json")}

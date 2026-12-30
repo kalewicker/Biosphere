@@ -399,6 +399,9 @@ if(BUILD_TESTING)
     add_test(NAME environment_fork COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/environment_fork.py $<TARGET_FILE:biosphere>)
     set_tests_properties(environment_fork PROPERTIES TIMEOUT 120)
+    add_test(NAME dynamic_subworlds COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/subworlds.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(dynamic_subworlds PROPERTIES TIMEOUT 90)
     add_test(NAME open_environment COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/open_environment.py $<TARGET_FILE:biosphere>)
     set_tests_properties(open_environment PROPERTIES TIMEOUT 120)
