@@ -255,6 +255,8 @@ if(BUILD_TESTING)
     add_test(NAME neural_e09 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e09.py $<TARGET_FILE:biosphere-neural>)
     set_tests_properties(neural_e09 PROPERTIES TIMEOUT 120)
+    add_test(NAME token_batches COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/tokens.py $<TARGET_FILE:biosphere>)
     add_test(NAME agent_phases COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/agents.py $<TARGET_FILE:biosphere>)
     add_test(NAME coupled_e08 COMMAND ${Python3_EXECUTABLE}

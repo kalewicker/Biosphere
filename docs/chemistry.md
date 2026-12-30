@@ -1,5 +1,8 @@
 # Spatial minimal chemistry v1
 
+For configurable integer transition matrices and conservation rows, see
+[abstract token batches](tokens.md).
+
 ## Fixed engineering panel
 
 Use seeds 901–906, an 8 × 8 torus, 36 atoms and 48 transitions. Pair

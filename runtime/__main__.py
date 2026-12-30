@@ -17,6 +17,9 @@ def main():
 
     from . import controller, dynamics, information, innovation, research
 
+    tokens = sub.add_parser("tokens", help="resolve one batch of declared token transitions")
+    tokens.add_argument("source", type=Path)
+    tokens.add_argument("previous", nargs="?", type=Path)
     agents = sub.add_parser("agents", help="settle one bounded agent phase")
     agents.add_argument("source", type=Path)
     agents.add_argument("previous", nargs="?", type=Path)
@@ -317,6 +320,10 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "tokens":
+            from engines.chemistry.tokens import run
+
+            result = run(args.source, args.previous)
         elif action == "agents":
             from engines.coupled.agents import run
 

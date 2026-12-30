@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–06, SUB08–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–06, DIS01–08 and LIB01–02. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–06, DIS01–08 and LIB01–02. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -26,13 +26,13 @@ proposals remain separate from the public engineering assessment.
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
 | Studio and interaction | 13 | 2 | 0 | 4 |
 | Rendering | 5 | 0 | 0 | 4 |
-| Substrates | 8 | 3 | 3 | 2 |
+| Substrates | 9 | 2 | 3 | 2 |
 | Rules | 4 | 2 | 1 | 2 |
 | Evolution and learning | 2 | 2 | 0 | 6 |
 | Instruments | 7 | 5 | 0 | 1 |
 | Discovery | 8 | 2 | 0 | 1 |
 | Example library | 2 | 4 | 0 | 0 |
-| Required through v1.0 | **72** | **22** | **7** | **20** |
+| Required through v1.0 | **73** | **21** | **7** | **20** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -136,8 +136,10 @@ missing device runs. The counts measure rows, not effort.
    review, protected cohorts and bounded action. [DIS07](../protocols/discovery-e07.md)
    checks held-out validation. [DIS08](research-client.md) limits proposals
    and execution to a grant for one project. [SUB06](agents.md) checks
-   agent allocation, duplicate requests and message recovery. Continue M07
-   with SUB07, abstract token chemistry and declared reaction matrices.
+   agent allocation, duplicate requests and message recovery. [SUB07](tokens.md)
+   checks abstract token batches against declared conservation rows.
+   Continue M07 with RUL06, stochastic and numerical coupling with
+   explicit sampling and conflict policies.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 
