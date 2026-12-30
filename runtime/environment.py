@@ -7,7 +7,7 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import assembly, flows, parameter_edits
+from . import assembly, flows, mixed, parameter_edits
 from .clock import Event, EventQueue
 from .composition import call, copy
 from .exchange import clear, inspect, totals, validate_ports
@@ -55,7 +55,7 @@ def plan(binary, t, registry, selector):
     recipe = json.loads(t["input"], object_pairs_hook=unique)
     require(
         isinstance(recipe, dict)
-        and set(recipe) - {"flows", "parameter_edits"}
+        and set(recipe) - {"flows", "parameter_edits", "mixed"}
         == {"stop", "checkpoint_every", "config", "links"}
         and isinstance(recipe["config"], dict)
         and set(recipe["config"]) == set(nodes),
@@ -144,6 +144,9 @@ def plan(binary, t, registry, selector):
                 ports[full] = dict(port, output=side == "outputs")
                 if side == "outputs" and port["type"] in ("int64", "uint64"):
                     metrics[full] = port["type"]
+    if "mixed" in recipe:
+        mixed.validate(recipe["mixed"], ports, stop)
+        size += 8192
     require(size <= 256 * 1024 and len(ports) <= 32, "environment exceeds state or port bound")
     require(
         set(links) == {k for k, p in ports.items() if not p["output"]},
@@ -176,6 +179,8 @@ def plan(binary, t, registry, selector):
         "state_bytes": size,
         "segment_bytes": segment,
     }
+    if "mixed" in recipe:
+        plugin["mixed"] = recipe["mixed"]
     if "parameter_edits" in recipe:
         parameter_edits.validate(recipe["parameter_edits"], providers, stop)
         plugin["parameter_edits"] = recipe["parameter_edits"]
@@ -258,6 +263,7 @@ def validate_snapshot(plugin, state):
         ("assemblies", "assemblies"),
         ("flows", "spent"),
         ("parameter_edits", "parameters"),
+        ("mixed", "mixed"),
     ):
         if option in plugin:
             fields.add(key)
@@ -269,6 +275,8 @@ def validate_snapshot(plugin, state):
         and len(encode(state)) <= plugin["state_bytes"],
         "incoherent environment checkpoint",
     )
+    if "mixed" in plugin:
+        mixed.check(plugin["mixed"], state["mixed"], state["tick"])
 
 
 def verify_interval(plugin, reply, first, last, previous):
@@ -280,6 +288,7 @@ def verify_interval(plugin, reply, first, last, previous):
     verify_clock(plugin, reply, first, last)
     baseline = previous["state"] if previous else state
     prior = baseline["ports"]
+    dynamics = baseline.get("mixed")
     spent = baseline.get("spent", {})
     nested = baseline.get("assemblies", {})
     memories = assembly.hashes(nested)
@@ -288,6 +297,13 @@ def verify_interval(plugin, reply, first, last, previous):
     inspect(plugin["ports"], prior)
     for event in reply["exchanges"]:
         signals, changes, expected, rows = clear(plugin, prior)
+        if "mixed" in plugin:
+            dynamics, signals, record = mixed.advance(
+                plugin["mixed"], dynamics, prior, signals, event["tick"]
+            )
+            require(encode(record) == encode(event.get("mixed")), "invalid mixed trace")
+        else:
+            require("mixed" not in event, "unexpected mixed trace")
         if "flows" in plugin:
             expected, spent, postings = flows.settle(plugin, prior, event["tick"], spent, changes)
             require(event["flows"] == postings, "invalid open-system posting")
@@ -308,6 +324,7 @@ def verify_interval(plugin, reply, first, last, previous):
             totals(plugin["ports"], stocks) == totals(plugin["ports"], expected),
             "resource imbalance",
         )
+    require(encode(state.get("mixed")) == encode(dynamics), "mixed checkpoint mismatch")
     require(state.get("spent", {}) == spent, "inconsistent flow budget")
     children = state.get("assemblies", {})
     require(
@@ -463,6 +480,10 @@ def step(plugin, nodes, state, queue):
     require(dispatch(1) == Event(tick, 0, "settle", tick), "missing settlement")
     ports = plugin["ports"]
     signals, changes, expected, rows = clear(plugin, state["ports"])
+    if "mixed" in plugin:
+        dynamics, signals, mixed_record = mixed.advance(
+            plugin["mixed"], state["mixed"], state["ports"], signals, tick
+        )
     if "flows" in plugin:
         expected, spent, postings = flows.settle(
             plugin, state["ports"], tick, state["spent"], changes
@@ -524,6 +545,8 @@ def step(plugin, nodes, state, queue):
         require(stocks == before, "parameter edit changed stocks")
     require(totals(ports, stocks) == totals(ports, expected), "engine resource imbalance")
     result = {"worlds": worlds, "ports": values, "clocks": local, "tick": tick}
+    if "mixed" in plugin:
+        result["mixed"] = dynamics
     if "parameter_edits" in plugin:
         result["parameters"] = parameters
     if "clock" in plugin:
@@ -542,6 +565,8 @@ def step(plugin, nodes, state, queue):
     }
     if "clock" in plugin:
         event["events"] = order
+    if "mixed" in plugin:
+        event["mixed"] = mixed_record
     if edit:
         event["parameter_edit"] = edit
     if receipt:
@@ -621,6 +646,8 @@ def simulate(plugin, request, nodes):
             "ports": expose(nodes, worlds),
             "clocks": clocks(plugin, 0),
         }
+        if "mixed" in plugin:
+            state["mixed"] = mixed.initial(plugin["mixed"])
         if "parameter_edits" in plugin:
             state["parameters"] = parameter_edits.initial(plugin)
         if "clock" in plugin:

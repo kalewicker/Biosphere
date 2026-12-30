@@ -47,7 +47,7 @@ target_link_libraries(biosphere-rules PRIVATE biosphere_core)
 add_executable(biosphere apps/cli/main.cpp sdk/host/cli.cpp sdk/host/migrate.cpp)
 foreach(asset IN ITEMS CMakeLists.txt rule.json local.yaml world.yaml engine/manifest.json engine/plugin.c engine/step.h
                        observer/manifest.json observer/plugin.c
-                       environment/project.json environment/recipe.json environment/valve.json
+                       environment/project.json environment/recipe.json environment/mixed.json environment/valve.json
                        environment/intake.json environment/reservoir.json environment/pump.json
                        environment/valve.py environment/intake.py environment/reservoir.py environment/pump.py)
   configure_file(sdk/templates/${asset} sdk-templates/${asset} COPYONLY)
@@ -382,6 +382,9 @@ if(BUILD_TESTING)
     add_test(NAME open_environment COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/open_environment.py $<TARGET_FILE:biosphere>)
     set_tests_properties(open_environment PROPERTIES TIMEOUT 120)
+    add_test(NAME mixed_dynamics COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/mixed.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(mixed_dynamics PROPERTIES TIMEOUT 120)
     add_test(NAME environment COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/environment.py $<TARGET_FILE:biosphere>)
     set_tests_properties(environment PROPERTIES TIMEOUT 120)

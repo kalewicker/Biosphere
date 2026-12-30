@@ -1,0 +1,29 @@
+{
+  "stop": 24,
+  "checkpoint_every": 5,
+  "config": {"source": {"reserve": 12, "outlet": 3}, "fast": {}, "slow": {}},
+  "links": {
+    "fast/inlet": "source/outlet",
+    "slow/inlet": "source/outlet",
+    "fast/enabled": "source/enabled",
+    "slow/enabled": "source/enabled",
+    "source/left": "fast/hungry",
+    "source/right": "slow/hungry"
+  },
+  "mixed": {
+    "version": 1, "seed": 27, "dt": 0.5, "conflict": "ranked",
+    "initial": {"charge": 0, "drive": 1},
+    "sensors": {"power": "source/enabled"},
+    "gates": {"fast/enabled": {"register": "charge", "threshold": 1}},
+    "laws": {
+      "integrate": {"kind": "euler", "period": 1, "priority": 1, "sampling": "hold",
+                    "input": "drive", "bias": 0, "gain": 1, "targets": ["charge"]},
+      "reset": {"kind": "hazard", "period": 3, "priority": 2, "sampling": "mean",
+                "input": "charge", "bias": 0, "gain": 2, "targets": ["charge", "drive"],
+                "op": "set", "value": 0.25},
+      "start": {"kind": "probability", "period": 2, "priority": 1, "sampling": "hold",
+                "input": "power", "bias": 0, "gain": 1, "targets": ["drive"],
+                "op": "set", "value": 1}
+    }
+  }
+}
