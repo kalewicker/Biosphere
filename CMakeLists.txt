@@ -459,6 +459,8 @@ if(BUILD_TESTING)
     add_test(NAME organism_editor COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/organism.py $<TARGET_FILE:biosphere>)
     set_tests_properties(organism_editor PROPERTIES TIMEOUT 90)
+    add_test(NAME spatial_inspector COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/spatial.py $<TARGET_FILE:biosphere>)
     add_test(NAME trace_inspector COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/relations.py $<TARGET_FILE:biosphere>)
     set_tests_properties(trace_inspector PROPERTIES TIMEOUT 90)

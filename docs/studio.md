@@ -797,7 +797,7 @@ validation or population-level uncertainty estimate.
 
 ## Trace inspector
 
-Open **Home → Traces**. Both tabs have a **Run example** button that runs
+Open **Home → Traces**. The first two tabs have a **Run example** button that runs
 a bundled CPU example in temporary storage. Opening existing evidence is
 read-only.
 
@@ -833,3 +833,59 @@ effects or combine the primary and counterfactual streams.
 project attempt against its input. Choose a reduction to inspect the
 selected occurrence before and after the change. Expand either tree to
 see which node IDs repeat at different paths.
+
+### Mesh and volume
+
+Open **Home → Traces → Mesh and volume**. Drag to orbit the orthographic
+camera or change yaw and pitch with the spin boxes. Click to inspect.
+For keyboard inspection focus the canvas, move the crosshair with the
+arrows and press Space. Shift moves eight logical pixels per keypress.
+A plane seen edge-on has no unique pick. Rotate it into view.
+Camera, selection and clipping never write to the source file.
+
+**Labeled cube** opens the installed [4 × 4 × 4 fixture](../examples/volume.json).
+Each corner label gives its low (0) or high (1) side along X, Y and Z.
+Choose one axis and a zero-based slice index. The viewer draws one
+orthogonal slice through voxel centers. The color range spans the
+entire file. A pink cross marks a missing value. The cell at XYZ
+(1, 2, 3) has ID 57 and value 57 on all three views. At Z index 3,
+its slice depth in world coordinates is 1.5.
+
+**Open scene** reads a JSON file up to 16 MiB. For a scalar volume,
+supply exactly the fields below.
+
+```json
+{
+  "schema": "biosphere.volume.v1",
+  "shape": [2, 2, 2],
+  "origin": [-1, -1, -1],
+  "spacing": [1, 1, 1],
+  "units": "density",
+  "values": [0, 1, null, 3, 4, 5, 6, 7]
+}
+```
+
+Vectors are in XYZ order. Origin is the minimum outer corner. Spacing
+is positive and uniform per axis. The flat array uses X fastest, so
+the ID is `x + nx * (y + ny * z)`. Use null for missing values and
+include at least one finite scalar. Each dimension is limited to 128,
+the product to 262,144, and the spacing ratio to one million. Exact
+internal boundaries select the higher index. The upper outer boundary
+is excluded.
+
+**Pinned sheet** runs the installed [SUB11 example](mesh.md) locally.
+Opening a mesh model likewise computes a CPU reference result. Opening
+an attempt's `result/report.json` instead requires an exact replay
+against the embedded model, including the pass history and failure masks.
+This checks consistency. The project journal supplies independent
+artifact identity.
+
+The planar mesh sits at Z zero. Change **Clip X** or **Clip Y** to keep
+the lower portion of its extent. At 100% the complete mesh is visible.
+Gold segments indicate oriented normals. A face pick reports its original
+zero-based ID and weights for its three original vertices, even when
+clipping leaves a quadrilateral. For coincident faces the last drawn
+face wins. The default view shows the committed state. If a step failed,
+**Rejected projection** shows its tentative geometry separately. Flagged
+faces carry an inversion or degeneracy label. A degenerate triangle has
+no usable normal or barycentric pick.

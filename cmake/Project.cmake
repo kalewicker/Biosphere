@@ -10,7 +10,7 @@ foreach(asset IN LISTS project_modules)
   configure_file("${asset}" "project-runtime/${asset}" COPYONLY)
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
-foreach(asset IN ITEMS examples/discovery-e07.json examples/coupled-e08.json
+foreach(asset IN ITEMS examples/volume.json examples/mesh-sheet.json examples/discovery-e07.json examples/coupled-e08.json
         examples/neural-e09.json examples/specimens-e10.json examples/distributed-e11.json
         protocols/discovery-e07.md protocols/study-v1.schema.json tests/fixtures/expected.json)
   get_filename_component(folder "${asset}" DIRECTORY)
@@ -18,7 +18,7 @@ foreach(asset IN ITEMS examples/discovery-e07.json examples/coupled-e08.json
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
 install(DIRECTORY examples/research DESTINATION share/biosphere/examples FILES_MATCHING PATTERN "*.json")
-install(FILES examples/mesh.json examples/mesh-sheet.json examples/mesh-project.json examples/symbolic.json examples/symbolic-project.json examples/tokens.json examples/tokens-next.json
+install(FILES examples/volume.json examples/mesh.json examples/mesh-sheet.json examples/mesh-project.json examples/symbolic.json examples/symbolic-project.json examples/tokens.json examples/tokens-next.json
         examples/agents.json examples/agents-next.json examples/genomes.json examples/inheritance.json examples/selection.json examples/resource-panel.json examples/population.json examples/collective.json examples/ecology.json
         examples/research-grant.json examples/research-project.json
         examples/controller.json examples/controller-project.json examples/controller-life.yaml

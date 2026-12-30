@@ -105,6 +105,11 @@ def desktop():
     home = Home(lib)
     w = Inspector(home)
     w.show()
+    tabs = w.findChild(W.QTabWidget)
+    tabs.setCurrentWidget(w.spatial)
+    app.processEvents()
+    assert w.spatial.canvas.isVisible() and w.spatial.scene.shape == (4, 4, 4)
+    tabs.setCurrentWidget(w.recursive)
     a = w.recursive
     a.demo()
     app.processEvents()

@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from . import relations, segments
 from .desktop import dialog_body
 from .plan import require
+from .spatial_window import Spatial
 from .studio import ERRORS
 from .studio_window import button, label, line
 from .symbolic_window import Terms
@@ -346,3 +347,5 @@ class Inspector(W.QDialog):
         tabs.addTab(self.events, "Causal events")
         self.terms = Terms(home.library.binary)
         tabs.addTab(self.terms, "Symbolic terms")
+        self.spatial = Spatial()
+        tabs.addTab(self.spatial, "Mesh and volume")

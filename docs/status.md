@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[REN08](studio.md#mesh-and-volume) adds orthographic scalar slices and clipped planar mesh inspection. The installed CPU and Qt contracts check voxel identity, original triangle coordinates, rejected geometry and read-only rotation. Offscreen checks do not qualify interactive performance.
+
 [SUB11](mesh.md) implements bounded planar mesh dynamics on CPU. The installed contract checks translation, pinned and weighted corrections, inversion, rollback and offline masks. Device kernels and visualization qualification remain open.
 
 [UI19](studio.md#research-notebook) stores private Markdown notes and revisions with immutable observation selections, plots and bookmarks. Installed tests reopen the original evidence after a second study run and removal of the source project and bookmark from the test library.

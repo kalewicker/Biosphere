@@ -53,7 +53,7 @@ REN04,Overlays and picking,M05,REN02,Implemented,tests/contract/studio.py,Extend
 REN05,Plots and differences,M05,REN01,Implemented,tests/contract/analysis.py,Retain spike and missing-pair checks when extending plot capture
 REN06,Bodies and connections,M07,REN04,Implemented,tests/contract/organism.py,Check independent layers and flux direction for additional particle packs
 REN07,Nested and causal views,M08,REN03,Implemented,tests/contract/relations.py,Keep explicit cutoff and reference markers when adding alternate event streams
-REN08,3D and volume view,M09,REN04,Gap,-,Implement volume picking and mesh clipping
+REN08,3D and volume view,M09,REN04,Implemented,tests/contract/spatial.py,Retain slice IDs and clipped face coordinates across camera and display scales
 REN09,Capture and performance,M09,REN05,Gap,-,Add timestamped capture and measured interactive latency
 SUB01,Lattice,M03,SYS11,Hardware,protocols/life-v1.md,Qualify both lattice fixtures on remaining devices
 SUB02,Field,M03,SYS11,Hardware,protocols/gray-scott-v1.md,Complete full-field bounds on CUDA and HIP

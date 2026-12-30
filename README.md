@@ -234,6 +234,10 @@ The [open-system guide](docs/open-systems.md) embeds a controller in a reservoir
 
 ## Project a planar mesh
 
+Open **Studio → Traces → Mesh and volume** to [inspect a scalar slice or
+clip a mesh](docs/studio.md#mesh-and-volume). Try the labeled cube and
+pinned sheet, or open a saved mesh report.
+
 Run `build/cpu-dev/biosphere project mesh examples/mesh.json` for a rigid
 translation control. The [mesh guide](docs/mesh.md) covers a pinned
 sheet, grouped stretch constraints, continuation and failed face masks.

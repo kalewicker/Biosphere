@@ -39,6 +39,7 @@ jobs:
           python3 -I -B tests/contract/interactive.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/laws.py dist/cpu-dev/bin/biosphere cpu --qt
           python3 -I -B tests/contract/workspace.py dist/cpu-dev/bin/biosphere --qt
+          python3 -I -B tests/contract/spatial.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/accessibility.py dist/cpu-dev/bin/biosphere
           python3 -I -B tests/contract/tutorial.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/museum.py dist/cpu-dev/bin/biosphere --qt
