@@ -249,6 +249,8 @@ if(BUILD_TESTING)
                ${BIOSPHERE_PROBE} ${PROJECT_BINARY_DIR}/e12-${BIOSPHERE_PROBE}.json)
       set_tests_properties(sdk_e12_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 120 LABELS hardware)
     endif()
+    add_test(NAME campaign_budget COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/campaign_budget.py $<TARGET_FILE:biosphere>)
     add_test(NAME distributed_policy COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/distributed_policy.py $<TARGET_FILE:biosphere>)
     add_test(NAME distributed_e11_cpu COMMAND ${Python3_EXECUTABLE}

@@ -216,3 +216,23 @@ pixel hashes, identical features and no confirmed structural innovation.
 A target hit alone establishes no functional novelty. Verification
 regenerates trajectories with Python and replays the decisions and
 archives without launching the CPU worker.
+
+## Stopping and auditing search
+
+Use `biosphere project stop-search PROJECT` for a permanent operator
+stop on a registered native search. The journal cancels queued and held
+studies atomically. Already admitted attempts drain under their original
+limits. If the scheduler was interrupted, use `project resume` to reconcile
+them. Once they finish, `project advance` records the final cohort with
+cancelled candidates retained and no further proposals. Repeating either
+stop or final review is safe. For a temporary break use `project pause`.
+
+In `project status`, `search_budget` records the original worker time
+ceiling for each submitted task, derived from planned runs, retry caps
+and timeouts. Finished native attempts contribute measured milliseconds,
+including failures. Pending work and missing timing receipts retain the
+unresolved balance. Cancelling unstarted work releases its time hold.
+The per-task disk reservation stays in the project admission ledger.
+`attempt_bytes` measures the attempt directory at finish, including
+checkpoints and logs. Use `project storage` for current whole-project
+occupancy. For remote lease accounting see [E11](../protocols/distributed-e11.md#campaign-budgets-and-permanent-stop).

@@ -8,6 +8,7 @@ import sys
 from functools import partial
 from pathlib import Path
 
+from .budget import BOUND
 from .protocol import LIMIT, PROFILES, describe, parse, require
 from .queue import initialize, transact
 from .worker import contact, work
@@ -16,9 +17,9 @@ from .worker import contact, work
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="cmd", required=True)
-    for op in ("init", "describe", "enroll", "work", "submit", "rpc", "report"):
+    for op in ("init", "describe", "enroll", "work", "submit", "rpc", "report", "stop"):
         c = commands.add_parser(op)
-        if op in ("init", "enroll", "rpc", "report"):
+        if op in ("init", "enroll", "rpc", "report", "stop"):
             c.add_argument("root", type=Path)
         if op == "init":
             c.add_argument("profile", choices=PROFILES)
@@ -27,6 +28,9 @@ def main():
                 action="store_true",
                 help="select a boundary and verify both reflections",
             )
+            c.add_argument("--wall-seconds", type=int)
+            for unit in BOUND:
+                c.add_argument("--" + unit.replace("_", "-"), type=int)
             c.add_argument("--ttl", type=int, default=60)
         if op in ("work", "submit"):
             c.add_argument("destination")
@@ -44,7 +48,18 @@ def main():
     a = p.parse_args()
     try:
         if a.cmd == "init":
-            result = initialize(a.root, a.profile, a.ttl, policy=a.policy)
+            limits = {k: getattr(a, k) for k in BOUND if getattr(a, k) is not None}
+            result = initialize(
+                a.root,
+                a.profile,
+                a.ttl,
+                policy=a.policy,
+                limits=limits,
+                wall_seconds=a.wall_seconds,
+            )
+        elif a.cmd == "stop":
+            transact(a.root, msg={"op": "stop"}, admin=True)
+            result = transact(a.root)
         elif a.cmd == "describe":
             result = describe(a.bin, a.backend, a.memory_mib)
         elif a.cmd == "enroll":

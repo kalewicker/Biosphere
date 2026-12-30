@@ -6,6 +6,7 @@ import sqlite3
 import time
 from contextlib import closing
 
+from .budget import account, configure, ledger
 from .policy import Policy
 from .protocol import (
     EXPECTED,
@@ -38,16 +39,40 @@ class Queue:
         self.duplicates = 0
         self.resubmissions = set()
         self.now = 0
+        self.budget = config.get("budget")
+        self.stopped = None
+
+    def halt(self, reason):
+        if not self.stopped:
+            self.stopped = {"reason": reason, "stamp_ms": self.now}
+            for a in self.attempts.values():
+                if a["state"] == "leased":
+                    a["state"] = "expired"
+
+    def costs(self):
+        return ledger(self.budget, self.attempts, self.stopped)
 
     def expire(self, now):
         require(type(now) is int and now >= self.now, "coordinator time regression")
         self.now = now
+        if (
+            self.budget
+            and (deadline := self.budget["deadline_ms"]) is not None
+            and now >= deadline
+            and any(
+                not ids or self.attempts[ids[-1]]["state"] != "accepted"
+                for ids in self.tasks.values()
+            )
+        ):
+            self.halt("deadline")
         for a in self.attempts.values():
             if a["state"] == "leased" and a["deadline"] <= now:
                 a["state"] = "expired"
 
     def offer(self, name, desc):
         require(encode(desc) == encode(self.workers[name]), "unapproved worker or plugin")
+        if self.stopped or (self.budget and self.costs()["insufficient"]):
+            return None
         for a in self.attempts.values():
             if a["worker"] == name and a["state"] == "leased":
                 return None
@@ -82,9 +107,25 @@ class Queue:
 
     def apply(self, name, msg, now, chunks):
         self.expire(now)
+        response = self.dispatch(name, msg, chunks)
+        if self.budget:
+            if msg["op"] == "pull" and response:
+                account(self.attempts[response["job"]["attempt_id"]], msg, response, chunks)
+            elif msg["op"] in ("heartbeat", "finish"):
+                account(self.attempts[msg["attempt"]], msg, response, chunks)
+        return response
+
+    def dispatch(self, name, msg, chunks):
         op = msg["op"]
+        if op == "stop":
+            require(name is None and self.budget, "invalid budget stop")
+            self.halt("operator")
+            return self.stopped
         if op == "barrier":
-            require(name is None and self.policy is not None, "invalid internal barrier")
+            require(
+                name is None and (self.policy is not None or self.budget is not None),
+                "invalid internal barrier",
+            )
             return "expired"
         if op == "enroll":
             require(
@@ -198,6 +239,7 @@ class Queue:
                 if self.policy
                 else {}
             ),
+            **({"budget": self.costs()} if self.budget else {}),
             "config": self.config,
             "workers": self.workers,
             "trials": rows,
@@ -215,9 +257,15 @@ class Queue:
         }
 
 
-def initialize(root, profile, ttl, *, policy=False):
+def initialize(root, profile, ttl, *, policy=False, limits=None, wall_seconds=None):
     require(profile in PROFILES and type(ttl) is int and 2 <= ttl <= 3600, "invalid lease policy")
+    require(
+        wall_seconds is None or (type(wall_seconds) is int and wall_seconds > 0),
+        "invalid wall limit",
+    )
+    deadline = time.time_ns() // 1_000_000 + wall_seconds * 1000 if wall_seconds else None
     config = {
+        "budget": configure(profile, policy, {} if limits is None else limits, deadline),
         "campaign": secrets.token_hex(16),
         "profile": profile,
         "ttl_ms": ttl * 1000,
@@ -251,7 +299,7 @@ def transact(root, name=None, msg=None, *, admin=False):
 
         def checkpoint(previous, seq, t, actor, request, response):
             record = [previous, seq, t, actor, request, response]
-            if q.policy and q.policy.advance(q.tasks, q.attempts):
+            if not q.stopped and q.policy and q.policy.advance(q.tasks, q.attempts):
                 record.append(q.policy.decisions[-1])
             return digest(record)
 
@@ -271,20 +319,27 @@ def transact(root, name=None, msg=None, *, admin=False):
                 "corrupt cohort decisions",
             )
         now = time.time_ns() // 1_000_000
+        newly_expired = q.budget is not None and any(
+            a["state"] == "leased" and a["deadline"] <= now for a in q.attempts.values()
+        )
+        previous_stop = q.stopped
         q.expire(now)
+        clock_event = newly_expired or previous_stop != q.stopped
         reporting = msg is None
         if reporting:
-            # A final lease can expire with no further worker requests. Record that
-            # clock boundary only when it actually closes the outstanding cohort.
-            if not q.policy or not q.policy.pending:
+            # An observed expiry must survive a restart even if no worker
+            # returns. A repeat report at the same boundary is read-only.
+            if not clock_event and (q.stopped or not q.policy or not q.policy.pending):
                 return dict(q.report(), events=count, chain=chain, chunks=len(chunks))
             name = None
             msg = {"op": "barrier"}
         else:
             require(msg["op"] != "barrier", "internal operation")
-        require(msg["op"] != "enroll" or admin, "administrative operation")
+        require(msg["op"] not in ("enroll", "stop") or admin, "administrative operation")
         require(len(encode(msg)) <= 65536, "oversized request")
         msg = dict(msg)
+        if q.budget and msg["op"] == "finish" and "error" not in msg:
+            require("chunks" in msg, "missing frame upload")
         if "chunks" in msg:
             require(msg["op"] == "finish" and "error" not in msg, "unexpected frames")
             expected = set(msg["trace"]["sha256"].values())
@@ -300,7 +355,7 @@ def transact(root, name=None, msg=None, *, admin=False):
             db.execute(
                 "INSERT INTO decisions VALUES (?,?)", (frozen, encode(q.policy.decisions[-1]))
             )
-        elif reporting:
+        elif reporting and not clock_event:
             return dict(q.report(), events=count, chain=tip, chunks=len(chunks))
         db.execute("UPDATE config SET tip=?", (chain,))
         db.execute("INSERT INTO events VALUES (NULL,?,?,?,?)", (now, name, encode(msg), chain))

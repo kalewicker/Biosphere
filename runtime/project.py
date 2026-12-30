@@ -38,6 +38,7 @@ class State:
         self.batches = {}
         self.limits = None
         self.sequence = None
+        self.search_stop = None
         self.grants = {}
         self.controller = None
         self.revoked = False
@@ -74,6 +75,8 @@ class State:
         if op == "sequence":
             self.sequence = e["registration"]
             self.limits = self.sequence["limits"]
+        elif op == "stop_search":
+            self.search_stop = e["time_ns"]
         elif op == "research_grant":
             grant = e["grant"]
             self.limits = e["plan"]["limits"]
@@ -282,6 +285,37 @@ class State:
             rows[key] = row
         return rows
 
+    def search_costs(self):
+        rows = {}
+        for key, t in self.tasks.items():
+            usage = [ms for a in t["attempts"] for ms in a.get("usage_ms", {}).values()]
+            spent = sum(ms for ms in usage if ms is not None)
+            pending = t["state"] in ("queued", "held", "running")
+            unknown = None in usage or any(not a.get("usage_ms") for a in t["attempts"])
+            bound = t["worker_bound_ms"]
+            rows[key] = {
+                "reserved_ms": bound,
+                "spent_ms": spent,
+                "held_ms": max(0, bound - spent) if unknown or pending else 0,
+                "unreconciled": unknown,
+                "disk_reserved_mib": t["disk_mib"] * t["max_attempts"],
+                "attempt_bytes": sum(a.get("attempt_bytes", 0) for a in t["attempts"]),
+            }
+        return {
+            "stop_ns": self.search_stop,
+            "tasks": rows,
+            "totals": {
+                k: sum(row[k] for row in rows.values())
+                for k in (
+                    "reserved_ms",
+                    "spent_ms",
+                    "held_ms",
+                    "disk_reserved_mib",
+                    "attempt_bytes",
+                )
+            },
+        }
+
     def status(self):
         rows = self.task_rows()
         return {
@@ -311,6 +345,13 @@ class State:
                     }
                 }
                 if self.grants
+                else {}
+            ),
+            **(
+                {"search_budget": self.search_costs()}
+                if self.sequence
+                and self.sequence["method"] == "search.v1"
+                and all("worker_bound_ms" in t for t in self.tasks.values())
                 else {}
             ),
             **({"sequence": self.sequence, "looks": self.looks} if self.sequence else {}),
@@ -351,7 +392,7 @@ class State:
 
     def select(self, root, only=None, *, grant_id=None):
         active = [t for t in self.tasks.values() if t["state"] == "running"]
-        if self.paused or len(active) >= self.limits["slots"]:
+        if self.search_stop is not None or self.paused or len(active) >= self.limits["slots"]:
             return
         free = {k: self.limits[k] - sum(t[k] for t in active) for k in ("host_mib", "device_mib")}
         space = None
@@ -609,7 +650,17 @@ class Project:
 
     def control(self, action, key=None, attempt=None):
         with self.transaction() as s:
-            if action in ("pause", "resume"):
+            if action == "stop-search":
+                require(
+                    s.sequence and s.sequence["method"] == "search.v1", "expected a search project"
+                )
+                if s.search_stop is None:
+                    require(not s.looks[-1]["stop"], "search already terminal")
+                    s.record("stop_search")
+                    for t in s.tasks.values():
+                        if t["state"] in ("queued", "held"):
+                            s.record("cancel", key=t["key"], reason="operator stopped search")
+            elif action in ("pause", "resume"):
                 if s.paused != (action == "pause"):
                     s.record(action)
             else:
@@ -656,6 +707,8 @@ class Project:
             raise
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             outcome = {"state": "failed", "reason": str(exc)[:1024]}
+        if "worker_bound_ms" in t:
+            outcome["attempt_bytes"] = disk_bytes(folder)
         with self.transaction() as s:
             s.record("finish", key=t["key"], outcome=outcome)
 

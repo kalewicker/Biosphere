@@ -256,6 +256,36 @@ with TemporaryDirectory() as work:
     preview = project("search", root, config, "--preview")
     assert not root.exists()
     assert project("search", root, config) == preview
+    stopped = tmp / "stopped"
+    project("search", stopped, config)
+    before = project("status", stopped)["search_budget"]
+    assert before["totals"]["held_ms"] == before["totals"]["reserved_ms"] == 120000
+    project("run", stopped, "--limit", "1", code=1)
+    partial = project("status", stopped)["search_budget"]
+    assert partial["totals"]["held_ms"] == 90000
+    halted = project("stop-search", stopped)
+    assert halted == project("stop-search", stopped)
+    costs = halted["search_budget"]
+    assert costs["stop_ns"] and costs["totals"]["held_ms"] == 0
+    assert costs["totals"]["attempt_bytes"] > 0 and costs["totals"]["disk_reserved_mib"] == 64
+    assert costs["totals"]["spent_ms"] == partial["totals"]["spent_ms"]
+    (completed,) = [t for t in halted["tasks"].values() if t["state"] == "completed"]
+    report = project("inspect", stopped, completed["key"])["attempts"][0]["report"]
+    assert costs["totals"]["spent_ms"] == sum(a["elapsed_ms"] for a in report["attempts"])
+    assert sum(t["state"] == "cancelled" for t in halted["tasks"].values()) == 3
+    assert project("resume", stopped, code=1)["search_budget"] == costs
+    closed = project("advance", stopped)
+    assert closed["stop"] == "operator" and not closed["next"] and len(closed["results"]) == 4
+    assert closed == project("advance", stopped)
+    late_stop = tmp / "stop_after_selection"
+    project("search", late_stop, config)
+    project("run", late_stop)
+    selected = project("advance", late_stop)
+    assert selected["next"]
+    project("stop-search", late_stop)
+    terminal = project("advance", late_stop)
+    assert terminal["stop"] == "operator" and terminal == project("advance", late_stop)
+    assert project("status", late_stop)["looks"][1] == selected
     budget = tmp / "bounded"
     limited = json.loads(config.read_text())
     limited["limits"]["disk_mib"] = 64

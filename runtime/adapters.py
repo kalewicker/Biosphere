@@ -175,6 +175,10 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
                 info["study_sha256"] == t.get("study", info["study_sha256"]),
                 "study identity mismatch",
             )
+            if "worker_bound_ms" in t:
+                result["usage_ms"] = {
+                    a["attempt_id"]: a.get("elapsed_ms") for a in info["attempts"]
+                }
             writers = [a["writer"] for a in info["attempts"] if "writer" in a]
             if writers:
                 result["writer"] = {

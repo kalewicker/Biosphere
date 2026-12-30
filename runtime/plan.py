@@ -212,7 +212,7 @@ def compile_plan(path, binary, existing=None):
     return compile_document(path, binary, doc, existing)
 
 
-def compile_document(path, binary, doc, existing=None):
+def compile_document(path, binary, doc, existing=None, *, search_budget=False):
     design = None
     if isinstance(doc, dict) and "design" in doc:
         from .design import expand
@@ -352,6 +352,13 @@ def compile_document(path, binary, doc, existing=None):
                 t["placement"] = plan["placement"]
                 t["backend"] = t["placement"]["backend"]
             budget = execution["budget_per_run"]
+            if search_budget:
+                t["worker_bound_ms"] = (
+                    1000
+                    * len(t["jobs"])
+                    * execution.get("max_attempts", 1)
+                    * budget["wall_seconds"]
+                )
             host = budget.get("host_mib", host)
             if t["backend"] != "cpu":
                 device = budget["device_mib"]

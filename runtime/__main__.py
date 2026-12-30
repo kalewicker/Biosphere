@@ -307,6 +307,7 @@ def main():
         "storage",
         "run",
         "pause",
+        "stop-search",
         "resume",
         "cancel",
         "retry",

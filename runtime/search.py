@@ -46,7 +46,7 @@ def compile_batch(project, reg, recipe, proposals, previous):
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         (root / "source.yaml").write_text(recipe)
-        plan = compile_document(root / "batch.json", project.binary, doc)
+        plan = compile_document(root / "batch.json", project.binary, doc, search_budget=True)
     seen = {}
     for t in previous.values():
         seen.setdefault(t["study"], t["key"])
@@ -215,10 +215,16 @@ def advance(project, state):
             results.append(result(project, task))
         results.sort(key=lambda row: row["id"])
         decision = engine.observe(results)
-        proposals = engine.propose(engine.width, reg["context"])
-    require(not state.paused, "search project is paused")
+        # A stop can only close the last submitted cohort. Replay all earlier
+        # proposals normally, even when auditing a terminal stopped search.
+        final_index = len(state.looks) - 1 - int(state.looks[-1]["stop"] == "operator")
+        if state.search_stop is not None and index == final_index:
+            proposals = []
+        else:
+            proposals = engine.propose(engine.width, reg["context"])
+    require(not state.paused or state.search_stop is not None, "search project is paused")
     plan = None
-    stop = engine.stop
+    stop = "operator" if state.search_stop is not None else engine.stop
     diagnostic = None
     if proposals:
         try:

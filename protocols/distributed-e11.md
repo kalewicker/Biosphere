@@ -100,3 +100,50 @@ completion order, races duplicate submissions, replaces an expired attempt
 and kills the coordinator immediately before and after commit. It compares
 the logical evidence, decision IDs and child sets across those histories.
 Policy queues cannot issue the original mixed-hardware qualification flag.
+
+## Campaign budgets and permanent stop
+
+DIS11 applies to new E11 queues, including the CPU queue launched by a
+local project. For example, initialize a two-cohort CPU campaign with
+room for four full trials, a ten-minute deadline and no extra steps for
+retries. Enroll and run workers as above. The final command permanently
+closes dispatch, so use it only to stop the campaign.
+
+```sh
+python3 -m distributed init campaigns/limited cpu --policy --steps 192 --wall-seconds 600
+python3 -m distributed report campaigns/limited
+python3 -m distributed stop campaigns/limited
+```
+
+The coordinator records `config.budget` at creation. Without overrides,
+each resource allows all configured attempts, including both generations
+and any policy children. Wall time has no default cutoff. At every pull,
+all four available balances must cover the next full lease.
+
+| Limit | Reservation and measurement |
+|---|---|
+| `--worker-ms` | 30,000 per lease. Sum worker-reported elapsed time across devices and overlapping generations. This includes worker overhead and can exceed the timer. |
+| `--steps` | 48 per lease. Heartbeats report a lower bound. |
+| `--checkpoint-bytes` | All 13 binary snapshots. Charge validated frames per attempt before cross-attempt deduplication. |
+| `--transfer-bytes` | Full-size requests and replies at normal heartbeat cadence. Charge canonical JSON bytes for granted pulls, heartbeats and completions, including repeated deliveries. Excludes idle polling, rejected calls, administrative traffic and SSH framing. |
+
+In `budget.attempts`, each heartbeat moves known consumption from
+`held` to `spent`. Expiry fences the worker and retains the balance.
+A valid final receipt replaces cumulative usage once, even when late or
+failed. Lost workers remain unreconciled. Retransmission costs transfer
+bytes again but never duplicates steps, compute or checkpoint charges.
+`available` deducts both spent and held amounts. Overruns remain visible
+as negative balances. `insufficient` lists constraints on another attempt.
+These limits govern admission. They cannot physically disconnect a remote
+worker or bound its transport overhead.
+
+An administrator stop or observed wall deadline closes outstanding
+leases and prevents further selections and launches. A worker checks
+before launch and at heartbeats. A disconnected worker can finish within
+its own timeout and submit a late receipt. Frozen decisions survive.
+Inspect `budget.stopped` for the reason and coordinator timestamp.
+Queues created before DIS11 retain their original replay protocol.
+
+The [installed contract](../tests/contract/campaign_budget.py) exercises
+each limit, overlapping leases, stops on both sides of selection and the
+launch handshake. See also [local search accounting](../docs/search.md#stopping-and-auditing-search).

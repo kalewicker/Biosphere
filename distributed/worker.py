@@ -57,7 +57,10 @@ def compute(lease, exe, send):
     key = job["attempt_id"]
     require(sha(exe.read_bytes()) == job["binary_sha256"], "changed executable")
     heartbeat = {"op": "heartbeat", "attempt": key, "elapsed_ms": 0, "steps": 0}
-    require(send(heartbeat) == "renewed", "lease expired before launch")
+    status = send(heartbeat)
+    if status == "expired":
+        return dict(heartbeat, op="finish", error="expired before launch")
+    require(status == "renewed", "invalid heartbeat response")
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         jobfile = root / "job.json"

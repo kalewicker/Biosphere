@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[EVO10](extensions.md#learning-plugins) verifies a CPU learner through project submission, midpoint restoration, episode and founder resets, and offline history. Gradient and optimizer requests fail during planning. Eight partial and seven hardware rows remain in the [supplemental register](supplemental.md).
+[DIS11](../protocols/distributed-e11.md#campaign-budgets-and-permanent-stop) keeps expired leases charged until final reconciliation and preserves [local search costs](search.md#stopping-and-auditing-search) across operator stops. Seven partial and seven hardware rows remain in the [supplemental register](supplemental.md).
+
+[EVO10](extensions.md#learning-plugins) verifies a CPU learner through project submission, midpoint restoration, episode and founder resets, and offline history. Gradient and optimizer requests fail during planning.
 
 [REN09](studio.md#recorded-playback-and-capture) exports verified images and timestamped PNG sequences. The [M1 Pro native viewer](release.md#ren09-native-preview-and-feedback) measured 39.85 fps and 25.06 ms p95 marker feedback with a concurrent 1024² field. This is separate from Qt playback performance.
 
