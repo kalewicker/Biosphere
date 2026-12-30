@@ -171,6 +171,8 @@ if(BUILD_TESTING)
              ${PROJECT_SOURCE_DIR}/tests/contract/design.py $<TARGET_FILE:biosphere>)
     add_test(NAME search_algorithms COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/search.py $<TARGET_FILE:biosphere>)
+    add_test(NAME project_controller COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/controller.py $<TARGET_FILE:biosphere>)
     add_test(NAME regime_evaluator COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/evaluator.py $<TARGET_FILE:biosphere>)
     add_test(NAME innovation COMMAND ${Python3_EXECUTABLE} -I -B

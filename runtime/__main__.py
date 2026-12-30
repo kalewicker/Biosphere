@@ -15,7 +15,9 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     from engines.assembler.world import WORLDS
 
-    from . import dynamics, information, innovation
+    from . import controller, dynamics, information, innovation
+
+    controller.arguments(sub)
 
     evaluator = sub.add_parser(
         "regimes", help="evaluate persistent regimes and action prerequisites"
@@ -311,6 +313,8 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "controller":
+            result = controller.execute(Project(args.project, args.bin), args)
         elif action == "regimes":
             from discovery.evaluator import evaluate
 

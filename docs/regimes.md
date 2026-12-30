@@ -95,8 +95,8 @@ validation, random reserves and unknown roles are protected.
 
 The decision records the request, evidence digest, interval, eligibility
 and refusal reasons. `issued` is always false. An input document cannot
-grant authority. The DIS06 controller must check actual authorization,
-review, reservations and locks at dispatch. The evaluator has no queue
+grant authority. The [DIS06 controller](controller.md) checks grants, review, reservations
+and locks separately for its supported Life actions. The evaluator has no queue
 or mutation interface.
 
 The [installed contract](../tests/contract/evaluator.py) exercises all

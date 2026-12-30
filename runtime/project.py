@@ -37,6 +37,11 @@ class State:
         self.tip = ""
         self.batches = {}
         self.sequence = None
+        self.controller = None
+        self.revoked = False
+        self.decisions = {}
+        self.pins = {}
+        self.spent = {"actions": 0, "disk_mib": 0, "trials": 0, "run_seconds": 0}
         self.looks = []
         self.search_archives = {}
         self.cohort_times = []
@@ -67,6 +72,25 @@ class State:
         if op == "sequence":
             self.sequence = e["registration"]
             self.limits = self.sequence["limits"]
+        elif op == "controller_grant":
+            self.controller = e["grant"]
+            self.granted_ns = e["time_ns"]
+        elif op == "controller_revoke":
+            self.revoked = True
+        elif op == "controller_decision":
+            decision = e["decision"]
+            self.decisions[decision["id"]] = decision
+            if decision["status"] == "issued":
+                for key, value in decision["cost"].items():
+                    self.spent[key] += value
+        elif op == "controller_checkpoint":
+            decision = self.decisions[e["identity"]]
+            require(
+                decision["status"] == "issued" and digest(e["pins"]) == decision["payload_sha256"],
+                "invalid checkpoint receipt",
+            )
+            self.pins[e["identity"]] = e["pins"]
+            self.reserved += decision["cost"]["disk_mib"]
         elif op == "search_archive":
             snapshot = e["snapshot"]
             key = snapshot["id"]
@@ -243,6 +267,19 @@ class State:
                 if self.archive_index
                 else {}
             ),
+            **(
+                {
+                    "controller": {
+                        "grant": self.controller,
+                        "granted_ns": self.granted_ns,
+                        "revoked": self.revoked,
+                        "spent": self.spent,
+                        "decisions": self.decisions,
+                    }
+                }
+                if self.controller
+                else {}
+            ),
             **({"sequence": self.sequence, "looks": self.looks} if self.sequence else {}),
             "head": self.tip,
             "paused": self.paused,
@@ -257,7 +294,7 @@ class State:
         budget = self.limits["disk_mib"] * MIB
         reserve = self.limits.get("reserve_mib", 4) * MIB
         free = shutil.disk_usage(root).free
-        used = disk_bytes(root / "attempts")
+        used = disk_bytes(root / "attempts") + sum(len(encode(data)) for data in self.pins.values())
         pending = 0
         for t in self.tasks.values():
             if t["state"] == "running":
@@ -274,6 +311,10 @@ class State:
             "warning": used * 100 >= budget * self.limits.get("warn_percent", 70),
             "protect": used * 100 >= budget * self.limits.get("protect_percent", 85),
         }
+
+    def controller_expired(self):
+        age = time.time_ns() - self.granted_ns
+        return not 0 <= age < self.controller["policy"]["budget"]["elapsed_seconds"] * 10**9
 
     def select(self, root, only=None):
         active = [t for t in self.tasks.values() if t["state"] == "running"]
@@ -302,6 +343,9 @@ class State:
                 raise ValueError(
                     "disk protection active or insufficient free disk, queue retained. Check project storage"
                 )
+            if t["campaign"] in self.decisions and (self.revoked or self.controller_expired()):
+                self.record("cancel", key=t["key"], reason="controller authority ended")
+                continue
             self.record("start", key=t["key"], attempt=digest([t["job"], len(t["attempts"]) + 1]))
             return t
 

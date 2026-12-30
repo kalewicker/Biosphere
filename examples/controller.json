@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "mode": "recommend",
+  "permitted": ["checkpoint", "propose_continuation"],
+  "budget": {"actions": 1, "trials": 2, "disk_mib": 32, "run_seconds": 240, "elapsed_seconds": 600},
+  "targets": {
+    "trial/life": {
+      "roles": {"torus": "discovery", "wall": "discovery"},
+      "locked": false,
+      "calibrated": true,
+      "step": 19,
+      "width": 4,
+      "target": "frozen",
+      "lag": 2,
+      "operation": "propose_continuation"
+    }
+  }
+}

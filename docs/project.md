@@ -5,6 +5,9 @@ single POSIX host. The CMake build and installation include the adapters and
 their reference inputs. Put Python 3.10+ on PATH. Only submit trusted manifests
 and executables. An external study runs local code with your permissions.
 
+See [operator review and bounded actions](controller.md) for checkpoint retention
+and reviewed continuations from recorded Life studies.
+
 ## Try the mixed project
 
 With the build directory on PATH, run these commands from the checkout.

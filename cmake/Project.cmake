@@ -17,7 +17,8 @@ foreach(asset IN ITEMS examples/discovery-e07.json examples/coupled-e08.json
   configure_file("${asset}" "project-runtime/${asset}" COPYONLY)
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
-install(FILES examples/search.json examples/regimes.json examples/innovation.json examples/alternating.json examples/design.json examples/chemistry.json examples/combination.json examples/autopsy.json examples/project.json examples/life-fork.json examples/histograms.json
+install(FILES examples/controller.json examples/controller-project.json examples/controller-life.yaml
+        examples/search.json examples/regimes.json examples/innovation.json examples/alternating.json examples/design.json examples/chemistry.json examples/combination.json examples/autopsy.json examples/project.json examples/life-fork.json examples/histograms.json
         examples/growth.yaml DESTINATION share/biosphere/examples)
 install(FILES examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples/acceptance/E01)
 

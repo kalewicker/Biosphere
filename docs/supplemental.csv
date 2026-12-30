@@ -108,7 +108,7 @@ DIS02,Paired interventions,M05,DIS01 UI08,Implemented,tests/contract/paired.py,R
 DIS03,Evaluator,M06,MET03,Implemented,tests/contract/evaluator.py,Retain detector and action refusal fixtures during DIS06 controller integration
 DIS04,Search algorithms,M06,DIS01,Implemented,tests/contract/search.py,Retain interrupted cohorts and ordered feedback checks as archive methods expand
 DIS05,Archive,M06,DIS04,Implemented,tests/contract/search.py,Keep immutable membership checks when extending feature models
-DIS06,Controller,M06,DIS03 DIS05,Partial,docs/composition.md,Separate operator review authority from bounded automation
+DIS06,Controller,M06,DIS03 DIS05,Implemented,tests/contract/controller.py,Retain operator review and cost checks for additional engine adapters
 DIS07,Independent validation,M06,DIS06,Implemented,tests/contract/e07.py,Retain E07 selection restart and 432-trial reconciliation
 DIS08,Agent API,M06,SYS20,Gap,-,Expose scoped proposal and execution permissions
 DIS09,Curiosity and learned features,M08,DIS05,Gap,-,Compare goal proposals against random and cosmetic controls

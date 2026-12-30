@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "trial",
+  "limits": {"slots": 2, "host_mib": 768, "device_mib": 0, "disk_mib": 128},
+  "tasks": [{"id": "life", "kind": "study", "recipe": "controller-life.yaml"}]
+}

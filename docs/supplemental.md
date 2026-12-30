@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–06, DIS01–05 and LIB01–02. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05, SUB08–10, SUB13, RUL01–05, EVO06, UI01–13, REN01–05, MET01–06, DIS01–06 and LIB01–02. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -30,9 +30,9 @@ proposals remain separate from the public engineering assessment.
 | Rules | 4 | 2 | 1 | 2 |
 | Evolution and learning | 2 | 2 | 0 | 6 |
 | Instruments | 7 | 5 | 0 | 1 |
-| Discovery | 6 | 3 | 0 | 2 |
+| Discovery | 7 | 2 | 0 | 2 |
 | Example library | 2 | 4 | 0 | 0 |
-| Required through v1.0 | **69** | **24** | **7** | **21** |
+| Required through v1.0 | **70** | **23** | **7** | **21** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -132,8 +132,9 @@ missing device runs. The counts measure rows, not effort.
    across successive windows and records hypothetical action eligibility.
    [DIS04](search.md) resumes six search methods with ordered feedback.
    [DIS05](search.md#versioned-archives-dis05) preserves earlier archive
-   membership across descriptor changes. Continue M06 with DIS06,
-   operator review and bounded controller authority.
+   membership across descriptor changes. [DIS06](controller.md) checks operator
+   review, protected cohorts and bounded action. Continue M06 with DIS08,
+   scoped research client permissions.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

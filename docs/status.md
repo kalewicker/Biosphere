@@ -8,11 +8,13 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[DIS06](controller.md) separates observation, operator review and bounded action on CPU Life checkpoint histories. The [installed test](../tests/contract/controller.py) exercises stationary and periodic worlds, protected treatments, revoked authority, budget exhaustion and replay before approval.
+
 [DIS05](search.md#versioned-archives-dis05) preserves the original search membership when reevaluating completed results under new descriptors, scales, bins or fixed affine models. The [installed contract](../tests/contract/search.py) checks reversed deliveries, exact ties, changed winners, empty archives and reopening previous versions.
 
 [DIS04](search.md) adds six resumable search methods. The [installed test](../tests/contract/search.py) checks interrupted proposals, reversed feedback, lineage, replacement history, storage limits and changed native evidence.
 
-[DIS03](regimes.md) records regime evidence, persistence and action refusals across complete observation windows. The [installed test](../tests/contract/evaluator.py) covers all eleven categories and removes required measurements and policy fields. The evaluator issues no commands. Execution authority and review remain open under DIS06.
+[DIS03](regimes.md) records regime evidence, persistence and action refusals across complete observation windows. The [installed test](../tests/contract/evaluator.py) covers all eleven categories and removes required measurements and policy fields. The evaluator issues no commands.
 
 [MET06](instruments.md#persistent-innovation) tracks structural class persistence in censuses and verified event windows. The [installed test](../tests/contract/innovation.py) checks first appearances, recurrence, missing follow-up, population matching and invariance to renaming and duplication. Individual track survival remains a separate [construction measurement](complexity.md).
 
