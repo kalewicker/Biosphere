@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[EVO02](inheritance.md) separates parent intervals, donor transfers, inherited fields and environmental resources at agent births. The [installed contract](../tests/contract/inheritance.py) reconstructs edited children and compares matched founders with different stock histories.
+
 [EVO01](genomes.md) adds five deterministic encodings and sequential mutation to agent births. The [installed contract](../tests/contract/genomes.py) verifies exact clones, replay, rejection accounting and substitution counts over 4,096 seeds.
 
 [RUL06](mixed.md) couples stochastic transitions and Euler updates in CPU environments. The [installed contract](../tests/contract/mixed.py) checks feedback, competing atomic writes and exact continuation across a partially sampled window.

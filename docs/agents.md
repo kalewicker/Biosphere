@@ -34,6 +34,7 @@ actions. An omitted agent still participates and receives its inbox.
 | `requests` | Each claim has a unique `id`, named `source` and nonnegative `amount`. An optional `signal` requires that byte in this inbox. An optional `minimum_stock` tests the source before this activation group clears. |
 | `send` | Each message specifies a live `to` ID, byte `value` and `delay` from 1 to 4,096 ticks. Send order within one agent defines distinct event slots. |
 | `birth` | Transfer this amount from the post-exchange store to one child. The child inherits the population and components. Its ID derives from the parent, tick and birth event type. |
+| `inheritance` | Choose [parent intervals and vertical fields](inheritance.md) for a genome-bearing birth. |
 | `variation` | Supply a seed and ordered edits for a genome-bearing birth. Omission clones the genome. |
 | `death` | Name the stock receiving the remaining store after birth. The agent retires permanently. |
 

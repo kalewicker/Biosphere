@@ -257,6 +257,8 @@ if(BUILD_TESTING)
     set_tests_properties(neural_e09 PROPERTIES TIMEOUT 120)
     add_test(NAME token_batches COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/tokens.py $<TARGET_FILE:biosphere>)
+    add_test(NAME inheritance COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/inheritance.py $<TARGET_FILE:biosphere>)
     add_test(NAME genome_variation COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/genomes.py $<TARGET_FILE:biosphere>)
     add_test(NAME agent_phases COMMAND ${Python3_EXECUTABLE} -I -B

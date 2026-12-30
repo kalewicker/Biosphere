@@ -18,7 +18,7 @@ foreach(asset IN ITEMS examples/discovery-e07.json examples/coupled-e08.json
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
 install(FILES examples/tokens.json examples/tokens-next.json
-        examples/agents.json examples/agents-next.json examples/genomes.json
+        examples/agents.json examples/agents-next.json examples/genomes.json examples/inheritance.json
         examples/research-grant.json examples/research-project.json
         examples/controller.json examples/controller-project.json examples/controller-life.yaml
         examples/search.json examples/regimes.json examples/innovation.json examples/alternating.json examples/design.json examples/chemistry.json examples/combination.json examples/autopsy.json examples/project.json examples/life-fork.json examples/histograms.json

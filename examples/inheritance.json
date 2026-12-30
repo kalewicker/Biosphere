@@ -1,0 +1,29 @@
+{
+  "initial": {
+    "activation": "synchronous", "resource": "integer", "capacity": 10,
+    "stocks": {"pool": 8},
+    "agents": [
+      {"id": "first", "population": "west", "store": 4, "components": {"speed": 3},
+       "learned": {"cue": 1}, "transient": {"active": 1},
+       "genome": {"kind": "sequence", "data": "ABCD"}},
+      {"id": "second", "population": "east", "store": 2, "learned": {"cue": 7, "other": 9},
+       "genome": {"kind": "sequence", "data": "wxyz"}},
+      {"id": "donor", "population": "east", "store": 1,
+       "genome": {"kind": "sequence", "data": "QRST"}}
+    ]
+  },
+  "phase": {
+    "actions": [
+      {"agent": "first", "birth": 2,
+       "requests": [{"id": "consume", "source": "pool", "amount": 5}],
+       "inheritance": {
+         "cross": {"mate": "second", "prefix": 2, "start": 1, "length": 2},
+         "components": {"speed": "first"}, "learned": {"cue": "second"}
+       },
+       "variation": {"seed": 7, "edits": [
+         {"id": "patch", "op": "transfer", "chance": [1, 1], "at": 2, "donor": "donor", "start": 1, "length": 2}
+       ]}},
+      {"agent": "donor", "death": "pool"}
+    ]
+  }
+}

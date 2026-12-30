@@ -8,7 +8,7 @@ from copy import deepcopy
 from runtime.exchange import quantity
 from runtime.plan import MIB, digest, encode, integer, name, read, require, unique
 
-from . import genomes
+from . import genomes, inheritance
 from .ledger import Request, settle, settle_units, spend
 
 VERSION = "biosphere.agents.v1"
@@ -35,7 +35,8 @@ def roster(agents):
     for a in sequence(agents, 256):
         require(
             isinstance(a, dict)
-            and a.keys() - {"components", "genome"} == {"id", "population", "store"},
+            and a.keys() - {"components", "genome", "learned", "transient"}
+            == {"id", "population", "store"},
             "invalid agent",
         )
         key = name(a["id"])
@@ -43,11 +44,12 @@ def roster(agents):
         name(a["population"])
         if "genome" in a:
             genomes.decode(a["genome"])
-        components = a.get("components", {})
-        require(isinstance(components, dict) and len(components) <= 16, "invalid components")
-        for field, value in components.items():
-            name(field)
-            integer(value, -(2**31))
+        for channel in ("components", "learned", "transient"):
+            fields = a.get(channel, {})
+            require(isinstance(fields, dict) and len(fields) <= 16, "invalid components")
+            for field, value in fields.items():
+                name(field)
+                integer(value, -(2**31))
         by_id[key] = a
     return by_id
 
@@ -163,13 +165,14 @@ def _commands(phase, actors, stocks, used, units, reserve):
         require(
             isinstance(a, dict)
             and "agent" in a
-            and a.keys() <= {"agent", "requests", "send", "birth", "death", "variation"},
+            and a.keys()
+            <= {"agent", "requests", "send", "birth", "death", "variation", "inheritance"},
             "invalid action buffer",
         )
         key = name(a["agent"])
         require(key in actors and key not in commands, "unknown agent or duplicate action buffer")
         commands[key] = a
-        if "variation" in a:
+        if "variation" in a or "inheritance" in a:
             require(
                 "birth" in a and "genome" in actors[key], "variation requires a genome and birth"
             )
@@ -274,13 +277,15 @@ def _lifecycle(state, tick, order, actors, commands, balances, stocks, pending, 
             remainder = spend(balances[key], grant)
             child = digest(["agents.birth.v1", key, tick])
             require(child not in actors and child not in retired, "birth identity collision")
-            offspring = dict(deepcopy(a), id=child, store=action["birth"])
             if "genome" in a:
-                policy = action.get("variation", {"seed": 0, "edits": []})
-                offspring["genome"], log = genomes.vary(a["genome"], policy, actors, child, tick)
-                trace_bytes += len(encode(log))
+                offspring, attempt = inheritance.conceive(actors, key, action, child, tick)
+                trace_bytes += len(encode(attempt))
                 require(trace_bytes <= 2 * MIB, "mutation history exceeds 2 MiB")
-                conceptions.append({"parent": key, "grant": action["birth"], "variation": log})
+                conceptions.append(attempt)
+            else:
+                offspring = dict(deepcopy(a), id=child, store=action["birth"])
+                offspring.pop("learned", None)
+                offspring.pop("transient", None)
             if "genome" not in a or offspring["genome"] is not None:
                 balances[key] = remainder
                 next_agents.append(offspring)
@@ -384,7 +389,11 @@ def advance(state, phase, pool=None):
         for attempt in conceptions:
             if "rejected" in attempt["variation"]:
                 rejected[attempt["variation"]["rejected"]] += 1
-        receipt.update(conceptions=conceptions, rejections=dict(rejected))
+        receipt.update(
+            conceptions=conceptions,
+            rejections=dict(rejected),
+            environment={"before": state["stocks"], "after": updated["stocks"]},
+        )
     return deepcopy(updated), deepcopy(receipt)
 
 
@@ -404,3 +413,47 @@ def run(source, previous):
     result = {"checkpoint": snapshot(updated), "receipt": receipt}
     require(len(json.dumps(result, indent=2)) + 1 <= 4 * MIB, "agent result exceeds 4 MiB")
     return result
+
+
+def replay_inheritance(state, phase, receipt):
+    """Reconcile offspring and independently post the stock ledger from a trusted boundary."""
+    updated, expected = advance(state, phase)
+    require(
+        "conceptions" in expected and encode(receipt) == encode(expected),
+        "inheritance receipt mismatch",
+    )
+    actors = roster(state["agents"])
+    survivors = roster(updated["agents"])
+    actions = {a["agent"]: a for a in phase["actions"]}
+    for attempt in receipt["conceptions"]:
+        action = actions[attempt["parent"]]
+        child = inheritance.reconstruct(actors, action, updated["tick"], attempt)
+        require(child == survivors.get(attempt["variation"]["child"]), "offspring mismatch")
+
+    units = state["resource"] == "integer"
+    stocks = {k: amount(v, units) for k, v in state["stocks"].items()}
+    for transfer in receipt["transfers"]:
+        stocks[transfer["source"]] -= amount(transfer["accepted"], units)
+    for death in receipt["deaths"]:
+        stocks[death["source"]] += amount(death["returned"], units)
+    require(
+        {k: external(v, units) for k, v in stocks.items()} == updated["stocks"],
+        "carryover mismatch",
+    )
+    return updated
+
+
+def common_environment(state, child, reference):
+    """Create two new one-founder worlds with identical agents and distinct stock histories."""
+    validate(state)
+    require(
+        isinstance(reference, dict) and reference.keys() == state["stocks"].keys(),
+        "incompatible stock reset",
+    )
+    specimen = roster(state["agents"]).get(name(child))
+    require(specimen is not None, "missing specimen")
+    spec = {k: state[k] for k in ("activation", "resource", "capacity")}
+    return {
+        key: initial(dict(spec, agents=[specimen], stocks=stocks))
+        for key, stocks in (("resident", state["stocks"]), ("common", reference))
+    }

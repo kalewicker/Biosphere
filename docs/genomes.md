@@ -33,7 +33,7 @@ independent of the resource grant.
 
 ## Birth policy
 
-A genome-bearing parent clones by default. To vary the child, add
+A genome-bearing parent clones by default. [Inheritance](inheritance.md) can combine two parental intervals before variation. To vary the child, add
 `variation` to the birth action with a nonnegative 31-bit `seed` and
 up to 16 ordered `edits`. Each edit declares a unique `id`, an `op`
 and a rational `chance` as `[numerator, denominator]`. Positions start
@@ -57,7 +57,7 @@ stays with the parent and normal death settlement still applies. Aggregate
 `rejections` and individual `conceptions` accompany successful `births`.
 Compact mutation logs have a combined 2 MiB limit per phase.
 
-For each conception, pass the original parent genome, policy, pre-phase
+For each conception, pass the pre-mutation genome (the crossover product for two parents), policy, pre-phase
 actor map, expected child ID, tick and conception's `variation` log to
 `replay`. It verifies the recorded draws, edits and outcome against those
 inputs and reapplies accepted edits to a private copy. The receipt
