@@ -58,6 +58,16 @@ def rows(kind, root, report):
     elif kind == "neural":
         for r in read_json(root / "founders.json"):
             yield "arm/founder", f"{r['arm']}/{r['founder']}", "scored", r
+    elif kind == "symbolic":
+        yield (
+            "term",
+            report["state_sha256"],
+            "normal" if report["normal"] else "stopped",
+            {
+                k: report[k]
+                for k in ("model", "reason", "reductions", "work", "depth", "occurrences")
+            },
+        )
     elif kind == "resource_panel":
         for trial in report["trials"]:
             yield trial["branch"], trial["id"], "measured", trial

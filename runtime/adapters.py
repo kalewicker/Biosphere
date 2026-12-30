@@ -130,7 +130,7 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
         if kind == "distributed":
             extra = [binary]
         code = 0
-        if kind == "resource_panel":
+        if kind in ("resource_panel", "symbolic"):
             code = invoke(*cmd, "resume" if recover else "run", out, data)
         elif not recover or kind == "discovery":
             if kind in ("observe", "evaluate"):
@@ -138,7 +138,11 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
             else:
                 code = invoke(*cmd, "resume" if recover else "run", out, *extra)
         if code == 0 or (kind == "discovery" and code == 1):
-            verify_args = {"distributed": [binary], "resource_panel": [data]}.get(kind, [])
+            verify_args = {
+                "distributed": [binary],
+                "resource_panel": [data],
+                "symbolic": [data],
+            }.get(kind, [])
             verified = invoke(*cmd, "verify", out, *verify_args)
             if kind == "discovery" and verified == 1 and code == 1:
                 pass  # The independent verifier reproduced the incomplete denominator.
@@ -154,6 +158,8 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
         result.update(state="failed", reason=reason or f"workflow exit {code}")
     if report.is_file() and (not code or (code == 1 and (kind in NATIVE or kind == "discovery"))):
         info = read_json(report)
+        if kind == "symbolic" and not info["normal"]:
+            result.update(state="stopped", reason="symbolic limit: " + info["reason"])
         if kind in NATIVE:
             require(
                 info["study_sha256"] == t.get("study", info["study_sha256"]),

@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SUB12](symbolic.md) adds a CPU symbolic reducer, project adapter and Studio occurrence viewer. The [installed contract](../tests/contract/symbolic.py) checks W12, work and capacity stops, damaged checkpoints and project replay.
+
 [REN07](studio.md#trace-inspector) shows bounded lazy recursion and explicit event dependencies in Studio. The [installed contract](../tests/contract/relations.py) covers shared children, cycles, checkpoint inputs, truncated streams and native rewrite competition.
 
 [UI17](studio.md#life-atlas) adds selectable Life maps, exact neighbors, pinned cohorts and matched random campaigns. The [installed contract](../tests/contract/atlas.py) checks reindexing, immutable pair assignments and all 49 live counts against reference playback.

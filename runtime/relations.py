@@ -133,7 +133,7 @@ def gaps(header):
         notes.append(
             f"{header['status'].capitalize()} · {interval(first, plan['through'])} unavailable"
         )
-    if plan.get("sources"):
+    if plan.get("sources") and isinstance(plan["sources"][-1], dict):
         end = plan["sources"][-1]["through"]
         if end > plan["through"]:
             notes.append(f"Outside recorded window · {interval(plan['through'] + 1, end)}")

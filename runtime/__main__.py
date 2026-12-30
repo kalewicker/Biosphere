@@ -17,6 +17,11 @@ def main():
 
     from . import controller, dynamics, information, innovation, research
 
+    symbolic = sub.add_parser(
+        "symbolic", help="reduce a sorted first-order term under explicit quotas"
+    )
+    symbolic.add_argument("source", type=Path)
+    symbolic.add_argument("previous", nargs="?", type=Path)
     tokens = sub.add_parser("tokens", help="resolve one batch of declared token transitions")
     tokens.add_argument("source", type=Path)
     tokens.add_argument("previous", nargs="?", type=Path)
@@ -333,6 +338,11 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "symbolic":
+            from .symbolic import run
+
+            result = run(args.source, args.previous)
+            code = int(not result["normal"])
         elif action == "tokens":
             from engines.chemistry.tokens import run
 
@@ -540,7 +550,7 @@ def main():
                 result = project.control(
                     action, getattr(args, "task", None), getattr(args, "attempt", None)
                 )
-        print(json.dumps(result, indent=2))
+        print(json.dumps(result, indent=None if action == "symbolic" else 2))
         return code
     except (
         ValueError,

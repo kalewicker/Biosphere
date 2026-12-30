@@ -66,7 +66,7 @@ SUB08,Virtual machine,M07,SYS11,Implemented,docs/substrates.md,Extend bounded VM
 SUB09,Neural,M07,SYS11,Implemented,docs/substrates.md,Extend sparse recurrence and delayed replay to device kernels
 SUB10,Recursive,M08,SYS11,Implemented,docs/recursive.md,Extend ordered CPU reference to campaign placement and other providers
 SUB11,Mesh,M09,SYS11,Gap,-,Implement mesh dynamics and degeneracy checks
-SUB12,Symbolic,M08,SYS11,Gap,-,Implement quota-limited symbolic reductions
+SUB12,Symbolic,M08,SYS11,Implemented,tests/contract/symbolic.py,Retain W12 occurrence and quota controls for K5 device matching
 SUB13,Coupling and clocks,M07,SUB02 SUB06,Implemented,tests/contract/environment_recovery.py,Repeat interrupted exchange across physical providers
 SUB14,Conservation,M07,SUB13,Implemented,tests/contract/environment.py,Recheck open flow ledger and injected imbalance
 SUB15,Dynamic subworlds,M08,SUB10 SUB13,Partial,docs/open-systems.md,Support dynamic creation and retirement with pending traffic

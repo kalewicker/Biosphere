@@ -34,6 +34,7 @@ def check():
     call("recursive", examples / "recursive.json", out, code=1)
     report = r.arena(out)
     assert report["nodes"] == 17
+    assert r.gaps({"plan": {"start": 0, "sources": ["digest"]}, "status": "complete"}) == []
     limited = r.Tree(report, 4)
     assert limited.expand((0,)) == [((0, 0), "cycle"), ((0, 1), "node"), ((0, 2), "node")]
     reject(lambda: limited.expand((0, 1)))

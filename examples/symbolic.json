@@ -1,0 +1,13 @@
+{
+  "symbols": {
+    "A": ["T"],
+    "B": ["T"],
+    "F": ["T", "T", "T"],
+    "Pair": ["T", "T", "T"]
+  },
+  "initial": ["Pair", ["F", ["A"], ["A"]], ["F", ["A"], ["B"]]],
+  "rules": [
+    {"id": "equal", "left": ["F", "$x", "$x"], "right": "$x"}
+  ],
+  "limits": {"reductions": 32, "work": 2048, "nodes": 64, "depth": 16, "occurrences": 256}
+}

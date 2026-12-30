@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "name": "terms",
+  "limits": {"slots": 1, "host_mib": 256, "device_mib": 0, "disk_mib": 64},
+  "tasks": [{"id": "equal", "kind": "symbolic", "input": "symbolic.json"}]
+}

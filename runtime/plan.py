@@ -18,6 +18,7 @@ ASSEMBLER_ASSETS = [
     "science/measurements/regimes.py",
 ]
 MODULES = {
+    "symbolic": ("runtime.symbolic", [], ["engines/symbolic/reducer.py"]),
     "chemistry": ("runtime.chemistry", [], [*ASSEMBLER_ASSETS, "engines/chemistry/world.py"]),
     "autopsy": ("runtime.autopsy_panel", [], ASSEMBLER_ASSETS),
     "combination": (
@@ -53,6 +54,7 @@ MODULES = {
     ),
 }
 FIELDS = {
+    "symbolic": {"input"},
     "study": {"recipe", "engine", "plugin", "overrides"},
     "factorial": {"recipe", "plugin", "plan", "forecast"},
     "replicate": {"recipe", "plugin", "plan", "forecast"},
@@ -497,6 +499,15 @@ def compile_document(path, binary, doc, existing=None):
             identity.append(config)
             t["input"] = encode(config)
             disk = 64
+        elif kind == "symbolic":
+            from engines.symbolic.reducer import Arena, validate
+
+            from .symbolic import load
+
+            model = validate(load(path.parent / item["input"]))
+            t["symbolic_estimate"] = Arena(model).estimate()
+            identity.append(model)
+            t["input"] = encode(model)
         elif kind == "evaluate":
             t["input"] = read(path.parent / item["input"])
             identity.append(json.loads(t["input"], object_pairs_hook=unique))

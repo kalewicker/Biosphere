@@ -749,3 +749,8 @@ recordings, intentionally omitted ticks, interrupted writes and storage
 truncation. A missing consumer beyond a cutoff is unknown. These are
 computational dependencies. The view does not establish intervention
 effects or combine the primary and counterfactual streams.
+
+**Symbolic terms** runs a [SUB12 model](symbolic.md) or verifies a saved
+project attempt against its input. Choose a reduction to inspect the
+selected occurrence before and after the change. Expand either tree to
+see which node IDs repeat at different paths.

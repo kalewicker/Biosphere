@@ -318,6 +318,9 @@ if(BUILD_TESTING)
     add_test(NAME hypergraph_cpu COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/hypergraph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere-hypergraph> cpu ${PROJECT_BINARY_DIR}/hypergraph-cpu.json)
+    add_test(NAME symbolic_reducer COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/symbolic.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(symbolic_reducer PROPERTIES TIMEOUT 90)
     add_test(NAME recursive_arena COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/recursive.py $<TARGET_FILE:biosphere>)
     add_test(NAME cadence_benchmark COMMAND ${Python3_EXECUTABLE} -B

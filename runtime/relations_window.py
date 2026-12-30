@@ -13,6 +13,7 @@ from . import relations, segments
 from .plan import require
 from .studio import ERRORS
 from .studio_window import button, label, line
+from .symbolic_window import Terms
 
 
 class Recursive(W.QWidget):
@@ -342,3 +343,5 @@ class Inspector(W.QDialog):
         self.events = Events(home.library.binary)
         tabs.addTab(self.recursive, "Recursive worlds")
         tabs.addTab(self.events, "Causal events")
+        self.terms = Terms(home.library.binary)
+        tabs.addTab(self.terms, "Symbolic terms")
