@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB12–15, RUL01–08, EVO01–09, UI01–17, REN01–07, MET01–12, DIS01–10 and LIB01–03. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB12–15, RUL01–08, EVO01–09, UI01–17, REN01–07, MET01–12, DIS01–10 and LIB01–04. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -31,8 +31,8 @@ proposals remain separate from the public engineering assessment.
 | Evolution and learning | 9 | 0 | 0 | 1 |
 | Instruments | 12 | 1 | 0 | 0 |
 | Discovery | 10 | 1 | 0 | 0 |
-| Example library | 3 | 3 | 0 | 0 |
-| Required through v1.0 | **99** | **9** | **7** | **6** |
+| Example library | 4 | 2 | 0 | 0 |
+| Required through v1.0 | **100** | **8** | **7** | **6** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -169,7 +169,8 @@ missing device runs. The counts measure rows, not effort.
    compares goal mutation and random proposals with cosmetic controls.
    [DIS10](../protocols/distributed-e11.md#distributed-policy-decisions)
    freezes distributed decisions across reordered, late and duplicate receipts.
-   Continue M08 with LIB04, reusable research templates.
+   [LIB04](research-templates.md) adds editable exploration, paired nulls
+   and held-out evaluation. Next is M09 UI18, accessibility and layout.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

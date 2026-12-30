@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[LIB04](research-templates.md) installs four discovery projects. The editable designs freeze selection before validation, keep a low-scoring comparison and test recovery through the same archive as E07.
+
 [DIS10](../protocols/distributed-e11.md#distributed-policy-decisions) adds optional cohort selection and reflected follow-ups to E11. The [installed contract](../tests/contract/distributed_policy.py) checks interrupted commits, stale work, concurrent duplicates and abstention on exhausted leases.
 
 [DIS09](search.md#curiosity-and-learned-features) adds goal-directed mutation to resumable search. The [installed comparison](../tests/contract/curiosity.py) checks paired random budgets, learned feature calibration, target failures and cosmetic controls.

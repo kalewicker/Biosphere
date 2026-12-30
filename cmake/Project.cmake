@@ -17,6 +17,7 @@ foreach(asset IN ITEMS examples/discovery-e07.json examples/coupled-e08.json
   configure_file("${asset}" "project-runtime/${asset}" COPYONLY)
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
+install(DIRECTORY examples/research DESTINATION share/biosphere/examples FILES_MATCHING PATTERN "*.json")
 install(FILES examples/symbolic.json examples/symbolic-project.json examples/tokens.json examples/tokens-next.json
         examples/agents.json examples/agents-next.json examples/genomes.json examples/inheritance.json examples/selection.json examples/resource-panel.json examples/population.json examples/collective.json examples/ecology.json
         examples/research-grant.json examples/research-project.json

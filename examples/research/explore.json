@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "explore",
+  "limits": {
+    "slots": 1,
+    "host_mib": 512,
+    "device_mib": 0,
+    "disk_mib": 512
+  },
+  "tasks": [
+    {
+      "id": "laws",
+      "kind": "discovery",
+      "design": {
+        "master_seed": 407,
+        "rules": 8,
+        "initial_live": 64,
+        "discovery_seeds": [
+          101,
+          102
+        ],
+        "validation_seeds": [],
+        "per_policy": 0,
+        "intervention": "none"
+      }
+    }
+  ]
+}

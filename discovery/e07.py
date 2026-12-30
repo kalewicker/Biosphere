@@ -8,6 +8,7 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
+from . import templates
 from .archive import digest, open_archive
 from .model import CFG, FORK, SIDE, STOP, masks, observe, propose, selections
 
@@ -30,7 +31,7 @@ def evaluate(worker, rule, initial, steps):
     return {"data": proc.stdout.hex()}
 
 
-def trial(log, worker, role, rule, seed, initial, parent=None):
+def trial(log, worker, role, rule, seed, initial, parent=None, design=None):
     start = FORK if parent else 0
     steps = (CFG["short_stop"] if role == "discovery" else STOP) - start
     task = {
@@ -50,7 +51,9 @@ def trial(log, worker, role, rule, seed, initial, parent=None):
             return result, None
         initial = bytes.fromhex(parent["data"])[FORK * 256 : (FORK + 1) * 256]
         task["checkpoint"] = sha256(initial).hexdigest()
-        if role == "perturbation":
+        if role == "perturbation" and design and design["intervention"] == "shuffle":
+            initial, task["edit"] = templates.shuffle(initial, seed, design["master_seed"])
+        elif role == "perturbation":
             x, y = CFG["flip_xy"]
             cells = bytearray(initial)
             i = y * SIDE + x
@@ -121,15 +124,16 @@ def summarize(groups):
     }
 
 
-def campaign(log, worker, on_pick=None):
-    plan = propose()
+def campaign(log, worker, on_pick=None, design=None):
+    plan = propose() if design is None else templates.plan(design)
+    cfg = plan["settings"]
     binary = log.peek()["worker"] if log.readonly else sha256(worker.read_bytes()).hexdigest()
     log.record("plan", dict(plan, worker=binary))
     trials, scores, groups, picks = [], {}, {}, []
     for proposal in plan["proposals"]:
         rule = proposal["item"]
         block = []
-        for seed in CFG["discovery_seeds"]:
+        for seed in cfg["discovery_seeds"]:
             result, _ = trial(
                 log, worker, "discovery", rule, seed, bytes.fromhex(plan["starts"][str(seed)])
             )
@@ -144,13 +148,16 @@ def campaign(log, worker, on_pick=None):
     eligible = None not in scores.values()
     ranking = sorted(scores, key=scores.get, reverse=True) if eligible else []
     if eligible:
-        for pick in selections(scores):
+        choices = selections(scores) if design is None else templates.promote(scores, design)
+        for pick in choices:
             log.record("pick", pick)
             picks.append(pick)
             if on_pick:
                 on_pick(len(picks))
     policies = {p["rule"]: p["policy"] for p in picks}
     exclusion = "outside top eight and undrawn" if eligible else "incomplete discovery"
+    if design and eligible:
+        exclusion = "unselected" if picks else "exploration only"
     membership = [
         {
             "rule": r,
@@ -164,21 +171,21 @@ def campaign(log, worker, on_pick=None):
     log.record("policy", policy)
     for rule in policies:
         groups[rule] = []
-        for seed in CFG["validation_seeds"]:
+        for seed in cfg["validation_seeds"]:
             parent, history = trial(
                 log, worker, "parent", rule, seed, bytes.fromhex(plan["starts"][str(seed)])
             )
             children = [
-                trial(log, worker, role, rule, seed, None, dict(parent, history=history))[0]
+                trial(log, worker, role, rule, seed, None, dict(parent, history=history), design)[0]
                 for role in ("control", "perturbation")
             ]
             group = [parent, *children]
             groups[rule].append(group)
             trials.extend(group)
     counts = Counter(r["status"] for r in trials)
-    counts["unstarted"] = CFG["max_trials"] - len(trials)
+    counts["unstarted"] = cfg["max_trials"] - len(trials)
     report = {
-        "protocol": CFG["protocol"],
+        "protocol": cfg["protocol"],
         "worker": binary,
         "budget": plan["budget"],
         "counts": {k: counts[k] for k in ("complete", "failed", "blocked", "unstarted")},
@@ -203,9 +210,9 @@ def campaign(log, worker, on_pick=None):
     return policy, dict(report, archive_sha256=log.chain)
 
 
-def run(root, mode, worker=None, on_pick=None):
+def run(root, mode, worker=None, on_pick=None, design=None):
     with open_archive(root, mode) as log:
-        policy, report = campaign(log, worker, on_pick)
+        policy, report = campaign(log, worker, on_pick, design)
         for name, obj in (("policy", policy), ("report", report)):
             path = root / (name + ".json")
             data = json.dumps(obj, indent=2, sort_keys=True) + "\n"
@@ -226,6 +233,7 @@ def main():
     for mode in ("run", "resume", "verify"):
         command = commands.add_parser(mode)
         command.add_argument("root", type=Path)
+        command.add_argument("--design", type=Path)
         if mode != "verify":
             command.add_argument("--bin", type=Path, default=Path("build/cpu-dev"))
     args = parser.parse_args()
@@ -234,11 +242,12 @@ def main():
         return
     worker = None if args.command == "verify" else args.bin / "biosphere-rules"
     try:
-        report = run(args.root, args.command, worker)
+        design = json.loads(args.design.read_text()) if args.design else None
+        report = run(args.root, args.command, worker, design=design)
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
     print(json.dumps({k: report[k] for k in ("counts", "by_policy", "archive_sha256")}, indent=2))
-    return int(report["counts"]["complete"] != CFG["max_trials"])
+    return int(report["counts"]["complete"] != report["budget"]["trials"])
 
 
 if __name__ == "__main__":

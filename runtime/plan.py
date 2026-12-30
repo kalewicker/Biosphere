@@ -62,6 +62,7 @@ FIELDS = {
     "restore": {"source", "step", "edge_cap", "patch"},
     "observe": {"source"},
     "evaluate": {"input"},
+    "discovery": {"design"},
     "resource_panel": {"design"},
 }
 NATIVE = {"study", "fork", "restore", "replicate", "factorial"}
@@ -492,6 +493,13 @@ def compile_document(path, binary, doc, existing=None):
                     require("cap" in t, "edge cap requires growth")
                     t["cap"] = t["edge_cap"] = integer(item["edge_cap"], t["cap"] + 1)
                     identity.append(t["edge_cap"])
+        elif kind == "discovery" and "design" in item:
+            from discovery import templates
+
+            t["discovery_budget"] = templates.plan(item["design"])["budget"]
+            identity.append(item["design"])
+            t["input"] = encode(item["design"])
+            disk = 64
         elif kind == "resource_panel":
             from engines.coupled.panel import validate
 

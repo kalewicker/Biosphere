@@ -26,14 +26,14 @@ def masks(rule):
     return 2 * (1 + rule // 512), rule % 512
 
 
-def draw(domain, candidates, count):
+def draw(domain, candidates, count, master_seed=CFG["master_seed"]):
     pool = list(candidates)
     counter = 0
     for _ in range(count):
         n = len(pool)
         words = []
         while True:
-            key = f"E07-v1/{CFG['master_seed']}/{domain}/{counter}"
+            key = f"E07-v1/{master_seed}/{domain}/{counter}"
             raw = sha256(key.encode()).digest()[:8]
             words.append(raw.hex())
             counter += 1
@@ -72,13 +72,13 @@ def propose():
     }
 
 
-def selections(scores):
+def selections(scores, quota=QUOTA, master_seed=CFG["master_seed"]):
     # Dict insertion order is proposal order, including ties and the residual pool.
     ranked = sorted(scores, key=scores.get, reverse=True)
-    for rank, rule in enumerate(ranked[:QUOTA], 1):
+    for rank, rule in enumerate(ranked[:quota], 1):
         yield {"rule": rule, "policy": "diversity", "rank": rank, "score": scores[rule]}
-    remaining = [r for r in scores if r not in ranked[:QUOTA]]
-    for pick in draw("promotion", remaining, QUOTA):
+    remaining = [r for r in scores if r not in ranked[:quota]]
+    for pick in draw("promotion", remaining, quota, master_seed):
         yield {"rule": pick["item"], "policy": "random", "draw": pick}
 
 

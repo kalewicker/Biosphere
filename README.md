@@ -226,6 +226,8 @@ The [open-system guide](docs/open-systems.md) embeds a controller in a reservoir
 
 [Plan sample sizes and costs](docs/power.md) before launching paired or factorial experiments. Compare power across plausible scenarios and export a qualifying design under host, disk and tick budgets. [Calibrate from pilot evidence](docs/calibration.md) and score a frozen forecast on held-out founders. [Stress-test designs](docs/robust.md) against pilot uncertainty before submission. [Register a sequential pilot](docs/sequential.md) to decide when further batches are warranted. [Compare candidate batches](docs/allocation.md) by expected information gain and cost.
 
+[Copy a research template](docs/research-templates.md) to explore eight rules, compare intact and shuffled checkpoints or evaluate selected rules on held-out seeds.
+
 [Plan a research portfolio](docs/portfolio.md) under one tick and disk budget. Preview the next choice under alternative outcomes and compare adaptive, fixed and greedy policies. See [identity and replay coverage](docs/causal-readiness.md) before interpreting dependency or lineage evidence.
 
 ## Couple particles to a resource field

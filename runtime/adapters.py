@@ -127,6 +127,8 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
         module = MODULES[kind][0]
         cmd = [sys.executable, "-I", "-B", ROOT / "runtime/entry.py", "--module", module]
         extra = ["--bin", binary] if kind in ("specimens", "neural", "discovery") else []
+        design_args = ["--design", data] if "discovery_budget" in t else []
+        extra.extend(design_args)
         if kind == "distributed":
             extra = [binary]
         code = 0
@@ -139,6 +141,7 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
                 code = invoke(*cmd, "resume" if recover else "run", out, *extra)
         if code == 0 or (kind == "discovery" and code == 1):
             verify_args = {
+                "discovery": design_args,
                 "distributed": [binary],
                 "resource_panel": [data],
                 "symbolic": [data],
