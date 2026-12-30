@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI17](studio.md#life-atlas) adds selectable Life maps, exact neighbors, pinned cohorts and matched random campaigns. The [installed contract](../tests/contract/atlas.py) checks reindexing, immutable pair assignments and all 49 live counts against reference playback.
+
 [UI16](studio.md#compare-field-context) brings E10 field context comparisons into the Museum. The [installed contract](../tests/contract/museum.py) tests ten matched extracts, CPU replay, missing dependencies and offline playback.
 
 [UI15 and REN06](studio.md#draw-a-particle-body) add connected fixed particles in the Museum, a water field, signed activation and separate flux and proximity layers. The [installed contract](../tests/contract/organism.py) checks inheritance, conservation, failed placement and reconstruction of successive insertions.

@@ -292,6 +292,8 @@ class Home(W.QMainWindow):
         top.addWidget(self.laws)
         self.museum = button("Museum", lambda: self.guard(self.show_museum))
         top.addWidget(self.museum)
+        self.atlas = button("Atlas", lambda: self.guard(self.show_atlas))
+        top.addWidget(self.atlas)
         shell.addWidget(bar)
         body = W.QVBoxLayout()
         body.setContentsMargins(28, 16, 28, 18)
@@ -609,6 +611,11 @@ class Home(W.QMainWindow):
 
         RuleLab(self).exec()
 
+    def show_atlas(self):
+        from .atlas_window import Atlas
+
+        Atlas(self).exec()
+
     def show_museum(self):
         from .museum_window import MuseumWindow
 
@@ -775,6 +782,7 @@ class Home(W.QMainWindow):
             "Experiment queue",
             "Run queued tasks",
             "Start interactive",
+            "Atlas results",
             "Check starter results",
             "Guided tutorial",
             "Notes",
@@ -786,6 +794,11 @@ class Home(W.QMainWindow):
             if (
                 name == "Check starter results"
                 and not (Path(entry["path"]) / "starter/card.json").is_file()
+            ):
+                continue
+            if (
+                name == "Atlas results"
+                and not (Path(entry["path"]) / "atlas/selection.json").is_file()
             ):
                 continue
             if name == "Guided tutorial":
@@ -838,6 +851,14 @@ class Home(W.QMainWindow):
             return
         if action == "Detach":
             self.select(None)
+            return
+        if action == "Atlas results":
+            from .atlas import results
+            from .museum_window import show_text
+
+            show_text(
+                self, "Atlas · Final live cells at tick 48", results(self.library.project(entry))
+            )
             return
         if action == "Check starter results":
             result = gallery.verify(self.library.binary, Path(entry["path"]))

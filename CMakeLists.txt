@@ -430,6 +430,9 @@ if(BUILD_TESTING)
     add_test(NAME organism_editor COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/organism.py $<TARGET_FILE:biosphere>)
     set_tests_properties(organism_editor PROPERTIES TIMEOUT 90)
+    add_test(NAME atlas_campaign COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/atlas.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(atlas_campaign PROPERTIES TIMEOUT 90)
     add_test(NAME museum_life COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/museum.py $<TARGET_FILE:biosphere>)
     set_tests_properties(museum_life PROPERTIES TIMEOUT 90)

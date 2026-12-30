@@ -43,7 +43,7 @@ UI13,Rule workspace,M06,UI04,Implemented,tests/contract/workspace.py,Retain sour
 UI14,Process builder,M07,UI04,Implemented,tests/contract/process_graph.py,Extend the two bundled canvases to additional trusted providers
 UI15,Organism editor,M07,UI06,Implemented,tests/contract/organism.py,Retain independent development and insertion replay when adding movable packs
 UI16,Museum context,M08,UI12,Implemented,tests/contract/museum.py,Retain matched random regions and offline playback for additional field profiles
-UI17,Atlas,M08,UI10,Gap,-,Build Atlas neighborhood and random-control workflow
+UI17,Atlas,M08,UI10,Implemented,tests/contract/atlas.py,Retain disjoint controls and frozen original-space neighbors when adding other profiles
 UI18,Accessibility and layout,M09,UI10,Gap,-,Exercise keyboard layout recovery and scaled desktop navigation
 UI19,Research notebook,M09,UI01,Gap,-,Store research notes against immutable evidence identities
 REN01,Preview transport,M04,SYS12,Implemented,tests/contract/slow_preview.py,Qualify preview transport on physical device routes

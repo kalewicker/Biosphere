@@ -674,3 +674,44 @@ through the latest insertion for that card, including earlier copies and
 intervening steps. Later unsaved steps are transient. The fixed pack
 supports 2–32 particles per connected draft, 128 graph edges including
 site records, 128 target particles and 1,024 ticks.
+
+## Life Atlas
+
+Open **Home → Atlas**. Start with your local Museum Life cards or choose
+**Add eight examples**. Photographs, other models and incompatible extracts
+are excluded. The table and map use the isolated extract on its original
+grid with the original boundary. Select rows or draw a loop around points.
+Overlapping points can select multiple cards. Use the table to separate
+them. Filtering changes the visible selection. It leaves the fit, neighbor
+pool and control pool intact.
+
+The five descriptors are initial, mean, range and final live counts across
+ticks 0–12 and mean cell changes per update. Each distance uses all five
+features centered on the collection mean and divided by the population
+standard deviation (one for a constant feature). Choose Euclidean or
+Manhattan distance. The three maps show different pairs of axes from
+the same fit. Proximity on a map alone can be misleading. The neighbor
+list uses the first selected ID in sorted order. Scrub the first three
+selected clips together, with neighbors filling any empty spaces.
+**Open source card** returns to the anchor's Museum evidence.
+
+**Pin** freezes the cohort and control draw locally. **Recall** loads
+that fit even after the collection grows. Reopen Atlas for a fresh fit.
+Select 1–32 distinct initial states. Controls are drawn uniformly without
+replacement from distinct unselected states on the same grid and boundary.
+Cloned states cannot fill additional slots. Insufficient controls block
+creation. Set the seed before reviewing **Study this region**.
+
+The campaign builder shows the paired source IDs before creation. The new
+project stores the fit, excluded IDs, seed, projection and matched pairs
+in `atlas/selection.json`. This includes local identifiers and descriptors
+for the fitting set. Review them before sharing a project. The journal
+binds the selection digest and full source IDs to the generated recipes.
+Approve the standard Studio run prompt or leave the project queued.
+
+Each member runs for 48 ticks under periodic and fixed-zero boundaries.
+Choose **Atlas results** in the project menu for per-pair live counts
+and selected-minus-random differences by boundary. Incomplete pairs
+retain their status without a difference. This is exploratory sampling
+from the same collection used for selection. It provides no independent
+validation or population-level uncertainty estimate.
