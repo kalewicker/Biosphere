@@ -71,7 +71,7 @@ under `events`.
 | 6 | 1 | source | 6 |
 | 6 | 2 | commit | 6 |
 
-Settlement reads the previous tick. Each due engine advances once on
+By default settlement reads the previous tick. Each due engine advances once on
 its private settled state. An idle engine still receives transfers and
 can expose observations. Only a complete tick may be checkpointed.
 Changing a checkpoint period leaves the event order unchanged.
@@ -116,7 +116,7 @@ Each entry in `links` maps a destination input to a source output, using
 instance. An output may supply several inputs. A signal is copied to each
 recipient. Resource recipients compete for the same supply. An output
 account may be unlinked, as with water already stored in a tank. Links
-must agree on type and unit. Feedback cycles read the previous snapshot.
+must agree on type and unit. Feedback cycles require a delayed link.
 
 ## Write a coupler
 
@@ -201,3 +201,24 @@ covers declared holdings only. Arbitrary field shapes, GPU execution
 and distributed exchanges remain outside this profile.
 The [original E08 study](../protocols/coupled-e08.md) retains its fixed
 source, shock and processing rules.
+
+
+## Signal timing
+
+The optional `lags` object maps input names to integer delays. Omission
+means one exchange tick. The [field recipe](../sdk/templates/environment/field-recipe.json)
+sets both enable signals to zero delay. Use its [project](../sdk/templates/environment/field-project.json)
+directly or edit the graph in [Studio](studio.md#connect-a-field-and-two-agents).
+
+Resource requests and mixed-law gates always use the previous committed
+snapshot. After clearing all requests, the runtime applies couplers in
+dependency order. A zero-delay signal reads the upstream output after
+that coupler has applied settlement and before engine advancement.
+The interval verifier checks signal values against the recorded settled
+ports and checks every stock against the cleared allocation. Engine clocks
+and the final atomic commit retain their original ordering.
+
+Each input has one writer. Links preserve scalar coordinates, type and
+unit. The [shared validator](../runtime/process_graph.py) rejects self
+coupling and any cycle made entirely of zero-delay links. Delay one or
+more edges to make the immediate subgraph acyclic.

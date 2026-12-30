@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB13, RUL01–06, EVO01–07, UI01–13, REN01–05, MET01–09, DIS01–08 and LIB01–03. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB13, RUL01–06, EVO01–07, UI01–14, REN01–05, MET01–09, DIS01–08 and LIB01–03. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -24,7 +24,7 @@ proposals remain separate from the public engineering assessment.
 | Area | Implemented | Partial | Hardware | Gap |
 |---|---:|---:|---:|---:|
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
-| Studio and interaction | 13 | 2 | 0 | 4 |
+| Studio and interaction | 14 | 1 | 0 | 4 |
 | Rendering | 5 | 0 | 0 | 4 |
 | Substrates | 9 | 2 | 3 | 2 |
 | Rules | 5 | 1 | 1 | 2 |
@@ -32,7 +32,7 @@ proposals remain separate from the public engineering assessment.
 | Instruments | 9 | 4 | 0 | 0 |
 | Discovery | 8 | 2 | 0 | 1 |
 | Example library | 3 | 3 | 0 | 0 |
-| Required through v1.0 | **82** | **16** | **7** | **16** |
+| Required through v1.0 | **83** | **15** | **7** | **16** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -148,7 +148,8 @@ missing device runs. The counts measure rows, not effort.
    audits immigration, transfer, fusion and resource inputs. [EVO07 and MET09](learning.md)
    check delayed cue transfer, inheritance, retention and censoring.
    [LIB03](resource-panel.md) bundles paired hybrid resource ablations.
-   Continue M07 with UI14, a process graph editor with typed validation.
+   [UI14](studio.md#connect-a-field-and-two-agents) checks typed links
+   and delayed feedback. Continue M07 with UI15, body and heredity editing.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

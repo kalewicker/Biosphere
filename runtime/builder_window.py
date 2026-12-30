@@ -22,6 +22,7 @@ def open_builder(home):
         "Gray–Scott",
         "Ordered rewrites",
         "Water environment",
+        "Resource field and two agents",
     ]
     choice, ok = W.QInputDialog.getItem(
         home, "Build an experiment", "Start from", options, 0, False
@@ -33,6 +34,8 @@ def open_builder(home):
             home, "Open study YAML or water JSON", "", "Study (*.yaml *.yml *.json)"
         )
     elif choice == options[-1]:
+        path = water_folder(home.library.binary) / "field-recipe.json"
+    elif choice == options[-2]:
         path = water_folder(home.library.binary) / "recipe.json"
     else:
         path = (
@@ -43,7 +46,10 @@ def open_builder(home):
     file = Path(path)
     require(file.stat().st_size <= MIB, "Draft exceeds 1 MiB")
     draft = Draft(home.library.binary, file.read_bytes().decode(), file.suffix == ".json")
-    Builder(home, draft).exec()
+    dialog = Builder(home, draft)
+    if choice == options[-1]:
+        dialog.tabs.setCurrentWidget(dialog.graph)
+    dialog.exec()
 
 
 def pretty(value):
@@ -146,6 +152,12 @@ class Builder(W.QDialog):
         for widget, title in [(self.diff, "Changes"), (self.plan, "Dry run")]:
             widget.setReadOnly(True)
             self.tabs.addTab(widget, title)
+        self.graph = None
+        if draft.water:
+            from .process_canvas import Graph
+
+            self.graph = Graph(self)
+            self.tabs.addTab(self.graph, "Process graph")
         self.errors = W.QListWidget()
         self.errors.setMaximumHeight(102)
         self.errors.itemClicked.connect(self.focus_error)
@@ -175,6 +187,8 @@ class Builder(W.QDialog):
         self.undo.setEnabled(True)
         self.tabs.setTabEnabled(0, False)
         self.tabs.setTabEnabled(1, False)
+        if self.graph:
+            self.tabs.setTabEnabled(self.tabs.indexOf(self.graph), False)
         self.summary.setText("Unapplied source   ·   Preview stale")
         self.errors.hide()
 
@@ -209,6 +223,9 @@ class Builder(W.QDialog):
         self.add.setEnabled(not d.issues)
         self.tabs.setTabEnabled(0, d.document is not None)
         self.tabs.setTabEnabled(1, d.document is not None)
+        if self.graph:
+            self.tabs.setTabEnabled(self.tabs.indexOf(self.graph), d.document is not None)
+            self.graph.refresh()
         self.errors.clear()
         for path, message in d.issues:
             item = W.QListWidgetItem(message)
@@ -292,8 +309,9 @@ class Builder(W.QDialog):
             self.tabs.setCurrentIndex(2)
         info = d.preview or {}
         status = "Blocked   ·   Preview stale" if d.issues else "Ready"
+        count = len(info.get("jobs", []))
         self.summary.setText(
-            f"Revision {self.revision}   ·   {status}   ·   {info.get('profile', '—')}   ·   {len(info.get('jobs', []))} trials"
+            f"Revision {self.revision}   ·   {status}   ·   {info.get('profile', '—')}   ·   {count} trial{'s' if count != 1 else ''}"
         )
         if info:
             preview = {k: v for k, v in info.items() if k not in ("models", "recipe", "jobs")}

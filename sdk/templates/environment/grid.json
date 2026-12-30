@@ -1,0 +1,17 @@
+{
+  "state_schema": "field.v1", "version": "1", "backend": "cpu",
+  "api": "biosphere.coupler.v1", "id": "water.grid", "module": "grid.py",
+  "ports": {
+    "inputs": {
+      "west": {"type": "bool", "unit": "switch"},
+      "east": {"type": "bool", "unit": "switch"}
+    },
+    "outputs": {
+      "left": {"type": "resource", "unit": "water", "capacity": 64},
+      "center": {"type": "resource", "unit": "water", "capacity": 64},
+      "right": {"type": "resource", "unit": "water", "capacity": 64},
+      "wet": {"type": "bool", "unit": "switch"},
+      "depleted": {"type": "bool", "unit": "alarm"}
+    }
+  }
+}

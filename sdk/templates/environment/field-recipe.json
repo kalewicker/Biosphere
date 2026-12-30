@@ -1,0 +1,14 @@
+{
+  "stop": 12,
+  "checkpoint_every": 5,
+  "config": {"field": {"cells": [2, 12, 2]}, "west": {}, "east": {}},
+  "links": {
+    "west/inlet": "field/left",
+    "east/inlet": "field/right",
+    "west/enabled": "field/wet",
+    "east/enabled": "field/wet",
+    "field/west": "west/hungry",
+    "field/east": "east/hungry"
+  },
+  "lags": {"west/enabled": 0, "east/enabled": 0}
+}

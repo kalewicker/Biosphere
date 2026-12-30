@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from .plan import MIB, ROOT, compile_plan, require, unique
+from .process_graph import inspect_links
 from .project import Project
 from .studio import ERRORS, queue_example
 
@@ -82,7 +83,14 @@ class Draft:
         if water:
             folder = water_folder(self.binary)
             self.template = folder
-            self.manifest = json.loads((folder / "project.json").read_bytes())
+            try:
+                config = json.loads(source).get("config")
+            except (ValueError, AttributeError):
+                config = None
+            is_field = isinstance(config, dict) and "field" in config
+            self.manifest = json.loads(
+                (folder / ("field-project.json" if is_field else "project.json")).read_bytes()
+            )
             nodes = self.manifest["tasks"][0]["plugin"]["environment"]
             for asset in self.manifest["extensions"]:
                 info = json.loads((folder / asset).read_bytes())
@@ -145,6 +153,7 @@ class Draft:
 
     def water_manifest(self, folder):
         manifest = copy.deepcopy(self.manifest)
+        manifest["tasks"][0]["recipe"] = "recipe.json"
         manifest["extensions"] = [str(self.template / name) for name in manifest["extensions"]]
         (folder / "recipe.json").write_bytes(self.source.encode())
         path = folder / "project.json"
@@ -152,18 +161,34 @@ class Draft:
         return path
 
     def check_ports(self):
-        inputs = {k for k, v in self.ports.items() if not v["output"]}
-        links = self.document.get("links", {})
-        require(isinstance(links, dict), "Expected links object")
-        for dst in sorted(inputs | links.keys()):
-            src = links.get(dst)
-            path = ("links", dst)
-            if dst not in inputs:
-                self.issues.append((path, f"Unknown input {dst}"))
-            elif not isinstance(src, str) or not self.ports.get(src, {}).get("output"):
-                self.issues.append((path, f"Missing output for {dst}"))
-            elif any(self.ports[src][k] != self.ports[dst][k] for k in ("type", "unit")):
-                self.issues.append((path, f"Port type or unit mismatch at {dst}"))
+        self.issues.extend(
+            inspect_links(
+                self.ports, self.document.get("links", {}), self.document.get("lags", {})
+            )[0]
+        )
+
+    def wire(self, revision, dst, src, lag=1):
+        require(
+            self.water and self.document is not None and revision == self.revision,
+            "Stale or unparsed draft",
+        )
+        require(dst in self.ports and not self.ports[dst]["output"], "Unknown input")
+        doc = copy.deepcopy(self.document)
+        links = doc.setdefault("links", {})
+        lags = doc.get("lags", {})
+        require(
+            isinstance(links, dict) and isinstance(lags, dict), "Repair links and lags in Source"
+        )
+        if src is None:
+            links.pop(dst, None)
+        else:
+            require(src in self.ports and self.ports[src]["output"], "Unknown output")
+            links[dst] = src
+        if src is not None and lag != 1:
+            doc.setdefault("lags", {})[dst] = lag
+        else:
+            lags.pop(dst, None)
+        self.replace(revision, json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
     def validate(self):
         self.document = None

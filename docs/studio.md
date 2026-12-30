@@ -535,11 +535,41 @@ Picking only changes the inspector. Editing requires a separate action.
 ## Experiment builder
 
 Choose **Build an experiment** in Home. Start with **Life boundaries**,
-**Gray–Scott**, **Ordered rewrites** or **Water environment**, or open
+**Gray–Scott**, **Ordered rewrites**, **Water environment** or **Resource field and two agents**, or open
 your own study YAML or water recipe JSON. Use **Import manifest** for a
-whole project. The JSON editor binds only the bundled water template,
-including its restore task. Selecting a recipe cannot load user-supplied
+whole project. The JSON editor binds only the two bundled environment templates,
+including their restore tasks. Selecting a recipe cannot load user-supplied
 plugin code. External study YAML requires a trusted simulator at queue time.
+
+### Connect a field and two agents
+
+Choose **Resource field and two agents**. The **Process graph** tab shows
+three diffusing cells feeding two pumps. The field advances every tick
+and the west and east pumps advance every two and three ticks. Hover a
+cable to highlight its return connections. Click it to focus its lag.
+
+1. Select the square input `west/inlet` and choose **Disconnect**.
+   Queueing stops until every input has one writer. Drag the circular
+   `field/left` output onto the square to reconnect. For keyboard access,
+   select the named output and input and activate **Connect ports**.
+2. Connect `field/depleted` to `west/enabled`. Both are Boolean but the
+   alarm and switch units differ. Inspect the diagnostic, then **Undo**.
+3. Select `field/west`, choose **Immediate** and apply the connection.
+   The immediate return path through `west/enabled` blocks launch.
+   Choose **One tick** and reconnect to break the cycle. A dashed line
+   indicates a delayed link. A solid line indicates immediate settlement.
+4. Review **Changes** and **Dry run**. Each wiring edit is one undoable
+   revision and reformats the JSON. **Export copy** saves the recipe.
+   **Queue project** captures the validated revision and its restore task.
+
+The canvas edits connections among the bundled nodes. It does not
+implicitly resample, convert units or load arbitrary plugin manifests.
+See [exchange timing](environments.md#signal-timing) for the execution
+contract. Run the interaction test with PySide6 installed.
+
+```sh
+QT_QPA_PLATFORM=offscreen python3 -I -B tests/contract/process_graph.py build/cpu-dev/biosphere --qt
+```
 
 ### Change both boundary treatments
 

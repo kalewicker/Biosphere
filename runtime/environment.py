@@ -7,7 +7,7 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 
-from . import assembly, flows, mixed, parameter_edits
+from . import assembly, flows, mixed, parameter_edits, process_graph
 from .clock import Event, EventQueue
 from .composition import call, copy
 from .exchange import clear, inspect, totals, validate_ports
@@ -55,7 +55,7 @@ def plan(binary, t, registry, selector):
     recipe = json.loads(t["input"], object_pairs_hook=unique)
     require(
         isinstance(recipe, dict)
-        and set(recipe) - {"flows", "parameter_edits", "mixed"}
+        and set(recipe) - {"flows", "parameter_edits", "mixed", "lags"}
         == {"stop", "checkpoint_every", "config", "links"}
         and isinstance(recipe["config"], dict)
         and set(recipe["config"]) == set(nodes),
@@ -152,16 +152,16 @@ def plan(binary, t, registry, selector):
         set(links) == {k for k, p in ports.items() if not p["output"]},
         "every input requires one link",
     )
-    connected = set()
-    for dst, src in links.items():
-        require(isinstance(src, str) and src in ports and ports[src]["output"], "unknown output")
-        a, b = src.split("/")[0], dst.split("/")[0]
-        require(a != b, "self coupling is unsupported")
-        connected.update((a, b))
-        require(
-            all(ports[dst][k] == ports[src][k] for k in ("type", "unit")),
-            "port type or unit mismatch",
-        )
+    lags = recipe.get("lags", {})
+    issues, settlement = process_graph.inspect_links(ports, links, lags)
+    if issues:
+        raise ValueError(issues[0][1])
+    immediate = {dst: links[dst] for dst, delay in lags.items() if delay == 0}
+    require(
+        not (immediate.keys() & recipe.get("mixed", {}).get("gates", {}).keys()),
+        "mixed gates require delayed signals",
+    )
+    connected = {key.split("/")[0] for key in [*links, *links.values()]}
     require(connected == set(nodes), "unconnected engine")
     boundary = recipe.get("flows", {})
     flows.validate(boundary, ports, stop)
@@ -179,6 +179,8 @@ def plan(binary, t, registry, selector):
         "state_bytes": size,
         "segment_bytes": segment,
     }
+    if immediate:
+        plugin.update(immediate=immediate, settlement=settlement)
     if "mixed" in recipe:
         plugin["mixed"] = recipe["mixed"]
     if "parameter_edits" in recipe:
@@ -307,12 +309,17 @@ def verify_interval(plugin, reply, first, last, previous):
         if "flows" in plugin:
             expected, spent, postings = flows.settle(plugin, prior, event["tick"], spent, changes)
             require(event["flows"] == postings, "invalid open-system posting")
+        if "immediate" in plugin:
+            settled = event["settled_ports"]
+            require(inspect(plugin["ports"], settled)[0] == expected, "invalid settlement snapshot")
+            for dst, src in plugin["immediate"].items():
+                signals[dst] = settled[src]
         if "assemblies" in plugin:
             assembly.verify(plugin, event, memories)
             memories = {k: v["memory_sha256"] for k, v in event["assemblies"].items()}
             snapshots.append({k: v["measurements"] for k, v in event["assemblies"].items()})
         require(
-            event["signals"] == signals
+            encode(event["signals"]) == encode(signals)
             and event["transfers"] == rows
             and event["clocks"] == clocks(plugin, event["tick"]),
             "invalid exchange trace",
@@ -488,10 +495,19 @@ def step(plugin, nodes, state, queue):
         expected, spent, postings = flows.settle(
             plugin, state["ports"], tick, state["spent"], changes
         )
-    staged = {
-        key: node.apply(state["worlds"][key], signals, changes) for key, node in nodes.items()
-    }
-    stocks, _ = inspect(ports, expose(nodes, staged))
+    staged = {}
+    settled = {}
+    for key in plugin.get("settlement", nodes):
+        node = nodes[key]
+        for dst, src in plugin.get("immediate", {}).items():
+            if dst.split("/")[0] == key:
+                signals[dst] = settled[src]
+        staged[key] = node.apply(state["worlds"][key], signals, changes)
+        if "immediate" in plugin:
+            settled.update(node.expose(staged[key]))
+    if "immediate" not in plugin:
+        settled = expose(nodes, staged)
+    stocks, _ = inspect(ports, settled)
     require(stocks == expected, "coupler did not apply exact settlement")
     local = state["clocks"].copy()
     probe = plugin.get("probes", {}).get(str(tick), {})
@@ -565,6 +581,8 @@ def step(plugin, nodes, state, queue):
     }
     if "clock" in plugin:
         event["events"] = order
+    if "immediate" in plugin:
+        event["settled_ports"] = settled
     if "mixed" in plugin:
         event["mixed"] = mixed_record
     if edit:
