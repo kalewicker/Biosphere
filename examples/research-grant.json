@@ -1,0 +1,9 @@
+{
+  "schema": "biosphere.grant.v1",
+  "manifest": "research-project.json",
+  "operations": ["list", "propose", "estimate", "validate", "submit", "execute", "inspect", "pause", "resume", "continue", "branch", "export"],
+  "ttl_seconds": 900,
+  "max_trials": 11,
+  "max_disk_mib": 128,
+  "interest": {"treatment": "torus", "comparison": "wall", "minimum_gain": 2, "count": 3}
+}

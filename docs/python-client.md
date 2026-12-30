@@ -6,6 +6,8 @@ same Python scheduler and journal implementation as `biosphere project`.
 Use the same interpreter and build for both clients. Projects record the
 Python version and implementation digests at submission.
 
+For bounded access through an operator-approved menu, see the [scoped research client](research-client.md).
+
 ## Run a recipe
 
 From a checkout with the CPU build, start `python3 -B` in the repository

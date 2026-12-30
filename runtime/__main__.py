@@ -15,9 +15,10 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     from engines.assembler.world import WORLDS
 
-    from . import controller, dynamics, information, innovation
+    from . import controller, dynamics, information, innovation, research
 
     controller.arguments(sub)
+    research.arguments(sub)
 
     evaluator = sub.add_parser(
         "regimes", help="evaluate persistent regimes and action prerequisites"
@@ -313,6 +314,12 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "grant":
+            result = research.issue(Project(args.project, args.bin), Path(args.policy))
+        elif action == "revoke":
+            result = research.revoke(Project(args.project, args.bin), args.grant)
+        elif action == "research":
+            result = research.receive(Project(args.project, args.bin))
         elif action == "controller":
             result = controller.execute(Project(args.project, args.bin), args)
         elif action == "regimes":

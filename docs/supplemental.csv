@@ -110,7 +110,7 @@ DIS04,Search algorithms,M06,DIS01,Implemented,tests/contract/search.py,Retain in
 DIS05,Archive,M06,DIS04,Implemented,tests/contract/search.py,Keep immutable membership checks when extending feature models
 DIS06,Controller,M06,DIS03 DIS05,Implemented,tests/contract/controller.py,Retain operator review and cost checks for additional engine adapters
 DIS07,Independent validation,M06,DIS06,Implemented,tests/contract/e07.py,Retain E07 selection restart and 432-trial reconciliation
-DIS08,Agent API,M06,SYS20,Gap,-,Expose scoped proposal and execution permissions
+DIS08,Agent API,M06,SYS20,Implemented,tests/contract/research_client.py,Retain cross-project denials and empty selection checks for new study profiles
 DIS09,Curiosity and learned features,M08,DIS05,Gap,-,Compare goal proposals against random and cosmetic controls
 DIS10,Distributed policy,M08,DIS06 SYS22,Partial,tests/contract/e11.py,Bind late and duplicate results to a single policy decision
 DIS11,Budget accounting,M09,DIS10,Partial,docs/portfolio.md,Reconcile lease expiry and stop costs across local and distributed work

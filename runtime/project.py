@@ -36,7 +36,9 @@ class State:
         self.db = db
         self.tip = ""
         self.batches = {}
+        self.limits = None
         self.sequence = None
+        self.grants = {}
         self.controller = None
         self.revoked = False
         self.decisions = {}
@@ -72,6 +74,21 @@ class State:
         if op == "sequence":
             self.sequence = e["registration"]
             self.limits = self.sequence["limits"]
+        elif op == "research_grant":
+            grant = e["grant"]
+            self.limits = e["plan"]["limits"]
+            self.grants[grant["id"]] = {
+                "grant": grant,
+                "plan": e["plan"],
+                "paused": False,
+                "revoked": False,
+            }
+        elif op == "research_submission":
+            self.grants[e["grant_id"]]["submission"] = e["review"]
+        elif op == "research_pause":
+            self.grants[e["grant_id"]]["paused"] = e["paused"]
+        elif op == "research_revoke":
+            self.grants[e["grant_id"]]["revoked"] = True
         elif op == "controller_grant":
             self.controller = e["grant"]
             self.granted_ns = e["time_ns"]
@@ -228,9 +245,11 @@ class State:
             return "parent checkpoint unavailable"
         return None
 
-    def status(self):
+    def task_rows(self, campaign=None):
         rows = {}
         for key, t in self.tasks.items():
+            if campaign is not None and t["campaign"] != campaign:
+                continue
             row = {k: v for k, v in t.items() if k not in ("input", "engine", "jobs")}
             if t["state"] == "queued":
                 row["waiting_for"] = self.waiting(t)
@@ -261,6 +280,10 @@ class State:
             if t["state"] == "completed":
                 row["selected"] = t["attempts"][-1]["id"]
             rows[key] = row
+        return rows
+
+    def status(self):
+        rows = self.task_rows()
         return {
             **(
                 {"search_archives": self.archive_index, "cohort_times_ns": self.cohort_times}
@@ -278,6 +301,16 @@ class State:
                     }
                 }
                 if self.controller
+                else {}
+            ),
+            **(
+                {
+                    "research_grants": {
+                        k: {field: v for field, v in scope.items() if field != "plan"}
+                        for k, scope in self.grants.items()
+                    }
+                }
+                if self.grants
                 else {}
             ),
             **({"sequence": self.sequence, "looks": self.looks} if self.sequence else {}),
@@ -316,13 +349,16 @@ class State:
         age = time.time_ns() - self.granted_ns
         return not 0 <= age < self.controller["policy"]["budget"]["elapsed_seconds"] * 10**9
 
-    def select(self, root, only=None):
+    def select(self, root, only=None, *, grant_id=None):
         active = [t for t in self.tasks.values() if t["state"] == "running"]
         if self.paused or len(active) >= self.limits["slots"]:
             return
         free = {k: self.limits[k] - sum(t[k] for t in active) for k in ("host_mib", "device_mib")}
         space = None
         for t in sorted(self.tasks.values(), key=lambda t: -t["priority"]):
+            assigned = t["campaign"] if t["campaign"] in self.grants else None
+            if assigned != grant_id:
+                continue
             if only is not None and t["key"] != only:
                 continue
             if t["state"] != "queued" or self.waiting(t):
@@ -427,6 +463,7 @@ class Project:
             require(
                 create
                 or state.batches
+                or state.grants
                 or state.sequence
                 or (allow_empty and lifecycle.read(db) is not None),
                 "empty project",
@@ -479,7 +516,7 @@ class Project:
             if plan["name"] in s.batches:
                 require(s.batches[plan["name"]] == digest(plan), "submission name already bound")
             else:
-                require(not s.batches or plan["limits"] == s.limits, "project limits are fixed")
+                require(not s.limits or plan["limits"] == s.limits, "project limits are fixed")
                 require(
                     s.reserved + plan["reserved_mib"] <= plan["limits"]["disk_mib"],
                     "project disk budget exhausted",

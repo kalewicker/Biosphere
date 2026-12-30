@@ -6,10 +6,10 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from runtime.plan import encode, override_args
+from runtime.plan import digest, encode, override_args, require
 from runtime.project import Project
 
-__all__ = ["Client", "ClientError", "Project"]
+__all__ = ["Client", "ClientError", "Project", "ResearchClient"]
 
 PathArg = str | Path
 Document = dict[str, Any]
@@ -149,3 +149,52 @@ class Client:
 
     def project(self, directory: PathArg) -> Project:
         return Project(directory, self.executable.parent)
+
+    def research(self, directory: PathArg, token: str) -> "ResearchClient":
+        """Send capabilities via stdin, keeping them out of process arguments."""
+
+        def send(document):
+            result = subprocess.run(
+                [self.executable, "project", "research", directory],
+                input=encode(document),
+                capture_output=True,
+                encoding="utf-8",
+                check=False,
+            )
+            if result.returncode:
+                raise ClientError(result)
+            return json.loads(result.stdout)
+
+        return ResearchClient(token, send)
+
+
+class ResearchClient:
+    """A fixed JSON transport may also be provided by an isolated host."""
+
+    def __init__(self, token, send):
+        self._token = token
+        self._send = send
+
+    def request(self, operation, **fields):
+        return self._send(dict(fields, token=self._token, operation=operation))
+
+    def propose(self, tasks):
+        return self.request("propose", tasks=tasks)
+
+    def _review(self, operation, draft):
+        require(
+            draft["id"] == digest({k: v for k, v in draft.items() if k != "id"}), "draft changed"
+        )
+        return self.request(operation, id=draft["id"], tasks=[t["key"] for t in draft["tasks"]])
+
+    def validate(self, draft):
+        return self._review("validate", draft)
+
+    def submit(self, draft):
+        return self._review("submit", draft)
+
+    def execute(self):
+        return self.request("execute")
+
+    def inspect(self, key):
+        return self.request("inspect", key=key)

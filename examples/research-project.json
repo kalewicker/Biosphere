@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "worlds",
+  "limits": {"slots": 1, "host_mib": 768, "device_mib": 0, "disk_mib": 256},
+  "tasks": [
+    {"id": "baseline", "kind": "study", "recipe": "life.yaml"},
+    {"id": "wider", "kind": "study", "recipe": "life.yaml", "overrides": {"/model/parameters/width": 13}},
+    {"id": "taller", "kind": "study", "recipe": "life.yaml", "overrides": {"/model/parameters/height": 11}},
+    {"id": "child", "kind": "restore", "source": "baseline", "step": 12},
+    {"id": "edit", "kind": "fork", "source": "baseline", "plan": "life-fork.json"}
+  ]
+}

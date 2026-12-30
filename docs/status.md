@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[DIS08](research-client.md) restricts study proposals, execution and evidence access to one operator-defined project menu. The [installed test](../tests/contract/research_client.py) checks budget and permission refusals, isolation from other tasks, recovery, paired comparisons and a valid empty selection.
+
 [DIS06](controller.md) separates observation, operator review and bounded action on CPU Life checkpoint histories. The [installed test](../tests/contract/controller.py) exercises stationary and periodic worlds, protected treatments, revoked authority, budget exhaustion and replay before approval.
 
 [DIS05](search.md#versioned-archives-dis05) preserves the original search membership when reevaluating completed results under new descriptors, scales, bins or fixed affine models. The [installed contract](../tests/contract/search.py) checks reversed deliveries, exact ties, changed winners, empty archives and reopening previous versions.
