@@ -135,3 +135,76 @@ copying, a 40-step accretion chain, balanced assembly, competing first
 instances, late discoveries, gaps, splits, merges, native Life removals
 and H1 suppression. These are engineering controls. A finite score
 cannot establish indefinite novelty or open-ended evolution.
+
+## Cross-model projections
+
+[MET12](../science/measurements/projection.py) asks how activity persists
+and recovers relative to a spatial permutation of the same size. Preview
+the comparison contract and use the [CPU worker](../apps/cli/projection_worker.cpp)
+after building the CPU preset.
+
+```sh
+bin=build/cpu-dev/biosphere
+"$bin" project compare-models --preview
+"$bin" project compare-models > build/projection.json
+"$bin" project compare-models --verify build/projection.json
+ctest --preset cpu-dev -R '^model_projection$' --output-on-failure
+```
+
+Life and Gray–Scott share a periodic 32 by 32 grid. Each starts with a
+structured mask of 66 active sites, including two squares and a glider.
+The perturbation activates site zero. A deterministic permutation applied
+to both seeds produces a second pair with the same counts and one changed
+site. All four trajectories advance together for each engine.
+
+Life reports occupancy. In Gray–Scott the background starts at (1, 0)
+and active cells at (0.5, 0.25). The primary observation is V ≥ 1/8.
+The sensitivity check uses V ≥ 1/16. Both produce one bit per site.
+A common translation preserves mask counts and Hamming comparisons.
+Compression depends on the serialized layout.
+
+### Budget and sampling
+
+* **Work** covers the first 32 synchronous ticks, or 131,072 site updates
+  across four trajectories per engine. This counts sites regardless of
+  stencil or arithmetic cost.
+* **Wall time** covers 12 ms per engine. A monotonic clock measures
+  stepping all four trajectories, projecting masks and checking full-state
+  equality. Allocation, initialization, file transfer and later analysis
+  are outside the timer. Each of 32 equally spaced deadlines takes the
+  last complete batch. Repeated ticks stay visible. Skipped ticks may hide
+  transient changes. The worker finishes the work window even when it
+  crosses the deadline earlier. The first late tick is excluded from
+  the wall sample. If no tick fits or the 2,048-tick cap prevents finding
+  the boundary, the comparison is unavailable.
+
+Verification replays the recorded number of ticks, checks projected
+trajectory digests, validates clock ordering and recomputes both cuts.
+It reuses the recorded timestamps and cannot authenticate elapsed time.
+The [installed test](../tests/contract/projection.py) also checks all
+fixed-work masks and full-state equality flags against independent Python
+updates. Wall results depend on build, load and machine.
+
+### Reading the vector
+
+Turnover is the fraction of site transitions that change between samples.
+Persistence is the fraction of initially active sites active at every
+sample. Compression divides level-9 zlib bytes by 4,224 packed input
+bytes, including the opening mask. Recovery is the first post-edit sample
+with zero Hamming distance from its reference through the end of the
+window. A null value means recovery was unobserved. Every report gives
+structured minus permuted and Life minus field differences by axis.
+
+| Primary projection at equal work | Changes out of 32,768 | Persistent out of 66 | Mask recovery tick |
+| --- | ---: | ---: | ---: |
+| Life structured | 589 | 0 | 1 |
+| Life permuted | 84 | 3 | 1 |
+| Gray–Scott structured | 25 | 61 | 3 |
+| Gray–Scott permuted | 66 | 0 | 3 |
+
+Both Gray–Scott pairs show mask recovery at tick 5 under the lower
+threshold. Neither pair returns to bitwise equality through tick 32.
+Concentrations, exact recovery, physical time, arithmetic work and
+material lineage remain incomparable across these projections. This
+single constructed comparison supplies no universal complexity ranking
+or population estimate.

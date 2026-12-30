@@ -42,6 +42,8 @@ add_executable(biosphere-hypergraph apps/cli/hypergraph_worker.cpp)
 target_link_libraries(biosphere-hypergraph PRIVATE biosphere_core)
 add_executable(biosphere-neural engines/neural/worker.cpp)
 target_link_libraries(biosphere-neural PRIVATE nlohmann_json::nlohmann_json)
+add_executable(biosphere-projection apps/cli/projection_worker.cpp)
+target_link_libraries(biosphere-projection PRIVATE biosphere_core)
 add_executable(biosphere-rules apps/cli/rule_worker.cpp)
 target_link_libraries(biosphere-rules PRIVATE biosphere_core)
 add_executable(biosphere apps/cli/main.cpp sdk/host/cli.cpp sdk/host/migrate.cpp)
@@ -56,7 +58,7 @@ foreach(asset IN ITEMS CMakeLists.txt rule.json local.yaml world.yaml engine/man
   configure_file(sdk/templates/${asset} sdk-templates/${asset} COPYONLY)
 endforeach()
 add_dependencies(biosphere biosphere-trace)
-install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural
+install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural biosphere-projection
         RUNTIME DESTINATION bin)
 install(FILES examples/regional-life.yaml examples/regional-increments.yaml examples/increment-world.yaml
               examples/swap-middle.yaml examples/split-edge.yaml examples/ordered-world.yaml
@@ -74,7 +76,7 @@ install(FILES examples/live/ports.json examples/live/hybrid-recipe.json "${PROJE
 install(FILES examples/live/walk.yaml examples/live/stateful.yaml DESTINATION share/biosphere/examples/live)
 install(FILES sdk/include/biosphere.h DESTINATION include)
 install(DIRECTORY sdk/templates/ DESTINATION share/biosphere/sdk-templates)
-add_dependencies(biosphere biosphere-neural biosphere-rules biosphere-hypergraph biosphere-life biosphere-field)
+add_dependencies(biosphere biosphere-neural biosphere-projection biosphere-rules biosphere-hypergraph biosphere-life biosphere-field)
 target_compile_definitions(biosphere PRIVATE BIOSPHERE_VERSION="${PROJECT_VERSION}-dev")
 target_link_libraries(biosphere PRIVATE biosphere_core ${CMAKE_DL_LIBS})
 add_executable(seed-square tests/fixtures/seed_square.cpp)
@@ -84,7 +86,7 @@ target_link_libraries(gallery-degree PRIVATE nlohmann_json::nlohmann_json)
 add_dependencies(biosphere gallery-degree seed-square)
 install(TARGETS gallery-degree seed-square RUNTIME DESTINATION libexec/biosphere)
 target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
-foreach(target IN ITEMS biosphere biosphere-trace biosphere-neural biosphere-rules biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square gallery-degree)
+foreach(target IN ITEMS biosphere biosphere-trace biosphere-neural biosphere-projection biosphere-rules biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square gallery-degree)
   target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endforeach()
 if(BUILD_TESTING)
@@ -252,6 +254,8 @@ if(BUILD_TESTING)
                ${PROJECT_SOURCE_DIR}/tests/contract/e11.py $<TARGET_FILE_DIR:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(distributed_e11_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 120 LABELS hardware)
     endif()
+    add_test(NAME model_projection COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/projection.py $<TARGET_FILE:biosphere>)
     add_test(NAME causal_evidence COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/causal_evidence.py $<TARGET_FILE:biosphere>)
     add_test(NAME competing_identities COMMAND ${Python3_EXECUTABLE} -I -B

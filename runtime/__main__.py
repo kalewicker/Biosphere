@@ -40,6 +40,10 @@ def main():
     ecology = sub.add_parser("ecology", help="audit population origins, turnover and reproduction")
     ecology.add_argument("source", type=Path)
     ecology.add_argument("--sample", nargs="*")
+    comparison = sub.add_parser("compare-models", help="compare CPU activity under matched budgets")
+    comparison_mode = comparison.add_mutually_exclusive_group()
+    comparison_mode.add_argument("--verify", type=Path)
+    comparison_mode.add_argument("--preview", action="store_true")
     causal = sub.add_parser(
         "causal-evidence", help="separate prediction, native reads and paired interventions"
     )
@@ -362,6 +366,20 @@ def main():
             from engines.chemistry.tokens import run
 
             result = run(args.source, args.previous)
+        elif action == "compare-models":
+            from science.measurements import projection
+
+            if args.preview:
+                result = projection.DESIGN
+            elif args.verify:
+                from .plan import read, unique
+
+                projection.verify(
+                    args.bin.resolve(), json.loads(read(args.verify), object_pairs_hook=unique)
+                )
+                result = {"verified": True, "timing": "recorded clocks reused"}
+            else:
+                result = projection.evaluate(args.bin.resolve())
         elif action == "causal-evidence":
             from . import causal_evidence
             from .plan import digest

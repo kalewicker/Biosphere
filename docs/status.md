@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[MET12](complexity.md#cross-model-projections) compares periodic CPU Life and Gray–Scott activity at equal site updates and elapsed deadlines. The [installed contract](../tests/contract/projection.py) checks the native masks, size-matched controls, threshold sensitivity and elapsed-time cuts.
+
 [MET11](attribution.md#prediction-dependency-and-intervention) compares held-out prediction, native Life reads and paired interventions on 32 evaluation grids. The [installed contract](../tests/contract/causal_evidence.py) checks individual effects, parent-level intervals and sham divergence away from the endpoint.
 
 [MET10](specimens-e10.md#competing-identities) compares component, translated template and recurrent process histories on shared CPU Life recordings. The [installed contract](../tests/contract/identity.py) checks tied associations, reunion, full cell turnover and held-out partition controls.
