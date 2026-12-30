@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI16](studio.md#compare-field-context) brings E10 field context comparisons into the Museum. The [installed contract](../tests/contract/museum.py) tests ten matched extracts, CPU replay, missing dependencies and offline playback.
+
 [UI15 and REN06](studio.md#draw-a-particle-body) add connected fixed particles in the Museum, a water field, signed activation and separate flux and proximity layers. The [installed contract](../tests/contract/organism.py) checks inheritance, conservation, failed placement and reconstruction of successive insertions.
 
 [UI14](studio.md#connect-a-field-and-two-agents) adds process wiring to the Studio builder. The [installed contract](../tests/contract/process_graph.py) checks signal timing, cycle rejection, unit diagnostics and restore. Its optional Qt mode exercises cable dragging and named connections.

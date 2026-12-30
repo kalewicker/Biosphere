@@ -20,6 +20,55 @@ def rejected(fn, reason):
     raise AssertionError("Unexpected transfer success")
 
 
+def check_context():
+    db = museum.Museum(lib)
+    data = field_context.card()
+    key = db.add("Context", data)
+    restored = field_context.restore(db, key)
+    assert restored == data
+    assert next(db.history(key))["status"] == "restored"
+    assert len(data["trials"]) == 10
+    for radius in range(5):
+        peak, control = (data["trials"][i] for i in (radius, radius + 5))
+        assert peak["center"] != control["center"]
+        assert peak["halo"] == control["halo"] == radius
+        assert (
+            len(peak["sites"])
+            == len(control["sites"])
+            == min(9, 2 * radius + 1) * min(7, 2 * radius + 1)
+        )
+        for row in [radius, radius + 5]:
+            t = data["trials"][row]
+            y, x = divmod(t["center"], 9)
+            for index in range(13):
+                intact = field_context.frame(data, index)
+                isolated = field_context.frame(data, index, row)
+                assert isolated.tick == intact.tick == index + 4
+                assert intact.pick(x, y)[2][1] == t["intact_v"][index]
+                assert isolated.pick(x, y)[2][1] == t["observed_v"][index]
+                if not index:
+                    for site in range(63):
+                        v, u = divmod(site, 9)
+                        expected = intact.pick(u, v)[2] if site in t["sites"] else (1, 0)
+                        assert isolated.pick(u, v)[2] == expected
+    assert data["trials"][0]["outcome"] == "lost at assay"
+    assert data["trials"][4]["world_exact"]
+    clone = db.clone(key, "Offline")
+    with patch.object(lib, "binary", tmp / "absent"):
+        rejected(lambda: field_context.restore(db, clone), "Missing biosphere-field")
+        assert field_context.frame(db.get(clone), 8, 0).tick == 12
+    assert next(museum.Museum(lib).history(clone))["status"] == "rejected"
+    data["context"]["profile"]["assay"] = 7
+    changed = db.add("Wrong context", data)
+    rejected(lambda: field_context.restore(db, changed), "mismatch")
+    assert next(db.history(changed))["status"] == "rejected"
+    data = db.get(key)
+    data["intact"][0] = data["intact"][1]
+    damaged = db.add("Changed checkpoint", data)
+    rejected(lambda: field_context.restore(db, damaged), "Changed E10 field checkpoint")
+    assert next(db.history(damaged))["status"] == "rejected"
+
+
 def check():
     db = museum.Museum(lib)
     source = visual.World(visual.glider(), {"starter": "glider"})
@@ -188,6 +237,32 @@ def desktop():
     assert restored.world.frame.raw[28:] == museum.shifted(visual_window.world.frame, 5, 0)
     assert [e["status"] for e in museum.Museum(library).history(clone)] == ["restored", "rejected"]
     restored.close()
+    from runtime.field_context_window import Comparison
+
+    panel = MuseumWindow(None, library)
+    panel.field.click()
+    panel.kind.setCurrentIndex(4)
+    assert panel.restore.isEnabled() and "halos" in panel.restore.text()
+    dialog = Comparison(panel, panel.store, panel.key)
+    dialog.show()
+    app.processEvents()
+    for row in range(10):
+        dialog.table.selectRow(row)
+        dialog.slider.setValue(4 + row)
+        assert dialog.views[1].frame == field_context.frame(dialog.data, row, row)
+        assert dialog.views[0].frame.tick == 4 + row
+    with patch.object(library, "binary", tmp / "missing"):
+        dialog.verify.click()
+        assert "Missing biosphere-field" in dialog.status.text()
+        dialog.slider.setValue(16)
+        assert dialog.views[1].frame.tick == 16
+    dialog.verify.click()
+    assert "verified" in dialog.status.text(), dialog.status.text()
+    assert [r["status"] for r in panel.store.history(panel.key)] == ["restored", "rejected"]
+    if os.getenv("UI16_CAPTURE"):
+        assert dialog.grab().save(os.environ["UI16_CAPTURE"])
+    dialog.close()
+    panel.close()
     visual_window.close()
     home.close()
     app.processEvents()
@@ -206,10 +281,11 @@ with TemporaryDirectory() as folder:
         )
     binary = prefix / "bin"
     sys.path.insert(0, str(prefix / "share/biosphere/project-runtime"))
-    from runtime import museum, studio, visual
+    from runtime import field_context, museum, studio, visual
     from runtime.regions import Draft
 
     lib = studio.Library(tmp / "lib", binary)
     check()
+    check_context()
     if "--qt" in sys.argv:
         desktop()

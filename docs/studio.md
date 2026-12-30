@@ -169,12 +169,32 @@ open **Museum**. Opening the collection pauses the visual session.
    stay unchanged. Rejected checks and successful transfers remain
    available under **Evidence**.
 
-State cards retain the original visual state and edit history for
+Life cards retain the original visual state and edit history for
 comparison. The extract contains the selected sites with no surrounding
 halo. Studio stores cards, photographs and transfer records in the
-private library. They are outside project exports. The Museum currently
-supports local Life restoration. Field context experiments remain in
-the separate E10 workflow.
+private library. They are outside project exports.
+
+## Compare field context
+
+Choose **Museum → Add E10 field → Compare halos**. This bundled
+[Gray–Scott example](specimens-e10.md) captures tick 4 on a periodic
+9 × 7 grid. The table pairs each radius from 0 through 4 at the
+maximum V site with an equal-area region around the same seeded random
+control site. The two regions can overlap. Cells outside each square
+start at U = 1 and V = 0. Radius 4 covers the whole grid.
+
+Select a row to scrub ticks 4–16 alongside the intact field. The table
+keeps the tick 12 assay fixed while the values below the slider follow
+the displayed tick. First loss is the first isolated center reading below
+0.01. The peak fails the assay at radius 0. A passing center can still
+have a different trajectory. Exact agreement requires every frame to
+match across the entire grid. The color scale saturates at V = 0.02.
+
+**Restore all on CPU** reruns the intact field and ten extractions using
+the installed `biosphere-field` and checks every frame against the archived
+reference. **Evidence** retains successful and rejected attempts. Missing
+engine or mismatched context blocks restoration. Archived frames remain
+viewable without the engine. This panel supports the pinned E10 example.
 
 ## Experiment queue
 

@@ -171,7 +171,7 @@ def persistence(trace):
     }
 
 
-def transplants(intact, peak, bin_dir):
+def transplants(intact, peak, bin_dir, *, playback=None):
     control = random.Random(F["random_seed"]).choice([i for i in range(W * H) if i != peak])
     trials = []
     for label, center in (("peak", peak), ("random", control)):
@@ -179,6 +179,8 @@ def transplants(intact, peak, bin_dir):
         for radius in F["halos"]:
             sites, extract = isolate(intact[0], center, radius)
             frames = field(extract, F["capture"], bin_dir)
+            if playback is not None:
+                playback.append([r.hex() for r in frames])
             actual = [values(r)[center] for r in frames]
             trials.append(
                 {

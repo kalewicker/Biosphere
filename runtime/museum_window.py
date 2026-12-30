@@ -22,6 +22,10 @@ def snapshot(canvas):
 
 
 def picture(data):
+    if data["kind"] == "field":
+        from .field_context_window import picture as field_picture
+
+        return field_picture(data)
     if data["kind"] == "organism":
         from .organism_window import picture as body_picture
 
@@ -191,6 +195,8 @@ class MuseumWindow(W.QDialog):
         head.addWidget(self.new_specimen)
         self.example = button("Add E10 glider", lambda: self.create("example"))
         head.addWidget(self.example)
+        self.field = button("Add E10 field", lambda: self.create("field"))
+        head.addWidget(self.field)
         if visual:
             self.photo = button("Save photograph", lambda: self.create("photo"))
             self.capture = button(
@@ -212,7 +218,9 @@ class MuseumWindow(W.QDialog):
         search.addWidget(self.query, 1)
         self.kind = W.QComboBox()
         self.kind.setAccessibleName("Restorability")
-        self.kind.addItems(["All specimens", "Life · restorable", "Photographs", "Organisms"])
+        self.kind.addItems(
+            ["All specimens", "Life · restorable", "Photographs", "Organisms", "Fields"]
+        )
         search.addWidget(self.kind)
         self.grid = W.QCheckBox("Contact sheet")
         self.grid.setChecked(True)
@@ -278,7 +286,7 @@ class MuseumWindow(W.QDialog):
 
     def filter(self):
         first = None
-        kind = (None, "life", "photograph", "organism")[self.kind.currentIndex()]
+        kind = (None, "life", "photograph", "organism", "field")[self.kind.currentIndex()]
         for i in range(self.cards.count()):
             item = self.cards.item(i)
             uid, meta = item.data(Qt.UserRole)
@@ -327,6 +335,12 @@ class MuseumWindow(W.QDialog):
                     f"Requires empty {c['width']} × {c['height']} {boundary} Life grid, B3/S23. Zero halo."
                 )
                 self.restore.setEnabled(True)
+            elif data["kind"] == "field":
+                details.append(
+                    "Gray–Scott · Compare five halos around peak V and a matched random center. Playback is local. CPU restoration requires biosphere-field."
+                )
+                self.restore.setText("Compare halos…")
+                self.restore.setEnabled(True)
             elif data["kind"] == "organism":
                 details.append(
                     f"{len(data['stores'])} fixed particles · water sensor and release actuator"
@@ -351,6 +365,11 @@ class MuseumWindow(W.QDialog):
             if kind == "example":
                 name = "E10 · Glider"
                 data = museum.e10()
+            elif kind == "field":
+                from .field_context import card
+
+                name = "E10 · Gray–Scott field"
+                data = card()
             else:
                 name, ok = W.QInputDialog.getText(self, "New specimen", "Name")
                 if not ok:
@@ -378,7 +397,11 @@ class MuseumWindow(W.QDialog):
                 {
                     "id": self.key,
                     "card": self.cards.currentItem().data(Qt.UserRole)[1],
-                    "extract": {k: v for k, v in data.items() if k not in ("world", "png")},
+                    "extract": {
+                        k: v
+                        for k, v in data.items()
+                        if k not in ("world", "png", "intact", "playback")
+                    },
                     "transfers": list(self.store.history(self.key)),
                 },
             )
@@ -399,7 +422,16 @@ class MuseumWindow(W.QDialog):
         from .visual_window import VisualWindow
 
         try:
-            if self.store.get(self.key)["kind"] == "organism":
+            kind = self.store.get(self.key)["kind"]
+            if kind == "field":
+                from .field_context_window import Comparison
+
+                dialog = Comparison(self, self.store, self.key)
+                dialog.exec()
+                dialog.deleteLater()
+                self.select()
+                return
+            if kind == "organism":
                 self.organism(self.key)
                 return
             dialog = TargetWindow(self, self.store, self.key)
