@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[EVO09](development.md) compares generated lessons, recorded ecological inputs and interactive foraging with the E09 developmental learner. The [installed contract](../tests/contract/development.py) checks movement interventions, matched work, held-out accuracy and reversible lesions.
+
 [EVO08](collective.md) compares isolated, intact, shuffled and sham transfers in a CPU ring model. The [installed contract](../tests/contract/collective.py) checks cue rescue, temporary contact, resource withdrawal, merger persistence and transmission.
 
 [RUL07 and RUL08](mixed.md#generated-laws) add bounded constant mutation to CPU mixed environments. The [installed contract](../tests/contract/generated_laws.py) verifies next-batch activation, expiry, inherited permissions and exact restoration of accepted and rejected proposals.

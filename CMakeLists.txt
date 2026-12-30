@@ -255,6 +255,8 @@ if(BUILD_TESTING)
     add_test(NAME specimens_e10 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e10.py $<TARGET_FILE_DIR:biosphere>)
     set_tests_properties(specimens_e10 PROPERTIES TIMEOUT 60)
+    add_test(NAME mind_development COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/development.py $<TARGET_FILE:biosphere>)
     add_test(NAME delayed_learning COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/learning.py $<TARGET_FILE:biosphere>)
     add_test(NAME neural_e09 COMMAND ${Python3_EXECUTABLE}

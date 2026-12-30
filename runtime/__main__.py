@@ -40,6 +40,10 @@ def main():
     ecology = sub.add_parser("ecology", help="audit population origins, turnover and reproduction")
     ecology.add_argument("source", type=Path)
     ecology.add_argument("--sample", nargs="*")
+    development = sub.add_parser(
+        "development", help="compare adaptive learners under matched exposure"
+    )
+    development.add_argument("--verify", type=Path)
     learning = sub.add_parser(
         "learning", help="evaluate delayed cue transfer, retention and lesions"
     )
@@ -350,6 +354,16 @@ def main():
             from engines.chemistry.tokens import run
 
             result = run(args.source, args.previous)
+        elif action == "development":
+            from engines.neural import development
+
+            if args.verify:
+                from .plan import read, unique
+
+                development.verify(json.loads(read(args.verify), object_pairs_hook=unique))
+                result = {"verified": True}
+            else:
+                result = development.evaluate(args.bin.resolve() / "biosphere-neural")
         elif action == "learning":
             from engines.neural import evaluation
 

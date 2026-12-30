@@ -88,7 +88,7 @@ EVO05,Learning,M07,SUB09,Implemented,tests/contract/e09.py,Repeat E09 oracle lea
 EVO06,Development,M07,EVO05,Implemented,tests/contract/substrates.cpp,Exercise structural proposals in larger learning campaigns
 EVO07,Evaluation,M07,EVO05,Implemented,tests/contract/learning.py,Maintain disjoint recall inputs and paired weight controls for new tasks
 EVO08,Collective reproduction,M08,EVO04,Implemented,tests/contract/collective.py,Preserve contact and funding controls when extending beyond directed rings
-EVO09,Mind development,M08,EVO06,Gap,-,Match embodied and isolated learning exposure
+EVO09,Mind development,M08,EVO06,Implemented,tests/contract/development.py,Preserve matched budgets and recorded controls for new interactive worlds
 EVO10,Model interoperability,M09,EVO07,Gap,-,Negotiate learning capabilities and reset semantics across plugins
 MET01,Observation contract,M04,SYS16,Implemented,docs/instruments.md,Extend native series definitions to plugin observers
 MET02,State and cost,M04,MET01,Implemented,tests/contract/instruments.py,Extend CPU and Metal worker meters to CUDA and HIP
