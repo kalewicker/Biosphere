@@ -190,7 +190,9 @@ missing device runs. The counts measure rows, not effort.
    [LIB05](gallery.md#substrate-examples) checks all twelve CPU examples at build time.
    [LIB06](extensions.md#portable-research-templates) verifies data-only
    template exchange and optional provider diagnostics between fresh installations.
-   SUB16 still needs per-family viewer, cost, control and device evidence.
+   [SUB16 CPU controls](gallery.md#cpu-controls-and-observations) cover all
+   twelve examples. Complete memory and trace estimates and qualify each
+   family on Metal, CUDA and HIP.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

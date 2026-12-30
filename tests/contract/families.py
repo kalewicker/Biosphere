@@ -29,6 +29,7 @@ def desktop():
     assert window.choice.count() == 12
     for i, expected in enumerate(results):
         window.choice.setCurrentIndex(i)
+        assert not window.tabs.isTabVisible(1)
         window.run.click()
         assert not window.choice.isEnabled()
         deadline = time.monotonic() + 30
@@ -38,6 +39,16 @@ def desktop():
             time.sleep(0.01)
         assert window.status.text() == "Verified on CPU", window.report.toPlainText()
         assert json.loads(window.report.toPlainText()) == [expected]
+        for index, panel, key in ((1, window.reference, "view"), (2, window.control, "null_view")):
+            window.tabs.setCurrentIndex(index)
+            assert window.tabs.isTabVisible(index)
+            rows = expected[key]["rows"]
+            assert panel.table.rowCount() == len(rows)
+            for irow, row in enumerate(rows):
+                assert [panel.table.item(irow, j).text() for j in range(len(row))] == list(
+                    map(str, row.values())
+                )
+        assert expected["diagnostic"] in window.diagnostic.text()
     window.close()
 
 
@@ -57,7 +68,25 @@ with TemporaryDirectory() as folder:
     catalog = call(*command)
     assert [c["id"] for c in catalog] == [f"SUB{i:02}" for i in range(1, 13)]
     results = call(*command, "--run", "all")
-    assert results == [{**c, "backend": "cpu", "observed": c["expected"]} for c in catalog]
+    bounds = [9504, 1008, 4, 20, 36, 2, 5, 6, 4, 100000, 36, 2048]
+    actual = [9504, 1008, 4, 3, 12, 2, 2, 5, 4, 493, 36, 20]
+    nulls = [9504, 1008, 0, 0, 0, 0, 0, 1, 4, 24, 36, 18]
+    for i, (card, result) in enumerate(zip(catalog, results, strict=True)):
+        assert all(result[k] == v for k, v in card.items())
+        assert result["backend"] == "cpu" and result["observed"] == card["expected"]
+        assert result["null"] == card["null_expected"] != result["observed"]
+        assert result["view"]["work"]["bound"] == bounds[i]
+        assert result["view"]["work"]["observed"] == actual[i]
+        assert result["null_view"]["work"]["observed"] == nulls[i]
+        assert result["view"]["rows"] != result["null_view"]["rows"]
+        assert result["diagnostic"] and result["null_sha256"] != result["invalid_sha256"]
+    assert all(r["torus"] == r["wall"] == 4 for r in results[0]["null_view"]["rows"])
+    assert all((r["u"], r["v"]) == (1, 0) for r in results[1]["null_view"]["rows"])
+    assert results[0]["view"]["rows"][-1] == {"tick": 48, "torus": 5, "wall": 4}
+    assert results[7]["null_view"]["rows"][0]["draft"] == []
+    assert results[10]["null_view"]["rows"] == [
+        {"vertex": i, "x": x, "y": y} for i, (x, y) in enumerate([(0, 0), (2, 0), (0, 1)])
+    ]
     assert "unknown family" in call(*command, "--run", "SUB13", code=2)
     if "--qt" in sys.argv:
         desktop()

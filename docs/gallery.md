@@ -131,3 +131,42 @@ source tree. Each link is a triple of unsigned link, source and target IDs.
 The CPU reduction accepts up to 4,096 vertices and 65,536 links and emits
 incoming and outgoing counts per vertex. These examples check selected
 observations. Full replay and accelerator qualification have separate gates.
+
+### CPU controls and observations
+
+Each launch runs the reference and a null in separate temporary directories.
+A third input must exit with code 2, emit the expected diagnostic and leave
+no campaign output. Studio shows the example and null in separate tables.
+Use **Receipt** for the input digests, endpoints and full row data.
+
+| Family | Null | Invalid input | Logical work bound |
+|---|---|---|---|
+| Lattice | Stable block | Cell outside grid | Cells × ticks × runs |
+| Field | Uniform equilibrium | Zero spatial step | Cells × steps |
+| Graph | Remove all links | Absent destination | Link count |
+| Hypergraph | Disconnect joins | Duplicate edge ID | Ordered pairs of distinct edges for one batch |
+| Particle | Disable wraparound | Zero pair capacity | Unordered body pairs × steps |
+| Agent | Idle phase | Duplicate agent | Transfer requests |
+| Abstract chemistry | No requests | Stock above capacity | Requested firings |
+| Virtual machine | Immediate halt | Non-byte tape value | Instruction budget |
+| Neural | Zero activity | Absent target | Edges × steps |
+| Recursive | No expansion | Boolean node cap | Unfolding visit quota |
+| Mesh | Stationary sheet | Inverted face | Constraints × iterations × steps |
+| Symbolic | No equal arguments | Unknown symbol | Matching work quota |
+
+The runner calculates these bounds before executing each valid input and
+checks the resulting counts. They describe the pinned examples. A count
+may be derived from reported steps and topology. Time, peak scratch
+memory and trace storage require separate qualification. The three YAML
+studies also include the planner's storage projection.
+
+The [arm64 CPU receipt](../benchmarks/receipts/families-cpu-arm64.json)
+records two matching Release runs. The build includes Metal support.
+Every example here selects CPU. Compare the input hashes, outputs,
+diagnostics, work and table digests on another build with the command below.
+This is an exact comparison, including floating-point table entries.
+Host and build metadata are excluded from the comparison.
+
+```sh
+python3 -B benchmarks/families.py build/cpu-dev --compare benchmarks/receipts/families-cpu-arm64.json
+```
