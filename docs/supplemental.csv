@@ -86,7 +86,7 @@ EVO03,Selection,M07,EVO01,Implemented,tests/contract/selection.py,Retain matched
 EVO04,Population history,M07,EVO02,Implemented,tests/contract/population.py,Keep donor transfer separate from descent and verify extinct branches on resume
 EVO05,Learning,M07,SUB09,Implemented,tests/contract/e09.py,Repeat E09 oracle learning freeze and reset checks
 EVO06,Development,M07,EVO05,Implemented,tests/contract/substrates.cpp,Exercise structural proposals in larger learning campaigns
-EVO07,Evaluation,M07,EVO05,Partial,docs/neural-e09.md,Add inherited-state controls to retention and lesion designs
+EVO07,Evaluation,M07,EVO05,Implemented,tests/contract/learning.py,Maintain disjoint recall inputs and paired weight controls for new tasks
 EVO08,Collective reproduction,M08,EVO04,Gap,-,Establish group reproduction and merger attribution fixtures
 EVO09,Mind development,M08,EVO06,Gap,-,Match embodied and isolated learning exposure
 EVO10,Model interoperability,M09,EVO07,Gap,-,Negotiate learning capabilities and reset semantics across plugins
@@ -98,7 +98,7 @@ MET05,Dynamics,M06,MET01,Implemented,tests/contract/dynamics.py,Retain random-mo
 MET06,Persistent novelty,M06,MET03,Implemented,tests/contract/innovation.py,Retain gap and duplication controls as new structural detectors are added
 MET07,Resources,M07,MET02 SUB14,Implemented,tests/contract/open_environment.py,Retain independent residual and hidden-credit tests
 MET08,Ecology,M07,EVO04,Implemented,tests/contract/ecology.py,Keep live transfer and fusion separate from reproductive descent on open boundaries
-MET09,Cognition,M07,EVO07,Partial,docs/neural-e09.md,Hand-check forgetting and failed adaptation costs
+MET09,Cognition,M07,EVO07,Implemented,tests/contract/learning.py,Retain signed change and censored trial and work accounting
 MET10,Emergent structures,M08,MET05,Partial,tests/contract/e10.py,Verify replacement through competing identities and reunion
 MET11,Causal inference,M08,MET10,Partial,docs/attribution.md,Present correlation separately from dependency and intervention
 MET12,Complexity across models,M08,MET04,Partial,docs/complexity.md,Validate size-matched controls across incompatible model axes

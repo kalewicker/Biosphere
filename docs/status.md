@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[EVO07 and MET09](learning.md) pair inherited and reset readout weights on disjoint delayed cues. The [installed contract](../tests/contract/learning.py) checks held-out actions, lesion budgets, signed forgetting and censored trial costs.
+
 [MET08](ecology.md) audits population origins, reproduction, turnover and ancestry coverage. The [installed contract](../tests/contract/ecology.py) checks the nine-member census, reciprocal transfer, fusion, exact immigrant resource inputs and sampled ancestry.
 
 [EVO04](population.md) reconstructs agent ancestry across phases and selection branches. The [installed contract](../tests/contract/population.py) checks distinct descendants after shared ancestry, extinct branches, donor contributions and verified continuation.

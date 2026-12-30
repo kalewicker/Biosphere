@@ -2,6 +2,9 @@
 
 The [design](../protocols/neural-e09.md) and [settings](../examples/neural-e09.json) were committed at `4dc8ba0` before scoring. The [CPU receipt](../benchmarks/receipts/e09-cpu.json) contains the counts, per-founder B scores and evidence digests.
 
+For the separate delayed-cue and inherited-weight controls, see
+[EVO07 and MET09](learning.md). The fixed E09-v1 study remains unchanged.
+
 ## Reproduce
 
 Build the CPU preset and run from the repository root. Use a fresh destination.
