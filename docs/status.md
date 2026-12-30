@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[EVO01](genomes.md) adds five deterministic encodings and sequential mutation to agent births. The [installed contract](../tests/contract/genomes.py) verifies exact clones, replay, rejection accounting and substitution counts over 4,096 seeds.
+
 [RUL06](mixed.md) couples stochastic transitions and Euler updates in CPU environments. The [installed contract](../tests/contract/mixed.py) checks feedback, competing atomic writes and exact continuation across a partially sampled window.
 
 [SUB07](tokens.md) adds ordered integer token batches with snapshot predicates, bounded generation, signed transition columns and checked conservation rows. The [installed contract](../tests/contract/tokens.py) tests 1,024 small cases, duplicate output detection, capacity failures and continuation across processes.

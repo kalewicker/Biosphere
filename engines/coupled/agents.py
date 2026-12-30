@@ -8,6 +8,7 @@ from copy import deepcopy
 from runtime.exchange import quantity
 from runtime.plan import MIB, digest, encode, integer, name, read, require, unique
 
+from . import genomes
 from .ledger import Request, settle, settle_units, spend
 
 VERSION = "biosphere.agents.v1"
@@ -33,12 +34,15 @@ def roster(agents):
     by_id = {}
     for a in sequence(agents, 256):
         require(
-            isinstance(a, dict) and a.keys() - {"components"} == {"id", "population", "store"},
+            isinstance(a, dict)
+            and a.keys() - {"components", "genome"} == {"id", "population", "store"},
             "invalid agent",
         )
         key = name(a["id"])
         require(key not in by_id, "duplicate agent")
         name(a["population"])
+        if "genome" in a:
+            genomes.decode(a["genome"])
         components = a.get("components", {})
         require(isinstance(components, dict) and len(components) <= 16, "invalid components")
         for field, value in components.items():
@@ -159,12 +163,16 @@ def _commands(phase, actors, stocks, used, units, reserve):
         require(
             isinstance(a, dict)
             and "agent" in a
-            and a.keys() <= {"agent", "requests", "send", "birth", "death"},
+            and a.keys() <= {"agent", "requests", "send", "birth", "death", "variation"},
             "invalid action buffer",
         )
         key = name(a["agent"])
         require(key in actors and key not in commands, "unknown agent or duplicate action buffer")
         commands[key] = a
+        if "variation" in a:
+            require(
+                "birth" in a and "genome" in actors[key], "variation requires a genome and birth"
+            )
         if "birth" in a:
             reserve(amount(a["birth"], units))
         for req in sequence(a.get("requests", []), 64):
@@ -234,6 +242,8 @@ def _clear(groups, commands, inbox, stocks, balances, cap, units, pool):
 def _lifecycle(state, tick, order, actors, commands, balances, stocks, pending, units):
     """Births inherit components and funded stock. Return the dying agent's remainder."""
     births = []
+    conceptions = []
+    trace_bytes = 0
     deaths = []
     retired = set(state["retired"])
     next_agents = []
@@ -261,11 +271,20 @@ def _lifecycle(state, tick, order, actors, commands, balances, stocks, pending, 
             )
         if "birth" in action:
             grant = amount(action["birth"], units)
-            balances[key] = spend(balances[key], grant)
+            remainder = spend(balances[key], grant)
             child = digest(["agents.birth.v1", key, tick])
             require(child not in actors and child not in retired, "birth identity collision")
-            next_agents.append(dict(deepcopy(a), id=child, store=action["birth"]))
-            births.append({"parent": key, "child": child, "store": action["birth"]})
+            offspring = dict(deepcopy(a), id=child, store=action["birth"])
+            if "genome" in a:
+                policy = action.get("variation", {"seed": 0, "edits": []})
+                offspring["genome"], log = genomes.vary(a["genome"], policy, actors, child, tick)
+                trace_bytes += len(encode(log))
+                require(trace_bytes <= 2 * MIB, "mutation history exceeds 2 MiB")
+                conceptions.append({"parent": key, "grant": action["birth"], "variation": log})
+            if "genome" not in a or offspring["genome"] is not None:
+                balances[key] = remainder
+                next_agents.append(offspring)
+                births.append({"parent": key, "child": child, "store": action["birth"]})
         if "death" in action:
             source = name(action["death"])
             require(source in stocks, "missing death return stock")
@@ -276,7 +295,7 @@ def _lifecycle(state, tick, order, actors, commands, balances, stocks, pending, 
             retired.add(key)
         else:
             next_agents.append(dict(a, store=external(balances[key], units)))
-    return next_agents, births, deaths, retired
+    return next_agents, births, deaths, retired, conceptions
 
 
 def advance(state, phase, pool=None):
@@ -326,7 +345,7 @@ def advance(state, phase, pool=None):
     commands = _commands(phase, actors, stocks, used, units, reserve)
     groups = [order] if synchronous else [[key] for key in order]
     transfers, suppressed = _clear(groups, commands, inbox, stocks, balances, cap, units, pool)
-    next_agents, births, deaths, retired = _lifecycle(
+    next_agents, births, deaths, retired, conceptions = _lifecycle(
         state, tick, order, actors, commands, balances, stocks, pending, units
     )
     for value in (*stocks.values(), *(amount(a["store"], units) for a in next_agents)):
@@ -360,6 +379,12 @@ def advance(state, phase, pool=None):
         "before": digest(state),
         "after": digest(updated),
     }
+    if conceptions:
+        rejected = defaultdict(int)
+        for attempt in conceptions:
+            if "rejected" in attempt["variation"]:
+                rejected[attempt["variation"]["rejected"]] += 1
+        receipt.update(conceptions=conceptions, rejections=dict(rejected))
     return deepcopy(updated), deepcopy(receipt)
 
 

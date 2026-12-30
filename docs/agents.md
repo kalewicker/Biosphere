@@ -34,6 +34,7 @@ actions. An omitted agent still participates and receives its inbox.
 | `requests` | Each claim has a unique `id`, named `source` and nonnegative `amount`. An optional `signal` requires that byte in this inbox. An optional `minimum_stock` tests the source before this activation group clears. |
 | `send` | Each message specifies a live `to` ID, byte `value` and `delay` from 1 to 4,096 ticks. Send order within one agent defines distinct event slots. |
 | `birth` | Transfer this amount from the post-exchange store to one child. The child inherits the population and components. Its ID derives from the parent, tick and birth event type. |
+| `variation` | Supply a seed and ordered edits for a genome-bearing birth. Omission clones the genome. |
 | `death` | Name the stock receiving the remaining store after birth. The agent retires permanently. |
 
 Synchronous activation reads the same committed stocks for every agent.
@@ -80,5 +81,5 @@ The [installed contract](../tests/contract/agents.py) compares synchronous
 receipts across permutations and worker counts, checks integer allocations
 against independent quotient and remainder calculations, tests asynchronous
 order sensitivity and resumes delayed deliveries across processes.
-This CPU interface runs explicit action buffers. Accelerator qualification
-and evolutionary mutation models are separate work.
+This CPU interface runs explicit action buffers. [Genome variation](genomes.md) is optional at birth. Accelerator
+qualification remains separate.

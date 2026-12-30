@@ -1,0 +1,21 @@
+{
+  "initial": {
+    "activation": "synchronous", "resource": "integer", "capacity": 8,
+    "stocks": {"pool": 0},
+    "agents": [
+      {"id": "first", "population": "strings", "store": 5,
+       "genome": {"kind": "sequence", "data": "ABCD"}},
+      {"id": "second", "population": "generators", "store": 3,
+       "genome": {"kind": "grammar", "data": "A", "rules": {"A": "AB", "B": "A"}, "steps": 3}}
+    ]
+  },
+  "phase": {
+    "actions": [
+      {"agent": "first", "birth": 2, "variation": {"seed": 7, "edits": [
+        {"id": "extend", "op": "insert", "chance": [1, 1], "at": 1, "value": "xy"},
+        {"id": "shorten", "op": "delete", "chance": [1, 1], "at": 2, "length": 2}
+      ]}},
+      {"agent": "second", "birth": 1}
+    ]
+  }
+}

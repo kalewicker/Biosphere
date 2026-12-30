@@ -80,7 +80,7 @@ RUL06,Mixed dynamics,M07,RUL04 SUB13,Implemented,tests/contract/mixed.py,Retain 
 RUL07,Higher-order laws,M08,RUL04,Gap,-,Enforce generated-law lifetime and next-batch activation
 RUL08,Rule ancestry,M08,RUL07,Gap,-,Persist parent and rejection records for inherited rules
 RUL09,Conformance,M09,RUL02,Partial,docs/sdk.md,Complete instruction-level invalid and exhaustion matrix
-EVO01,Encodings and mutation,M07,SUB06,Gap,-,Add indirect and variable genome mutation replay
+EVO01,Encodings and mutation,M07,SUB06,Implemented,tests/contract/genomes.py,Retain exact clone and edit replay across new encoder types
 EVO02,Inheritance,M07,EVO01,Gap,-,Separate sexual inheritance transfer and environmental state
 EVO03,Selection,M07,EVO01,Gap,-,Compare ecological and explicit selection against a matched null
 EVO04,Population history,M07,EVO02,Partial,runtime/lineage.py,Add population birth death and transfer histories
