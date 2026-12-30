@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI15 and REN06](studio.md#draw-a-particle-body) add connected fixed particles in the Museum, a water field, signed activation and separate flux and proximity layers. The [installed contract](../tests/contract/organism.py) checks inheritance, conservation, failed placement and reconstruction of successive insertions.
+
 [UI14](studio.md#connect-a-field-and-two-agents) adds process wiring to the Studio builder. The [installed contract](../tests/contract/process_graph.py) checks signal timing, cycle rejection, unit diagnostics and restore. Its optional Qt mode exercises cable dragging and named connections.
 
 [LIB03](resource-panel.md) runs six resource fields, five model variants, matched sham and damage branches and empty backgrounds in one project task. The [installed contract](../tests/contract/resource_panel.py) checks catalog coverage, every trajectory balance and interrupted publication.

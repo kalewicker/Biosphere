@@ -619,3 +619,38 @@ locations and 4,096 bytes per JSON Pointer. It uses the native
 parse alone does not authorize execution. The [study compiler](recipes.md)
 and project planner enforce the execution contract. General process
 graph editing is tracked under UI14.
+
+## Draw a particle body
+
+Open **Museum → New specimen**. Click grid sites to extend a chain from
+the selected particle. Choose **Join pair** and click the first point
+to close the ring. **Ring** loads an editable eight-point example.
+Select a particle to inspect its local number and coordinates. Select
+a bond for its geometric rest length and signed weight. Sites stay fixed.
+
+Assign exactly one water sensor and one release actuator. On **Heredity**,
+edit one letter per particle and choose **Apply encoding**. For example,
+`SPAPPPPP` gives p0 the sensor and p2 the actuator. The graph inherits
+sites, roles and bonds. **Preview offspring** starts with empty stores.
+**Preview 1** and **Preview 8** use the draft's starting water (0–16 per
+particle). Each preview starts fresh and uses no random draws.
+
+The sensor takes one available water unit from its site. Positive signed
+input from the previous tick activates a relay or triggers release of one
+available unit at the actuator. Bonds also move one unit down a starting
+store difference of at least two, in local pair order, before release.
+Incoming units are available to spend next tick. Hover to inspect water.
+Toggle outlines, proximity halos, signed weights and last-tick flow
+separately. Halos group sites linked by distances up to √5 cells.
+They estimate proximity only and carry no lineage information.
+
+**Insert copy** saves the specimen if needed. Its offset applies in a
+24 × 12 target with eight water units per cell. Try a second ring at
+offset (10, 0). Occupied and out-of-bounds placements preserve the draft
+and target. Each insertion logs the imported water and maps local indices
+to event-derived particle IDs. **Advance target** steps this session.
+Reopen the Museum card and choose **Replay last insertion** to reconstruct
+through the latest insertion for that card, including earlier copies and
+intervening steps. Later unsaved steps are transient. The fixed pack
+supports 2–32 particles per connected draft, 128 graph edges including
+site records, 128 target particles and 1,024 ticks.

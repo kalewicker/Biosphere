@@ -22,6 +22,10 @@ def snapshot(canvas):
 
 
 def picture(data):
+    if data["kind"] == "organism":
+        from .organism_window import picture as body_picture
+
+        return body_picture(data)
     if data["kind"] == "photograph":
         pix = QPixmap()
         require(pix.loadFromData(bytes.fromhex(data["png"]), "PNG"), "Unreadable photograph")
@@ -183,6 +187,8 @@ class MuseumWindow(W.QDialog):
         head.addWidget(label("Museum", "title"))
         head.addWidget(label("LOCAL COLLECTION", "tag"))
         head.addStretch()
+        self.new_specimen = button("New specimen", lambda: self.organism())
+        head.addWidget(self.new_specimen)
         self.example = button("Add E10 glider", lambda: self.create("example"))
         head.addWidget(self.example)
         if visual:
@@ -206,7 +212,7 @@ class MuseumWindow(W.QDialog):
         search.addWidget(self.query, 1)
         self.kind = W.QComboBox()
         self.kind.setAccessibleName("Restorability")
-        self.kind.addItems(["All specimens", "Life · restorable", "Photographs"])
+        self.kind.addItems(["All specimens", "Life · restorable", "Photographs", "Organisms"])
         search.addWidget(self.kind)
         self.grid = W.QCheckBox("Contact sheet")
         self.grid.setChecked(True)
@@ -253,9 +259,7 @@ class MuseumWindow(W.QDialog):
     def reload(self, key=None):
         self.cards.clear()
         for uid, meta in self.store.entries():
-            item = W.QListWidgetItem(
-                meta["name"] + "\n" + ("Photograph" if meta["kind"] == "photograph" else "Life")
-            )
+            item = W.QListWidgetItem(meta["name"] + "\n" + meta["kind"].title())
             item.setData(Qt.UserRole, (uid, meta))
             item.setToolTip(uid)
             try:
@@ -274,7 +278,7 @@ class MuseumWindow(W.QDialog):
 
     def filter(self):
         first = None
-        kind = (None, "life", "photograph")[self.kind.currentIndex()]
+        kind = (None, "life", "photograph", "organism")[self.kind.currentIndex()]
         for i in range(self.cards.count()):
             item = self.cards.item(i)
             uid, meta = item.data(Qt.UserRole)
@@ -290,6 +294,7 @@ class MuseumWindow(W.QDialog):
     def select(self):
         self.key = None
         self.status.clear()
+        self.restore.setText("Restore…")
         self.title.setText("Choose a specimen")
         self.image.clear()
         self.details.clear()
@@ -321,6 +326,12 @@ class MuseumWindow(W.QDialog):
                 details.append(
                     f"Requires empty {c['width']} × {c['height']} {boundary} Life grid, B3/S23. Zero halo."
                 )
+                self.restore.setEnabled(True)
+            elif data["kind"] == "organism":
+                details.append(
+                    f"{len(data['stores'])} fixed particles · water sensor and release actuator"
+                )
+                self.restore.setText("Open editor…")
                 self.restore.setEnabled(True)
             else:
                 details.append("Photograph only. No simulation state was saved. Cannot resume.")
@@ -374,10 +385,23 @@ class MuseumWindow(W.QDialog):
         except ERRORS as exc:
             self.status.setText(str(exc))
 
+    def organism(self, key=None):
+        from .organism_window import Editor
+
+        dialog = Editor(self, self.store, key)
+        dialog.exec()
+        self.query.clear()
+        self.kind.setCurrentIndex(0)
+        self.reload(dialog.saved or key)
+        dialog.deleteLater()
+
     def transfer(self):
         from .visual_window import VisualWindow
 
         try:
+            if self.store.get(self.key)["kind"] == "organism":
+                self.organism(self.key)
+                return
             dialog = TargetWindow(self, self.store, self.key)
             if dialog.exec():
                 world = dialog.result_world

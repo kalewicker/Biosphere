@@ -41,7 +41,7 @@ UI11,Visual-only mode,M05,UI06,Implemented,tests/contract/visual.py,Extend visua
 UI12,Museum basics,M05,UI08,Implemented,tests/contract/museum.py,Extend the Life target picker to contextual restoration in UI16
 UI13,Rule workspace,M06,UI04,Implemented,tests/contract/workspace.py,Retain source mapping and exhaustive output comparisons as graphical targets expand
 UI14,Process builder,M07,UI04,Implemented,tests/contract/process_graph.py,Extend the two bundled canvases to additional trusted providers
-UI15,Organism editor,M07,UI06,Gap,-,Build connected body and heredity editing
+UI15,Organism editor,M07,UI06,Implemented,tests/contract/organism.py,Retain independent development and insertion replay when adding movable packs
 UI16,Museum context,M08,UI12,Partial,docs/specimens-e10.md,Add three-context comparison and dependency refusal
 UI17,Atlas,M08,UI10,Gap,-,Build Atlas neighborhood and random-control workflow
 UI18,Accessibility and layout,M09,UI10,Gap,-,Exercise keyboard layout recovery and scaled desktop navigation
@@ -51,7 +51,7 @@ REN02,Raster tiles,M04,REN01,Implemented,runtime/viewport.py,Extend tiled CPU pi
 REN03,Graph views,M04,REN01,Implemented,tests/contract/studio.py,Extend sampled incidence views to rewrite tracking
 REN04,Overlays and picking,M05,REN02,Implemented,tests/contract/studio.py,Extend CPU layer picking to physical device readback routes
 REN05,Plots and differences,M05,REN01,Implemented,tests/contract/analysis.py,Retain spike and missing-pair checks when extending plot capture
-REN06,Bodies and connections,M07,REN04,Gap,-,Add separately selectable body flux and weight layers
+REN06,Bodies and connections,M07,REN04,Implemented,tests/contract/organism.py,Check independent layers and flux direction for additional particle packs
 REN07,Nested and causal views,M08,REN03,Gap,-,Render recursive cycles and incomplete causal histories
 REN08,3D and volume view,M09,REN04,Gap,-,Implement volume picking and mesh clipping
 REN09,Capture and performance,M09,REN05,Gap,-,Add timestamped capture and measured interactive latency

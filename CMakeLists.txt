@@ -427,6 +427,9 @@ if(BUILD_TESTING)
     add_test(NAME guided_tutorial COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/tutorial.py $<TARGET_FILE:biosphere>)
     set_tests_properties(guided_tutorial PROPERTIES TIMEOUT 90)
+    add_test(NAME organism_editor COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/organism.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(organism_editor PROPERTIES TIMEOUT 90)
     add_test(NAME museum_life COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/museum.py $<TARGET_FILE:biosphere>)
     set_tests_properties(museum_life PROPERTIES TIMEOUT 90)
