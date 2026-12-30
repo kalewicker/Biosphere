@@ -26,6 +26,9 @@ def main():
     selection = sub.add_parser("selection", help="compare matched reproductive opportunities")
     selection.add_argument("source", type=Path)
     selection.add_argument("previous", nargs="?", type=Path)
+    population = sub.add_parser("population", help="reconstruct agent lifetimes and descent")
+    population.add_argument("source", type=Path)
+    population.add_argument("previous", nargs="?", type=Path)
     controller.arguments(sub)
     research.arguments(sub)
 
@@ -325,6 +328,10 @@ def main():
             result = laws.execute(args)
         elif action == "tokens":
             from engines.chemistry.tokens import run
+
+            result = run(args.source, args.previous)
+        elif action == "population":
+            from engines.coupled.population import run
 
             result = run(args.source, args.previous)
         elif action == "selection":

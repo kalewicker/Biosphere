@@ -61,6 +61,9 @@ models. A newborn can first act in the next phase.
 For comparisons across reproductive policies, [selection](selection.md)
 branches from the same settled population and records every candidate.
 
+Use [population histories](population.md) to preserve births, deaths,
+rejected conceptions and donor contributions across committed phases.
+
 ## Recovery and limits
 
 Messages survive sender death. Recipient death cancels outstanding

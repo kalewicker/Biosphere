@@ -83,7 +83,7 @@ RUL09,Conformance,M09,RUL02,Partial,docs/sdk.md,Complete instruction-level inval
 EVO01,Encodings and mutation,M07,SUB06,Implemented,tests/contract/genomes.py,Retain exact clone and edit replay across new encoder types
 EVO02,Inheritance,M07,EVO01,Implemented,tests/contract/inheritance.py,Retain parent and donor reconstruction and common-environment controls
 EVO03,Selection,M07,EVO01,Implemented,tests/contract/selection.py,Retain matched attempt counts and score-independent controls as policies expand
-EVO04,Population history,M07,EVO02,Partial,runtime/lineage.py,Add population birth death and transfer histories
+EVO04,Population history,M07,EVO02,Implemented,tests/contract/population.py,Keep donor transfer separate from descent and verify extinct branches on resume
 EVO05,Learning,M07,SUB09,Implemented,tests/contract/e09.py,Repeat E09 oracle learning freeze and reset checks
 EVO06,Development,M07,EVO05,Implemented,tests/contract/substrates.cpp,Exercise structural proposals in larger learning campaigns
 EVO07,Evaluation,M07,EVO05,Partial,docs/neural-e09.md,Add inherited-state controls to retention and lesion designs

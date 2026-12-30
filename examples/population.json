@@ -1,0 +1,30 @@
+{
+  "initial": {
+    "activation": "synchronous", "resource": "integer", "capacity": 10,
+    "stocks": {"pool": 0},
+    "agents": [
+      {"id": "a", "population": "west", "store": 5, "genome": {"kind": "sequence", "data": "ABCD"}},
+      {"id": "b", "population": "east", "store": 2, "genome": {"kind": "sequence", "data": "wxyz"}},
+      {"id": "donor", "population": "east", "store": 1, "genome": {"kind": "sequence", "data": "QRST"}},
+      {"id": "sterile", "population": "west", "store": 1, "genome": {"kind": "sequence", "data": "Z"}}
+    ]
+  },
+  "steps": [
+    {"actions": [
+      {"agent": "a", "birth": 2,
+       "inheritance": {"cross": {"mate": "b", "prefix": 2, "start": 1, "length": 2}, "components": {}, "learned": {}},
+       "variation": {"seed": 3, "edits": [
+         {"id": "patch", "op": "transfer", "chance": [1, 1], "at": 2, "donor": "donor", "start": 1, "length": 2}
+       ]}},
+      {"agent": "donor", "death": "pool"},
+      {"agent": "sterile", "birth": 1, "death": "pool",
+       "variation": {"seed": 3, "edits": [
+         {"id": "loss", "op": "delete", "chance": [1, 1], "at": 0, "length": 1}
+       ]}}
+    ]},
+    {"actions": [
+      {"agent": "a", "birth": 1, "death": "pool"},
+      {"agent": "b", "death": "pool"}
+    ]}
+  ]
+}

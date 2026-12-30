@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[EVO04](population.md) reconstructs agent ancestry across phases and selection branches. The [installed contract](../tests/contract/population.py) checks distinct descendants after shared ancestry, extinct branches, donor contributions and verified continuation.
+
 [EVO03](selection.md) compares three reproductive policies on one settled agent population. The [installed contract](../tests/contract/selection.py) checks matched attempts, exact inclusion probabilities, rejected conceptions and continuation from saved arms.
 
 [EVO02](inheritance.md) separates parent intervals, donor transfers, inherited fields and environmental resources at agent births. The [installed contract](../tests/contract/inheritance.py) reconstructs edited children and compares matched founders with different stock histories.
