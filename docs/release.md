@@ -501,3 +501,57 @@ python3 benchmarks/e13.py build/macos-metal metal build/mixed-72h --mixed-second
 - Complete the [backend and exchange matrix](status.md), including real CUDA
   and ROCm receipts. Review model coverage, precision, budgets, visible failures,
   export provenance, source links and migration compatibility before promotion.
+
+## REN09 native preview and feedback
+
+The [M1 Pro receipt](../benchmarks/receipts/preview-m1-pro.json) records
+four separate release processes. Each advances the CPU Gray–Scott solver
+1,536 steps on a periodic 1024 × 1024 field while another independent
+CPU field of the same size runs continuously. The final foreground
+field digest agrees across all four processes. The two display conditions
+use an SDL2 Metal renderer with vsync, a 1024² streaming texture and
+a requested preview every 25 ms. Three buffers hold the producer,
+newest pending frame and consumer. An unread pending frame may be
+replaced. Committed solver updates never wait for display acknowledgment.
+
+| Condition | Million site updates/s | Presented or written | Replaced | Preview fps | p95 input ms | Peak RSS bytes | Sampled Metal peak bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| No subscriber | 313.87 | 0 | 0 | — | — | 62,259,200 | — |
+| Local viewer | 310.13 | 207 | 1 | 39.85 | 25.06 | 140,132,352 | 21,970,944 |
+| Viewer with 100 ms delay | 308.84 | 52 | 157 | 9.66 | 98.41 | 140,017,664 | 17,776,640 |
+| File exporter | 309.85 | 208 | 0 | — | — | 62,423,040 | — |
+
+The local viewer met the 30 fps and sub-100 ms p95 targets on this
+run. Its p95 frame interval was 27.53 ms. A preliminary test injected
+input every 50 ms in the display loop and measured 4.91 ms p95.
+That interval aligned with every second preview. The retained run uses
+a separate thread posting timestamped marker events every 47 ms.
+Latency ends when SDL returns from presenting the marker. This measures
+software feedback, excluding physical input hardware and panel scanout.
+One of 111 local probes arrived after the last presentation. It counts
+as infinite latency in the nearest-rank percentile. The p95 delay until
+the next solver commit was 3.20 ms for acknowledged probes. The marker
+does not command a solver update.
+
+Rows record monotonic nanoseconds relative to the start of each run.
+`frames` contains tick, consumer start and consumer finish. `input_ns`
+contains the zero-based index into `issued_ns` and presentation finish.
+Throughput uses time through the last commit. Presentation rate uses
+elapsed wall time including drain. Bytes transferred count four bytes
+per pixel uploaded or written. Metal allocation samples follow each
+presentation and can miss transient peaks. Unified memory counters
+must not be summed. The exporter writes raw preview frames to a temporary
+file and flushes the stream. This measures buffered output, separate
+from durable Studio PNG capture and Qt playback. Results describe this
+workload and do not establish interactive performance for other clients
+or hardware.
+
+With SDL2 available to CMake, reproduce on a Mac with a display using
+a fresh output path. The smoke mode uses a hidden software renderer
+and cannot qualify the hardware gate.
+
+```sh
+cmake --build --preset macos-metal --target biosphere-preview
+python3 -B benchmarks/preview.py build/macos-metal/biosphere-preview --output build/preview-repeat.json
+python3 -B benchmarks/preview.py build/macos-metal/biosphere-preview --smoke
+```

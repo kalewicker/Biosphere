@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[REN09](studio.md#recorded-playback-and-capture) exports verified images and timestamped PNG sequences. The [M1 Pro native viewer](release.md#ren09-native-preview-and-feedback) measured 39.85 fps and 25.06 ms p95 marker feedback with a concurrent 1024² field. This is separate from Qt playback performance.
+
 [REN08](studio.md#mesh-and-volume) adds orthographic scalar slices and clipped planar mesh inspection. The installed CPU and Qt contracts check voxel identity, original triangle coordinates, rejected geometry and read-only rotation. Offscreen checks do not qualify interactive performance.
 
 [SUB11](mesh.md) implements bounded planar mesh dynamics on CPU. The installed contract checks translation, pinned and weighted corrections, inversion, rollback and offline masks. Device kernels and visualization qualification remain open.

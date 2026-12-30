@@ -278,6 +278,58 @@ def layer_checks(app, lab, screen):
     assert canvas.frame.raw == frame.raw
 
 
+def capture_check(lab):
+    from hashlib import sha256
+    from unittest.mock import patch
+
+    from PySide6.QtGui import QImage
+    from PySide6.QtWidgets import QFileDialog
+
+    from runtime.capture import Capture, ExportDialog, timeline
+
+    assert lab.capture.isEnabled()
+    dialog = ExportDialog(lab)
+    shot = dialog.capture
+    assert timeline([1, 3, 10], 50)[2] == {"tick": 10, "timestamp_ms": 450, "gap_before": [4, 10]}
+    with TemporaryDirectory() as folder:
+        path = Path(folder)
+        a, b = lab.ticks[:2]
+        assert shot.export(path / "cancel", a, b, 125, lambda i: i == 1) is None
+        assert (path / "cancel.partial/000000.png").exists() and not (path / "cancel").exists()
+        single = path / "image"
+        with patch.object(QFileDialog, "getSaveFileName", return_value=(str(single), "")):
+            dialog.save()
+        assert "Saved" in dialog.info.text(), dialog.info.text()
+        assert len(list(single.glob("*.png"))) == 1
+        try:
+            shot.export(single, a, b, 125)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Overwrote existing capture")
+        clip = shot.export(path / "clip", a, b, 125)
+        data = json.loads((clip / "capture.json").read_bytes())
+        assert (
+            data["source"]["worker"] == lab.row["worker"]
+            and data["view"]["zoom"] == lab.canvas.zoom
+        )
+        assert [f["timestamp_ms"] for f in data["frames"]] == [0, (b - a) * 125]
+        for f in data["frames"]:
+            image = clip / f["file"]
+            assert sha256(image.read_bytes()).hexdigest() == f["sha256"]
+            assert f["source_sha256"] == lab.row["frames"][str(f["tick"])]
+            assert not QImage(str(image)).isNull()
+        assert (single / "000000.png").read_bytes() == (clip / "000000.png").read_bytes()
+        broken = Capture(lab)
+        broken.row["frames"][str(b)] = "0" * 64
+        try:
+            broken.export(path / "bad", a, b, 125)
+        except ValueError:
+            assert not (path / "bad").exists()
+        else:
+            raise AssertionError("Corrupt source accepted")
+
+
 def laboratory(app, lib, root):
     from PySide6.QtCore import QPointF, Qt
     from PySide6.QtTest import QTest
@@ -375,6 +427,7 @@ def laboratory(app, lib, root):
             assert canvas.links[3, 0].length() > 40
             assert canvas.links[1, 0].pointAtPercent(0) == canvas.positions["node", 8]
             assert canvas.links[1, 0].currentPosition() == canvas.positions["node", 9]
+        capture_check(lab)
         lab.play.click()
         wait_for(lambda lab=lab: process() and lab.loaded != 0)
         lab.close()

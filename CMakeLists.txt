@@ -459,6 +459,8 @@ if(BUILD_TESTING)
     add_test(NAME organism_editor COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/organism.py $<TARGET_FILE:biosphere>)
     set_tests_properties(organism_editor PROPERTIES TIMEOUT 90)
+    add_test(NAME preview_receipt COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/preview_receipt.py)
     add_test(NAME spatial_inspector COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/spatial.py $<TARGET_FILE:biosphere>)
     add_test(NAME trace_inspector COMMAND ${Python3_EXECUTABLE} -I -B
@@ -550,6 +552,17 @@ endif()
 
 if(BUILD_TESTING)
   find_package(SDL2 QUIET CONFIG)
+  if(TARGET SDL2::SDL2)
+    add_executable(biosphere-preview benchmarks/preview.cpp)
+    target_link_libraries(biosphere-preview PRIVATE biosphere_core SDL2::SDL2 Threads::Threads)
+    if(Python3_Interpreter_FOUND)
+      add_test(NAME preview_telemetry COMMAND ${Python3_EXECUTABLE} -B
+               ${PROJECT_SOURCE_DIR}/benchmarks/preview.py $<TARGET_FILE:biosphere-preview> --smoke)
+    endif()
+    if(APPLE)
+      target_link_libraries(biosphere-preview PRIVATE objc)
+    endif()
+  endif()
   function(transport_benchmark target)
     add_executable(${target} benchmarks/transport.cpp)
     target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic;-Werror>")

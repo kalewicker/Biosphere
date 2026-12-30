@@ -161,11 +161,22 @@ class Laboratory(W.QMainWindow):
         controls.addWidget(self.follow)
         self.play = button("Play recording", self.toggle)
         controls.addWidget(self.play)
+        self.ms = W.QSpinBox()
+        self.ms.setRange(1, 60000)
+        self.ms.setValue(100)
+        self.ms.setSuffix(" ms/unit")
+        self.ms.setAccessibleName("Playback milliseconds per logical unit")
+        self.ms.setVisible(kind in EXTENSIONS)
+        controls.addWidget(self.ms)
+        self.capture = button("Capture", self.export)
+        self.capture.setVisible(kind in EXTENSIONS)
+        tools.addWidget(self.capture)
         self.visual = button("Visual copy", self.visual_copy)
         self.visual.setVisible(kind == "life")
         controls.addWidget(self.visual)
         self.follow.toggled.connect(self.follow_changed)
         self.slider.valueChanged.connect(self.seek)
+        self.slider.actionTriggered.connect(self.stop)
         self.playback = QTimer(self)
         self.playback.timeout.connect(self.advance)
         self.timer = QTimer(self)
@@ -216,6 +227,15 @@ class Laboratory(W.QMainWindow):
         self.depth.setEnabled(bool(hits))
         if hits:
             self.depth.setCurrentIndex(0)
+
+    def export(self):
+        from .capture import ExportDialog
+
+        self.stop()
+        try:
+            ExportDialog(self).exec()
+        except ERRORS as exc:
+            self.statusBar().showMessage(str(exc))
 
     def visual_copy(self):
         from .visual_window import VisualWindow
@@ -308,6 +328,7 @@ class Laboratory(W.QMainWindow):
     def replace(self, row):
         old = self.target()
         self.row = row
+        self.capture.setEnabled(row["sealed"] and bool(row["frames"]))
         self.analysis.setEnabled(row["sealed"])
         self.timeline.setEnabled(row["sealed"])
         self.edit.setEnabled(row["sealed"])
@@ -371,6 +392,7 @@ class Laboratory(W.QMainWindow):
 
     def stop(self):
         self.playback.stop()
+        self.ms.setEnabled(True)
         self.play.setText("Play recording")
 
     def toggle(self):
@@ -381,7 +403,10 @@ class Laboratory(W.QMainWindow):
             if self.slider.value() == self.slider.maximum():
                 self.slider.setValue(0)
             self.play.setText("Pause recording")
-            self.playback.start(450)
+            self.ms.setEnabled(False)
+            self.play_origin = self.target()
+            self.play_started = time.monotonic_ns()
+            self.playback.start(10)
 
     def advance(self):
         if self.target() != self.loaded:
@@ -389,13 +414,20 @@ class Laboratory(W.QMainWindow):
         if self.slider.value() == self.slider.maximum():
             self.stop()
         else:
-            self.slider.setValue(self.slider.value() + 1)
+            index = self.slider.value() + 1
+            deadline = (
+                self.play_started
+                + (self.ticks[index] - self.play_origin) * self.ms.value() * 1000000
+            )
+            if time.monotonic_ns() >= deadline:
+                self.slider.setValue(index)
 
     def set_clock(self, tick):
         unit = {"life": "Tick", "field": "Step", "hypergraph": "Batch"}[self.row["profile"]]
-        self.clock.setText(
-            f"{unit} {tick}    ·    {self.ticks.index(tick) + 1} / {len(self.ticks)}"
-        )
+        index = self.ticks.index(tick)
+        gap = tick - self.ticks[index - 1] - 1 if index else 0
+        missing = f"   ·   gap of {gap}" if gap else ""
+        self.clock.setText(f"{unit} {tick}    ·    {index + 1} / {len(self.ticks)}{missing}")
 
     def present(self, frame, live=None):
         self.canvas.display(frame, (self.entry["id"], self.row["stream"], self.row["worker"]))

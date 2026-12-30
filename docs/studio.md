@@ -442,6 +442,34 @@ by revision and effective boundary. The CLI checks captured project
 evidence before returning completed receipts. Each interactive worker
 accepts up to 512 commands, reserving the last for full speed.
 
+### Recorded playback and capture
+
+**Play recording** schedules retained frames by logical time. Set
+milliseconds per tick, step or batch before starting. The clock marks
+gaps in the recorded sequence. Loading a large frame may delay playback.
+No intermediate states are synthesized.
+
+Choose **Capture** in Laboratory for a sealed Life, Gray–Scott or
+ordered hypergraph worker. Adjust camera, display channel and mask first.
+Choose the same recorded endpoint twice for a single image or two
+different endpoints for a clip. Choose a new directory outside the
+source project. The export pins the worker, source hashes, view and
+inclusive range. It renders at most 4,096 verified frames.
+
+Each numbered PNG has a row in `capture.json`. The row records its digest,
+source digest, pixel dimensions, camera center, scale and logical tick.
+The sidecar also includes the view transform, palette, units and layers.
+Graph frames include the displayed layout and coverage. Transient pointer
+highlights are omitted. `timestamp_ms` is the offset from the first tick
+at the chosen playback rate. These timestamps describe simulation time
+scaled for playback. They do not reconstruct the original wall clock.
+A `gap_before` pair describes missing logical times with an exclusive
+end. No frames are duplicated or interpolated. Cancellation or a failed
+read leaves a separate `.partial` directory. Choose a new name to retry.
+
+See [native preview measurements](release.md#ren09-native-preview-and-feedback)
+for the M1 Pro rendering workload and its limits.
+
 ### Linked analysis
 
 Open **Laboratory → Analysis** for a sealed Life, Gray–Scott or

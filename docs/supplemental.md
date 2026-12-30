@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–15, RUL01–08, EVO01–09, UI01–19, REN01–08, MET01–12, DIS01–10 and LIB01–04. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–15, RUL01–08, EVO01–09, UI01–19, REN01–09, MET01–12, DIS01–10 and LIB01–04. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -25,14 +25,14 @@ proposals remain separate from the public engineering assessment.
 |---|---:|---:|---:|---:|
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
 | Studio and interaction | 19 | 0 | 0 | 0 |
-| Rendering | 8 | 0 | 0 | 1 |
+| Rendering | 9 | 0 | 0 | 0 |
 | Substrates | 12 | 1 | 3 | 0 |
 | Rules | 7 | 1 | 1 | 0 |
 | Evolution and learning | 9 | 0 | 0 | 1 |
 | Instruments | 12 | 1 | 0 | 0 |
 | Discovery | 10 | 1 | 0 | 0 |
 | Example library | 4 | 2 | 0 | 0 |
-| Required through v1.0 | **104** | **8** | **7** | **2** |
+| Required through v1.0 | **105** | **8** | **7** | **1** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -175,8 +175,9 @@ missing device runs. The counts measure rows, not effort.
    [UI19](studio.md#research-notebook) preserves a notebook selection
    across reruns and offline export. [SUB11](mesh.md) checks planar stretch
    projection and rejected face masks through offline history. [REN08](studio.md#mesh-and-volume)
-   checks voxel IDs, clipped face picks and read-only rotation. Next is
-   M09 REN09, timestamped capture and measured interactive performance.
+   checks voxel IDs, clipped face picks and read-only rotation. [REN09](studio.md#recorded-playback-and-capture)
+   adds timestamped capture and [M1 Pro preview measurements](release.md#ren09-native-preview-and-feedback).
+   Next is M09 EVO10, learning model interoperability and reset contracts.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 
