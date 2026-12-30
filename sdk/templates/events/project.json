@@ -1,0 +1,10 @@
+{
+  "version": 1, "name": "chimes", "extensions": ["manifest.json"],
+  "limits": {"slots": 1, "host_mib": 128, "device_mib": 0, "disk_mib": 64},
+  "tasks": [
+    {"id": "bells", "kind": "study", "recipe": "recipe.json",
+     "plugin": {"engine": {"capabilities": ["dated_events"]}}},
+    {"id": "suffix", "kind": "restore", "source": "bells", "step": 6},
+    {"id": "silent", "kind": "study", "recipe": "silence.json", "plugin": "manifest.json"}
+  ]
+}

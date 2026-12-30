@@ -55,6 +55,8 @@ add_executable(biosphere-rules apps/cli/rule_worker.cpp)
 target_link_libraries(biosphere-rules PRIVATE biosphere_core)
 add_executable(biosphere apps/cli/main.cpp sdk/host/cli.cpp sdk/host/migrate.cpp)
 foreach(asset IN ITEMS CMakeLists.txt rule.json local.yaml world.yaml engine/manifest.json engine/plugin.c engine/step.h
+                       events/manifest.json events/engine.py events/project.json
+                       events/recipe.json events/silence.json events/invalid.json
                        learning-project.json reservoir/manifest.json reservoir/model.py reservoir/study.json
                        observer/manifest.json observer/plugin.c
                        environment/field-project.json environment/field-recipe.json environment/field.json environment/field.py
@@ -457,6 +459,8 @@ if(BUILD_TESTING)
     add_test(NAME composition COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/composition.py $<TARGET_FILE:biosphere>)
     set_tests_properties(composition PROPERTIES TIMEOUT 90)
+    add_test(NAME event_provider COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/event_provider.py $<TARGET_FILE:biosphere>)
     add_test(NAME plugin_project COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/plugin_project.py $<TARGET_FILE:biosphere>)
     set_tests_properties(plugin_project PROPERTIES TIMEOUT 90)

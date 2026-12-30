@@ -1,6 +1,7 @@
 """Install the native examples, then cross the process boundary with partial states."""
 
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -112,3 +113,50 @@ with TemporaryDirectory() as root:
     contracted = call({"kind": "neural", "edit": narrower, "steps": doc["steps"]}, expanded)
     assert contracted["cancelled"] == 1 and contracted["activity"] == [[0, 0.5]]
     assert len(contracted["checkpoint"]["body"]["history"]) == 6
+
+    particles = json.loads((examples / "particles.json").read_bytes())
+    full = call(particles)
+    assert full["estimate"] == {
+        "pair_capacity": 3,
+        "pair_checks_upper_bound": 36,
+        "recorded_positions": 39,
+        "bond_visits": 0,
+    }
+    assert full["frames"][0]["pairs"] == 1
+    assert math.isclose(full["frames"][1]["positions"][0][0], 0.11)
+    assert math.isclose(full["frames"][1]["positions"][1][0], 9.89)
+    left = call(dict(particles, steps=5))
+    right = call({"kind": "particle", "steps": 7}, left)
+    assert left["frames"][:-1] + right["frames"] == full["frames"]
+    assert right["checkpoint"] == full["checkpoint"]
+    left["checkpoint"]["body"]["world"]["periodic"] = False
+    call({"kind": "particle", "steps": 1}, left, fail=True)
+    silent = call(json.loads((examples / "particles-null.json").read_bytes()))
+    assert all(f["positions"] == silent["frames"][0]["positions"] for f in silent["frames"])
+    call(json.loads((examples / "particles-invalid.json").read_bytes()), fail=True)
+    particles["initial"]["bonds"] = [{"a": 1, "b": 3, "rest": 1, "stiffness": 0.1}]
+    coupled = call(particles)
+    assert coupled["estimate"]["bond_visits"] == 12
+    assert coupled["frames"][1]["positions"][2] != [5, 4]
+    particles["initial"]["bodies"][1]["id"] = 1
+    call(particles, fail=True)
+    if "--qt" in sys.argv:
+        sys.path.insert(0, str(tmp / "share/biosphere/project-runtime"))
+        from PySide6.QtWidgets import QApplication
+
+        from runtime.particle_window import Particles
+
+        app = QApplication([])
+        view = Particles(cli.parent)
+        view.show()
+        view.demo()
+        assert view.data == full
+        view.tick.setValue(12)
+        view.body.setCurrentIndex(1)
+        app.processEvents()
+        assert "9.558142" in view.info.text() and not view.canvas.grab().isNull()
+        view.demo(True)
+        assert view.data == silent and view.tick.value() == 0
+        view.load(examples / "particles-invalid.json")
+        assert "budget exceeded" in view.info.text() and view.data == silent
+        view.close()

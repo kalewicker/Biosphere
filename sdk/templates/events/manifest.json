@@ -1,0 +1,12 @@
+{
+  "api": "biosphere.events.v1",
+  "id": "example.chimes",
+  "version": "1",
+  "module": "engine.py",
+  "backend": "cpu",
+  "state_schema": "chimes.v1",
+  "capabilities": ["checkpoint", "dated_events"],
+  "state_bytes": 256,
+  "host_mib": 64,
+  "segment_seconds": 5
+}

@@ -43,5 +43,35 @@ ctest --preset cpu-dev -R '^particle_cpu$' --output-on-failure
 
 The [B07 transport workload](release.md#sys27-field-and-particle-transport)
 couples this reference to CPU and Metal fields with an optional live
-viewer. Particle campaign placement, portable serialization and
-accelerator kernels remain separate integration work.
+viewer. Particle campaign placement and accelerator kernels remain separate integration work.
+
+## Particle recipes
+
+```sh
+biosphere substrate examples/particles.json > particles-out.json
+echo '{"kind":"particle","steps":4}' > continue.json
+biosphere substrate continue.json particles-out.json > continued.json
+biosphere substrate examples/particles-null.json
+biosphere substrate examples/particles-invalid.json
+```
+
+The [example](../examples/particles.json) starts two disks across a
+periodic seam. Their distance is 0.2. The first step moves their centers
+from 0.1 and 9.9 to 0.11 and 9.89. The fixed-wall control removes the
+contact. The final command deliberately exceeds a zero pair cap and
+fails without a partial result. Studio exposes both valid runs under
+**Home → Traces → Particles**.
+
+The CPU adapter accepts 1–1,024 bodies, up to 4,096 springs and 1–256
+steps per request. A spring uses `a` and `b` IDs, `rest` length and
+`stiffness`. The contact buffer holds at most 65,536 pairs. Each run
+allows 65,536 recorded positions and 16,777,216 possible pair checks
+across its steps. The estimate uses all unordered pairs as an upper
+bound. Frames give actual nearby and coincident pair counts for each
+outgoing update. Positions follow the returned ID order.
+
+The versioned checkpoint retains the absolute tick, world parameters,
+bonds and all body properties. Subsequent requests supply only the kind
+and step count. The [CLI test](../tests/contract/substrate_cli.py) compares
+a 5+7 split with a continuous 12-step trajectory and rejects a changed
+checkpoint. This verifies same-host CPU replay only.

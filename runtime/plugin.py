@@ -56,6 +56,7 @@ def plan(t, path, item, binary, registry):
 
 
 def python_descriptor(descriptor, plugin):
+    events = isinstance(plugin, dict) and plugin.get("api") == "biosphere.events.v1"
     require(
         isinstance(plugin, dict)
         and set(plugin)
@@ -66,19 +67,23 @@ def python_descriptor(descriptor, plugin):
             "module",
             "backend",
             "state_schema",
-            "metric",
+            *(() if events else ("metric",)),
             "capabilities",
             "state_bytes",
             "host_mib",
             "segment_seconds",
         }
-        and plugin["api"] == "biosphere.engine.v1",
+        and plugin["api"] in ("biosphere.engine.v1", "biosphere.events.v1"),
         "unsupported plugin manifest",
     )
-    for key in ("id", "version", "state_schema", "metric"):
+    for key in ("id", "version", "state_schema"):
         name(plugin[key])
+    if not events:
+        name(plugin["metric"])
     require(
-        plugin["backend"] == "cpu" and plugin["capabilities"] == ["checkpoint", "integer_series"],
+        plugin["backend"] == "cpu"
+        and plugin["capabilities"]
+        == ["checkpoint", "dated_events" if events else "integer_series"],
         "unsupported engine capabilities or placement",
     )
     integer(plugin["state_bytes"], 1, MIB // 2)
@@ -91,6 +96,7 @@ def python_descriptor(descriptor, plugin):
 
 
 def python_plan(t, plugin, module):
+    plugin = dict(plugin)
     size = plugin["state_bytes"]
     t.update(engine=str(module), plugin=plugin, profile="plugin")
     recipe = json.loads(t["input"], object_pairs_hook=unique)
@@ -103,9 +109,17 @@ def python_plan(t, plugin, module):
     stop = integer(recipe["stop"], 1, 256)
     period = integer(recipe["checkpoint_every"], 1, stop)
     call(t, {"config": recipe["config"]})
+    t["storage"] = {"runs": 1, "projected_bytes": (size + 16384) * (2 + stop // period)}
+    if plugin["api"] == "biosphere.events.v1":
+        t["profile"] = "events"
+        plugin["segment_bytes"] = size + 16384 + 512 * (period + 1)
+        t["storage"].update(
+            event_limit=4 * (stop + 1),
+            projected_bytes=plugin["segment_bytes"] * (2 + stop // period)
+            + 2 * (65536 + 768 * (stop + 1)),
+        )
     t["study"] = digest([plugin, recipe])
     t["jobs"] = [{"run_id": digest([t["study"], 0])}]
-    t["storage"] = {"runs": 1, "projected_bytes": (size + 16384) * (2 + stop // period)}
     return plugin["host_mib"]
 
 
@@ -142,6 +156,23 @@ def rebuild(out):
     publish(reports / "summary.json", json.loads((out / "outcome.json").read_bytes()))
 
 
+def validate_events(blocks, first, last, previous):
+    require(isinstance(blocks, list) and len(blocks) == last - first + 1, "missing event interval")
+    for block in blocks:
+        require(
+            isinstance(block, list) and len(block) <= 4 and len(encode(block)) <= 512,
+            "event budget exceeded",
+        )
+        for event in block:
+            require(isinstance(event, dict) and set(event) == {"kind", "value"}, "invalid event")
+            name(event["kind"])
+            integer(event["value"], -(2**63), 2**63 - 1)
+    if previous is not None:
+        require(
+            encode(blocks[0]) == encode(previous["samples"][-1]), "inconsistent restored events"
+        )
+
+
 def run_segment(binary, t, request, previous, native, lease):
     """Return the complete interval payload before publishing a checkpoint."""
     from .extensions import segment
@@ -170,6 +201,11 @@ def run_segment(binary, t, request, previous, native, lease):
             and (previous is None or previous["state"] == frames[0]),
             "invalid native views",
         )
+    elif t["profile"] == "events":
+        reply = call(t, dict(request, dated_events=True), lease)
+        validate_events(reply["samples"], first, step, previous)
+        require(len(encode(reply["state"])) <= plugin["state_bytes"], "oversized event state")
+        return {"state": reply["state"], "samples": reply["samples"]}
     else:
         reply = call(t, request, lease)
     low, high = (0, 2**64) if native else (-(2**63), 2**63)
@@ -305,6 +341,8 @@ def execute_one(t, out, source, lease, binary, aid):
             body["predecessor"] == digest(previous) and body["first"] == first,
             "disconnected plugin checkpoint",
         )
+        if t["profile"] == "events" and existing:
+            validate_events(body["samples"], first, step, previous)
         if environment and existing:
             from .environment import verify_interval
 
@@ -372,7 +410,17 @@ def execute_one(t, out, source, lease, binary, aid):
         "failed": int(bool(reason)),
         "pending": 0,
     }
-    if composed or environment:
+    if t["profile"] == "events":
+        report["runs"][0]["events"] = (
+            None
+            if reason
+            else [
+                {"tick": tick, "ordinal": ordinal, **event}
+                for tick, block in enumerate(samples, start)
+                for ordinal, event in enumerate(block)
+            ]
+        )
+    elif composed or environment:
         report["measurements"] = plugin["measurements"]
         report["runs"][0]["series"] = None if reason else series
         report["runs"][0][trace] = None if reason else events

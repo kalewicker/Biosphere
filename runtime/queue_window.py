@@ -117,6 +117,19 @@ class QueueWindow(W.QDialog):
         for i in range(4, 10):
             self.table.setColumnWidth(i, 82)
         layout.addWidget(self.table, 1)
+        self.timeline_title = label("", "muted", True)
+        layout.addWidget(self.timeline_title)
+        self.timeline = W.QTableWidget(0, 4)
+        self.timeline.setAccessibleName("Dated events")
+        self.timeline.setHorizontalHeaderLabels(["Tick", "Order", "Event", "Value"])
+        self.timeline.horizontalHeader().setSectionResizeMode(2, W.QHeaderView.Stretch)
+        self.timeline.verticalHeader().hide()
+        self.timeline.setSelectionBehavior(W.QAbstractItemView.SelectRows)
+        self.timeline.setEditTriggers(W.QAbstractItemView.NoEditTriggers)
+        self.timeline.setAlternatingRowColors(True)
+        self.timeline.setMaximumHeight(210)
+        self.shown_timeline = None
+        layout.addWidget(self.timeline)
         self.health = label("Connecting…", "muted", True)
         layout.addWidget(self.health)
         toolbar = line(layout)
@@ -195,8 +208,29 @@ class QueueWindow(W.QDialog):
             selection.blockSignals(False)
         self.update_actions()
 
+    def show_events(self, rows):
+        run = rows[0].get("timeline") if len(rows) == 1 and not self.error else None
+        self.timeline_title.setVisible(run is not None)
+        self.timeline.setVisible(run is not None)
+        if run == self.shown_timeline:
+            return
+        self.shown_timeline = run
+        self.timeline.setRowCount(0)
+        if run is None:
+            return
+        events = run["events"]
+        self.timeline_title.setText(
+            f"Event timeline   ·   ticks {run['first']}–{run['last']}   ·   {len(events)} events"
+        )
+        self.timeline.setRowCount(len(events))
+        for i, event in enumerate(events):
+            for j, field in enumerate(("tick", "ordinal", "kind", "value")):
+                self.timeline.setItem(i, j, W.QTableWidgetItem(str(event[field])))
+        self.timeline.resizeColumnToContents(3)
+
     def update_actions(self):
         rows = self.selected()
+        self.show_events(rows)
         self.count.setText(f"{len(rows)} selected   /   {self.proxy.rowCount()} visible")
         actions = queue_view.actions(rows, self.workers()) if self.valid else set()
         for name, btn in self.buttons.items():
@@ -250,8 +284,10 @@ class QueueWindow(W.QDialog):
             self.health.setText(f"Disconnected{age} · {self.error}")
         if not self.future and now >= self.next:
             self.scope = self.workers()
+            selection = self.selected()
+            requested = selection[0]["id"] if len(selection) == 1 else None
             self.future = self.pool.submit(
-                queue_view.snapshot, self.library, self.entry, self.scope
+                queue_view.snapshot, self.library, self.entry, self.scope, requested
             )
             self.next = now + 1
 

@@ -95,7 +95,11 @@ def plan(binary, t, registry, selector):
             selector = node.get("assembly", node)
             require(isinstance(selector, dict), "invalid assembly")
             engine, spec, paths["engine/" + alias] = resolve(
-                registry, "engine", selector["engine"], ["checkpoint"]
+                registry,
+                "engine",
+                selector["engine"],
+                ["checkpoint"],
+                apis=("biosphere.engine.v1", "biosphere.c.v1"),
             )
             query = node["coupler"]
             require(

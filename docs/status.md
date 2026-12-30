@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SUB16](extensions.md#event-only-engines) adds the external event-only example, a queue timeline and [CPU particle replay](particles.md#particle-recipes) in the trace inspector. The full twelve-family contract remains partial, including missing backend implementations and physical device receipts.
+
 [MET13](instruments.md#standalone-analysis-sdk) ships a standalone C and Python segment reader and reconstructs measurement reports from raw censuses. Five partial and eight hardware rows remain in the [supplemental register](supplemental.md).
 
 [RUL09](sdk.md#instruction-conformance) passed 39 fixtures on CPU and M1 Pro Metal. Physical CUDA and AMD HIP runs remain open.

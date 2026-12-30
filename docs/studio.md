@@ -251,6 +251,10 @@ table shows local project quotas in MiB. A task can cover several seeds
 or treatments. Selecting it acts on the entire task. Filtering clears
 selection so a hidden job cannot be included accidentally.
 
+Select one completed [event-only task](extensions.md#event-only-engines) to
+open its timeline below the queue. The table preserves emission order within
+a tick. An empty stream shows zero events over its full recording interval.
+
 - **Pause selected** holds queued tasks across scheduler restarts.
   Dependencies still wait and reservations remain in force. Other ready
   tasks can run. **Resume selected** releases the hold. If the scheduler
@@ -828,6 +832,13 @@ validation or population-level uncertainty estimate.
 Open **Home → Traces**. The first two tabs have a **Run example** button that runs
 a bundled CPU example in temporary storage. Opening existing evidence is
 read-only.
+
+**Particles** runs the [periodic seam and fixed-wall examples](particles.md#particle-recipes)
+or opens a local particle recipe. Select an ID and scrub through the recorded
+ticks. The orange trail follows that ID for up to 32 transitions, skipping
+jumps across periodic boundaries. The pair count belongs to the update
+starting at the displayed tick. A rejected input leaves the last good
+trajectory available.
 
 **Recursive worlds** reads a [SUB10 checkpoint](recursive.md) folder
 containing `state.bin` and `report.json`. Studio checks the digest,

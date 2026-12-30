@@ -151,3 +151,44 @@ that probes preserve learning. The example learns a one-step delay with
 readout `[0, 2]`. The founder returns to `[0, 0]`. Project verification
 replays the complete report. This fixture tests interoperability only.
 Additional solver qualification remains separate under EXT06.
+
+## Event-only engines
+
+The [chimes example](../sdk/templates/events/engine.py) tests whether an
+external substrate can work without a spatial layout, entity inspector or
+dense scalar measurement. In a new directory outside the checkout, use
+an installed CLI to create a private copy and run it.
+
+```sh
+biosphere sdk new events bells
+biosphere project discover bells --kind engine --capability dated_events
+biosphere project plan bells/project.json
+biosphere project submit experiment bells/project.json
+biosphere project run experiment
+biosphere project inspect experiment chimes/bells
+```
+
+Open the project in Studio and select **Project actions → Experiment
+queue**. Select the completed bells task to see ten dated events. The
+suffix starts at tick six and contains seven, including both chimes at
+the boundary. The silent control covers all 13 instants with no events.
+Changing the first recipe path to `invalid.json` should fail at planning
+because a zero period cannot advance.
+
+A trusted `biosphere.events.v1` module implements the same `validate`,
+`initial` and `advance` functions as a CPU Python engine. Its
+`observe(state)` returns an ordered list of zero to four records per
+tick. Each has a `kind` identifier and signed 64-bit integer `value`.
+The host limits each list to 512 canonical JSON bytes and assigns
+`tick` and zero-based `ordinal`. The module cannot supply its own clock
+or overwrite another record at the same time. Checkpoint boundaries
+are reobserved and checked before joining intervals. A failed interval
+leaves the prior checkpoint intact and the attempted run unselected.
+
+The plan exposes the event ceiling and projected storage, including the
+repeated checkpoint samples and published reports. Reindexing rebuilds
+the `dated_events` table keyed by attempt, run, tick and ordinal.
+The [installed test](../tests/contract/event_provider.py) checks queue
+holds, resume, rollback, offline history and tamper detection. These
+engines support campaign controls and checkpoint restoration. They do
+not advertise a live worker mailbox or a composable state view.

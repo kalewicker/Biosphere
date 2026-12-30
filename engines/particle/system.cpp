@@ -118,7 +118,7 @@ Interaction evaluate(const State &s, const Parameters &p) {
     return out;
 }
 
-State advance(const State &s, const Parameters &p) {
+State advance(const State &s, const Parameters &p, Interaction *observed) {
     auto interactions = evaluate(s, p);
     State next = s;
     for (size_t i = 0; i < s.ids.size(); ++i) {
@@ -136,6 +136,8 @@ State advance(const State &s, const Parameters &p) {
         else if (x.x < 0 || x.y < 0 || x.x >= p.extent.x || x.y >= p.extent.y)
             throw std::domain_error("particle left fixed domain");
     }
+    if (observed)
+        *observed = std::move(interactions);
     return next;
 }
 } // namespace biosphere::particle

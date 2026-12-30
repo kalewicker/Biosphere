@@ -30,5 +30,5 @@ struct Interaction {
     uint32_t coincident = 0;
 };
 Interaction evaluate(const State &, const Parameters &);
-State advance(const State &, const Parameters &);
+State advance(const State &, const Parameters &, Interaction *observed = nullptr);
 } // namespace biosphere::particle

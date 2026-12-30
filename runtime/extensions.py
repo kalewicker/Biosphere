@@ -51,7 +51,7 @@ def discover(binary, paths):
             from .composition import descriptor
 
             info, spec, module = descriptor(manifest, data)
-        elif data.get("api") == "biosphere.engine.v1":
+        elif data.get("api") in ("biosphere.engine.v1", "biosphere.events.v1"):
             spec, module = python_descriptor(manifest, data)
             info = {
                 "api": spec["api"],
@@ -63,8 +63,11 @@ def discover(binary, paths):
                 "backend": spec["backend"],
                 "capabilities": spec["capabilities"],
                 "sha256": spec["sha256"],
-                "measurement": {"name": spec["metric"], "type": "int64"},
             }
+            if spec["api"] == "biosphere.events.v1":
+                info["view"] = "timeline"
+            else:
+                info["measurement"] = {"name": spec["metric"], "type": "int64"}
         else:
             require(
                 manifest.name == "manifest.json" and data.get("target") == "cpu",
@@ -103,7 +106,7 @@ def discover(binary, paths):
     return registry
 
 
-def resolve(registry, kind, query, required=()):
+def resolve(registry, kind, query, required=(), *, apis=None):
     require(
         isinstance(query, dict)
         and set(query)
@@ -128,6 +131,7 @@ def resolve(registry, kind, query, required=()):
         info = entry[0]
         if (
             info["kind"] == kind
+            and (apis is None or info["api"] in apis)
             and set(required).union(caps) <= set(info["capabilities"])
             and all(k in info and info[k] == v for k, v in query.items() if k != "capabilities")
         ):
@@ -157,7 +161,8 @@ def bind(binary, t, registry, selector):
         registry,
         "engine",
         selector["engine"],
-        ["checkpoint", "state_view" if native else "integer_series"],
+        ["checkpoint", "state_view"] if native else ["checkpoint"],
+        apis=None if native else ("biosphere.engine.v1", "biosphere.events.v1"),
     )
     if not native:
         return python_plan(t, spec, module)

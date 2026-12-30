@@ -34,7 +34,12 @@ def main():
                 raise ValueError("engine state exceeds declared bound")
             state = json.loads(encoded)
             sample = api["observe"](json.loads(encoded))
-            if type(sample) is not int or not -(2**63) <= sample < 2**63:
+            if request.get("dated_events"):
+                block = canonical(sample)
+                if not isinstance(sample, list) or len(sample) > 4 or len(block) > 512:
+                    raise ValueError("event budget exceeded")
+                sample = json.loads(block)
+            elif type(sample) is not int or not -(2**63) <= sample < 2**63:
                 raise ValueError("expected signed 64-bit observation")
             samples.append(sample)
         response.update(state=state, samples=samples)

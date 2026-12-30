@@ -18,7 +18,7 @@ foreach(asset IN ITEMS examples/volume.json examples/mesh-sheet.json examples/di
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
 install(DIRECTORY examples/research DESTINATION share/biosphere/examples FILES_MATCHING PATTERN "*.json")
-install(FILES examples/volume.json examples/mesh.json examples/mesh-sheet.json examples/mesh-project.json examples/symbolic.json examples/symbolic-project.json examples/tokens.json examples/tokens-next.json
+install(FILES examples/particles.json examples/particles-null.json examples/particles-invalid.json examples/volume.json examples/mesh.json examples/mesh-sheet.json examples/mesh-project.json examples/symbolic.json examples/symbolic-project.json examples/tokens.json examples/tokens-next.json
         examples/agents.json examples/agents-next.json examples/genomes.json examples/inheritance.json examples/selection.json examples/resource-panel.json examples/population.json examples/collective.json examples/ecology.json
         examples/research-grant.json examples/research-project.json
         examples/controller.json examples/controller-project.json examples/controller-life.yaml

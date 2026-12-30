@@ -276,20 +276,27 @@ int command(int argc, char **argv, const fs::path &bin) {
     Json result;
     if (op == "new" && argc == 5) {
         const std::string kind = argv[3];
-        check(kind == "engine" || kind == "observer", "expected engine or observer");
+        check(kind == "engine" || kind == "observer" || kind == "events",
+              "expected engine, observer or events");
         auto templates = bin / "sdk-templates";
         if (!fs::is_directory(templates))
             templates = bin.parent_path() / "share/biosphere/sdk-templates";
         fs::path dest = argv[4];
         check(fs::create_directories(dest), "destination already exists");
-        for (auto name : {"CMakeLists.txt", "rule.json"})
-            fs::copy_file(templates / name, dest / name);
-        for (auto name : {"manifest.json", "plugin.c"})
-            fs::copy_file(templates / kind / name, dest / name);
-        if (kind == "engine") {
-            fs::copy_file(templates / kind / "step.h", dest / "step.h");
-            for (auto name : {"local.yaml", "world.yaml"})
+        if (kind == "events") {
+            for (auto name : {"manifest.json", "engine.py", "project.json", "recipe.json",
+                              "silence.json", "invalid.json"})
+                fs::copy_file(templates / kind / name, dest / name);
+        } else {
+            for (auto name : {"CMakeLists.txt", "rule.json"})
                 fs::copy_file(templates / name, dest / name);
+            for (auto name : {"manifest.json", "plugin.c"})
+                fs::copy_file(templates / kind / name, dest / name);
+            if (kind == "engine") {
+                fs::copy_file(templates / kind / "step.h", dest / "step.h");
+                for (auto name : {"local.yaml", "world.yaml"})
+                    fs::copy_file(templates / name, dest / name);
+            }
         }
         result = {{"kind", kind}, {"created", dest.string()}};
     } else if ((op == "check" || op == "bench") && argc == 4) {
@@ -368,7 +375,7 @@ int command(int argc, char **argv, const fs::path &bin) {
     else if (op == "inspect" && argc == 4)
         result = inspect(argv[3]);
     else
-        throw std::runtime_error("sdk new engine|observer DIR | describe|check|bench PLUGIN | run "
+        throw std::runtime_error("sdk new engine|observer|events DIR | describe|check|bench PLUGIN | run "
                                  "ENGINE OBSERVER RULE cpu | "
                                  "compile SOURCE | execute PROGRAM WORLD BACKEND [PREVIOUS] | normalize RULE | rule RULE BACKEND | migrate CAMPAIGN NEW_DIR | inspect DIR");
     std::cout << result.dump() << '\n';

@@ -59,7 +59,13 @@ def plan(binary, t, registry, selector):
     )
     providers = {}
     paths = {}
-    info, spec, module = resolve(registry, "engine", selector["engine"], ["checkpoint"])
+    info, spec, module = resolve(
+        registry,
+        "engine",
+        selector["engine"],
+        ["checkpoint"],
+        apis=("biosphere.engine.v1", "biosphere.c.v1"),
+    )
     native = info["api"] == "biosphere.c.v1"
     schema = info["state_schema"]
     recipe = json.loads(t["input"], object_pairs_hook=unique)

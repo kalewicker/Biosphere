@@ -11,6 +11,7 @@ from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 
 from . import relations, segments
 from .desktop import dialog_body
+from .particle_window import Particles
 from .plan import require
 from .spatial_window import Spatial
 from .studio import ERRORS
@@ -349,3 +350,5 @@ class Inspector(W.QDialog):
         tabs.addTab(self.terms, "Symbolic terms")
         self.spatial = Spatial()
         tabs.addTab(self.spatial, "Mesh and volume")
+        self.particles = Particles(home.library.binary)
+        tabs.addTab(self.particles, "Particles")

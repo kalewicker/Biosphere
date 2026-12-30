@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from . import controls, lifecycle
+from .adapters import checked
 from .plan import require
 from .project import State
 from .studio import ERRORS, reader
@@ -12,7 +13,7 @@ def values(jobs, field):
     return ", ".join(sorted({str(j[field]) for j in jobs if field in j}))
 
 
-def snapshot(library, entry, workers=False):
+def snapshot(library, entry, workers=False, timeline=None):
     root = Path(entry["path"])
     with reader(root / "journal.sqlite") as db:
         state = State(db, root)
@@ -53,6 +54,15 @@ def snapshot(library, entry, workers=False):
                 "waiting": t.get("waiting_for", []),
                 "block_reason": t.get("block_reason"),
             }
+            if (
+                not workers
+                and timeline == record["id"]
+                and t["profile"] == "events"
+                and t["state"] == "completed"
+            ):
+                attempt = t["attempts"][-1]
+                report = checked(root / "attempts" / attempt["id"] / "result", t, attempt)
+                record["timeline"] = report["runs"][0]
             records.append(record)
     if workers:
         lookup = {r["task"]: r for r in records}

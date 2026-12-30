@@ -185,7 +185,10 @@ missing device runs. The counts measure rows, not effort.
    on CPU and Metal. Physical CUDA and HIP evidence remains open.
    [MET13](instruments.md#standalone-analysis-sdk) recomputes observation
    reports in an analysis-only installation and reads detached segments.
-   Next is M09 SUB16, verifying the contract for each substrate family.
+   [SUB16](extensions.md#event-only-engines) exercises an external dated
+   event provider and adds [particle recipes](particles.md#particle-recipes).
+   Continue SUB16 with the twelve-family inventory and missing launch,
+   control and backend checks alongside LIB05.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

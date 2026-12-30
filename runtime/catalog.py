@@ -21,6 +21,7 @@ CREATE TABLE artifacts(attempt TEXT,path TEXT,sha256 TEXT,PRIMARY KEY(attempt,pa
 CREATE TABLE checkpoints(attempt TEXT,run TEXT,engine_attempt TEXT,step INTEGER,sha256 TEXT,manifest_sha256 TEXT,PRIMARY KEY(attempt,run,engine_attempt,step));
 CREATE TABLE runs(attempt TEXT,unit TEXT,run TEXT,state TEXT,details TEXT,PRIMARY KEY(attempt,unit,run));
 CREATE TABLE measurements(attempt TEXT,run TEXT,tick INTEGER,name TEXT,type TEXT,value TEXT,PRIMARY KEY(attempt,run,tick,name));
+CREATE TABLE dated_events(attempt TEXT,run TEXT,tick INTEGER,ordinal INTEGER,kind TEXT,value INTEGER,PRIMARY KEY(attempt,run,tick,ordinal));
 CREATE TABLE decisions(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
 CREATE TABLE rule_proposals(attempt TEXT,run TEXT,tick INTEGER,law TEXT,accepted INTEGER,details TEXT,PRIMARY KEY(attempt,run,law));
 CREATE TABLE exchanges(attempt TEXT,run TEXT,tick INTEGER,details TEXT,PRIMARY KEY(attempt,run,tick));
@@ -199,6 +200,15 @@ def index_result(db, folder, t, a, studies):
     for unit, key, state, r in rows(kind, root, report):
         db.execute("INSERT INTO runs VALUES(?,?,?,?,?)", (aid, unit, key, state, encode(r)))
         if "plugin" in t and state == "completed":
+            if t["profile"] == "events":
+                db.executemany(
+                    "INSERT INTO dated_events VALUES(?,?,?,?,?,?)",
+                    (
+                        (aid, key, e["tick"], e["ordinal"], e["kind"], e["value"])
+                        for e in r["events"]
+                    ),
+                )
+                counts["dated_events"] = len(r["events"])
             grouped = kind in ("replicate", "factorial")
             if grouped:
                 r = read_json(root / r["artifact"])["runs"][0]

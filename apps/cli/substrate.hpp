@@ -1,5 +1,6 @@
 #pragma once
 #include "engines/neural/sparse.hpp"
+#include "engines/particle/system.hpp"
 #include "engines/vm/machine.hpp"
 
 namespace biosphere::substrate {
@@ -116,13 +117,91 @@ inline Json neural_steps(const Json &request, const Json &previous) {
     return {
         {"cancelled", dropped}, {"activity", outputs}, {"checkpoint", parse_json(net.snapshot())}};
 }
+inline particle::Vec point(const Json &v) {
+    require(v.is_array() && v.size() == 2 && v[0].is_number() && v[1].is_number());
+    return {v[0], v[1]};
+}
+
+inline Json particles(const Json &request, const Json &previous) {
+    using namespace particle;
+    require(request.size() == 2 + size_t(previous.is_null()));
+    const unsigned steps = number(request.at("steps"), 256);
+    require(steps > 0);
+    unsigned tick = 0;
+    Json world;
+    if (previous.is_null())
+        world = request.at("initial");
+    else {
+        const auto &checkpoint = previous.at("checkpoint");
+        const auto &body = checkpoint.at("body");
+        require(checkpoint.size() == 2 && checkpoint.at("sha256") == digest(body.dump()) &&
+                body.size() == 3 && body.at("schema") == "particles.v1");
+        tick = number(body.at("tick"), UINT32_MAX - steps);
+        world = body.at("world");
+    }
+    auto &bodies = world.at("bodies");
+    const auto &bonds = world.at("bonds");
+    require(world.size() == 7 && bodies.is_array() && !bodies.empty() && bodies.size() <= 1024 &&
+            bonds.is_array() && bonds.size() <= 4096 && world.at("periodic").is_boolean() &&
+            world.at("cutoff").is_number() && world.at("dt").is_number());
+    const Parameters params{point(world.at("extent")), world.at("cutoff"), world.at("dt"),
+                            world.at("periodic"), number(world.at("pair_cap"), 65536)};
+    State state;
+    for (const auto &b : bodies) {
+        require(b.size() == 6 && b.at("id").is_number_unsigned() && b.at("mass").is_number() &&
+                b.at("radius").is_number() && b.at("stiffness").is_number());
+        state.ids.push_back(b.at("id"));
+        state.position.push_back(point(b.at("position")));
+        state.velocity.push_back(point(b.at("velocity")));
+        state.mass.push_back(b.at("mass"));
+        state.radius.push_back(b.at("radius"));
+        state.stiffness.push_back(b.at("stiffness"));
+    }
+    for (const auto &b : bonds) {
+        require(b.size() == 4 && b.at("a").is_number_unsigned() && b.at("b").is_number_unsigned() &&
+                b.at("rest").is_number() && b.at("stiffness").is_number());
+        state.bonds.push_back({b.at("a"), b.at("b"), b.at("rest"), b.at("stiffness")});
+    }
+    const auto n = bodies.size();
+    const auto candidates = n * (n - 1) / 2;
+    require(n * (steps + 1) <= 65536 && candidates * steps <= 16777216);
+    Json frames = Json::array();
+    auto frame = [&](const State &s) {
+        Json points = Json::array();
+        for (auto v : s.position)
+            points.push_back({v.x, v.y});
+        frames.push_back({{"tick", tick}, {"positions", points}});
+    };
+    frame(state);
+    for (unsigned i = 0; i < steps; ++i) {
+        Interaction observed;
+        state = advance(state, params, &observed);
+        frames.back()["pairs"] = observed.pairs.size();
+        frames.back()["coincident"] = observed.coincident;
+        ++tick;
+        frame(state);
+    }
+    for (size_t i = 0; i < n; ++i) {
+        bodies[i]["position"] = {state.position[i].x, state.position[i].y};
+        bodies[i]["velocity"] = {state.velocity[i].x, state.velocity[i].y};
+    }
+    const Json body = {{"schema", "particles.v1"}, {"tick", tick}, {"world", world}};
+    return {{"ids", state.ids}, {"frames", frames},
+            {"estimate", {{"pair_checks_upper_bound", candidates * steps},
+                          {"pair_capacity", params.pair_cap}, {"bond_visits", bonds.size() * steps},
+                          {"recorded_positions", n * (steps + 1)}}},
+            {"checkpoint", {{"body", body}, {"sha256", digest(body.dump())}}}};
+}
+
 inline Json run(const Json &request, const Json &previous) {
     auto kind = request.at("kind");
-    require((kind == "vm" || kind == "neural") &&
+    require((kind == "vm" || kind == "neural" || kind == "particle") &&
             previous.is_null() == request.contains("initial"));
     if (!previous.is_null())
         require(previous.at("kind") == kind);
-    auto result = kind == "vm" ? machine(request, previous) : neural_steps(request, previous);
+    auto result = kind == "vm"         ? machine(request, previous)
+                  : kind == "particle" ? particles(request, previous)
+                                       : neural_steps(request, previous);
     result["kind"] = kind;
     return result;
 }
