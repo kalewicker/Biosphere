@@ -160,8 +160,27 @@ class Interval:
     def records(self):
         return [self.tracks[i].record(t) for t, i in self.rows]
 
-    def export(self, path, provenance, image=None):
+    def selection(self, provenance):
         records = self.records()
+        ids = {i for _, i in self.rows}
+        trials = [
+            dict(track.worker, treatment=track.row["treatment"])
+            for i, track in enumerate(self.tracks)
+            if i in ids
+        ]
+        return {
+            "schema": "biosphere.analysis.v1",
+            "source": provenance,
+            "window": [self.first, self.last + 1],
+            "measure": self.definition,
+            "trials": trials,
+            "samples_sha256": digest(records),
+            "samples": records,
+        }
+
+    def export(self, path, provenance, image=None):
+        manifest = self.selection(provenance)
+        records = manifest["samples"]
         text = io.StringIO(newline="")
         writer = csv.DictWriter(text, fieldnames=list(records[0]))
         writer.writeheader()
@@ -170,12 +189,6 @@ class Interval:
             with path.open("x", encoding="utf-8", newline="") as f:
                 f.write(text.getvalue())
             return
-        ids = {i for _, i in self.rows}
-        trials = [
-            dict(track.worker, treatment=track.row["treatment"])
-            for i, track in enumerate(self.tracks)
-            if i in ids
-        ]
         trial_csv = io.StringIO(newline="")
         columns = (
             "run_id",
@@ -192,16 +205,7 @@ class Interval:
         )
         table = csv.DictWriter(trial_csv, fieldnames=columns, extrasaction="ignore")
         table.writeheader()
-        table.writerows(trials)
-        manifest = {
-            "schema": "biosphere.analysis.v1",
-            "source": provenance,
-            "window": [self.first, self.last + 1],
-            "measure": self.definition,
-            "trials": trials,
-            "samples_sha256": digest(records),
-            "samples": records,
-        }
+        table.writerows(manifest["trials"])
         with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED) as z:
             z.writestr("selection.json", encode(manifest))
             z.writestr("samples.csv", text.getvalue())

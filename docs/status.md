@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[UI19](studio.md#research-notebook) stores private Markdown notes and revisions with immutable observation selections, plots and bookmarks. Installed tests reopen the original evidence after a second study run and removal of the source project and bookmark from the test library.
+
 [UI18](studio.md#keyboard-navigation-and-layout) adds saved layouts for Home and Laboratory, keyboard inspection and compact panels. The installed Qt test checks the W01 keyboard journey at 200% scale and recovery from a simulated lost monitor. Physical hot-plug and native file dialogs still need hands-on qualification.
 
 [LIB04](research-templates.md) installs four discovery projects. The editable designs freeze selection before validation, keep a low-scoring comparison and test recovery through the same archive as E07.

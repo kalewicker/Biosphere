@@ -45,7 +45,7 @@ UI15,Organism editor,M07,UI06,Implemented,tests/contract/organism.py,Retain inde
 UI16,Museum context,M08,UI12,Implemented,tests/contract/museum.py,Retain matched random regions and offline playback for additional field profiles
 UI17,Atlas,M08,UI10,Implemented,tests/contract/atlas.py,Retain disjoint controls and frozen original-space neighbors when adding other profiles
 UI18,Accessibility and layout,M09,UI10,Implemented,tests/contract/accessibility.py,Repeat monitor removal with physical displays and native dialogs
-UI19,Research notebook,M09,UI01,Gap,-,Store research notes against immutable evidence identities
+UI19,Research notebook,M09,UI01,Implemented,tests/contract/notebook.py,Verify offline revisions and exports after a rerun
 REN01,Preview transport,M04,SYS12,Implemented,tests/contract/slow_preview.py,Qualify preview transport on physical device routes
 REN02,Raster tiles,M04,REN01,Implemented,runtime/viewport.py,Extend tiled CPU picking to aggregate overview layers
 REN03,Graph views,M04,REN01,Implemented,tests/contract/studio.py,Extend sampled incidence views to rewrite tracking

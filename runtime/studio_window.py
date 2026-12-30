@@ -291,6 +291,7 @@ class Home(W.QMainWindow):
         self.museum = button("Museum", lambda: self.guard(self.show_museum))
         self.atlas = button("Atlas", lambda: self.guard(self.show_atlas))
         self.trace = button("Traces", lambda: self.guard(self.show_traces))
+        self.notebook = button("Notebook", lambda: self.guard(self.show_notebook))
         shell.addWidget(bar)
         body = W.QVBoxLayout()
         body.setContentsMargins(28, 16, 28, 18)
@@ -319,7 +320,11 @@ class Home(W.QMainWindow):
         sample_col.addWidget(label("Start with a model", "section"))
         tiles = line(sample_col)
         self.home_rows = [
-            (top, self.brand, [self.visual, self.laws, self.museum, self.atlas, self.trace]),
+            (
+                top,
+                self.brand,
+                [self.visual, self.laws, self.museum, self.atlas, self.trace, self.notebook],
+            ),
             (header, self.home_title, actions),
         ]
         self.tiles = tiles
@@ -430,17 +435,17 @@ class Home(W.QMainWindow):
         self.poll()
 
     def arrange(self, width):
-        columns = 5 if width >= 930 else 3 if width >= 620 else 2 if width >= 440 else 1
+        columns = 6 if width >= 930 else 3 if width >= 620 else 2 if width >= 440 else 1
         if self.columns == columns:
             return
         self.columns = columns
         for grid, heading, buttons in self.home_rows:
             while grid.count():
                 grid.takeAt(0)
-            grid.addWidget(heading, 0, 0, 1, 1 if columns == 5 else columns)
+            grid.addWidget(heading, 0, 0, 1, 1 if columns == 6 else columns)
             for i, control in enumerate(buttons):
                 row, col = divmod(i, columns)
-                grid.addWidget(control, row + int(columns != 5), col + int(columns == 5))
+                grid.addWidget(control, row + int(columns != 6), col + int(columns == 6))
         self.tiles.setDirection(
             W.QBoxLayout.TopToBottom if width < 680 else W.QBoxLayout.LeftToRight
         )
@@ -645,6 +650,11 @@ class Home(W.QMainWindow):
         from .atlas_window import Atlas
 
         Atlas(self).exec()
+
+    def show_notebook(self):
+        from .notebook_window import Reader
+
+        Reader(self, self.library).exec()
 
     def show_museum(self):
         from .museum_window import MuseumWindow

@@ -303,6 +303,10 @@ class Analysis(W.QDialog):
         top.addWidget(self.paired)
         top.addWidget(button("Distribution", self.distribution))
         top.addWidget(button("Evidence", self.evidence))
+        from .notebook_window import annotate
+
+        self.note = button("Add note", lambda: annotate(self, lab.library))
+        top.addWidget(self.note)
         top.addWidget(button("Export CSV", lambda: self.save(False)))
         top.addWidget(button("Save chart + data", lambda: self.save(True), True))
         query = line(shell)

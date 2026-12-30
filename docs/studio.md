@@ -21,7 +21,7 @@ a project directory to open it directly. Use `--library DIRECTORY`
 to keep a separate private library outside the projects. The default
 is the platform's local application data folder for Biosphere Studio.
 The library contains paths, private notes, journal digests, observation
-positions, visual bookmarks and Museum specimens. Deleting it loses all
+positions, research notebooks, visual bookmarks and Museum specimens. Deleting it loses all
 of that local data.
 
 - **Open a world** opens an existing project folder. For a legacy
@@ -476,6 +476,39 @@ Field studies offer both center channels.
    Missing values and actual times are empty in CSV and null in JSON.
    Status, reason, exposure, units, inheritance and right censoring are
    explicit. Frame hashes are empty when no local frame was recorded.
+
+### Research notebook
+
+Use **Laboratory → Analysis → Add note** after choosing a measure,
+cohort, time range and sample row. For example, select ticks 24 through
+28 on the boundary study and focus the torus row at tick 25. The saved
+bookmark records the count and the absence of a frame at that tick.
+The chart and samples include the whole interval, stored as [24, 29).
+
+Enter a title, author and Markdown. Tags are comma-separated and
+case-insensitive. Optionally attach a named Visual Life bookmark. Studio
+copies that session and its layout into the note as a separate attachment.
+It does not assume the attachment is a recorded frame of the selected run.
+
+Open **Home → Notebook** even if the project is offline. Search by title,
+author, tag or note text. The **Note** tab shows the saved Markdown as
+plain text. **Plot** shows the saved chart. **Evidence** contains the
+original query, project and worker attempt IDs, observer definition,
+sample bookmark, chart digest, records, campaign provenance and any
+attachment. The notebook never reruns a query when opening an entry.
+A later result needs its own note. **Revise note** appends a timestamped
+revision linked to its predecessor and keeps the original evidence.
+A second edit based on the same predecessor must start from the newest
+revision.
+
+**Export entire notebook** includes all entries in this private Studio
+library, across projects and regardless of search filters. Choose a new
+ZIP filename on a filesystem supporting hard links. The archive contains
+an ordered `index.json`, Markdown files and note metadata under `notes/`,
+and one JSON and PNG pair per distinct selection under `evidence/`.
+The metadata's `evidence` digest identifies this pair. Author names are
+user-entered. Digests check integrity and do not authenticate authors.
+Keep a separate project archive for full simulation replay.
 
 ### Comparing series
 

@@ -8,6 +8,8 @@ Try the [guided Life tutorial](docs/gallery.md#guided-tutorial) to compare two b
 
 Open [Studio Home](docs/studio.md) with `biosphere studio` to browse the seven [starter projects](docs/gallery.md) or reconnect to a running project. Open [Visual Life](docs/studio.md#visual-life) to paint, follow and bookmark a moving pattern without recording scientific measurements. Use [Museum](docs/studio.md#museum) to preserve it and compare a restored copy with its source.
 
+Use the [research notebook](docs/studio.md#research-notebook) to save an observation, chart and exact sample range with a Markdown note. Reopen the evidence from Studio Home after a rerun.
+
 Choose **Build an experiment** to [edit a recipe](docs/studio.md#experiment-builder) and review its dry run. Select **Laboratory** to inspect a Life grid, Gray–Scott field or ordered hypergraph. Choose [Start interactive](docs/studio.md#interactive-workers) to step through a native run. Use the [Life timeline and region editor](docs/studio.md#life-regions-and-timeline) to replay gaps or fork a saved checkpoint. [Compare branches](docs/studio.md#compare-life-branches) to inspect exact site differences and undo edits in a private draft. Use the [experiment queue](docs/studio.md#experiment-queue) to pause, retry or cancel selected work. [Analysis](docs/studio.md#linked-analysis) links a chart interval to raw samples and saved worlds. The desktop client uses optional Qt 6 bindings.
 
 Plan a [bounded parameter search](docs/project.md#bounded-campaign-designs) with `biosphere project plan examples/design.json`.
