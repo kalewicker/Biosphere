@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SUB06](agents.md) adds a CPU agent model with synchronous and ordered asynchronous activation, integer and rational transfers, funded births, deaths and checkpointed message queues. The [installed contract](../tests/contract/agents.py) checks all 576 storage and proposal order pairs for four agents and 1,750 small integer allocations.
+
 [DIS08](research-client.md) restricts study proposals, execution and evidence access to one operator-defined project menu. The [installed test](../tests/contract/research_client.py) checks budget and permission refusals, isolation from other tasks, recovery, paired comparisons and a valid empty selection.
 
 [DIS06](controller.md) separates observation, operator review and bounded action on CPU Life checkpoint histories. The [installed test](../tests/contract/controller.py) exercises stationary and periodic worlds, protected treatments, revoked authority, budget exhaustion and replay before approval.

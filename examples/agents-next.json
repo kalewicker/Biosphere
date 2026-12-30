@@ -1,0 +1,10 @@
+{
+  "phase": {
+    "actions": [
+      {
+        "agent": "b",
+        "requests": [{"id": "b2", "source": "reserve", "amount": 2, "signal": 7}]
+      }
+    ]
+  }
+}

@@ -59,6 +59,7 @@ def settle(field, stores, capacity, requests, pool=None):
     require(
         all(type(v) in (int, Q) and v >= 0 for v in (*field, *stores, capacity)), "invalid stock"
     )
+    requests = tuple(requests)
     groups = defaultdict(int)
     demand = defaultdict(int)
     for r in requests:
@@ -75,6 +76,7 @@ def settle(field, stores, capacity, requests, pool=None):
         )
         groups[r.cell] += r.amount
         demand[r.agent] += r.amount
+    require(len({(r.agent, r.port) for r in requests}) == len(requests), "duplicate request")
     # Reserve receiver capacity across all ports before clearing any cell.
     require(all(stores[i] + v <= capacity for i, v in demand.items()), "unreserved demand")
     work = [(r, field[r.cell], groups[r.cell]) for r in requests]
@@ -87,3 +89,42 @@ def settle(field, stores, capacity, requests, pool=None):
 def spend(stock, amount):
     require(0 <= amount <= stock, "unaccepted spend")
     return stock - amount
+
+
+def settle_units(field, stores, capacity, requests, pool=None):
+    """Round exact shares per source. Agent and port ranks must be stable IDs."""
+    requests = tuple(requests)
+    require(
+        all(type(v) is int for v in (*field, *stores, capacity))
+        and all(type(r.amount) is int for r in requests),
+        "integer stock and requests required",
+    )
+    # Validate reservations and the unrounded exchange with the rational ledger.
+    left, _, shares = settle(field, stores, capacity, requests, pool)
+    amounts = []
+    fractions = defaultdict(list)
+    unassigned = [int(v - after) for v, after in zip(field, left, strict=True)]
+    for i, row in enumerate(shares):
+        r = row.request
+        units = int(row.accepted)
+        amounts.append(units)
+        unassigned[r.cell] -= units
+        fractions[r.cell].append((units - row.accepted, r.agent, r.port, i))
+    for source, group in fractions.items():
+        extra = unassigned[source]
+        require(0 <= extra <= len(group), "invalid integer remainder")
+        for _, _, _, i in sorted(group)[:extra]:
+            amounts[i] += 1
+    remaining, balances = list(field), list(stores)
+    rows = []
+    for row, amount in zip(shares, amounts, strict=True):
+        r = row.request
+        require(0 <= amount <= r.amount, "invalid integer transfer")
+        remaining[r.cell] -= amount
+        balances[r.agent] += amount
+        rows.append(Transfer(r, amount))
+    require(
+        tuple(remaining) == left and all(0 <= v <= capacity for v in balances),
+        "integer clearing residual",
+    )
+    return tuple(remaining), tuple(balances), rows

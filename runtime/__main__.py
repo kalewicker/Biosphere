@@ -17,6 +17,9 @@ def main():
 
     from . import controller, dynamics, information, innovation, research
 
+    agents = sub.add_parser("agents", help="settle one bounded agent phase")
+    agents.add_argument("source", type=Path)
+    agents.add_argument("previous", nargs="?", type=Path)
     controller.arguments(sub)
     research.arguments(sub)
 
@@ -314,6 +317,10 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "agents":
+            from engines.coupled.agents import run
+
+            result = run(args.source, args.previous)
         elif action == "grant":
             result = research.issue(Project(args.project, args.bin), Path(args.policy))
         elif action == "revoke":

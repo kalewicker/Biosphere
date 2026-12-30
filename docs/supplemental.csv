@@ -60,7 +60,7 @@ SUB02,Field,M03,SYS11,Hardware,protocols/gray-scott-v1.md,Complete full-field bo
 SUB03,Graph,M03,SYS11,Implemented,tests/contract/graph_view.cpp,Qualify segmented reductions beyond the CPU reference
 SUB04,Hypergraph,M03,SYS11,Hardware,protocols/hypergraph-v1.md,Finish device parity for tiled and untiled competition
 SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Extend B07 to campaign placement and particle device kernels
-SUB06,Agent,M07,SYS11,Partial,tests/contract/e08.py,Validate arbitrary synchronous agent permutations and duplicate requests
+SUB06,Agent,M07,SYS11,Implemented,tests/contract/agents.py,Retain permutation and delivery replay checks when adding evolution models
 SUB07,Abstract chemistry,M07,SYS11,Partial,docs/chemistry.md,Generalize chain conservation to declared reaction matrices
 SUB08,Virtual machine,M07,SYS11,Implemented,docs/substrates.md,Extend bounded VM replay to device kernels and campaign placement
 SUB09,Neural,M07,SYS11,Implemented,docs/substrates.md,Extend sparse recurrence and delayed replay to device kernels

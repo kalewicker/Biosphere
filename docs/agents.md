@@ -1,0 +1,84 @@
+# Agent phases (SUB06)
+
+The [CPU reference model](../engines/coupled/agents.py) advances one
+committed phase per call. Start with the [two populations](../examples/agents.json)
+and pass the first result to the [next phase](../examples/agents-next.json).
+
+```sh
+bin=build/cpu-dev/biosphere
+"$bin" project agents examples/agents.json > build/agents-1.json
+"$bin" project agents examples/agents-next.json build/agents-1.json > build/agents-2.json
+ctest --preset cpu-dev -R '^(agent_phases|coupled_e08)$' --output-on-failure
+```
+
+Agents `a` and `b` each request two units from a spring containing three.
+The stable tie gives `a` two and `b` one. Agent `a` funds a child with one
+unit and returns its remaining unit to the spring on death. Its delayed
+message reaches `b` at tick two, enabling the reserve request. The child
+has one unit, `b` has three, and the spring has one. Both receipts show
+zero residual.
+
+## Inputs and ordering
+
+Supply `initial` only on the first call. It fixes activation, the resource
+representation, shared store capacity, named stocks and the agent list.
+Agent IDs are unique across populations. Optional `components` hold named
+signed 32-bit integers. With no resource exchange, use an empty stock
+map, zero capacity and zero stores. No metabolism is implicit.
+
+Each `phase.actions` entry names one agent and may contain the following
+actions. An omitted agent still participates and receives its inbox.
+
+| Field | Semantics |
+|---|---|
+| `requests` | Each claim has a unique `id`, named `source` and nonnegative `amount`. An optional `signal` requires that byte in this inbox. An optional `minimum_stock` tests the source before this activation group clears. |
+| `send` | Each message specifies a live `to` ID, byte `value` and `delay` from 1 to 4,096 ticks. Send order within one agent defines distinct event slots. |
+| `birth` | Transfer this amount from the post-exchange store to one child. The child inherits the population and components. Its ID derives from the parent, tick and birth event type. |
+| `death` | Name the stock receiving the remaining store after birth. The agent retires permanently. |
+
+Synchronous activation reads the same committed stocks for every agent.
+The [shared E08 ledger](../engines/coupled/ledger.py) reserves each
+receiver's full eligible demand across sources before clearing. Excess
+demand over store capacity rejects the phase. For a source containing
+`S` with total demand `D`, each claim `d` gets `d × min(S,D) / D`
+when `D` is positive. Zero demand transfers nothing.
+
+Use `resource: rational` with reduced strings such as `"3/2"` or `"0"`
+for exact shares. Use `resource: integer` with JSON integers for
+indivisible units. Floor every share, then distribute each source's
+remaining allocatable units in descending fractional remainder order.
+Ties use ascending agent ID then request ID. Buffer and storage order
+cannot determine a synchronous winner.
+
+Asynchronous activation requires `phase.order` listing each current ID
+exactly once. Each agent senses and clears against the previous agent's
+updated stocks. The receipt records this order. Births, stock returns
+from deaths and outgoing messages commit at the phase boundary in both
+models. A newborn can first act in the next phase.
+
+## Recovery and limits
+
+Messages survive sender death. Recipient death cancels outstanding
+deliveries and records their IDs. Due messages are consumed once in
+event ID order. The checkpoint includes future deliveries, retired IDs
+and every used request ID, including suppressed claims. Reusing a
+request ID in a later phase fails. The CLI verifies the checkpoint
+digest and structure. The Python `restore(checkpoint, expected)` API
+also accepts a separately retained digest. The receipt is explanatory
+and does not participate in restoration.
+
+A phase stages private balances and checks total inventory before returning
+a new state. Invalid actions, overdrafts or capacity errors leave the
+caller’s state unchanged. Limits include 256 live agents, 512 sources,
+16 components, 64 requests and 16 outgoing messages per agent per phase,
+2,048 pending deliveries and 8,192 entries each for request and retired
+IDs. Integer amounts fit 63 unsigned bits. Canonical rational strings
+have up to 96 characters and the combined denominator budget is 1,024
+bits. The checkpoint state is bounded to 2 MiB and CLI files to 4 MiB.
+
+The [installed contract](../tests/contract/agents.py) compares synchronous
+receipts across permutations and worker counts, checks integer allocations
+against independent quotient and remainder calculations, tests asynchronous
+order sensitivity and resumes delayed deliveries across processes.
+This CPU interface runs explicit action buffers. Accelerator qualification
+and evolutionary mutation models are separate work.

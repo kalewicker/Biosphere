@@ -1,5 +1,7 @@
 # Bounded VM and sparse neural CPU models
 
+See [agent phases](agents.md) for the SUB06 CPU agent model and delayed delivery.
+
 Use `biosphere substrate REQUEST.json [PREVIOUS.json]` for a bounded
 step or interval. Each invocation writes one JSON result to stdout.
 Supply `initial` on the first request only. To continue, pass the last

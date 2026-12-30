@@ -1,0 +1,27 @@
+{
+  "initial": {
+    "activation": "synchronous",
+    "resource": "integer",
+    "capacity": 5,
+    "stocks": {"spring": 3, "reserve": 2},
+    "agents": [
+      {"id": "b", "population": "east", "store": 0},
+      {"id": "a", "population": "west", "store": 0, "components": {"range": 1}}
+    ]
+  },
+  "phase": {
+    "actions": [
+      {
+        "agent": "b",
+        "requests": [{"id": "b1", "source": "spring", "amount": 2}]
+      },
+      {
+        "agent": "a",
+        "requests": [{"id": "a1", "source": "spring", "amount": 2}],
+        "send": [{"to": "b", "value": 7, "delay": 1}],
+        "birth": 1,
+        "death": "spring"
+      }
+    ]
+  }
+}
