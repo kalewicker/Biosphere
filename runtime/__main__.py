@@ -40,6 +40,8 @@ def main():
     ecology = sub.add_parser("ecology", help="audit population origins, turnover and reproduction")
     ecology.add_argument("source", type=Path)
     ecology.add_argument("--sample", nargs="*")
+    identity = sub.add_parser("identity", help="compare competing E10 object histories")
+    identity.add_argument("--verify", type=Path)
     development = sub.add_parser(
         "development", help="compare adaptive learners under matched exposure"
     )
@@ -354,6 +356,16 @@ def main():
             from engines.chemistry.tokens import run
 
             result = run(args.source, args.previous)
+        elif action == "identity":
+            from science.specimens import identity
+
+            if args.verify:
+                from .plan import read, unique
+
+                identity.verify(json.loads(read(args.verify), object_pairs_hook=unique))
+                result = {"verified": True}
+            else:
+                result = identity.evaluate(args.bin.resolve())
         elif action == "development":
             from engines.neural import development
 

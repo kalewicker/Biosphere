@@ -99,7 +99,7 @@ MET06,Persistent novelty,M06,MET03,Implemented,tests/contract/innovation.py,Reta
 MET07,Resources,M07,MET02 SUB14,Implemented,tests/contract/open_environment.py,Retain independent residual and hidden-credit tests
 MET08,Ecology,M07,EVO04,Implemented,tests/contract/ecology.py,Keep live transfer and fusion separate from reproductive descent on open boundaries
 MET09,Cognition,M07,EVO07,Implemented,tests/contract/learning.py,Retain signed change and censored trial and work accounting
-MET10,Emergent structures,M08,MET05,Partial,tests/contract/e10.py,Verify replacement through competing identities and reunion
+MET10,Emergent structures,M08,MET05,Implemented,tests/contract/identity.py,Keep tied links and held-out partition controls when extending beyond Life
 MET11,Causal inference,M08,MET10,Partial,docs/attribution.md,Present correlation separately from dependency and intervention
 MET12,Complexity across models,M08,MET04,Partial,docs/complexity.md,Validate size-matched controls across incompatible model axes
 MET13,Standalone analysis SDK,M09,MET01,Partial,science/measurements/__main__.py,Package a standalone engine-free report reader

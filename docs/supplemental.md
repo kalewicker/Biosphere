@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB12–15, RUL01–08, EVO01–09, UI01–17, REN01–07, MET01–09, DIS01–08 and LIB01–03. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–10, SUB12–15, RUL01–08, EVO01–09, UI01–17, REN01–07, MET01–10, DIS01–08 and LIB01–03. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -29,10 +29,10 @@ proposals remain separate from the public engineering assessment.
 | Substrates | 11 | 1 | 3 | 1 |
 | Rules | 7 | 1 | 1 | 0 |
 | Evolution and learning | 9 | 0 | 0 | 1 |
-| Instruments | 9 | 4 | 0 | 0 |
+| Instruments | 10 | 3 | 0 | 0 |
 | Discovery | 8 | 2 | 0 | 1 |
 | Example library | 3 | 3 | 0 | 0 |
-| Required through v1.0 | **94** | **13** | **7** | **7** |
+| Required through v1.0 | **95** | **12** | **7** | **7** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -161,7 +161,9 @@ missing device runs. The counts measure rows, not effort.
    [EVO08](collective.md) separates temporary contact, durable fusion and
    confirmed group propagation. [EVO09](development.md) compares matched
    learning exposure in isolated, recorded and interactive environments.
-   Continue M08 with MET10, competing object identities and reunion.
+   [MET10](specimens-e10.md#competing-identities) checks competing tracks,
+   cell turnover and reunion. Continue M08 with MET11, separating statistical
+   prediction, direct dependency and intervention evidence.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

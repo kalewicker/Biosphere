@@ -252,6 +252,8 @@ if(BUILD_TESTING)
                ${PROJECT_SOURCE_DIR}/tests/contract/e11.py $<TARGET_FILE_DIR:biosphere> ${BIOSPHERE_PROBE})
       set_tests_properties(distributed_e11_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 120 LABELS hardware)
     endif()
+    add_test(NAME competing_identities COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/identity.py $<TARGET_FILE:biosphere>)
     add_test(NAME specimens_e10 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e10.py $<TARGET_FILE_DIR:biosphere>)
     set_tests_properties(specimens_e10 PROPERTIES TIMEOUT 60)

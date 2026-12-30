@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[MET10](specimens-e10.md#competing-identities) compares component, translated template and recurrent process histories on shared CPU Life recordings. The [installed contract](../tests/contract/identity.py) checks tied associations, reunion, full cell turnover and held-out partition controls.
+
 [EVO09](development.md) compares generated lessons, recorded ecological inputs and interactive foraging with the E09 developmental learner. The [installed contract](../tests/contract/development.py) checks movement interventions, matched work, held-out accuracy and reversible lesions.
 
 [EVO08](collective.md) compares isolated, intact, shuffled and sham transfers in a CPU ring model. The [installed contract](../tests/contract/collective.py) checks cue rescue, temporary contact, resource withdrawal, merger persistence and transmission.

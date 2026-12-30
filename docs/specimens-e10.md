@@ -51,3 +51,66 @@ For each step-4 extract both channels outside the periodic square were reset to 
 At step 12 the isolated peak failed the persistence check while the intact peak passed. The intact random site had already dropped below threshold at step 11. Only the full grid reproduced every field value exactly. Smaller extracts can preserve an endpoint while changing the trajectory.
 
 The archive keeps raw frames in `recordings.json`, provenance and selected sites in `specimens.json`, translation evidence in `translated.json`, and every extract, center trace and replay hash in `transplants.json`. The report links these records by digest. The fixed CPU assay does not cover arbitrary recordings, hardware equivalence or causal tests of autonomous organization.
+
+## Competing identities
+
+[MET10](../science/specimens/identity.py) adds a separate CPU audit. The
+original E10 receipt and specimen cards remain unchanged.
+
+```sh
+bin=build/cpu-dev/biosphere
+"$bin" project identity > build/identity.json
+"$bin" project identity --verify build/identity.json
+ctest --preset cpu-dev -R '^(competing_identities|specimens_e10)$' --output-on-failure
+```
+
+The audit records two gliders and, in a second scene, two beacons on
+a periodic 16 by 16 Life grid. All detectors see the same frames within
+a scene. The verifier regenerates each frame and isolated continuation
+with the Python Life rule and repeats the analysis.
+
+* Components use eight-neighbor connectivity. Template detections use
+  translated phases of isolated E10 seeds.
+* The process detector groups sites within two Moore steps, allowing a
+  one-cell gap. It searches the most recent eight frames for the shortest
+  period from one to four with a consistent integer translation and
+  overlap between successive masks. The first seven frames are warmup.
+* An occupancy pair records site and first tick of uninterrupted life.
+  A tick-zero pair may predate the recording. Death followed by a birth
+  at the same coordinate starts a new pair.
+
+For successive detections of the same family, consider translations by
+up to two sites per axis that yield overlap. Minimize Manhattan travel
+plus twice the size of the aligned symmetric difference. Add the unaligned
+symmetric difference to obtain the link cost. Equal alignment costs prefer
+shorter travel and then lexicographic offsets. Retain every overlapping
+association, including smaller children, plus all mutually minimum-cost
+associations including ties. The resulting graph expresses alternatives.
+A link alone cannot establish causal descent.
+
+### Held-out isolation
+
+Tick 13 captures a disconnected beacon phase. For each detector form a
+second partition by passing each group's lowest row-major site to the
+next group in detection order, wrapping at the end. This preserves group
+sizes and the combined live mask. Run every capture group and its matched
+alternative alone on a blank torus. For ticks 14–24, follow **all**
+links in the intact graph. An exact hit requires the isolated mask to
+equal the nonempty union of reachable detections. Each comparison stores
+the candidate score first and the alternative second. No future frames
+enter the capture partition or motif fit.
+
+| Scene and definition | Capture groups | Exact frames per group | Alternative |
+| --- | ---: | ---: | ---: |
+| Gliders, each detector | 2 | 11/11 | 0/11 |
+| Beacons, components | 4 | 0/11 | 0/11 |
+| Beacons, templates or processes | 2 | 11/11 | 0/11 |
+
+At tick 17 neither glider retains a continuously live capture cell.
+Both still exhibit a period-four process moving by one site along each
+axis. At tick 12 each beacon component has two equally ranked children
+at tick 13. Both lead to the same reunited component at tick 14. The
+period-two process spans both pieces. The zero component score records
+the failure of either piece alone to reconstruct that reunion. This
+comparison uses one deterministic alternative per group and supports
+claims only about these scenes and definitions.
