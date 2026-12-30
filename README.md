@@ -196,6 +196,8 @@ python3 -m science.measurements observe campaigns/branches build/branch-observat
 python3 -m science.measurements verify build/branch-observations
 ```
 
+The [standalone analysis SDK](docs/instruments.md#standalone-analysis-sdk) rebuilds reports from recorded censuses without installing Studio or simulation engines.
+
 The [measurement guide](protocols/measurements-v1.md) explains the structural censuses, diversity metrics, survival windows and evidence behind each regime label. Each export contains long-form data and JSON and Markdown reports. The evaluator runs offline and leaves campaign files untouched.
 
 ## Select and validate rules

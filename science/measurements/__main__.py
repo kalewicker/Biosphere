@@ -6,7 +6,8 @@ from pathlib import Path
 import struct
 import tempfile
 
-from . import analyze, require, summarize
+from . import analyze, require
+from .recordings import load, recompute
 from .campaign import observe
 
 
@@ -60,28 +61,7 @@ def markdown(report):
 
 
 def verify(folder):
-    metadata = (folder / "series.json").read_bytes()
-    source = json.loads(metadata)
-    raw = (folder / "histograms.jsonl").read_bytes()
-    require(hashlib.sha256(raw).hexdigest() == source["histograms_sha256"], "histogram digest mismatch")
-    require(source["mode"] == "observe" and source["version"] == 1, "unsupported report")
-    rows = [json.loads(line) for line in raw.splitlines()]
-    offset, runs = 0, []
-    for meta in source["series"]:
-        start = offset
-        for sample in meta["samples"]:
-            group = rows[offset:offset+len(meta["types"])]
-            for name, row in zip(sorted(meta["types"]), group, strict=True):
-                require(row["run"] == meta["run"] and row["type_id"] == name and
-                        row["vocabulary_version"] == meta["vocabulary_version"] and
-                        row["time"] == sample["time"] and row["status"] == group[0]["status"]
-                        and row["valid"] == (row["status"] == "valid"), "row identity mismatch")
-            total = sum(r["count"] for r in group) if group[0]["valid"] else None
-            require(all(r["total"] == total for r in group), "inconsistent census total")
-            offset += len(group)
-        runs.append(summarize(meta, rows[start:offset], source["survival_intervals"]))
-    require(offset == len(rows), "unexpected rows")
-    result = dict(version=1, mode="observe", runs=runs, series_sha256=hashlib.sha256(metadata).hexdigest())
+    result = recompute(folder)
     require(dump(result) == (folder / "report.json").read_text(), "measurement mismatch")
     require(markdown(result) == (folder / "report.md").read_text(), "report mismatch")
     return result
@@ -95,6 +75,10 @@ def main():
         sub.add_argument("source", type=Path)
         sub.add_argument("output", type=Path)
         sub.add_argument("--survival", type=int, default=2)
+    replay = modes.add_parser("recompute")
+    replay.add_argument("source", type=Path)
+    replay.add_argument("output", type=Path)
+    replay.add_argument("--expect-series")
     modes.add_parser("verify").add_argument("output", type=Path)
     args = parser.parse_args()
     dest = args.output.resolve()
@@ -103,17 +87,20 @@ def main():
     else:
         require(not dest.exists() and not dest.is_relative_to(args.source.resolve()),
                 "choose a new output directory outside the input")
-        if args.command == "observe":
-            data = observe(args.source)
+        if args.command == "recompute":
+            metadata, raw, result = load(args.source, args.expect_series)
         else:
-            doc = json.loads(args.source.read_bytes())
-            require(doc["version"] == 1 and set(doc) == {"version", "series"}, "expected v1 series")
-            data = doc["series"]
-        meta, rows, result = analyze(data, args.survival)
-        raw = "".join(json.dumps(row, sort_keys=True, allow_nan=False)+"\n" for row in rows).encode()
-        meta["histograms_sha256"] = hashlib.sha256(raw).hexdigest()
-        metadata = dump(meta).encode()
-        result["series_sha256"] = hashlib.sha256(metadata).hexdigest()
+            if args.command == "observe":
+                data = observe(args.source)
+            else:
+                doc = json.loads(args.source.read_bytes())
+                require(doc["version"] == 1 and set(doc) == {"version", "series"}, "expected v1 series")
+                data = doc["series"]
+            meta, rows, result = analyze(data, args.survival)
+            raw = "".join(json.dumps(row, sort_keys=True, allow_nan=False)+"\n" for row in rows).encode()
+            meta["histograms_sha256"] = hashlib.sha256(raw).hexdigest()
+            metadata = dump(meta).encode()
+            result["series_sha256"] = hashlib.sha256(metadata).hexdigest()
         dest.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
             path = Path(tmp) / "export"

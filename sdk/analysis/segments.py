@@ -1,0 +1,34 @@
+"""The native reader returns a detached copy with no live simulator references."""
+
+import ctypes
+import json
+import os
+import sys
+from pathlib import Path
+
+
+def read_segment(root, descriptor):
+    """Load a single observations.v1 descriptor from a trusted campaign inventory."""
+    folder = os.fsencode(root)
+    if b"\0" in folder:
+        raise ValueError("invalid recording path")
+    extension = "dylib" if sys.platform == "darwin" else "so"
+    lib = ctypes.CDLL(str(Path(__file__).resolve().with_name("libbiosphere_analysis." + extension)))
+    read = lib.biosphere_read_segment_v1
+    read.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
+    read.restype = ctypes.c_int
+    release = lib.biosphere_analysis_free_v1
+    release.argtypes = [ctypes.c_void_p]
+    release.restype = None
+    output = ctypes.c_void_p()
+    raw = json.dumps(descriptor, allow_nan=False).encode()
+    status = read(folder, raw, ctypes.byref(output))
+    if not output.value:
+        raise MemoryError("segment reader returned no data")
+    try:
+        data = ctypes.string_at(output)
+        if status:
+            raise ValueError(data.decode(errors="replace"))
+        return json.loads(data)
+    finally:
+        release(output)

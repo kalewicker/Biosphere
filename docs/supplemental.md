@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–15, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–12, DIS01–11 and LIB01–04. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–15, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–13, DIS01–11 and LIB01–04. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -29,10 +29,10 @@ proposals remain separate from the public engineering assessment.
 | Substrates | 12 | 1 | 3 | 0 |
 | Rules | 7 | 0 | 2 | 0 |
 | Evolution and learning | 10 | 0 | 0 | 0 |
-| Instruments | 12 | 1 | 0 | 0 |
+| Instruments | 13 | 0 | 0 | 0 |
 | Discovery | 11 | 0 | 0 | 0 |
 | Example library | 4 | 2 | 0 | 0 |
-| Required through v1.0 | **107** | **6** | **8** | **0** |
+| Required through v1.0 | **108** | **5** | **8** | **0** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -183,7 +183,9 @@ missing device runs. The counts measure rows, not effort.
    retains expired reservations and audits [local search stops](search.md#stopping-and-auditing-search).
    [RUL09](sdk.md#instruction-conformance) covers all 16 local instructions
    on CPU and Metal. Physical CUDA and HIP evidence remains open.
-   Next is M09 MET13, standalone report recomputation.
+   [MET13](instruments.md#standalone-analysis-sdk) recomputes observation
+   reports in an analysis-only installation and reads detached segments.
+   Next is M09 SUB16, verifying the contract for each substrate family.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

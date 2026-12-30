@@ -102,7 +102,7 @@ MET09,Cognition,M07,EVO07,Implemented,tests/contract/learning.py,Retain signed c
 MET10,Emergent structures,M08,MET05,Implemented,tests/contract/identity.py,Keep tied links and held-out partition controls when extending beyond Life
 MET11,Causal inference,M08,MET10,Implemented,tests/contract/causal_evidence.py,Preserve separate evidence layers and parent-level intervals beyond CPU Life
 MET12,Complexity across models,M08,MET04,Implemented,tests/contract/projection.py,Keep matched controls and explicit incomparable axes when adding more worlds
-MET13,Standalone analysis SDK,M09,MET01,Partial,science/measurements/__main__.py,Package a standalone engine-free report reader
+MET13,Standalone analysis SDK,M09,MET01,Implemented,tests/contract/standalone_analysis.py,Retain detached C and Python parity when segment and report schemas change
 DIS01,Campaign planning,M04,SYS04,Implemented,tests/contract/design.py,Retain bounded admission and resume checks for additional proposers
 DIS02,Paired interventions,M05,DIS01 UI08,Implemented,tests/contract/paired.py,Retain missing-parent admission and blocked denominator tests for new branch types
 DIS03,Evaluator,M06,MET03,Implemented,tests/contract/evaluator.py,Retain detector and action refusal fixtures during DIS06 controller integration

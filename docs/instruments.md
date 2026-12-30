@@ -25,6 +25,74 @@ print(attempt["series"][1]["samples"][-1])
 print(attempt["activity"], attempt["resources"])
 ```
 
+## Standalone analysis SDK
+
+MET13 ships a separate analysis component. A fresh build needs a POSIX
+host, CMake 3.25+, C++20, OpenSSL Crypto and the pinned nlohmann JSON
+headers. CMake fetches those headers by default. Use Python 3.10+ with
+the standard library. The following build skips Studio, SQLite, YAML and
+all simulation targets.
+
+```sh
+prefix="$PWD/build/analysis-prefix"
+cmake -S . -B build/analysis -DBIOSPHERE_ANALYSIS_ONLY=ON
+cmake --build build/analysis --parallel
+cmake --install build/analysis --component Analysis --prefix "$prefix"
+analyze="$prefix/bin/biosphere-analyze"
+"$analyze" evaluate examples/histograms.json build/census
+mkdir build/recordings
+cp build/census/series.json build/census/histograms.jsonl build/recordings/
+"$analyze" recompute build/recordings build/recomputed
+"$analyze" verify build/recomputed
+diff build/census/report.json build/recomputed/report.json
+diff build/census/report.md build/recomputed/report.md
+```
+
+Use new directories for each output. An existing full build can also
+install just the `Analysis` component. Move the prefix as a unit on a
+compatible host with Python and the same OpenSSL runtime.
+
+**Data requirements.** For a [measurement report](../protocols/measurements-v1.md)
+keep the two recording files together. The roster carries run identity,
+clock, vocabulary, observation context and the survival interval. The
+reader checks the histogram digest, cadence, counts, coverage and missing
+values before computing the report. To detect changes to the roster itself,
+pass `--expect-series SHA256` to `recompute` with a separately retained
+digest of `series.json`. Without that pin the reader checks internal
+consistency only. Use `observe CAMPAIGN OUTPUT` to create these recordings
+from a trusted Life, Gray–Scott or ordered hypergraph campaign containing
+the original snapshots. Scalar observation pages alone lack the structural
+censuses needed for this report.
+
+**Library access.** Put `$prefix/share/biosphere/analysis` on the Python
+import path. For an individual scalar observation page, keep the descriptor
+from the campaign's `reports/summary.json` and its matching
+`segments/<sha256>.parquet` file. No catalog is needed.
+
+```python
+import json
+from pathlib import Path
+from biosphere_analysis.recordings import recompute
+from biosphere_analysis.segments import read_segment
+
+report = recompute("build/recordings")
+root = Path("campaigns/metered-field")
+descriptor = json.loads((root / "reports/summary.json").read_bytes())["segments"][0]
+rows = read_segment(root, descriptor)
+```
+
+The [C header](../sdk/include/biosphere_analysis.h) exposes the same
+page decoder. Link against `libbiosphere_analysis` in the installed
+`biosphere_analysis` package directory. Pass a trusted descriptor as JSON
+and release the returned copy with `biosphere_analysis_free_v1`, including
+error strings. Each read checks the file digest, bounded layout, row
+identity and range. One page cannot establish completeness of a campaign.
+
+The [relocation test](../tests/contract/standalone_analysis.py) builds a C
+consumer and compares both readers with committed online observations.
+It also reproduces reports with site packages disabled, including a
+capacity stop, empty census and missing observation.
+
 ## MET01 · Observation records
 
 The native reader reconstructs the attempt roster from the locked study

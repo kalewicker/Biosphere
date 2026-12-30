@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[RUL09](sdk.md#instruction-conformance) passed 39 fixtures on CPU and M1 Pro Metal. The remaining CUDA and HIP runs move this row from partial to hardware, leaving six partial and eight hardware rows in the [supplemental register](supplemental.md).
+[MET13](instruments.md#standalone-analysis-sdk) ships a standalone C and Python segment reader and reconstructs measurement reports from raw censuses. Five partial and eight hardware rows remain in the [supplemental register](supplemental.md).
+
+[RUL09](sdk.md#instruction-conformance) passed 39 fixtures on CPU and M1 Pro Metal. Physical CUDA and AMD HIP runs remain open.
 
 [DIS11](../protocols/distributed-e11.md#campaign-budgets-and-permanent-stop) keeps expired leases charged until final reconciliation and preserves [local search costs](search.md#stopping-and-auditing-search) across operator stops.
 
