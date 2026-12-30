@@ -132,7 +132,7 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
         if kind == "distributed":
             extra = [binary]
         code = 0
-        if kind in ("resource_panel", "symbolic"):
+        if kind in ("resource_panel", "symbolic", "mesh"):
             code = invoke(*cmd, "resume" if recover else "run", out, data)
         elif not recover or kind == "discovery":
             if kind in ("observe", "evaluate"):
@@ -145,6 +145,7 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
                 "distributed": [binary],
                 "resource_panel": [data],
                 "symbolic": [data],
+                "mesh": [data],
             }.get(kind, [])
             verified = invoke(*cmd, "verify", out, *verify_args)
             if kind == "discovery" and verified == 1 and code == 1:
@@ -161,6 +162,11 @@ def execute(binary, t, folder, source, lease, recover, interactive=None):
         result.update(state="failed", reason=reason or f"workflow exit {code}")
     if report.is_file() and (not code or (code == 1 and (kind in NATIVE or kind == "discovery"))):
         info = read_json(report)
+        if kind == "mesh" and info["failure"]:
+            result.update(
+                state="stopped",
+                reason=f"mesh projection rejected at tick {info['failure']['tick']}",
+            )
         if kind == "symbolic" and not info["normal"]:
             result.update(state="stopped", reason="symbolic limit: " + info["reason"])
         if kind in NATIVE:

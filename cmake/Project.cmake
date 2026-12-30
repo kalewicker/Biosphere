@@ -3,7 +3,7 @@ foreach(asset IN ITEMS examples/life.yaml examples/gray-scott.yaml examples/hype
 endforeach()
 # Keep the same relative layout for Python modules and their frozen fixtures.
 file(GLOB_RECURSE project_modules CONFIGURE_DEPENDS RELATIVE "${PROJECT_SOURCE_DIR}"
-     biosphere/*.py runtime/*.py discovery/*.py distributed/*.py engines/assembler/*.py engines/chemistry/*.py engines/symbolic/*.py engines/coupled/*.py engines/neural/*.py
+     biosphere/*.py runtime/*.py discovery/*.py distributed/*.py engines/assembler/*.py engines/chemistry/*.py engines/mesh/*.py engines/symbolic/*.py engines/coupled/*.py engines/neural/*.py
      science/measurements/*.py science/specimens/*.py)
 foreach(asset IN LISTS project_modules)
   get_filename_component(folder "${asset}" DIRECTORY)
@@ -18,7 +18,7 @@ foreach(asset IN ITEMS examples/discovery-e07.json examples/coupled-e08.json
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
 install(DIRECTORY examples/research DESTINATION share/biosphere/examples FILES_MATCHING PATTERN "*.json")
-install(FILES examples/symbolic.json examples/symbolic-project.json examples/tokens.json examples/tokens-next.json
+install(FILES examples/mesh.json examples/mesh-sheet.json examples/mesh-project.json examples/symbolic.json examples/symbolic-project.json examples/tokens.json examples/tokens-next.json
         examples/agents.json examples/agents-next.json examples/genomes.json examples/inheritance.json examples/selection.json examples/resource-panel.json examples/population.json examples/collective.json examples/ecology.json
         examples/research-grant.json examples/research-project.json
         examples/controller.json examples/controller-project.json examples/controller-life.yaml

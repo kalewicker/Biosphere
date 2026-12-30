@@ -18,6 +18,7 @@ ASSEMBLER_ASSETS = [
     "science/measurements/regimes.py",
 ]
 MODULES = {
+    "mesh": ("runtime.mesh", [], ["engines/mesh/solver.py"]),
     "symbolic": ("runtime.symbolic", [], ["engines/symbolic/reducer.py"]),
     "chemistry": ("runtime.chemistry", [], [*ASSEMBLER_ASSETS, "engines/chemistry/world.py"]),
     "autopsy": ("runtime.autopsy_panel", [], ASSEMBLER_ASSETS),
@@ -54,6 +55,7 @@ MODULES = {
     ),
 }
 FIELDS = {
+    "mesh": {"input"},
     "symbolic": {"input"},
     "study": {"recipe", "engine", "plugin", "overrides"},
     "factorial": {"recipe", "plugin", "plan", "forecast"},
@@ -507,6 +509,15 @@ def compile_document(path, binary, doc, existing=None):
             identity.append(config)
             t["input"] = encode(config)
             disk = 64
+        elif kind == "mesh":
+            from .mesh import load
+
+            mesh = load(path.parent / item["input"])
+            config = dict(mesh.model, steps=mesh.steps)
+            t["mesh_estimate"] = mesh.estimate
+            t["input"] = encode(config)
+            identity.append(config)
+            host, disk = 256, 64
         elif kind == "symbolic":
             from engines.symbolic.reducer import Arena, validate
 

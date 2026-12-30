@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "membrane",
+  "limits": {"slots": 1, "host_mib": 256, "device_mib": 0, "disk_mib": 256},
+  "tasks": [
+    {"id": "triangle", "kind": "mesh", "input": "mesh.json"},
+    {"id": "sheet", "kind": "mesh", "input": "mesh-sheet.json"}
+  ]
+}

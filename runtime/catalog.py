@@ -60,6 +60,24 @@ def rows(kind, root, report):
     elif kind == "neural":
         for r in read_json(root / "founders.json"):
             yield "arm/founder", f"{r['arm']}/{r['founder']}", "scored", r
+    elif kind == "mesh":
+        failure = report["failure"]
+        yield (
+            "mesh",
+            report["state_sha256"],
+            "stopped" if failure else "completed",
+            {
+                "tick": report["state"]["tick"],
+                "passes": len(report["passes"]),
+                "area": sum(report["geometry"]["areas"]),
+                "failure": {
+                    k: failure[k]
+                    for k in ("tick", "iteration", "group", "face_mask", "edge_mask", "vertex_mask")
+                }
+                if failure
+                else None,
+            },
+        )
     elif kind == "symbolic":
         yield (
             "term",

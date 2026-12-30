@@ -232,6 +232,12 @@ The [open-system guide](docs/open-systems.md) embeds a controller in a reservoir
 
 [Plan a research portfolio](docs/portfolio.md) under one tick and disk budget. Preview the next choice under alternative outcomes and compare adaptive, fixed and greedy policies. See [identity and replay coverage](docs/causal-readiness.md) before interpreting dependency or lineage evidence.
 
+## Project a planar mesh
+
+Run `build/cpu-dev/biosphere project mesh examples/mesh.json` for a rigid
+translation control. The [mesh guide](docs/mesh.md) covers a pinned
+sheet, grouped stretch constraints, continuation and failed face masks.
+
 ## Couple particles to a resource field
 
 The [E08 guide](protocols/coupled-e08.md) describes the proportional transfer ledger, separate clocks, four ablations and empty-background control. Python runs the exact CPU reference with no additional packages.

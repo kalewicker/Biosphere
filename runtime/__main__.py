@@ -17,6 +17,9 @@ def main():
 
     from . import controller, dynamics, information, innovation, research
 
+    mesh = sub.add_parser("mesh", help="advance a bounded planar triangle mesh")
+    mesh.add_argument("source", type=Path)
+    mesh.add_argument("previous", nargs="?", type=Path)
     symbolic = sub.add_parser(
         "symbolic", help="reduce a sorted first-order term under explicit quotas"
     )
@@ -359,6 +362,11 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "mesh":
+            from .mesh import run
+
+            result = run(args.source, args.previous)
+            code = int(result["failure"] is not None)
         elif action == "symbolic":
             from .symbolic import run
 
@@ -635,7 +643,7 @@ def main():
                 result = project.control(
                     action, getattr(args, "task", None), getattr(args, "attempt", None)
                 )
-        print(json.dumps(result, indent=None if action == "symbolic" else 2))
+        print(json.dumps(result, indent=None if action in ("mesh", "symbolic") else 2))
         return code
     except (
         ValueError,
