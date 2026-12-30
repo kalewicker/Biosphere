@@ -70,7 +70,7 @@ SUB12,Symbolic,M08,SYS11,Implemented,tests/contract/symbolic.py,Retain W12 occur
 SUB13,Coupling and clocks,M07,SUB02 SUB06,Implemented,tests/contract/environment_recovery.py,Repeat interrupted exchange across physical providers
 SUB14,Conservation,M07,SUB13,Implemented,tests/contract/environment.py,Recheck open flow ledger and injected imbalance
 SUB15,Dynamic subworlds,M08,SUB10 SUB13,Implemented,tests/contract/subworlds.py,Retain message reconciliation and shared ancestry for additional nested models
-SUB16,New substrate contract,M09,SUB11 SUB12,Partial,tests/contract/event_provider.py,Complete the twelve family checks and require CPU and physical device evidence per family
+SUB16,New substrate contract,M09,SUB11 SUB12,Partial,tests/contract/event_provider.py,Complete per-family viewers costs controls and physical device receipts
 RUL01,Static rule tables,M02,SYS07,Implemented,tests/contract/static_tables.py,Retain exhaustive input and normalized table checks as expressions expand
 RUL02,Portable expressions,M05,SUB01,Hardware,tests/contract/expressions.py,Verify identical lattice.local.v1 streams on physical CUDA and AMD HIP
 RUL03,Dynamic edits,M05,RUL02,Implemented,tests/contract/laws.py,Retain CPU and Metal boundary replay checks as law targets expand
@@ -118,7 +118,7 @@ LIB01,Starter gallery,M04,SYS17,Implemented,tests/contract/gallery.py,Keep all s
 LIB02,Guided tutorials,M05,UI08,Implemented,tests/contract/tutorial.py,Retain independent first-use evaluation under SYS28
 LIB03,Hybrid examples,M07,SUB13,Implemented,tests/contract/resource_panel.py,Keep six paired fields and independent shape function and accounting checks
 LIB04,Research templates,M08,DIS07,Implemented,tests/contract/research_templates.py,Keep template recovery and frozen E07 selection reproducible
-LIB05,Catalog completeness,M09,SUB16 LIB04,Partial,examples/project.json,Enforce headless and interactive coverage for each substrate
+LIB05,Catalog completeness,M09,SUB16 LIB04,Implemented,tests/contract/families.py,Keep all twelve CPU examples checked at build time and after Studio relocation
 LIB06,Portable exchange,M09,LIB05,Partial,docs/extensions.md,Validate asset locks and diagnostics after template relocation
 EXT01,Split a single universe across machines,Later,SYS22,Later,-,Distributed single-world partitioning
 EXT02,Speculative rollback,Later,SYS14,Later,-,Speculative scheduling and rollback

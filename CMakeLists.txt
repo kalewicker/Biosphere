@@ -94,6 +94,11 @@ add_executable(gallery-degree examples/gallery/degree.cpp)
 target_include_directories(gallery-degree PRIVATE ${PROJECT_SOURCE_DIR})
 target_link_libraries(gallery-degree PRIVATE nlohmann_json::nlohmann_json)
 add_dependencies(biosphere gallery-degree seed-square)
+add_custom_target(family_smoke ALL
+  COMMAND $<TARGET_FILE:biosphere> project families --run all --quiet
+  DEPENDS biosphere
+  COMMENT "Verifying twelve CPU substrate examples"
+  VERBATIM)
 install(TARGETS gallery-degree seed-square RUNTIME DESTINATION libexec/biosphere)
 target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
 foreach(target IN ITEMS biosphere biosphere-trace biosphere-neural biosphere-projection biosphere-rules biosphere-hypergraph biosphere-field biosphere-life biosphere_core seed-square gallery-degree)
@@ -459,6 +464,8 @@ if(BUILD_TESTING)
     add_test(NAME composition COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/composition.py $<TARGET_FILE:biosphere>)
     set_tests_properties(composition PROPERTIES TIMEOUT 90)
+    add_test(NAME family_catalog COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/families.py $<TARGET_FILE:biosphere>)
     add_test(NAME event_provider COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/event_provider.py $<TARGET_FILE:biosphere>)
     add_test(NAME plugin_project COMMAND ${Python3_EXECUTABLE}

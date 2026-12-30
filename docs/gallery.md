@@ -87,3 +87,47 @@ uses fixed zero outside the grid.
    The links reopen verified evidence without dispatching jobs. The
    project and the same private Studio library are both needed for live
    inspection. The exported report can be read separately.
+
+## Substrate examples
+
+In Studio Home, choose **Substrate examples**, select a family and review
+its input hashes and expected observations. **Run CPU example** starts a
+fresh temporary run. The result shows the measured values alongside the
+expectations. The runner removes the working files when the run ends.
+
+```sh
+biosphere project families
+biosphere project families --run SUB03
+biosphere project families --run all
+```
+
+The default build runs all twelve checks. An intentional recipe change
+requires review of both the SHA-256 entry in `examples/family-locks.json`
+and the expected observations in `runtime/families.py`. The installation
+test moves the prefix and checks that a changed graph still fails after
+its checksum is updated. Run the interactive checks with PySide6 installed.
+
+```sh
+QT_QPA_PLATFORM=offscreen python3 -I -B tests/contract/families.py build/cpu-dev/biosphere --qt
+```
+
+| Family | What the CPU check measures |
+|---|---|
+| SUB01 Lattice | Final populations after 48 updates across two boundaries |
+| SUB02 Field | Final Gray–Scott center concentrations rounded to six decimals |
+| SUB03 Graph | Incoming degrees with parallel links and a self-loop |
+| SUB04 Hypergraph | Accepted rewrites among competing candidates |
+| SUB05 Particle | Frame count and pairs in the last update |
+| SUB06 Agent | Transfers and births under synchronous activation |
+| SUB07 Abstract chemistry | Requested and accepted joins |
+| SUB08 Virtual machine | Quota pause and copied child tape after restoration |
+| SUB09 Neural | Two steps of signed activity |
+| SUB10 Recursive | Expected node-cap stop and finite unfolding counts |
+| SUB11 Mesh | Completed ticks and triangle area |
+| SUB12 Symbolic | Normal form, reductions and work |
+
+For custom graphs, run `biosphere substrate examples/graph.json` in the
+source tree. Each link is a triple of unsigned link, source and target IDs.
+The CPU reduction accepts up to 4,096 vertices and 65,536 links and emits
+incoming and outgoing counts per vertex. These examples check selected
+observations. Full replay and accelerator qualification have separate gates.

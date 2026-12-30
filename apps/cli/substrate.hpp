@@ -1,4 +1,5 @@
 #pragma once
+#include "engines/graph/state.hpp"
 #include "engines/neural/sparse.hpp"
 #include "engines/particle/system.hpp"
 #include "engines/vm/machine.hpp"
@@ -195,6 +196,27 @@ inline Json particles(const Json &request, const Json &previous) {
 
 inline Json run(const Json &request, const Json &previous) {
     auto kind = request.at("kind");
+    if (kind == "graph") {
+        require(previous.is_null() && request.size() == 2);
+        const auto &initial = request.at("initial");
+        const auto &vertices = initial.at("vertices"), &links = initial.at("links");
+        require(initial.size() == 2 && vertices.is_array() && !vertices.empty() &&
+                vertices.size() <= 4096 && links.is_array() && links.size() <= 65536);
+        std::vector<uint32_t> ids;
+        std::vector<graph::Link> edges;
+        for (const auto &id : vertices)
+            ids.push_back(number(id));
+        for (const auto &link : links) {
+            require(link.is_array() && link.size() == 3);
+            edges.push_back({{number(link[0]), number(link[1]), number(link[2])}});
+        }
+        graph::State state(ids, std::move(edges));
+        auto counts = state.step(0, [](int n, const graph::Link &) { return n + 1; }).first;
+        Json rows = Json::array();
+        for (auto [id, degree] : counts)
+            rows.push_back({{"id", id}, {"incoming", degree}, {"outgoing", state.outgoing(id).size()}});
+        return {{"kind", kind}, {"rows", rows}, {"link_visits", links.size()}};
+    }
     require((kind == "vm" || kind == "neural" || kind == "particle") &&
             previous.is_null() == request.contains("initial"));
     if (!previous.is_null())

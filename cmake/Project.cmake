@@ -49,3 +49,12 @@ foreach(i RANGE ${last_card})
 endforeach()
 configure_file(tests/fixtures/field_bounds.json project-runtime/tests/fixtures/field_bounds.json COPYONLY)
 install(FILES tests/fixtures/field_bounds.json DESTINATION share/biosphere/project-runtime/tests/fixtures)
+
+set(family_root "${PROJECT_BINARY_DIR}/project-runtime/examples/families")
+configure_file(examples/family-locks.json "${family_root}/locks.json" COPYONLY)
+install(FILES "${family_root}/locks.json" DESTINATION share/biosphere/project-runtime/examples/families)
+foreach(recipe IN ITEMS life.yaml gray-scott.yaml graph.json hypergraph.yaml particles.json agents.json
+        tokens.json vm-copy.json vm-commit.json sparse-neural.json recursive.json mesh.json symbolic.json)
+  configure_file("examples/${recipe}" "${family_root}/${recipe}" COPYONLY)
+  install(FILES "examples/${recipe}" DESTINATION share/biosphere/project-runtime/examples/families)
+endforeach()

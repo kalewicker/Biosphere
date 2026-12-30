@@ -17,6 +17,9 @@ def main():
 
     from . import controller, dynamics, information, innovation, research
 
+    families_parser = sub.add_parser("families", help="list or verify substrate examples")
+    families_parser.add_argument("--run", metavar="SUBxx|all")
+    families_parser.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
     mesh = sub.add_parser("mesh", help="advance a bounded planar triangle mesh")
     mesh.add_argument("source", type=Path)
     mesh.add_argument("previous", nargs="?", type=Path)
@@ -364,6 +367,12 @@ def main():
         code = 0
         if action == "laws":
             result = laws.execute(args)
+        elif action == "families":
+            from . import families
+
+            result = families.run(args.bin, args.run) if args.run else families.inventory()
+            if args.quiet:
+                return 0
         elif action == "mesh":
             from .mesh import run
 

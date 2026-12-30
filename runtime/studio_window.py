@@ -14,6 +14,7 @@ from PySide6.QtGui import QColor, QPainter, QPen
 
 from . import gallery
 from .desktop import WorkspaceLayout, dialog_body
+from .family_window import FamilyWindow
 from .project import Project, disk_bytes
 from .studio import ERRORS, Library, observe, queue_example
 
@@ -302,6 +303,7 @@ class Home(W.QMainWindow):
         actions = []
         for title, fn in [
             ("Starter gallery", lambda: Gallery(self).exec()),
+            ("Substrate examples", lambda: FamilyWindow(self.library.binary, self).exec()),
             ("Open a world", self.open_folder),
             ("Bring a simulator", self.import_worker),
             ("Import manifest", self.import_manifest),
