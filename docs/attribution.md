@@ -98,3 +98,63 @@ These are deterministic effects conditional on one history, edit time,
 rule and endpoint. They do not establish necessity across other histories
 or rule out effects of larger combinations. Repeated deterministic arms
 serve as controls. Population inference requires independent sampling.
+
+## Prediction, dependency and intervention
+
+The [MET11 audit](../runtime/causal_evidence.py) separates three questions
+about one CPU Life update. Preview the fixed design before generating the
+report. Verification reconstructs all parent grids, target reads, branches
+and summaries with a Python Life calculation.
+
+```sh
+bin=build/cpu-dev/biosphere
+"$bin" project causal-evidence --preview
+"$bin" project causal-evidence > build/causal-evidence.json
+"$bin" project causal-evidence --verify build/causal-evidence.json
+ctest --preset cpu-dev -R '^causal_evidence$' --output-on-failure
+```
+
+The target at site 24 starts dead in a periodic 7 by 7 grid. Two neighbors,
+17 and 25, start alive. Only neighbor 23 varies. A shared binary draw sets
+both 23 and distant site 0. The remaining background outside this neighborhood
+uses separate site draws. Training and evaluation use distinct generator
+domains with seed 711. This construction deliberately creates a perfect
+observational predictor outside the target's direct input set.
+
+| Site | Held-out predictions correct | Direct read | Increased | Decreased | Unchanged | Mean paired change |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 0, distant proxy | 32/32 | No | 0 | 0 | 32 | 0 |
+| 23, local gate | 32/32 | Yes | 17 | 15 | 0 | 1/16 |
+| 17, local support | Constant input | Yes | 0 | 15 | 17 | −15/32 |
+
+* **Prediction** fits a majority outcome for each input value using 16
+  training grids. Each predictor uses one observed site. The report stores
+  training and held-out counts by input row and outcome column, risk
+  difference and binary correlation (phi). Both varying sites have phi 1
+  in the 32 evaluation grids. Site 17 lacks a second observed input value.
+* **Dependency** records the eight sampled neighbors and the center used
+  by the native Life kernel. Each read links to the producing event and
+  version. Inspect the target write and live-neighbor count alongside them.
+  The update needs three live neighbors to turn this dead cell on.
+* **Intervention** replays each evaluation grid unchanged, then writes
+  the old value in a sham and flips the same site in a treatment. The
+  remaining initial cells, rule, boundary, schedule and endpoint stay
+  fixed. The report retains both edits, outcomes and trajectory digests.
+  A divergent sham records the first differing tick and site. The entire
+  estimate for that intervention is withheld. A control or treatment that
+  disagrees with the independent calculation fails the audit.
+
+Each parent contributes one treatment-minus-sham difference per site.
+All three comparisons share those 32 parents. The six edited branches
+and control within a parent supply no additional replicates. The gate
+contrast averages flips in both directions, which explains its small
+mean despite changing every outcome.
+
+The primary contrast removes the support cell. The prespecified pointwise
+95% Hoeffding interval uses the sample mean plus or minus
+`sqrt(2 log(40) / n)`, clipped to [−1, 1] for bounded differences.
+For the primary contrast the interval is approximately [−0.949, 0.011].
+It includes zero. Coverage assumes independent draws from the stated
+parent generator. The fixed run is a software fixture. Its observed
+effects describe this one-step target, with no simultaneous coverage
+claim across sites or claim about other worlds.

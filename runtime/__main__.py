@@ -40,6 +40,12 @@ def main():
     ecology = sub.add_parser("ecology", help="audit population origins, turnover and reproduction")
     ecology.add_argument("source", type=Path)
     ecology.add_argument("--sample", nargs="*")
+    causal = sub.add_parser(
+        "causal-evidence", help="separate prediction, native reads and paired interventions"
+    )
+    evidence_mode = causal.add_mutually_exclusive_group()
+    evidence_mode.add_argument("--verify", type=Path)
+    evidence_mode.add_argument("--preview", action="store_true")
     identity = sub.add_parser("identity", help="compare competing E10 object histories")
     identity.add_argument("--verify", type=Path)
     development = sub.add_parser(
@@ -356,6 +362,22 @@ def main():
             from engines.chemistry.tokens import run
 
             result = run(args.source, args.previous)
+        elif action == "causal-evidence":
+            from . import causal_evidence
+            from .plan import digest
+
+            if args.preview:
+                result = {
+                    "design": causal_evidence.DESIGN,
+                    "design_sha256": digest(causal_evidence.DESIGN),
+                }
+            elif args.verify:
+                from .plan import read, unique
+
+                causal_evidence.verify(json.loads(read(args.verify), object_pairs_hook=unique))
+                result = {"verified": True}
+            else:
+                result = causal_evidence.evaluate(args.bin.resolve())
         elif action == "identity":
             from science.specimens import identity
 
