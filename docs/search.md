@@ -41,6 +41,7 @@ reference. Native tasks also track duplicates after recipe normalization.
 | latin | Permute and jitter one stratum per point per continuous axis over the entire design, in log space for log axes. Reject collapsed strata and duplicate normalized studies. |
 | evolutionary | Rank the latest cohort by objective and replace it with children of its top parents. |
 | novelty | Rank the latest cohort by mean Euclidean distance to the nearest `k` distinct other eligible IDs in the pooled prior and current cohorts. Require all k neighbors. |
+| curiosity | Draw a measured target per cohort after bootstrap and mutate the nearest archived parents. |
 | quality_diversity | Retain one champion per fixed bin across cohorts. Record replacements in ID order at each cohort and rank champions by objective. |
 
 Adaptive searches begin with random draws. Children cycle through ranked
@@ -49,7 +50,7 @@ identical draw moves to the next category or a distinct endpoint.
 Insufficient eligible parents stops selection. Exhaustion takes
 precedence at the last cohort.
 
-Novelty and quality-diversity require a versioned descriptor and named
+Curiosity, novelty and quality-diversity require a versioned descriptor and named
 training vectors. Min–max normalization freezes before proposal. Constant
 axes are inactive. Missing active coordinates exclude the candidate.
 Distances allow extrapolation. Quality-diversity uses normalized bin edges,
@@ -141,3 +142,77 @@ with calibration and bins supplied in the corresponding feature space.
 The caller supplies the coefficients and ordered training IDs. No fitting
 or executable model loading occurs. A missing input excludes that
 candidate. An archive with zero champions is a valid result.
+
+## Curiosity and learned features
+
+Use `method` set to `curiosity` with a nonnegative `tolerance`, a
+`descriptor` and at least two full cohorts. Supply named measurements
+from reachable configurations as the descriptor training set. The
+generic adapter validates numbers and dimensions. The caller supplies
+the evidence for reachability. The [native project test](../tests/contract/search.py)
+uses measured Gray–Scott endpoints from a previous cohort.
+
+The first cohort samples randomly. After each barrier the search draws
+one training ID uniformly with replacement for the next cohort. It
+ranks the entire eligible archive by increasing normalized Euclidean
+distance to that point, with candidate ID breaking ties. Children cycle
+through the nearest parents and redraw one axis. Each proposal carries
+its target. Decisions record the distance, hit or miss, improvement over
+the parent and novelty relative to the nearest earlier observation.
+Invalid outcomes keep their exclusion reason and consume a slot. The
+next target and its parent ranking are separate from the current scores.
+The terminal decision has no next target.
+
+### Matched CPU comparison
+
+```sh
+bin=build/cpu-dev/biosphere
+"$bin" project curiosity > build/curiosity.json
+"$bin" project curiosity --verify build/curiosity.json
+ctest --preset cpu-dev -R '^(curiosity_search|search_algorithms)$' --output-on-failure
+```
+
+The [comparison](../discovery/curiosity.py) runs periodic 16 by 16 binary
+rules for 12 updates. Eight fixed calibration rules cost 24,576 site
+updates once. Each paired seed then allocates 24 proposals to each
+method, including the same four bootstrap configurations. Duplicates
+cost the full budget. Each arm spends 73,728 site updates per seed.
+Both methods face the same five sampled targets per seed. Random proposals
+ignore the targets until scoring. A cohort hits when any of its four
+candidates lands within distance 0.12. Random candidates have no parent,
+so parent-relative progress is undefined.
+
+| Paired seed | Curiosity hits | Random hits |
+| --- | ---: | ---: |
+| 41 | 1/5 | 2/5 |
+| 73 | 2/5 | 1/5 |
+| 101 | 2/5 | 0/5 |
+
+These three paired searches share an initial grid and calibration set.
+They test reproducibility and budget accounting. They provide little
+evidence about performance on other targets or worlds.
+
+### Feature and appearance checks
+
+The input is a binary mask at every tick. At ticks 1–4 and 12, measure
+the changed fraction of the union of successive masks and the fraction
+of live sites' four orthogonal neighbors that are live. Use zero for
+empty denominators and truncate to integer thousandths. Each of the
+two learned projections weights the eight early values by their centered
+cross-products with one terminal statistic, scaled by calibration count.
+The report freezes training IDs, preprocessing, weights and model digest.
+The descriptor scales the projections by calibration ranges. The archive
+uses four bins per axis and records out-of-range exclusions. Selection
+can still measure distances outside the calibrated box.
+
+An independent structural check uses the E07 rotation and reflection
+classes of eight-neighbor masks around live centers. Pool all types from
+the calibration rule with birth mask 8 and survival mask 12 as the
+reference. The MET06 ledger requires a new type to persist for two further
+observations. This diagnostic stays outside the selection context so
+adding it cannot change mutation addresses. Recoloring the foreground,
+changing the background and rotating the reference produce distinct
+pixel hashes, identical features and no confirmed structural innovation.
+A target hit alone establishes no functional novelty. Verification
+regenerates trajectories with Python and replays the decisions and
+archives without launching the CPU worker.

@@ -1,5 +1,6 @@
 """Bounded search with counter-addressed proposals and cohort-ordered feedback."""
 
+import math
 from copy import deepcopy
 
 from runtime.design import expand
@@ -8,7 +9,7 @@ from runtime.plan import digest, encode, integer, name, require
 
 from . import descriptors
 
-ADAPTIVE = {"evolutionary", "novelty", "quality_diversity"}
+ADAPTIVE = {"curiosity", "evolutionary", "novelty", "quality_diversity"}
 VERSION = "biosphere.search.v1"
 
 
@@ -47,6 +48,25 @@ def validate(row):
     require(len(encode(row)) <= 16384, "oversized result")
 
 
+def target(seed, cohort, descriptor, scale):
+    ids = scale["training_ids"]
+    rng = Stream(seed, "curiosity", "search")
+    key = ids[rng.bounded(cohort, "target", 0, len(ids))]
+    return {"id": key, "point": descriptors.normalize(descriptor["training"][key], scale)}
+
+
+def progress(point, goal, archive, parent, tolerance):
+    distance = math.dist(point, goal["point"])
+    baseline = math.dist(archive[parent], goal["point"]) if parent else None
+    novelty = min((math.dist(point, p) for p in archive.values()), default=None)
+    return {
+        "distance": distance,
+        "progress": None if baseline is None else baseline - distance,
+        "novelty": novelty,
+        "status": "hit" if distance <= tolerance else "miss",
+    }
+
+
 class Search:
     def __init__(self, spec):
         require(
@@ -65,10 +85,17 @@ class Search:
             integer(spec["parents"], 1, self.width)
             require(self.limit % self.width == 0, "expected complete adaptive cohorts")
         self._scale = None
-        if method in ("novelty", "quality_diversity"):
+        if method in ("novelty", "quality_diversity", "curiosity"):
             fields.add("descriptor")
             self._scale = descriptors.fit(spec["descriptor"])
-            if method == "novelty":
+            if method == "curiosity":
+                fields.add("tolerance")
+                require(
+                    descriptors.numeric(spec.get("tolerance")) and spec["tolerance"] >= 0,
+                    "invalid goal tolerance",
+                )
+                require(self.limit > self.width, "curiosity needs a bootstrap and a target cohort")
+            elif method == "novelty":
                 fields.add("k")
                 integer(spec["k"], 1, self.width - 1)
             else:
@@ -145,6 +172,10 @@ class Search:
                 "mutation": axis,
                 "duplicate_of": self._seen.get(point),
             }
+            if self.method == "curiosity":
+                item["target"] = (
+                    self._rounds[-1]["decision"]["next_target"] if self._rounds else None
+                )
             self._seen.setdefault(point, key)
             self._issued[key] = item
             self._batch.append(key)
@@ -185,7 +216,35 @@ class Search:
         history = []
         archive = self._archive
         champions = self._champions
-        if self.method == "novelty":
+        if self.method == "curiosity":
+            cohort = len(self._rounds)
+            goal = self._rounds[-1]["decision"]["next_target"] if cohort else None
+            attempts = {}
+            if goal:
+                for key in sorted(self._batch):
+                    attempts[key] = (
+                        {"status": "invalid", "reason": excluded[key]}
+                        if key in excluded
+                        else progress(
+                            points[key],
+                            goal,
+                            archive,
+                            self._issued[key]["parent"],
+                            self._spec["tolerance"],
+                        )
+                    )
+            archive = {**archive, **points}
+            next_goal = (
+                target(self._spec["seed"], cohort + 1, self._spec["descriptor"], self._scale)
+                if len(self._issued) < self.limit
+                else None
+            )
+            scores = (
+                {k: -math.dist(p, next_goal["point"]) for k, p in archive.items()}
+                if next_goal
+                else {}
+            )
+        elif self.method == "novelty":
             archive = {**archive, **points}
             scores = {}
             for key in points:
@@ -215,6 +274,8 @@ class Search:
             "replacements": history,
             "stop": stop,
         }
+        if self.method == "curiosity":
+            decision.update(target=goal, attempts=attempts, next_target=next_goal)
         return decision, archive, champions
 
     def observe(self, ordered_results):

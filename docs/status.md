@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[DIS09](search.md#curiosity-and-learned-features) adds goal-directed mutation to resumable search. The [installed comparison](../tests/contract/curiosity.py) checks paired random budgets, learned feature calibration, target failures and cosmetic controls.
+
 [MET12](complexity.md#cross-model-projections) compares periodic CPU Life and Gray–Scott activity at equal site updates and elapsed deadlines. The [installed contract](../tests/contract/projection.py) checks the native masks, size-matched controls, threshold sensitivity and elapsed-time cuts.
 
 [MET11](attribution.md#prediction-dependency-and-intervention) compares held-out prediction, native Life reads and paired interventions on 32 evaluation grids. The [installed contract](../tests/contract/causal_evidence.py) checks individual effects, parent-level intervals and sham divergence away from the endpoint.

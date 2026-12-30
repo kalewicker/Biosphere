@@ -40,6 +40,8 @@ def main():
     ecology = sub.add_parser("ecology", help="audit population origins, turnover and reproduction")
     ecology.add_argument("source", type=Path)
     ecology.add_argument("--sample", nargs="*")
+    curiosity = sub.add_parser("curiosity", help="compare behavioral goals with random rule search")
+    curiosity.add_argument("--verify", type=Path)
     comparison = sub.add_parser("compare-models", help="compare CPU activity under matched budgets")
     comparison_mode = comparison.add_mutually_exclusive_group()
     comparison_mode.add_argument("--verify", type=Path)
@@ -366,6 +368,16 @@ def main():
             from engines.chemistry.tokens import run
 
             result = run(args.source, args.previous)
+        elif action == "curiosity":
+            from discovery import curiosity
+
+            if args.verify:
+                from .plan import read, unique
+
+                curiosity.verify(json.loads(read(args.verify), object_pairs_hook=unique))
+                result = {"verified": True}
+            else:
+                result = curiosity.evaluate(args.bin.resolve() / "biosphere-rules")
         elif action == "compare-models":
             from science.measurements import projection
 

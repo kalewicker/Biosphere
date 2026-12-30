@@ -207,6 +207,9 @@ with TemporaryDirectory() as work:
     novelty = dict(evo, method="novelty", count=6, cohort=3, k=2, descriptor=descriptor)
     archive_contract(build, descriptor)
     exercise(novelty)
+    curiosity = dict(evo, method="curiosity", descriptor=descriptor, tolerance=0.1)
+    exercise(curiosity)
+    refuse(Search, dict(curiosity, tolerance=-1))
     qd = dict(evo, method="quality_diversity", descriptor=descriptor, bins={"x": [0, 0.5, 1]})
     state = exercise(qd)
     assert state["scale"]["inactive"] == ["constant"]
@@ -263,6 +266,26 @@ with TemporaryDirectory() as work:
     assert blocked["stop"] == "disk_budget" and len(blocked["results"]) == 4
     assert project("advance", budget) == blocked
     assert len(project("status", budget)["tasks"]) == 4
+    # Use actual Gray–Scott observations as reachable goals in a separate project.
+    goal_project = tmp / "goals"
+    doc = deepcopy(limited)
+    doc["limits"]["disk_mib"] = 512
+    settings = doc["search"]
+    del settings["bins"]
+    settings.update(method="curiosity", tolerance=0.05, count=4, cohort=2)
+    settings["descriptor"]["training"] = {r["id"]: r["outcomes"] for r in blocked["results"]}
+    config.write_text(json.dumps(doc))
+    project("search", goal_project, config)
+    project("run", goal_project)
+    proposed = project("advance", goal_project)
+    goal = proposed["decision"]["next_target"]
+    assert goal["id"] in settings["descriptor"]["training"]
+    assert all(p["target"] == goal for p in proposed["next"])
+    project("run", goal_project)
+    assessed = project("advance", goal_project)
+    assert assessed["stop"] == "exhausted" and len(assessed["decision"]["attempts"]) == 2
+    assert project("advance", goal_project) == assessed
+
     for model, axis, value, objective in (
         ("life", "width", 12, "live_cells"),
         ("hypergraph", "edge_cap", 129, "live_edges"),
