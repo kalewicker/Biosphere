@@ -31,6 +31,7 @@ struct Expression {
         check(i < limit, path + ": instruction budget exceeded");
         Json instruction = {op, a, b, c};
         if (loaded) {
+            check(i < loaded->at("instructions").size(), path + ": missing instruction");
             const auto &row = loaded->at("instructions").at(i);
             check(row.dump() == instruction.dump() && loaded->at("types").at(i) == type &&
                       loaded->at("paths").at(i) == path,
@@ -209,9 +210,11 @@ struct Expression {
         const auto &bindings = doc.at("inputs");
         check(bindings.is_object() && bindings.size() <= 10, "invalid bindings");
         loaded = artifact;
+        // Enforce the physical bound here. put() checks the source budget before
+        // each register write so the loader and compiler report the same path.
         if (loaded)
             check(loaded->at("instructions").is_array() &&
-                      loaded->at("instructions").size() <= limit,
+                      loaded->at("instructions").size() <= 64,
                   "invalid instruction array");
         for (const auto &[key, value] : bindings.items()) {
             check(!key.empty() && key.size() <= 64 &&

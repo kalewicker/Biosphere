@@ -161,6 +161,42 @@ Run `ctest --preset linux-cuda -R portable_expressions` or the
 `linux-rocm` equivalent on a configured device build to check the
 remaining providers. Both physical Linux accelerator gates are open.
 
+## Instruction conformance
+
+The [RUL09 matrix](../tests/contract/instructions.py) checks every opcode in
+the [shared evaluator](../compute/common/local.h) and every operator in the
+[compiler](../sdk/host/expression.cpp). It fails if either inventory grows
+without corresponding cases. The 39 fixtures cover all 16 opcodes, the
+center, each indexed neighbor, the neighbor count, Boolean and integer
+forms, checked arithmetic, unsigned wraparound and both divisor signs.
+
+Each program runs with exactly the required register budget. A separate
+Python function supplies the expected bit for each of 512 neighborhoods.
+The test places all neighborhoods on a fixed-zero grid and independently
+reconstructs both updates, checking all 9,216 writes per run. It rejects
+malformed source, a damaged operand and a stream truncated at the selected
+register. Lowering the budget to that register's zero-based index must
+fail at the same source path during compilation and worker loading.
+Each rejection must produce no output. The test then verifies the original
+files byte for byte and executes the valid program again.
+
+The [CPU](../benchmarks/receipts/rul09-cpu-arm64.json) and
+[M1 Pro Metal](../benchmarks/receipts/rul09-metal-m1-pro.json) receipts
+agree on the world, programs, semantic digests, diagnostics and frame
+digests. The profile remains experimental pending physical CUDA and HIP
+runs. After building each matching preset, run the following on its host.
+
+```sh
+ctest --preset linux-cuda -R portable_expressions --output-on-failure
+ctest --preset linux-rocm -R portable_expressions --output-on-failure
+```
+
+The matrix compares with the checked-in CPU cases before writing
+`build/<preset>/rul09-<backend>.json`. Invalid programs are rejected
+by the worker's host validator before device dispatch. The matrix applies
+to `lattice.local.v1`. Ordered rewrites and regional schedules have their
+own execution contracts.
+
 ## Ordered hypergraph replacements
 
 The [relational rule profile](rewrites.md) uses the same SDK compile and

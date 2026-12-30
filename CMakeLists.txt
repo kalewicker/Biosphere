@@ -231,12 +231,18 @@ if(BUILD_TESTING)
       if(NOT backend STREQUAL "cpu")
         set_tests_properties(dynamic_laws_${backend} PROPERTIES LABELS hardware)
       endif()
+      add_test(NAME portable_expressions_matrix_${backend} COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/instructions.py $<TARGET_FILE:biosphere>
+               ${backend} ${PROJECT_BINARY_DIR}/rul09-${backend}.json
+               ${PROJECT_SOURCE_DIR}/benchmarks/receipts/rul09-cpu-arm64.json)
+      set_tests_properties(portable_expressions_matrix_${backend} PROPERTIES TIMEOUT 180)
       add_test(NAME portable_expressions_${backend} COMMAND ${Python3_EXECUTABLE} -I -B
                ${PROJECT_SOURCE_DIR}/tests/contract/expressions.py $<TARGET_FILE:biosphere>
                ${backend} ${PROJECT_BINARY_DIR}/rul02-${backend}.json)
       set_tests_properties(portable_expressions_${backend} PROPERTIES TIMEOUT 120)
       if(NOT backend STREQUAL "cpu")
-        set_tests_properties(portable_expressions_${backend} PROPERTIES LABELS hardware)
+        set_tests_properties(portable_expressions_${backend} portable_expressions_matrix_${backend}
+                             PROPERTIES LABELS hardware)
       endif()
     endforeach()
     add_test(NAME sdk_e12_cpu COMMAND ${Python3_EXECUTABLE}

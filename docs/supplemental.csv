@@ -79,7 +79,7 @@ RUL05,Regional laws,M06,RUL03,Implemented,tests/contract/regional.py,Retain owne
 RUL06,Mixed dynamics,M07,RUL04 SUB13,Implemented,tests/contract/mixed.py,Retain CPU snapshot sampling and conflict replay for additional law kinds
 RUL07,Higher-order laws,M08,RUL04,Implemented,tests/contract/generated_laws.py,Keep activation and expiry checks when adding mutation operators
 RUL08,Rule ancestry,M08,RUL07,Implemented,tests/contract/generated_laws.py,Preserve creator and denial evidence across other rule providers
-RUL09,Conformance,M09,RUL02,Partial,docs/sdk.md,Complete instruction-level invalid and exhaustion matrix
+RUL09,Conformance,M09,RUL02,Hardware,tests/contract/instructions.py,Match all 39 CPU and Metal instruction fixtures on physical CUDA and AMD HIP
 EVO01,Encodings and mutation,M07,SUB06,Implemented,tests/contract/genomes.py,Retain exact clone and edit replay across new encoder types
 EVO02,Inheritance,M07,EVO01,Implemented,tests/contract/inheritance.py,Retain parent and donor reconstruction and common-environment controls
 EVO03,Selection,M07,EVO01,Implemented,tests/contract/selection.py,Retain matched attempt counts and score-independent controls as policies expand
