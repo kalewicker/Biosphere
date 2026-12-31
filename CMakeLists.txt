@@ -267,6 +267,8 @@ if(BUILD_TESTING)
     add_test(NAME checkpoint_e03 COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/e03.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
+    add_test(NAME sys27_cost COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/sys27_cost.py)
     add_test(NAME e13_comparison COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/e13_comparison.py)
     foreach(backend IN ITEMS cpu ${BIOSPHERE_PROBE})

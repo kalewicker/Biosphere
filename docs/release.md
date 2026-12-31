@@ -142,6 +142,35 @@ python3 -B benchmarks/e13_compare.py build/sys27-base build/macos-metal build/co
 ctest --preset cpu-dev -R '^e13_comparison$' --no-tests=error --output-on-failure
 ```
 
+## One-host cost suite
+
+Build a Release preset with tests enabled and SDL2 development files
+available at configure time. Run from a fresh output path. The first
+command runs B01–B08 serially. The second rechecks the raw files without
+executing the workloads. On a compatible GPU build, add `--accelerator`
+with `metal`, `cuda` or `rocm` to both commands. B05 and B08 use CPU.
+
+```sh
+python3 -B benchmarks/sys27.py build/cost --run build/cpu-release --display physical
+python3 -B benchmarks/sys27.py build/cost --display physical
+```
+
+The runner stops on failure. Preserve the partial directory before a
+new attempt. A complete `cost.json` binds seven raw reports by SHA-256.
+Verification checks the workload matrices, timing summaries, crossovers,
+growth predictions, recovery digests, queue order, checkpoint cadence,
+transport ledger and uneven population statistics. It also checks host
+and compiler metadata and repeated worker hashes. A first collection
+has no matched performance baseline. Use the individual comparisons below
+for subsequent runs on the same hardware.
+
+The [Linux workflow](../.github/workflows/cost.yml) runs on demand and
+when its definition or suite runner changes on main. Its viewer uses Xvfb
+and software OpenGL. Virtual presentation measures that environment only.
+Shared runner load and unknown power state limit timing comparisons.
+The separate E13 pilot exercises CPU recovery and short endurance.
+Neither exercise supplies a physical GPU receipt.
+
 ## SYS27 grid benchmarks
 
 The [B01 and B02 receipt](../benchmarks/receipts/grids-m1-pro.json)

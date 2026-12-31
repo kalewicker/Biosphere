@@ -1,0 +1,50 @@
+name: Linux CPU cost and endurance pilots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cost.yml'
+      - 'benchmarks/sys27.py'
+permissions:
+  contents: read
+jobs:
+  cost:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the CPU Release package and measurements
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libssl-dev libsqlite3-dev libsdl2-dev libgl1-mesa-dri xvfb xauth
+          cmake --preset cpu-release -DBUILD_TESTING=ON
+          cmake --build --preset cpu-release --parallel 3
+          ctest --preset cpu-release -R '^(sys27_cost|coupled_benchmark|uneven_benchmark|e13_comparison)$' --no-tests=error --output-on-failure
+      - name: Run B01 through B08 serially on one runner
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a python3 -B benchmarks/sys27.py measurements --run build/cpu-release --display virtual
+          python3 -B benchmarks/sys27.py measurements --display virtual
+      - name: Retain timings including incomplete runs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: linux-cpu-cost
+          path: measurements/*.json
+          retention-days: 30
+      - name: Rehearse E13 on a relocated package
+        run: |
+          python3 -B benchmarks/e13.py build/cpu-release cpu pilot --seconds 60 --mixed-seconds 60
+          python3 -B benchmarks/e13_verify.py pilot.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: linux-cpu-e13
+          path: |
+            pilot.json
+            pilot.jsonl
+            pilot.md
+          retention-days: 30
