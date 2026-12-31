@@ -19,8 +19,19 @@ def load(path):
         raise ValueError("Symbolic input nested too deeply") from exc
 
 
-def run(source, previous=None):
-    return reduce(load(source), load(previous) if previous else None)
+def run(source, previous=None, binary=None, backend="cpu"):
+    doc = load(source)
+    prior = load(previous) if previous else None
+    if prior is not None:
+        # Placement describes a particular invocation. The complete scientific
+        # report, including interrupted work and pending proposals, is replayed.
+        prior.pop("placement", None)
+    if backend == "cpu":
+        return reduce(doc, prior)
+    from engines.symbolic.device import execute
+
+    require(backend in ("metal", "cuda", "rocm"), "Unknown symbolic backend")
+    return execute(doc, prior, binary / f"biosphere-symbolic-{backend}", backend)
 
 
 def publish(action, out, source):

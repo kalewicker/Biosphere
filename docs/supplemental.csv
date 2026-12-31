@@ -66,11 +66,11 @@ SUB08,Virtual machine,M07,SYS11,Implemented,docs/substrates.md,Verify physical C
 SUB09,Neural,M07,SYS11,Implemented,docs/substrates.md,Verify sparse recurrence and delayed replay on physical CUDA and HIP devices
 SUB10,Recursive,M08,SYS11,Implemented,docs/recursive.md,Verify recursive frontier growth on physical CUDA and HIP devices and add campaign placement
 SUB11,Mesh,M09,SYS11,Implemented,tests/contract/mesh.py,Verify Jacobi projections and rejected geometry on physical CUDA and HIP devices
-SUB12,Symbolic,M08,SYS11,Implemented,tests/contract/symbolic.py,Retain W12 occurrence and quota controls for K5 device matching
+SUB12,Symbolic,M08,SYS11,Implemented,tests/contract/symbolic.py,Verify W12 occurrence matching and quota replay on physical CUDA and HIP devices
 SUB13,Coupling and clocks,M07,SUB02 SUB06,Implemented,tests/contract/environment_recovery.py,Repeat interrupted exchange across physical providers
 SUB14,Conservation,M07,SUB13,Implemented,tests/contract/environment.py,Recheck open flow ledger and injected imbalance
 SUB15,Dynamic subworlds,M08,SUB10 SUB13,Implemented,tests/contract/subworlds.py,Retain message reconciliation and shared ancestry for additional nested models
-SUB16,New substrate contract,M09,SUB11 SUB12,Partial,docs/gallery.md,Extend per-family providers and verify memory and physical receipts on Metal CUDA and HIP
+SUB16,New substrate contract,M09,SUB11 SUB12,Partial,docs/gallery.md,Integrate native campaign providers into the family selector and verify memory and physical receipts across all twelve families
 RUL01,Static rule tables,M02,SYS07,Implemented,tests/contract/static_tables.py,Retain exhaustive input and normalized table checks as expressions expand
 RUL02,Portable expressions,M05,SUB01,Hardware,tests/contract/expressions.py,Verify identical lattice.local.v1 streams on physical CUDA and AMD HIP
 RUL03,Dynamic edits,M05,RUL02,Implemented,tests/contract/laws.py,Retain CPU and Metal boundary replay checks as law targets expand

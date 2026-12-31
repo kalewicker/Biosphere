@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SUB12 device matching](symbolic.md#device-matching) reproduced CPU traces, work limits and occurrence paths on M1 Pro Metal. CPU and Metal exchanged checkpoints. Physical CUDA and HIP tests remain open.
+
 [SUB11 device projection](mesh.md#device-projection) passed eight CPU comparisons on M1 Pro Metal. The installed Qt inspector replayed the rejected projection and retained the inversion mask. Physical CUDA and HIP tests remain open.
 
 [SUB10 device growth and traversal](recursive.md#device-growth-and-traversal) matched CPU checkpoint bytes, ordered query counts and capacity stops through 524,289 nodes on M1 Pro Metal. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52946990251) compiled the recursive workers. Campaign placement and physical CUDA and HIP runs remain open.

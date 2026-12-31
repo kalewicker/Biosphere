@@ -112,7 +112,7 @@ with TemporaryDirectory() as tmp:
         if device:
             assert group[key]["placement"]["backend"] == backend
     if device:
-        assert "requires SUB03" in call(*command, "--run", "SUB12", *flags, reject=True)
+        assert "requires SUB03" in call(*command, "--run", "SUB01", *flags, reject=True)
         assert plan["cases"][0]["reference"]["buffers"]["device"] == 108
         assert plan["cases"][0]["null"]["buffers"]["device"] == 76
 

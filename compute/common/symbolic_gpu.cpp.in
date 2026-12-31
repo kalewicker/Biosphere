@@ -1,0 +1,61 @@
+#if defined(__HIP__)
+#include <hip/hip_runtime.h>
+#ifndef __HIP_PLATFORM_AMD__
+#error "ROCm symbolic requires AMD HIP"
+#endif
+#else
+#include <cuda_runtime.h>
+#endif
+#include "compute/api/symbolic.hpp"
+#include "compute/common/symbolic.h"
+#include <stdexcept>
+
+namespace biosphere::symbolic {
+namespace {
+__global__ void symbolic_update(unsigned *p, unsigned n, unsigned m) {
+    symbolic_step(p, n, m, blockIdx.x * blockDim.x + threadIdx.x);
+}
+void check(@api@Error_t status) {
+    if (status != @api@Success)
+        throw std::runtime_error(@api@GetErrorString(status));
+}
+struct Buffer {
+    unsigned *ptr = nullptr;
+    ~Buffer() {
+        if (ptr)
+            @api@Free(ptr);
+    }
+};
+class Gpu final : public Device {
+  public:
+    Gpu() {
+        check(@api@SetDevice(0));
+#if defined(__HIP__)
+        hipDeviceProp_t prop{};
+#else
+        cudaDeviceProp prop{};
+#endif
+        check(@api@GetDeviceProperties(&prop, 0));
+        int version = 0;
+        check(@api@RuntimeGetVersion(&version));
+        width = 128;
+        backend = "@BIOSPHERE_PROBE@";
+        device = prop.name;
+        runtime = std::to_string(version);
+    }
+    void execute(std::vector<unsigned> &data, uint32_t n, uint32_t m) override {
+        Buffer storage;
+        auto bytes = data.size() * sizeof(unsigned);
+        check(@api@Malloc(reinterpret_cast<void **>(&storage.ptr), bytes));
+        check(@api@Memcpy(storage.ptr, data.data(), bytes, @api@MemcpyHostToDevice));
+        unsigned count = m;
+        symbolic_update<<<(count + width - 1) / width, width>>>(storage.ptr, n, m);
+        check(@api@GetLastError());
+        ++dispatches;
+        check(@api@DeviceSynchronize());
+        check(@api@Memcpy(data.data(), storage.ptr, bytes, @api@MemcpyDeviceToHost));
+    }
+};
+} // namespace
+std::unique_ptr<Device> accelerator() { return std::make_unique<Gpu>(); }
+} // namespace biosphere::symbolic

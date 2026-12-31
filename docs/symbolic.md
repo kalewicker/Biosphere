@@ -79,5 +79,45 @@ stopped task with evidence. Recovery regenerates incomplete output from
 the frozen input and verifies published reports before cataloging.
 In Studio open **Home → Traces → Symbolic terms** to run a model or
 verify a project attempt directory. Both trees highlight the same
-occurrence path. The viewer limits each pane to 1,024 rows. CPU replay
-does not qualify K5 accelerator matching.
+occurrence path. The viewer limits each pane to 1,024 rows.
+
+## Device matching
+
+```sh
+bin=build/macos-metal/biosphere
+"$bin" project symbolic examples/symbolic.json --backend metal
+"$bin" project families --run SUB12 --backend metal
+ctest --preset macos-metal -R '^symbolic_metal$' --output-on-failure
+```
+
+The standalone CLI and Studio substrate example support installed Metal,
+CUDA and ROCm workers. CPU remains the default and runs project campaigns.
+A worker receives sorted symbol IDs, compiled left patterns and newly
+interned node rows. Each lane tests one immutable node against rules in
+declaration order. A preorder instruction names its parent and child
+slot, then checks a symbol, binds a variable or compares a node ID with
+the first binding. One dispatch handles up to 128 distinct nodes.
+
+The host caches the winning rule and the cost of earlier failed patterns.
+Every occurrence still pays the visit and failed-pattern charges. The
+host walks the winning pattern to recover bindings and charge its work,
+then constructs the replacement and copies ancestors along just that
+path. A quota stop during a failed probe leaves no selected rule.
+Precomputing a match for an unvisited node consumes device time without
+changing the logical work count.
+
+The peak packed allocation in bytes on each side is four times the sum of
+five header words, one offset per rule, three words per pattern position,
+ten per uploaded node and one scratch row per active lane. Each scratch
+row holds two result words plus one index per position in the longest
+pattern. Family preflight uses the node limit and includes two additional
+host cache words per node. JSON and driver overhead are separate.
+
+The placement field describes the current invocation. A continuation
+discards that field and independently replays the full previous reduction
+on CPU before resuming on the requested backend. The [M1 Pro contract](../tests/contract/symbolic_device.py)
+checked both directions of checkpoint exchange, malformed inputs, shared
+occurrences, the last of 128 rules and all 18 interrupted work prefixes
+of a nested priority fixture. The [receipt](../benchmarks/receipts/symbolic-metal-m1-pro.json)
+includes a 277-node search spanning three dispatches. Physical CUDA and
+HIP validation remains open.

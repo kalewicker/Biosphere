@@ -83,7 +83,8 @@ def validate(doc):
 
 
 class Arena:
-    def __init__(self, doc):
+    def __init__(self, doc, matcher=None):
+        self.matcher = matcher
         self.limits = doc["limits"]
         self.rules = doc["rules"]
         self.nodes = []
@@ -147,10 +148,21 @@ class Arena:
 
     def find(self, index, path):
         self.charge()
-        for rule in self.rules:
+        rules = self.rules
+        if self.matcher is not None:
+            # Failed probes consume exactly the CPU preorder prefix. A selected
+            # pattern is walked once here to bind variables and charge its work.
+            winner, failed = self.matcher.lookup(self.nodes, index)
+            remaining = self.limits["work"] - self.work
+            self.work += min(failed, remaining)
+            if failed > remaining:
+                raise Stop("work")
+            rules = self.rules[winner : winner + 1]
+        for rule in rules:
             scope = {}
             if self.match(rule["left"], index, scope):
                 return rule, scope, index, path
+            require(self.matcher is None, "Selected symbolic pattern did not match")
         for pos, child in enumerate(self.nodes[index].children):
             result = self.find(child, (*path, pos))
             if result:
@@ -213,7 +225,7 @@ class Arena:
         }
 
 
-def reduce(doc, previous=None):
+def reduce(doc, previous=None, matcher=None):
     validate(doc)
     if previous is not None:
         old = dict(doc, limits=previous["limits"])
@@ -222,7 +234,7 @@ def reduce(doc, previous=None):
         require(
             all(doc["limits"][k] >= v for k, v in old["limits"].items()), "Cannot shrink limits"
         )
-    arena = Arena(doc)
+    arena = Arena(doc, matcher)
     if previous is not None:
         # Restart at the last commit. An interrupted search has no state effect.
         for row in previous["state"]["nodes"]:

@@ -22,7 +22,7 @@ def main():
         "--backend",
         choices=("cpu", "metal", "cuda", "rocm"),
         default="cpu",
-        help="require a SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10 or SUB11 provider",
+        help="require a SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10, SUB11 or SUB12 provider",
     )
     family_mode = families_parser.add_mutually_exclusive_group()
     family_mode.add_argument("--run", metavar="SUBxx|all")
@@ -43,6 +43,7 @@ def main():
     symbolic = sub.add_parser(
         "symbolic", help="reduce a sorted first-order term under explicit quotas"
     )
+    symbolic.add_argument("--backend", choices=("cpu", "metal", "cuda", "rocm"), default="cpu")
     symbolic.add_argument("source", type=Path)
     symbolic.add_argument("previous", nargs="?", type=Path)
     tokens = sub.add_parser("tokens", help="resolve one batch of declared token transitions")
@@ -418,7 +419,7 @@ def main():
         elif action == "symbolic":
             from .symbolic import run
 
-            result = run(args.source, args.previous)
+            result = run(args.source, args.previous, args.bin, args.backend)
             code = int(not result["normal"])
         elif action == "tokens":
             from engines.chemistry.token_device import Reservation

@@ -19,6 +19,7 @@ PROVIDERS = {
     "SUB09": "neural",
     "SUB10": "recursive",
     "SUB11": "mesh",
+    "SUB12": "symbolic",
 }
 BUNDLE = ROOT / "examples/families"
 
@@ -78,7 +79,7 @@ def command(key, source, backend):
     if backend != "cpu":
         if key == "SUB10":
             return "recursive", source, "output", "--backend", backend
-        if key in ("SUB06", "SUB07", "SUB11"):
+        if key in ("SUB06", "SUB07", "SUB11", "SUB12"):
             return "project", source.stem, source, "--backend", backend
         return "substrate", source, "--backend", backend
     if key in ("SUB01", "SUB02", "SUB04"):
@@ -236,6 +237,14 @@ def prepare_arm(binary, key, source, backend):
         if key == "SUB03":
             n, m = len(initial["vertices"]), len(initial["links"])
             device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        elif key == "SUB12":
+            from engines.symbolic.device import buffer_bytes, compile_patterns
+
+            _, patterns = compile_patterns(data)
+            limit = data["limits"]["nodes"]
+            device = buffer_bytes(patterns, limit, limit)
+            budget["buffers"]["match_cache"] = 8 * limit
+            budget["workspace_bytes"] += 8 * limit
         elif key == "SUB11":
             from collections import Counter
 
@@ -266,7 +275,7 @@ def prepare_arm(binary, key, source, backend):
         budget["buffers"]["packed_host"] = scratch if key == "SUB10" else device
         budget["buffers"]["device"] = device
         budget["workspace_bytes"] += device + budget["buffers"]["packed_host"]
-        if key not in ("SUB10", "SUB11"):
+        if key not in ("SUB10", "SUB11", "SUB12"):
             budget["native"] = {"backend": backend, "device_buffer_bytes": device}
     return source, data, plan, budget
 
@@ -336,7 +345,22 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu" and key == "SUB11":
+    if backend != "cpu" and key == "SUB12":
+        placement = report.pop("placement")
+        cpu = json.loads(call(binary, tmp, "project", "symbolic", source))
+        require(
+            placement["backend"] == backend
+            and placement["operation"] == "symbolic.match.v1"
+            and 0 < placement["device_buffer_bytes"] <= budget["buffers"]["device"]
+            and 0
+            < placement["dispatches"]
+            <= placement["matched_nodes"]
+            <= len(report["state"]["nodes"])
+            and report == cpu,
+            "Symbolic device result differs from CPU or forecast",
+        )
+        view.update(placement=placement)
+    elif backend != "cpu" and key == "SUB11":
         placement = report.pop("placement")
         cpu = json.loads(call(binary, tmp, "project", "mesh", source))
         require(
@@ -498,7 +522,7 @@ def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, tr
     if backend != "cpu":
         require(
             selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10 or SUB11",
+            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10, SUB11 or SUB12",
         )
         require(
             (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),
