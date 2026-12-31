@@ -1,0 +1,124 @@
+{
+  "schema": "biosphere.particle.force32.v1",
+  "limits": {
+    "force": 1e-05,
+    "position": 1e-05,
+    "velocity": 1e-05,
+    "momentum": 1e-05
+  },
+  "worker_sha256": "6b515ccce53a33243f1998c1a927e2e6e738c8fa18d3956602c3d6854b8c2ba9",
+  "cases": [
+    {
+      "name": "seam",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 96,
+        "dispatches": 17,
+        "group_width": 32,
+        "operation": "particle.force32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "pairs": 1,
+      "errors": {
+        "force": 1.1920929310349493e-07,
+        "position": 2.026558476586615e-09,
+        "velocity": 3.85284298909383e-09,
+        "momentum": 0.0
+      },
+      "steps": 12,
+      "checkpoint_sha256": "84515fa17f4ccd8d5b738272985d541d4d4ed315f94b4e968fbf0902ce4d85a2",
+      "resume": "exact"
+    },
+    {
+      "name": "fixed",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 64,
+        "dispatches": 12,
+        "group_width": 32,
+        "operation": "particle.force32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "pairs": 0,
+      "errors": {
+        "force": 0.0,
+        "position": 0.0,
+        "velocity": 0.0,
+        "momentum": 0.0
+      },
+      "steps": 12,
+      "checkpoint_sha256": "6418dbd1c03a9b13c7b53190d936fe1dffef57c9d254cb3cdce21926ddd01350",
+      "resume": "exact"
+    },
+    {
+      "name": "17 bonded",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 1784,
+        "dispatches": 24,
+        "group_width": 32,
+        "operation": "particle.force32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "pairs": 104,
+      "errors": {
+        "force": 3.269689130558362e-07,
+        "position": 3.034328344142523e-11,
+        "velocity": 4.875397797282632e-09,
+        "momentum": 1.0224164129392236e-17
+      },
+      "steps": 12,
+      "checkpoint_sha256": "6f1af156cbbfec110b07f7c4929aa9fb481f6b48cc9d7c026a7414609f40ea1d",
+      "resume": "exact"
+    },
+    {
+      "name": "permuted",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 1784,
+        "dispatches": 24,
+        "group_width": 32,
+        "operation": "particle.force32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "pairs": 104,
+      "errors": {
+        "force": 3.269689128337916e-07,
+        "position": 3.034328344142523e-11,
+        "velocity": 4.875397797282632e-09,
+        "momentum": 1.0224164129392236e-17
+      },
+      "steps": 12,
+      "checkpoint_sha256": "6e2d6299f7a8f28d3646333963fe07360a6509c0f7388da63576ad527c2b9450",
+      "resume": "exact"
+    },
+    {
+      "name": "coincident",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 4696,
+        "dispatches": 24,
+        "group_width": 32,
+        "operation": "particle.force32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "pairs": 136,
+      "errors": {
+        "force": 3.0517578224475983e-06,
+        "position": 1.6553503012772808e-10,
+        "velocity": 2.553371114544234e-08,
+        "momentum": 1.679767978358948e-16
+      },
+      "steps": 12,
+      "checkpoint_sha256": "3983d56281991eece17c3ad478112d6ea2c13522ba8935b2361ccd21c5f696c3",
+      "resume": "exact"
+    }
+  ],
+  "negative_cases": 6,
+  "status": "passed"
+}

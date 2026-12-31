@@ -10,7 +10,7 @@
 #include <iostream>
 #include <mutex>
 #include <sys/resource.h>
-#include <thread>
+#include "core/worker.hpp"
 #include <vector>
 #ifdef __APPLE__
 #include <objc/message.h>
@@ -108,7 +108,7 @@ static Json run(const std::string &mode, bool software, unsigned steps) {
     Json frames = Json::array(), inputs = Json::array();
     unsigned offered = 0, skips = 0, missed = 0;
     std::span<const field::Cell> last;
-    std::jthread campaign([&](std::stop_token stop) {
+    biosphere::Worker campaign([&](biosphere::Worker::Token stop) {
         while (!stop.stop_requested()) {
             background->step();
             ++loads;
@@ -119,7 +119,7 @@ static Json run(const std::string &mode, bool software, unsigned steps) {
     auto start = Clock::now();
     // Independent injection avoids locking input phase to the preview clock.
     std::atomic<bool> ready = !view, injection_failed = false;
-    std::jthread injector([&](std::stop_token stop) {
+    biosphere::Worker injector([&](biosphere::Worker::Token stop) {
         auto next = start;
         while (view && !done && !stop.stop_requested()) {
             SDL_Event event{};
@@ -135,7 +135,7 @@ static Json run(const std::string &mode, bool software, unsigned steps) {
     });
     while (!ready)
         std::this_thread::yield();
-    std::jthread producer([&](std::stop_token stop) {
+    biosphere::Worker producer([&](biosphere::Worker::Token stop) {
         auto next = start;
         for (unsigned i = 1; i <= steps && !stop.stop_requested(); i++) {
             last = solver->step();

@@ -28,7 +28,7 @@ double wrap(double x, double length) {
 }
 } // namespace
 
-Interaction evaluate(const State &s, const Parameters &p) {
+Interaction evaluate(const State &s, const Parameters &p, ForceProvider *provider) {
     const auto n = s.ids.size();
     require(n <= 65536 && s.position.size() == n && s.velocity.size() == n && s.mass.size() == n &&
             s.radius.size() == n && s.stiffness.size() == n && s.bonds.size() <= 65536 &&
@@ -60,7 +60,12 @@ Interaction evaluate(const State &s, const Parameters &p) {
             d = {image(d.x, p.extent.x), image(d.y, p.extent.y)};
         return d;
     };
+    std::vector<Contact> contacts;
     auto apply = [&](size_t i, size_t j, Vec d, double rest, double stiffness) {
+        if (provider) {
+            contacts.push_back({i, j, d, rest, stiffness});
+            return;
+        }
         double distance = std::hypot(d.x, d.y);
         // The lower ID takes the negative x direction on coincident repulsion.
         Vec unit = distance == 0 ? Vec{1, 0} : Vec{d.x / distance, d.y / distance};
@@ -115,11 +120,19 @@ Interaction evaluate(const State &s, const Parameters &p) {
         auto i = slots.at(ids.first), j = slots.at(ids.second);
         apply(i, j, delta(i, j), bond.rest, bond.stiffness);
     }
+    if (provider) {
+        provider->solve(contacts, out.forces);
+        require(out.forces.size() == n);
+        for (auto force : out.forces)
+            if (!finite(force))
+                throw std::overflow_error("nonfinite particle force");
+    }
     return out;
 }
 
-State advance(const State &s, const Parameters &p, Interaction *observed) {
-    auto interactions = evaluate(s, p);
+State advance(const State &s, const Parameters &p, Interaction *observed,
+              ForceProvider *provider) {
+    auto interactions = evaluate(s, p, provider);
     State next = s;
     for (size_t i = 0; i < s.ids.size(); ++i) {
         auto &v = next.velocity[i];

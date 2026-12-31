@@ -10,6 +10,7 @@ from . import family_budget
 from .family_controls import CONTROLS, estimate, variants
 from .plan import ROOT, encode, require
 
+PROVIDERS = {"SUB03": "graph", "SUB05": "particle"}
 BUNDLE = ROOT / "examples/families"
 
 # Family, inputs and expected observations. Only fixed commands can be launched.
@@ -218,9 +219,16 @@ def prepare_arm(binary, key, source, backend):
     native = json.loads(call(binary, tmp, "recursive-plan", source)) if key == "SUB10" else plan
     budget = family_budget.forecast(key, data, native)
     if backend != "cpu":
-        n, m = len(data["initial"]["vertices"]), len(data["initial"]["links"])
-        # Two segments per vertex, two edge occurrences per link.
-        device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        initial = data["initial"]
+        if key == "SUB03":
+            n, m = len(initial["vertices"]), len(initial["links"])
+            device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        else:
+            n = len(initial["bodies"])
+            m = min(initial["pair_cap"], n * (n - 1) // 2) + len(initial["bonds"])
+            device = 4 * (8 * m + 5 * n + 1)
+            budget["buffers"]["contacts_and_indices"] = 56 * m
+            budget["workspace_bytes"] += 56 * m
         budget["buffers"]["packed_host"] = device
         budget["buffers"]["device"] = device
         budget["workspace_bytes"] += 2 * device
@@ -273,7 +281,28 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu":
+    if backend != "cpu" and key == "SUB05":
+        placement = report["placement"]
+        require(
+            placement["backend"] == backend
+            and placement["operation"] == "particle.force32.v1"
+            and 0 < placement["device_buffer_bytes"] <= budget["buffers"]["device"]
+            and data["steps"] <= placement["dispatches"] <= 2 * data["steps"],
+            "unexpected particle placement",
+        )
+        cpu = json.loads(call(binary, tmp, "substrate", source))
+        require(report["ids"] == cpu["ids"], "particle IDs changed")
+        errors = []
+        for gpu, ref in zip(report["frames"], cpu["frames"], strict=True):
+            require(
+                all(gpu.get(k) == ref.get(k) for k in ("tick", "pairs", "coincident")),
+                "particle topology changed",
+            )
+            for a, b in zip(gpu["positions"], ref["positions"], strict=True):
+                errors.extend(abs(x - y) for x, y in zip(a, b, strict=True))
+        require(max(errors) <= 1e-5, "particle position tolerance exceeded")
+        view.update(placement=placement, max_position_error=max(errors))
+    elif backend != "cpu":
         placement = report["placement"]
         require(
             placement["backend"] == backend
@@ -336,12 +365,12 @@ def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, tr
     require(selection == "all" or selection in CASES, "unknown family")
     if backend != "cpu":
         require(
-            selection == "SUB03" and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03",
+            selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
+            "device selection requires SUB03 or SUB05",
         )
         require(
-            (binary / f"biosphere-graph-{backend}").is_file(),
-            f"unavailable graph backend: {backend}",
+            (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),
+            f"unavailable {PROVIDERS[selection]} backend: {backend}",
         )
     binary = binary.resolve()
     with TemporaryDirectory() as folder:

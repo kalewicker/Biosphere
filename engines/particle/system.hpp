@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -29,6 +30,16 @@ struct Interaction {
     std::vector<Vec> forces; // In state storage order.
     uint32_t coincident = 0;
 };
-Interaction evaluate(const State &, const Parameters &);
-State advance(const State &, const Parameters &, Interaction *observed = nullptr);
+struct Contact {
+    std::size_t first, second;
+    Vec displacement;
+    double rest, stiffness;
+};
+struct ForceProvider {
+    virtual ~ForceProvider() = default;
+    virtual void solve(const std::vector<Contact> &, std::vector<Vec> &) = 0;
+};
+Interaction evaluate(const State &, const Parameters &, ForceProvider * = nullptr);
+State advance(const State &, const Parameters &, Interaction *observed = nullptr,
+              ForceProvider *provider = nullptr);
 } // namespace biosphere::particle

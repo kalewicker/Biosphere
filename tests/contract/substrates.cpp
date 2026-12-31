@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <thread>
+#include "core/worker.hpp"
 
 using namespace biosphere;
 void check(bool ok) {
@@ -75,7 +75,7 @@ void machine() {
             std::reverse(lanes.begin(), lanes.end());
         std::vector<std::string> trace(17);
         for (int k = 0; k < 3; ++k) {
-            std::vector<std::jthread> workers;
+            std::vector<biosphere::Worker> workers;
             for (size_t i = 0; i < width; ++i)
                 workers.emplace_back([&, i] {
                     for (size_t j = i; j < 32; j += width) {

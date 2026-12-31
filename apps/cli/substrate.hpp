@@ -123,7 +123,9 @@ inline particle::Vec point(const Json &v) {
     return {v[0], v[1]};
 }
 
-inline Json particles(const Json &request, const Json &previous) {
+inline Json particles(const Json &request, const Json &previous,
+                      particle::ForceProvider *provider = nullptr, std::string backend = {}) {
+    const auto schema = provider ? "particles.force32." + backend + ".v1" : "particles.v1";
     using namespace particle;
     require(request.size() == 2 + size_t(previous.is_null()));
     const unsigned steps = number(request.at("steps"), 256);
@@ -136,7 +138,7 @@ inline Json particles(const Json &request, const Json &previous) {
         const auto &checkpoint = previous.at("checkpoint");
         const auto &body = checkpoint.at("body");
         require(checkpoint.size() == 2 && checkpoint.at("sha256") == digest(body.dump()) &&
-                body.size() == 3 && body.at("schema") == "particles.v1");
+                body.size() == 3 && body.at("schema") == schema);
         tick = number(body.at("tick"), UINT32_MAX - steps);
         world = body.at("world");
     }
@@ -166,6 +168,7 @@ inline Json particles(const Json &request, const Json &previous) {
     const auto n = bodies.size();
     const auto candidates = n * (n - 1) / 2;
     require(n * (steps + 1) <= 65536 && candidates * steps <= 16777216);
+    Json first;
     Json frames = Json::array();
     auto frame = [&](const State &s) {
         Json points = Json::array();
@@ -176,7 +179,12 @@ inline Json particles(const Json &request, const Json &previous) {
     frame(state);
     for (unsigned i = 0; i < steps; ++i) {
         Interaction observed;
-        state = advance(state, params, &observed);
+        state = advance(state, params, &observed, provider);
+        if (provider && !i) {
+            first = {{"pairs", observed.pairs}, {"forces", Json::array()}};
+            for (auto force : observed.forces)
+                first["forces"].push_back({force.x, force.y});
+        }
         frames.back()["pairs"] = observed.pairs.size();
         frames.back()["coincident"] = observed.coincident;
         ++tick;
@@ -186,12 +194,15 @@ inline Json particles(const Json &request, const Json &previous) {
         bodies[i]["position"] = {state.position[i].x, state.position[i].y};
         bodies[i]["velocity"] = {state.velocity[i].x, state.velocity[i].y};
     }
-    const Json body = {{"schema", "particles.v1"}, {"tick", tick}, {"world", world}};
-    return {{"ids", state.ids}, {"frames", frames},
+    const Json body = {{"schema", schema}, {"tick", tick}, {"world", world}};
+    Json result = {{"ids", state.ids}, {"frames", frames},
             {"estimate", {{"pair_checks_upper_bound", candidates * steps},
                           {"pair_capacity", params.pair_cap}, {"bond_visits", bonds.size() * steps},
                           {"recorded_positions", n * (steps + 1)}}},
             {"checkpoint", {{"body", body}, {"sha256", digest(body.dump())}}}};
+    if (provider)
+        result["first_interaction"] = std::move(first);
+    return result;
 }
 
 inline Json run(const Json &request, const Json &previous) {

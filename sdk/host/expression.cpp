@@ -169,8 +169,9 @@ struct Expression {
         if (node.is_boolean() || node.is_number_unsigned())
             return literal(node, node.is_boolean() ? "bool" : "u32", path);
         check(node.is_object() && node.size() == 1, path + ": expected typed expression");
-        auto name = node.begin().key();
-        const auto &arg = node.begin().value();
+        auto entry = node.begin();
+        auto name = entry.key();
+        const auto &arg = entry.value();
         if (name == "var") {
             check(arg.is_string() && names.contains(arg.get<std::string>()),
                   path + ": unbound variable");

@@ -3,7 +3,7 @@
 #include <chrono>
 #include <iostream>
 #include <sys/resource.h>
-#include <thread>
+#include "core/worker.hpp"
 
 using namespace biosphere;
 namespace {
@@ -92,7 +92,7 @@ template <class Model> Json run(std::string_view schedule) {
     auto setup = elapsed(begin);
     begin = Clock::now();
     {
-        std::vector<std::jthread> workers;
+        std::vector<biosphere::Worker> workers;
         for (unsigned k = 0; k < width; k++)
             workers.emplace_back([&, k] {
                 auto start = Clock::now();

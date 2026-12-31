@@ -5,7 +5,7 @@ import json
 from PySide6 import QtWidgets as W
 from PySide6.QtCore import QProcess
 
-from .families import inventory
+from .families import PROVIDERS, inventory
 
 
 class ObservationTable(W.QWidget):
@@ -63,11 +63,8 @@ class FamilyWindow(W.QDialog):
         for card in self.cards:
             self.choice.addItem(f"{card['id']}   {card['family']}")
         self.backend = W.QComboBox()
-        self.backend.setAccessibleName("Graph backend")
-        self.backend.addItem("CPU", "cpu")
-        for provider in ("metal", "cuda", "rocm"):
-            if (binary / f"biosphere-graph-{provider}").is_file():
-                self.backend.addItem(provider.upper(), provider)
+        self.backend.setAccessibleName("Substrate backend")
+        self.binary = binary
         self.backend.currentIndexChanged.connect(self.provider_changed)
         self.run = W.QPushButton("Run CPU example")
         self.status = W.QLabel()
@@ -105,8 +102,16 @@ class FamilyWindow(W.QDialog):
         self.diagnostic.clear()
 
     def preview(self):
-        self.backend.setCurrentIndex(0)
-        self.backend.setVisible(self.cards[self.choice.currentIndex()]["id"] == "SUB03")
+        family = PROVIDERS.get(self.cards[self.choice.currentIndex()]["id"])
+        self.backend.blockSignals(True)
+        self.backend.clear()
+        self.backend.addItem("CPU", "cpu")
+        if family:
+            for provider in ("metal", "cuda", "rocm"):
+                if (self.binary / f"biosphere-{family}-{provider}").is_file():
+                    self.backend.addItem(provider.upper(), provider)
+        self.backend.blockSignals(False)
+        self.backend.setVisible(bool(family))
         self.provider_changed()
 
     def provider_changed(self):
