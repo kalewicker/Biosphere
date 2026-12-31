@@ -93,6 +93,8 @@ missing device runs. The counts measure rows, not effort.
    restart between participant credits. [SUB08, SUB09 and EVO06](substrates.md)
    cover bounded copying, sparse learning and structural replay.
    [B08](release.md#sys27-uneven-workloads) measures uneven CPU populations.
+   [E13 v2](release.md#verify-an-endurance-attempt) records the sampling
+   intervals and mixed cycles for separate duration checks.
    [SYS28](walkthroughs.md) ships four first-use exercises with the application.
    The [automated rehearsal](release.md#installed-walkthroughs) checks their
    commands. Fresh-user observations remain open.

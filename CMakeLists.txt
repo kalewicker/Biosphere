@@ -269,8 +269,7 @@ if(BUILD_TESTING)
              $<TARGET_FILE:e03-writer> ${PROJECT_BINARY_DIR}/checkpoint-e03.json)
     foreach(backend IN ITEMS cpu ${BIOSPHERE_PROBE})
       add_test(NAME release_e13_${backend} COMMAND ${Python3_EXECUTABLE}
-               ${PROJECT_SOURCE_DIR}/benchmarks/e13.py ${PROJECT_BINARY_DIR} ${backend}
-               ${PROJECT_BINARY_DIR}/e13-${backend} --seconds 3)
+               -I -B ${PROJECT_SOURCE_DIR}/tests/contract/e13.py ${PROJECT_BINARY_DIR} ${backend})
       set_tests_properties(release_e13_${backend} PROPERTIES TIMEOUT 180)
       if(NOT backend STREQUAL "cpu")
         set_tests_properties(release_e13_${backend} PROPERTIES LABELS hardware)

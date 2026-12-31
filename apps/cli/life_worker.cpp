@@ -37,8 +37,8 @@ int main(int argc, char **argv) {
             return 0;
         }
 #endif
-        if (argc == 4 && std::string_view(argv[1]) == "--endurance") {
-            std::cout << endurance(factory, argv[2], argv[3]).dump() << '\n';
+        if ((argc == 4 || argc == 5) && std::string_view(argv[1]) == "--endurance") {
+            std::cout << endurance(factory, argv[2], argv[3], argc == 5 ? argv[4] : nullptr).dump() << '\n';
             return 0;
         }
         if (argc == 5 && std::string_view(argv[1]) == "--expression") {

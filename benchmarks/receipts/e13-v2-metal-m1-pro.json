@@ -1,0 +1,57 @@
+{
+  "archive_sha256": "47f36ceb197e40b22cd689ab60a2109699c4e7f571ee0a8e2c2f84b0972366a0",
+  "backend": "metal",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "build_type": "Release",
+    "cmake": "4.3.1",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "openssl": "3.6.2",
+    "platform": "Darwin",
+    "probe": "metal",
+    "processor": "arm64",
+    "sqlite": "3.51.0",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
+  },
+  "endurance": {
+    "backend": "metal",
+    "baseline_bytes": 13352960,
+    "buffer_bytes": 8196,
+    "device": "Apple M1 Pro",
+    "final_bytes": 13762560,
+    "kernel": "life_step",
+    "measured_steps": 300544,
+    "peak_sample_bytes": 13795328,
+    "rss_samples": 61,
+    "runtime": "Version 15.8.3 (Build 24H241)",
+    "seconds": 60.003602708,
+    "warmup_steps": 256
+  },
+  "file_limit_bytes": 128,
+  "history_sha256": "c1fe60a17be202c06f3144dab6708102c17452808a341c4e91d07637290b4a85",
+  "journal_sha256": "9bb9a57574489d7a8be85f46fa1b1c4c155d24a43794241436cbebe1eabdee61",
+  "machine": "arm64",
+  "mixed": {
+    "backends": [
+      "cpu",
+      "metal"
+    ],
+    "campaigns": 462,
+    "cycles": 77,
+    "requested_seconds": 60,
+    "seconds": 60.775452917
+  },
+  "mixed_frames_sha256": "c4f6f18cad0fc686f29bddf844f48a2ab43ffb17fa2fb389490a5d1f2e09fd17",
+  "payload_sha256": "b358ddcc92591e648e97b647201e9d9b5a3eac5f05669ca10a51da6d410ca3e1",
+  "protocol": "E13-v2",
+  "reconciled_attempts": 4,
+  "release_qualified": false,
+  "requested_seconds": 60,
+  "restored_frames": 20,
+  "stage": "complete",
+  "status": "passed",
+  "system": "Darwin",
+  "version": "Biosphere 0.1.0-dev",
+  "worker_sha256": "60d8c75f61da541358559d5341303a781cd8185e7c4a800e8f4156a4c8aaea17"
+}

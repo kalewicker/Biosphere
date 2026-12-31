@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SYS27 endurance evidence](release.md#verify-an-endurance-attempt) now includes per-sample RSS and step counts, mixed-cycle frame digests and separate checks for the 24-hour and 72-hour windows. A short pilot cannot satisfy either gate.
+
 [SYS28](release.md#installed-walkthroughs) ships starter, external adapter, recovery and SDK exercises. The installed guide passed automated rehearsal on macOS arm64. Fresh-user walkthroughs remain open.
 
 [SUB12 device matching](symbolic.md#device-matching) reproduced CPU traces, work limits and occurrence paths on M1 Pro Metal. CPU and Metal exchanged checkpoints. Physical CUDA and HIP tests remain open.

@@ -29,13 +29,19 @@ inline uint64_t resident_bytes() {
     throw std::runtime_error("resident memory unavailable");
 }
 
-inline nlohmann::json endurance(Factory &factory, std::string_view requested, std::string_view arg) {
+inline nlohmann::json endurance(Factory &factory, std::string_view requested, std::string_view arg,
+                                const char *journal = nullptr) {
     using Clock = std::chrono::steady_clock;
     unsigned seconds = 0;
     auto end = arg.data() + arg.size();
     auto parsed = std::from_chars(arg.data(), end, seconds);
     if (parsed.ec != std::errc{} || parsed.ptr != end || seconds < 1 || seconds > 86400)
         throw std::runtime_error("expected 1 to 86400 seconds");
+    std::ofstream log;
+    if (journal) {
+        log.exceptions(std::ios::failbit | std::ios::badbit);
+        log.open(journal, std::ios::app);
+    }
     Grid grid{64, 64, Boundary::periodic};
     std::vector<uint8_t> expected(grid.size());
     auto translate = [&](unsigned shift) {
@@ -66,6 +72,20 @@ inline nlohmann::json endurance(Factory &factory, std::string_view requested, st
     auto baseline = resident_bytes(), peak = baseline, last = baseline;
     unsigned samples = 1;
     auto start = Clock::now(), sampled = start, now = start;
+    auto record = [&] {
+        if (!journal)
+            return;
+        auto wall = std::chrono::system_clock::now().time_since_epoch();
+        using Ns = std::chrono::nanoseconds;
+        log << nlohmann::json{{"phase", "life"},
+                              {"elapsed_ns", std::chrono::duration_cast<Ns>(now - start).count()},
+                              {"wall_ns", std::chrono::duration_cast<Ns>(wall).count()},
+                              {"steps", steps - 256},
+                              {"rss_bytes", last}}
+                   .dump()
+            << std::endl;
+    };
+    record();
     auto deadline = start + std::chrono::seconds(seconds);
     do {
         block();
@@ -74,6 +94,7 @@ inline nlohmann::json endurance(Factory &factory, std::string_view requested, st
             last = resident_bytes();
             peak = std::max(peak, last);
             ++samples;
+            record();
             sampled = now;
             if (peak > baseline + 32 * 1024 * 1024)
                 throw std::runtime_error("resident memory grew by " + std::to_string(peak - baseline) +

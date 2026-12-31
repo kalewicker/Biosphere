@@ -46,8 +46,8 @@ python3 benchmarks/e13.py build/cpu-release cpu build/pilot-cpu --seconds 60 --m
 python3 benchmarks/e13.py build/macos-metal metal build/pilot-metal --seconds 60 --mixed-seconds 60
 ```
 
-Use a fresh output stem per attempt. JSON and Markdown appear next to each
-other. A failed command or mismatch stops the run and records the stage.
+Use a fresh output stem per attempt. E13 v2 reserves the JSON receipt,
+Markdown summary and JSONL sample log before starting. Keep all three. A failed command or mismatch stops the run and records the stage.
 Review failed receipts for local paths before sharing. The test uses temporary
 campaigns. A 128-byte process file limit exercises a real short write and a
 SQLite write failure without filling the host volume. The test checks the old
@@ -55,12 +55,42 @@ catalog before deleting its disposable copy, then rebuilds reports without
 the original external worker. It also restores Life at tick 12 and inspects
 the migrated history after removing the installed workers.
 
-The [CPU pilot](../benchmarks/receipts/e13-cpu-arm64.md) and
+The historical v1 [CPU pilot](../benchmarks/receipts/e13-cpu-arm64.md) and
 [Metal pilot](../benchmarks/receipts/e13-metal-m1-pro.md) record one minute
 each of single-process endurance and mixed operation on the M1 Pro.
 [CPU JSON](../benchmarks/receipts/e13-cpu-arm64.json) and
 [Metal JSON](../benchmarks/receipts/e13-metal-m1-pro.json) include the measured
 durations, sample counts, digests and campaign totals.
+
+### Verify an endurance attempt
+
+```sh
+python3 -B benchmarks/e13_verify.py build/pilot-metal.json
+```
+
+The [v2 Metal pilot](../benchmarks/receipts/e13-v2-metal-m1-pro.json)
+and [journal](../benchmarks/receipts/e13-v2-metal-m1-pro.jsonl) exercise the
+two one-minute windows. The M1 Pro completed 300,544 measured updates
+and 462 mixed campaigns in 77 cycles. The older v1 pilot completed 522
+campaigns in 60.135 seconds. The v2 pilot took 60.775 seconds, about
+12% fewer campaigns per second. This comparison spans different builds,
+instrumentation and concurrent test activity. Repeat with matched builds
+on an idle host before deciding whether to accept a regression.
+
+The verifier reads the sibling JSONL stream, reconciles the Life steps,
+memory samples, cycle counts and replay digests and checks both clocks.
+Use `tail -n 1 build/pilot-metal.jsonl` during a run to see its most recent
+observation. An unfinished receipt records an incomplete attempt. Check
+the process separately before diagnosing an interruption. Preserve the
+original files and use a new stem for a separately authorized attempt.
+CTest allocates a separate output directory for each smoke test.
+
+The default check covers a short run. The two duration checks below
+require a Release accelerator build and a full requested and measured
+window. Each checks a single attempt. They cannot establish coverage of
+other GPU families, installer quality or the rest of the release matrix.
+The package payload digest covers relative file names and content hashes
+before any worker removal. Archive hashes may differ across packaging runs.
 
 ## SYS27 grid benchmarks
 
@@ -515,6 +545,10 @@ python3 benchmarks/e13.py build/macos-metal metal build/metal-day --seconds 8640
 python3 benchmarks/e13.py build/linux-cuda cuda build/cuda-day --seconds 86400
 python3 benchmarks/e13.py build/linux-rocm rocm build/rocm-day --seconds 86400
 python3 benchmarks/e13.py build/macos-metal metal build/mixed-72h --mixed-seconds 259200
+python3 -B benchmarks/e13_verify.py build/metal-day.json --require day
+python3 -B benchmarks/e13_verify.py build/cuda-day.json --require day
+python3 -B benchmarks/e13_verify.py build/rocm-day.json --require day
+python3 -B benchmarks/e13_verify.py build/mixed-72h.json --require mixed
 ```
 
 - Require 24 hours per GPU family and 72 hours of mixed operation. The mixed

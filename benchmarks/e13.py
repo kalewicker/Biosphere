@@ -13,9 +13,15 @@ import time
 from contextlib import closing
 from pathlib import Path
 
+from e13_verify import HISTORY, NS, check_clock, verify
+
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    sha = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            sha.update(chunk)
+    return sha.hexdigest()
 
 
 def require(ok, message):
@@ -62,7 +68,30 @@ def mixed(run, cli, examples, home, args, receipt):
     }
     receipt["mixed"] = stats
     reference = {}
-    start = time.monotonic()
+    start = time.monotonic_ns()
+
+    previous = None
+
+    def log_cycle(elapsed):
+        nonlocal previous
+        row = {
+            "phase": "mixed",
+            "elapsed_ns": elapsed,
+            "wall_ns": time.time_ns(),
+            "cycle": stats["cycles"],
+        }
+        if reference:
+            fingerprint = hashlib.sha256(
+                json.dumps(list(reference.values()), sort_keys=True).encode()
+            ).hexdigest()
+            receipt["mixed_frames_sha256"] = row["frames_sha256"] = fingerprint
+        with args.journal.open("a") as stream:
+            stream.write(json.dumps(row, separators=(",", ":")) + "\n")
+
+        check_clock(row, previous, 60 * NS * 6 * len(backends))
+        previous = row
+
+    log_cycle(0)
     while True:
         for backend in backends:
             for engine, recipe in (
@@ -83,7 +112,10 @@ def mixed(run, cli, examples, home, args, receipt):
                     values = [r["value"] for r in doc["runs"]]
                     require(
                         len(rows) == len(values) == doc["completed"]
-                        and all(r["backend"] == backend for r in rows),
+                        and not doc["failed_attempts"]
+                        and doc["placement"]["policy"] == "require"
+                        and doc["placement"]["backend"] == backend
+                        and all(r["backend"] == backend and r["sha256"] for r in rows),
                         "mixed placement mismatch",
                     )
                     if engine == "field":
@@ -106,7 +138,9 @@ def mixed(run, cli, examples, home, args, receipt):
                     require(reports(root) == saved, "mixed report drift")
                     stats["campaigns"] += 1
         stats["cycles"] += 1
-        stats["seconds"] = time.monotonic() - start
+        elapsed = time.monotonic_ns() - start
+        log_cycle(elapsed)
+        stats["seconds"] = elapsed / NS
         if stats["seconds"] >= args.mixed_seconds:
             return
 
@@ -121,6 +155,13 @@ def exercise(args, tmp, receipt):
     subprocess.run(["cmake", "-E", "tar", "xzf", archive], cwd=stage, check=True, timeout=60)
     (package,) = stage.iterdir()
     prefix = package.rename(tmp / "Fresh install")
+    receipt["build"] = json.loads((args.build / "build-info.json").read_bytes())
+    payload = {
+        p.relative_to(prefix).as_posix(): digest(p) for p in prefix.rglob("*") if p.is_file()
+    }
+    receipt["payload_sha256"] = hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode()
+    ).hexdigest()
     cli = prefix / "bin/biosphere"
     worker = (
         prefix / "bin" / ("biosphere-life" + ("" if args.backend == "cpu" else "-" + args.backend))
@@ -222,7 +263,14 @@ def exercise(args, tmp, receipt):
     receipt["file_limit_bytes"] = 128
     receipt["stage"] = "endurance"
     metrics = json.loads(
-        run(worker, "--endurance", args.backend, str(args.seconds), timeout=args.seconds + 120)
+        run(
+            worker,
+            "--endurance",
+            args.backend,
+            str(args.seconds),
+            args.journal,
+            timeout=args.seconds + 120,
+        )
     )
     receipt["endurance"] = metrics
     require(
@@ -237,9 +285,7 @@ def exercise(args, tmp, receipt):
         binary.unlink()
     exported = json.loads(run(cli, "sdk", "inspect", history))["export_sha256"]
     require(
-        exported
-        == digest(history / "history.json")
-        == "c1fe60a17be202c06f3144dab6708102c17452808a341c4e91d07637290b4a85",
+        exported == digest(history / "history.json") == HISTORY,
         "historical output changed",
     )
     receipt["history_sha256"] = exported
@@ -261,7 +307,7 @@ def main():
     if not 1 <= args.seconds <= 86400:
         parser.error("expected 1 to 86400 seconds")
     result = {
-        "protocol": "E13-v1",
+        "protocol": "E13-v2",
         "backend": args.backend,
         "requested_seconds": args.seconds,
         "system": platform.system(),
@@ -269,19 +315,35 @@ def main():
         "status": "failed",
         "release_qualified": False,
     }
+    args.output = args.output.absolute()
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.journal = args.output.with_suffix(".jsonl")
+    receipt = args.output.with_suffix(".json")
+    markdown = args.output.with_suffix(".md")
+    # Reserve a fresh stem before launching a worker. A hard interruption leaves
+    # an explicit unfinished record and the samples published up to that point.
+    if any(path.exists() or path.is_symlink() for path in (args.journal, receipt, markdown)):
+        parser.error("choose a fresh E13 output stem")
+    args.journal.touch(exist_ok=False)
+    with receipt.open("x") as stream:
+        json.dump({**result, "status": "unfinished"}, stream)
+    markdown.touch(exist_ok=False)
     try:
         with tempfile.TemporaryDirectory() as tmp:
             exercise(args, Path(tmp).resolve(), result)
+        result["journal_sha256"] = digest(args.journal)
         result["status"] = "passed"
-    except Exception as exc:
+        verify(result, args.journal)
+    except BaseException as exc:
+        result["status"] = "failed"
+        result["journal_sha256"] = digest(args.journal)
         result["failure"] = str(exc)
         raise
     finally:
-        args.output.with_suffix(".json").write_text(
-            json.dumps(result, indent=2, sort_keys=True) + "\n"
-        )
-        summary = f"# E13 v1 on {args.backend}\n\nThe {args.seconds}-second endurance and recovery check {result['status']}. Release qualification remains open.\n"
+        with tempfile.NamedTemporaryFile(mode="w", dir=receipt.parent, delete=False) as pending:
+            pending.write(json.dumps(result, indent=2, sort_keys=True) + "\n")
+        Path(pending.name).replace(receipt)
+        summary = f"# E13 v2 on {args.backend}\n\nThe {args.seconds}-second endurance and recovery check {result['status']}. Release qualification remains open.\n"
         if result["status"] == "passed":
             m = result["endurance"]
             summary += f"""
@@ -296,7 +358,7 @@ across {m["rss_samples"]} samples.
 The mixed workload completed {result["mixed"]["campaigns"]} campaigns in {result["mixed"]["seconds"]:.3f}
 seconds. All Life, Gray–Scott and hypergraph reports reconciled.
 """
-        args.output.with_suffix(".md").write_text(summary)
+        markdown.write_text(summary)
 
 
 if __name__ == "__main__":
