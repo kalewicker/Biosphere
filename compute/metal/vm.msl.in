@@ -1,0 +1,10 @@
+constexpr auto vm_source = R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+@VM_MATH@
+kernel void vm_execute(device uint *data [[buffer(0)]],
+                           constant uint &n [[buffer(1)]],
+                           uint k [[thread_position_in_grid]]) {
+    vm_step(data, n, k);
+}
+)MSL";

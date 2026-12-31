@@ -138,6 +138,11 @@ if(BUILD_TESTING)
     add_test(NAME agent_kernel COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/agent.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:agent-kernel-test> host-test ${PROJECT_BINARY_DIR}/agent-host.json)
+    add_executable(vm-kernel-test apps/cli/vm_worker.cpp tests/contract/vm_kernel.cpp)
+    target_link_libraries(vm-kernel-test PRIVATE biosphere_core)
+    add_test(NAME vm_kernel COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/vm.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:vm-kernel-test> host-test ${PROJECT_BINARY_DIR}/vm-host.json)
     add_executable(token-kernel-test apps/cli/token_worker.cpp tests/contract/token_kernel.cpp)
     target_link_libraries(token-kernel-test PRIVATE biosphere_core)
     add_test(NAME token_kernel COMMAND ${Python3_EXECUTABLE} -I -B

@@ -1,0 +1,85 @@
+{
+  "backend": "metal",
+  "worker_sha256": "f72dffcbf2da0533427a39bcb6968030be46a175e2317700ec0b30e8ba5a4919",
+  "cases": [
+    {
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 3368,
+        "dispatches": 1,
+        "group_width": 32,
+        "instances": 1,
+        "operation": "vm.execute.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "result_sha256": "b9c9ccf582fc27cc7807784c5bee2f383e458e402e644c9257b0d74cc53faefa"
+    },
+    {
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 3368,
+        "dispatches": 1,
+        "group_width": 32,
+        "instances": 1,
+        "operation": "vm.execute.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "result_sha256": "728db21b360e4402f7d210b98c4bed6cebee4d62c808a22f0365e683f0222e93"
+    },
+    {
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 3368,
+        "dispatches": 1,
+        "group_width": 32,
+        "instances": 1,
+        "operation": "vm.execute.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "result_sha256": "4a4e6b94c17f36028fd0cb907db0bbdd068a22ff081ae50dce195685f1fe2faa"
+    },
+    {
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 3368,
+        "dispatches": 1,
+        "group_width": 32,
+        "instances": 1,
+        "operation": "vm.execute.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "result_sha256": "0f8c58428152e75f5430786eab2a0465d852865ac3a74b32475659369fb6bb8e"
+    },
+    {
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 862208,
+        "dispatches": 1,
+        "group_width": 32,
+        "instances": 256,
+        "operation": "vm.execute.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "result_sha256": "490525eac6b6b1427c7d9171fc73713879116be3ac952f7ce7fb612a6d61cf33"
+    },
+    {
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 862208,
+        "dispatches": 1,
+        "group_width": 32,
+        "instances": 256,
+        "operation": "vm.execute.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "result_sha256": "7384daa2a36b21a42541b04f73b79118b51c1ae663db4dc7b5e27330ad1c4d88"
+    }
+  ],
+  "status": "passed"
+}

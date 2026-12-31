@@ -78,8 +78,10 @@ int main(int argc, char **argv) {
             if (backend != "metal" && backend != "cuda" && backend != "rocm")
                 throw std::invalid_argument("expected metal, cuda or rocm");
             auto kind = parse_json(read(argv[2], 32 * 1024 * 1024)).at("kind").get<std::string>();
-            if (kind != "particle" && !(kind == "graph" && argc == 5))
-                throw std::invalid_argument("expected a graph or particle request");
+            if (kind == "vm-batch")
+                kind = "vm";
+            if (kind != "vm" && kind != "particle" && !(kind == "graph" && argc == 5))
+                throw std::invalid_argument("expected a graph, VM or particle request");
             auto worker = worker_dir() / ("biosphere-" + kind + "-" + backend);
             argv[argc - 2] = nullptr;
             argv[1] = const_cast<char *>(worker.c_str());

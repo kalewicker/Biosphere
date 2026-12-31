@@ -1,0 +1,57 @@
+#if defined(__HIP__)
+#include <hip/hip_runtime.h>
+#ifndef __HIP_PLATFORM_AMD__
+#error "ROCm vm requires AMD HIP"
+#endif
+#else
+#include <cuda_runtime.h>
+#endif
+#include "compute/api/vm.hpp"
+#include "compute/common/vm.h"
+#include <stdexcept>
+
+namespace biosphere::vm {
+namespace {
+__global__ void vm_execute(unsigned *data, unsigned n) {
+    vm_step(data, n, blockIdx.x * blockDim.x + threadIdx.x);
+}
+void check(@api@Error_t status) {
+    if (status != @api@Success)
+        throw std::runtime_error(@api@GetErrorString(status));
+}
+struct Buffer {
+    unsigned *ptr = nullptr;
+    ~Buffer() {
+        if (ptr)
+            @api@Free(ptr);
+    }
+};
+} // namespace
+
+void accelerate(Batch &s) {
+    check(@api@SetDevice(0));
+#if defined(__HIP__)
+    hipDeviceProp_t prop{};
+#else
+    cudaDeviceProp prop{};
+#endif
+    check(@api@GetDeviceProperties(&prop, 0));
+    int version = 0;
+    check(@api@RuntimeGetVersion(&version));
+    s.width = 128;
+    s.backend = "@BIOSPHERE_PROBE@";
+    s.device = prop.name;
+    s.runtime = std::to_string(version);
+    if (s.data.empty())
+        return;
+    Buffer storage;
+    unsigned n = s.count;
+    auto bytes = s.data.size() * sizeof(uint32_t);
+    check(@api@Malloc(reinterpret_cast<void **>(&storage.ptr), bytes));
+    check(@api@Memcpy(storage.ptr, s.data.data(), bytes, @api@MemcpyHostToDevice));
+    vm_execute<<<(n + s.width - 1) / s.width, s.width>>>(storage.ptr, n);
+    check(@api@GetLastError());
+    check(@api@DeviceSynchronize());
+    check(@api@Memcpy(s.data.data(), storage.ptr, bytes, @api@MemcpyDeviceToHost));
+}
+} // namespace biosphere::vm

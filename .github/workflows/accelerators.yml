@@ -13,6 +13,8 @@ on:
       - 'apps/cli/graph*'
       - 'engines/graph/**'
       - 'apps/cli/agent_worker.cpp'
+      - 'apps/cli/vm_worker.cpp'
+      - 'engines/vm/**'
       - 'apps/cli/token_worker.cpp'
       - 'apps/cli/particle_worker.cpp'
       - 'apps/cli/substrate.hpp'
@@ -53,7 +55,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cmake ninja-build g++ libssl-dev libsqlite3-dev ca-certificates
-      - name: Compile native probe, Life, field and hypergraph workers without GPU access
+      - name: Compile the native probe and all accelerator workers without GPU access
         run: |
           export PATH="/opt/rocm/llvm/bin:/opt/rocm/bin:$PATH"
           cmake --preset linux-${{ matrix.backend }} ${{ matrix.arch }} -DBUILD_TESTING=OFF

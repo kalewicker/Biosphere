@@ -43,6 +43,7 @@ struct Request {
     Tape content;
 };
 class Machine {
+    friend struct DeviceState;
     std::string identity;
     Program code;
     Tape data, draft, inbox;

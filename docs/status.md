@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[SUB07 device reservations](tokens.md#device-reservations) passed on M1 Pro Metal with exact CPU agreement and checkpoint exchange. The host retains ledger reconciliation. CUDA and HIP hardware checks remain open.
+[SUB08 batched execution](substrates.md#sub08-batched-execution) matched CPU checkpoints, child identities and messages on M1 Pro Metal. The CLI and Studio support explicit provider selection. Campaign placement and physical CUDA and HIP checks remain open.
+
+[SUB07 device reservations](tokens.md#device-reservations) passed on M1 Pro Metal with exact CPU agreement and checkpoint exchange. The host retains ledger reconciliation. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52916561292) compiled CUDA and HIP workers. Hardware checks remain open.
 
 [SUB06 integer allocation](agents.md#device-allocation) passed the physical M1 Pro Metal contract with exact grant, receipt and checkpoint agreement. The [Linux builds](https://github.com/kalewicker/Biosphere/actions/runs/52906514216) verified CUDA and HIP compilation for graph, particle and agent workers. All three still require physical Linux receipts.
 

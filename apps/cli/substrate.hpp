@@ -10,7 +10,7 @@ inline void require(bool ok) {
         throw std::invalid_argument("invalid substrate request or checkpoint");
 }
 inline uint32_t number(const Json &n, uint32_t maximum = UINT32_MAX) {
-    require(n.is_number_unsigned() && n <= maximum);
+    require(n.is_number_unsigned() && n.get<uint64_t>() <= maximum);
     return n.get<uint32_t>();
 }
 inline vm::Tape tape(const Json &values, size_t cap) {
@@ -33,17 +33,32 @@ inline vm::Machine start(const Json &initial) {
     return Machine(initial.at("id"), std::move(program), tape(initial.at("tape"), 256),
                    number(initial.at("budget")));
 }
-inline Json machine(const Json &request, const Json &previous) {
+struct Instance {
+    vm::Machine machine;
+    uint32_t quantum;
+    vm::Status status = vm::Status::ready;
+};
+inline Instance prepare_machine(const Json &request, const Json &previous) {
     using namespace vm;
-    require(request.size() == 3 + size_t(previous.is_null()));
+    require(request.at("kind") == "vm" && request.size() == 3 + size_t(previous.is_null()) &&
+            request.contains("initial") == previous.is_null());
+    if (!previous.is_null())
+        require(previous.at("kind") == "vm");
     auto m = previous.is_null() ? start(request.at("initial"))
                                 : Machine::restore(previous.at("checkpoint").dump());
     for (auto value : tape(request.at("inbox"), 64))
         m.deliver(value);
-    auto status = m.execute(number(request.at("quantum"), 65536));
+    auto quantum = number(request.at("quantum"), 65536);
+    require(quantum > 0);
+    return {std::move(m), quantum};
+}
+inline Json finish_machine(Instance &instance) {
+    using namespace vm;
+    auto &m = instance.machine;
+    auto status = instance.status;
     static constexpr const char *names[] = {"ready",  "quota",      "waiting",    "output",
                                             "halted", "tape_fault", "copy_fault", "exhausted"};
-    Json result = {{"status", names[unsigned(status)]}};
+    Json result = {{"kind", "vm"}, {"status", names[unsigned(status)]}};
     if (status == Status::output) {
         auto r = m.take();
         if (r.op == Op::commit) {
@@ -54,6 +69,41 @@ inline Json machine(const Json &request, const Json &previous) {
                 {"event", r.event}, {"channel", r.channel}, {"value", r.content.at(0)}};
     }
     result["checkpoint"] = parse_json(m.snapshot());
+    return result;
+}
+using Interpreter = Json (*)(std::vector<Instance> &);
+inline Json machines(const Json &request, const Json &previous, Interpreter dispatch = nullptr) {
+    std::vector<Instance> instances;
+    bool batch = request.at("kind") == "vm-batch";
+    if (batch) {
+        const auto &lanes = request.at("instances");
+        require(request.size() == 2 && lanes.is_object() && !lanes.empty() && lanes.size() <= 256);
+        if (!previous.is_null())
+            require(previous.at("kind") == "vm-batch" && previous.at("instances").is_object() &&
+                    previous.at("instances").size() == lanes.size());
+        for (auto &[id, lane] : lanes.items()) {
+            require(previous.is_null() || previous.at("instances").at(id).is_object());
+            instances.push_back(prepare_machine(lane, previous.is_null()
+                ? Json{} : previous.at("instances").at(id)));
+            require(instances.back().machine.id() == id);
+        }
+    } else
+        instances.push_back(prepare_machine(request, previous));
+    Json placement;
+    if (dispatch)
+        placement = dispatch(instances);
+    else
+        for (auto &lane : instances)
+            lane.status = lane.machine.execute(lane.quantum);
+    Json result;
+    if (batch) {
+        result["kind"] = "vm-batch";
+        for (auto &lane : instances)
+            result["instances"][lane.machine.id()] = finish_machine(lane);
+    } else
+        result = finish_machine(instances.front());
+    if (dispatch)
+        result["placement"] = std::move(placement);
     return result;
 }
 inline auto topology(const Json &initial) {
@@ -211,12 +261,13 @@ inline Json run(const Json &request, const Json &previous) {
         require(previous.is_null());
         return graph::reduce(request);
     }
-    require((kind == "vm" || kind == "neural" || kind == "particle") &&
+    if (kind == "vm" || kind == "vm-batch")
+        return machines(request, previous);
+    require((kind == "neural" || kind == "particle") &&
             previous.is_null() == request.contains("initial"));
     if (!previous.is_null())
         require(previous.at("kind") == kind);
-    auto result = kind == "vm"         ? machine(request, previous)
-                  : kind == "particle" ? particles(request, previous)
+    auto result = kind == "particle" ? particles(request, previous)
                                        : neural_steps(request, previous);
     result["kind"] = kind;
     return result;

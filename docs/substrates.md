@@ -1,4 +1,4 @@
-# Bounded VM and sparse neural CPU models
+# Bounded VM and sparse neural models
 
 See [agent phases](agents.md) for the SUB06 CPU agent model and delayed delivery.
 
@@ -57,6 +57,52 @@ one output before saving the continuation. A message result includes its
 event ID, channel and byte. The host chooses subsequent inbox deliveries.
 There is no automatic population expansion or message routing.
 
+## SUB08 batched execution
+
+```sh
+bin=build/macos-metal/biosphere
+"$bin" substrate examples/vm-copy.json --backend metal > build/vm-pending.json
+"$bin" substrate examples/vm-commit.json build/vm-pending.json
+"$bin" project families --run SUB08 --backend metal
+ctest --preset macos-metal -R '^vm_metal$' --output-on-failure
+```
+
+Select an installed `metal`, `cuda` or `rocm` worker explicitly. Omitting
+the flag runs the CPU interpreter. Studio and the family command verify
+both the copy and commit on the selected worker against CPU results.
+The outer placement report is independent of the checkpoint.
+
+To dispatch 1–256 VMs together, wrap ordinary VM requests in an
+`instances` object keyed by machine ID. For example, this batch has
+one loop and one machine waiting for input.
+
+```json
+{
+  "kind": "vm-batch",
+  "instances": {
+    "a": {"kind":"vm","inbox":[],"quantum":4,
+          "initial":{"id":"a","tape":[0],"budget":20,"code":[{"op":5,"operand":0}]}},
+    "b": {"kind":"vm","inbox":[],"quantum":4,
+          "initial":{"id":"b","tape":[1],"budget":20,"code":[{"op":9,"operand":0},{"op":0,"operand":0}]}}
+  }
+}
+```
+
+Pass the batch result as the previous file with the same IDs and
+omit each `initial` for continuation. The host validates every request
+before dispatch. Malformed input rejects the batch. A modeled fault
+stops only its own VM. Each GPU thread executes one private instruction
+quantum. Host and device each use 3,368 packed bytes per instance,
+excluding JSON, interpreter objects and driver overhead. The host
+validates returned machine state before consuming pending outputs.
+Messages and children appear in the individual results and require
+explicit delivery or activation in a later request.
+
+The [M1 Pro Metal receipt](../benchmarks/receipts/vm-metal-m1-pro.json)
+records [exact CPU comparisons](../tests/contract/vm.py) for the
+single-machine copy boundary and a 256-instance batch with faults,
+messages, quota yields and births. Physical CUDA and HIP tests remain open.
+
 ## SUB09 sparse recurrence
 
 ```sh
@@ -105,5 +151,5 @@ The [native tests](../tests/contract/substrates.cpp) compare canonical VM
 traces across worker counts and storage permutations and check delayed
 neural replay across edits. The [installed test](../tests/contract/substrate_cli.py)
 resumes both models across processes. [B08](release.md#sys27-uneven-workloads)
-measures the two CPU paths. Campaign scheduling, accelerator kernels
+measures the two CPU paths. Campaign scheduling, neural accelerator kernels
 and arbitrary cross-host numerical replay remain separate work.

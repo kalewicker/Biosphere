@@ -10,7 +10,13 @@ from . import family_budget
 from .family_controls import CONTROLS, estimate, variants
 from .plan import ROOT, encode, require
 
-PROVIDERS = {"SUB03": "graph", "SUB05": "particle", "SUB06": "agent", "SUB07": "token"}
+PROVIDERS = {
+    "SUB03": "graph",
+    "SUB05": "particle",
+    "SUB06": "agent",
+    "SUB07": "token",
+    "SUB08": "vm",
+}
 BUNDLE = ROOT / "examples/families"
 
 # Family, inputs and expected observations. Only fixed commands can be launched.
@@ -225,6 +231,8 @@ def prepare_arm(binary, key, source, backend):
         if key == "SUB03":
             n, m = len(initial["vertices"]), len(initial["links"])
             device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        elif key == "SUB08":
+            device = 4 * (10 + 256 * 3 + 64)
         elif key == "SUB07":
             from engines.chemistry.token_device import buffer_bytes
 
@@ -268,7 +276,14 @@ def observe(binary, key, arm, control, backend):
         if not control:
             (tmp / "parent.json").write_bytes(raw)
             report = json.loads(
-                call(binary, tmp, "substrate", tmp / "vm-commit.json", "parent.json")
+                call(
+                    binary,
+                    tmp,
+                    "substrate",
+                    tmp / "vm-commit.json",
+                    "parent.json",
+                    *([] if backend == "cpu" else ["--backend", backend]),
+                )
             )
             states.append(report)
         tape = report["child"]["checkpoint"]["body"]["tape"] if "child" in report else None
@@ -289,7 +304,24 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu" and key in ("SUB06", "SUB07"):
+    if backend != "cpu" and key == "SUB08":
+        placements = []
+        for i, state in enumerate(states):
+            args = [tmp / "vm-commit.json", "parent.json"] if i else [source]
+            cpu = json.loads(call(binary, tmp, "substrate", *args))
+            placement = state.pop("placement")
+            require(
+                state == cpu
+                and placement["backend"] == backend
+                and placement["operation"] == "vm.execute.v1"
+                and placement["device_buffer_bytes"] == budget["buffers"]["device"]
+                and placement["instances"] == placement["dispatches"] == 1
+                and (not placements or placement == placements[0]),
+                "VM device result differs from CPU or placement changed",
+            )
+            placements.append(placement)
+        view.update(placement={**placements[0], "dispatches": len(placements)})
+    elif backend != "cpu" and key in ("SUB06", "SUB07"):
         cpu = json.loads(call(binary, tmp, "project", source.stem, source))
         placement = report.pop("placement")
         require(
@@ -384,7 +416,7 @@ def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, tr
     if backend != "cpu":
         require(
             selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03, SUB05, SUB06 or SUB07",
+            "device selection requires SUB03, SUB05, SUB06, SUB07 or SUB08",
         )
         require(
             (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),
