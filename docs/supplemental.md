@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–16, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–13, DIS01–11 and LIB01–06. The bundled master plan
+and updated through SYS12 plus SYS14–28, SUB03, SUB05–16, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–13, DIS01–11 and LIB01–06. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -93,6 +93,9 @@ missing device runs. The counts measure rows, not effort.
    restart between participant credits. [SUB08, SUB09 and EVO06](substrates.md)
    cover bounded copying, sparse learning and structural replay.
    [B08](release.md#sys27-uneven-workloads) measures uneven CPU populations.
+   [SYS28](walkthroughs.md) ships four first-use exercises with the application.
+   The [automated rehearsal](release.md#installed-walkthroughs) checks their
+   commands. Fresh-user observations remain open.
    [MET01–02](instruments.md) verify native observation replay and
    reconcile worker cost on CPU and Metal. [DIS01](project.md#bounded-campaign-designs)
    expands bounded grid and random designs.

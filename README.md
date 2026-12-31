@@ -2,6 +2,8 @@
 
 Biosphere is a local artificial life experiment runner in early development. Its first working study launches an external simulator for three seeds, survives a worker crash, and keeps the failed attempt alongside the accepted results. You can rebuild the report without the simulator or the original SQLite index.
 
+Already installed? Follow the [four first runs](docs/walkthroughs.md) to queue a study, connect an external program, recover a campaign and build a count observer. The same guide ships at `share/biosphere/walkthroughs.md`.
+
 The [supplemental product backlog](docs/supplemental.md) maps 127 capabilities to current evidence and gaps. Start with the [offline project commands](docs/project.md#offline-project-lifecycle) and [recipe and recovery examples](docs/recipes.md). The S-series experiments are paused after S05.
 
 Try the [guided Life tutorial](docs/gallery.md#guided-tutorial) to compare two boundaries, edit a checkpoint and restore a glider.

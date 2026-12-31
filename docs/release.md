@@ -475,6 +475,35 @@ python3 -B benchmarks/uneven.py build/macos-metal build/uneven-new.json \
   --baseline benchmarks/receipts/uneven-repeat-m1-pro.json
 ```
 
+## Installed walkthroughs
+
+The [SYS28 guide](walkthroughs.md) ships in archives and offline kits.
+The [automated rehearsal](../tests/contract/walkthroughs.py) packs the
+current build, installs it under a fresh home with spaces in its path,
+executes the six shell blocks from the installed copy and checks the
+resulting files. It verifies the SDK header and CLI paths, then removes
+the package and checks that exported data survives.
+
+```sh
+ctest --preset cpu-dev -R '^installed_walkthroughs$' --no-tests=error --output-on-failure
+python3 -I -B tests/contract/walkthroughs.py build/macos-metal
+```
+
+The [macOS arm64 Release rehearsal](../benchmarks/receipts/walkthroughs-macos-arm64.json)
+used the CPU operations in a Metal-enabled package. Its package digest
+identifies the offline file manifest. The offline transfer workflow also
+runs the installed blocks on the receiving host without checking out the
+repository.
+
+**Human gate open.** Give first-time users the installed guide and use
+its worksheet. Retain anonymous outcomes for all four tasks, including
+where people needed help or stopped. Separately test the original
+product targets with unfamiliar tasks. These include under 15 minutes
+to queue a new two-treatment study, under 30 minutes for a count observer
+and fixture, and under one working day for an unfamiliar Level 1 CLI.
+The supplied solutions and automated run times cannot establish those
+targets.
+
 ## Remaining gates
 
 For a future candidate, build each preset on its actual host following the

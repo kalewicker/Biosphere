@@ -61,6 +61,14 @@ jobs:
           assert not list(Path(".").rglob("historical.py"))
           assert [r["value"] for r in json.loads(Path("starter/reports/summary.json").read_bytes())["runs"]] == [5, 4]
           PY
+          python3 - <<'PY'
+          import re, subprocess
+          from pathlib import Path
+          guide = Path("application/share/biosphere/walkthroughs.md").read_text()
+          blocks = re.findall(r"^`{3}sh\n(.*?)^`{3}$", guide, re.S | re.M)
+          assert len(blocks) == 6
+          subprocess.run(["/bin/sh", "-eu"], input="\n".join(blocks), text=True, check=True, timeout=120)
+          PY
           python3 kit/setup.py remove application
           test ! -e application
           sha256sum --quiet --check before.sha256

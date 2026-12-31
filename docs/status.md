@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SYS28](release.md#installed-walkthroughs) ships starter, external adapter, recovery and SDK exercises. The installed guide passed automated rehearsal on macOS arm64. Fresh-user walkthroughs remain open.
+
 [SUB12 device matching](symbolic.md#device-matching) reproduced CPU traces, work limits and occurrence paths on M1 Pro Metal. CPU and Metal exchanged checkpoints. Physical CUDA and HIP tests remain open.
 
 [SUB11 device projection](mesh.md#device-projection) passed eight CPU comparisons on M1 Pro Metal. The installed Qt inspector replayed the rejected projection and retained the inversion mask. Physical CUDA and HIP tests remain open.

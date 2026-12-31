@@ -78,6 +78,11 @@ and a Biosphere account are unnecessary for the CPU starter.
 
 ## Install, run and remove
 
+To try the [four walkthroughs](walkthroughs.md), pause after installation
+and open `application/share/biosphere/walkthroughs.md`. Run the guide in
+a separate shell so the removal command below still runs from the kit's
+parent directory.
+
 On the receiving host, unpack in an empty work directory. Use separate
 locations for the kit, the application and all research data.
 

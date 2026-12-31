@@ -84,6 +84,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS examples/live/hyb
 install(FILES examples/live/ports.json examples/live/hybrid-recipe.json "${PROJECT_BINARY_DIR}/hybrid.json"
         DESTINATION share/biosphere/examples/live)
 install(FILES examples/live/walk.yaml examples/live/stateful.yaml DESTINATION share/biosphere/examples/live)
+install(FILES docs/walkthroughs.md DESTINATION share/biosphere)
 install(FILES sdk/include/biosphere.h DESTINATION include)
 install(DIRECTORY sdk/templates/ DESTINATION share/biosphere/sdk-templates)
 add_dependencies(biosphere biosphere-neural biosphere-projection biosphere-rules biosphere-hypergraph biosphere-life biosphere-field)
@@ -183,6 +184,9 @@ if(BUILD_TESTING)
              $<TARGET_FILE:biosphere>)
     add_test(NAME hardware_receipts COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/qualification.py $<TARGET_FILE:biosphere>)
+    add_test(NAME installed_walkthroughs COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/walkthroughs.py $<TARGET_FILE_DIR:biosphere>)
+    set_tests_properties(installed_walkthroughs PROPERTIES TIMEOUT 240)
     add_test(NAME offline_history COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/offline_history.py $<TARGET_FILE_DIR:biosphere>)
     set_tests_properties(offline_history PROPERTIES TIMEOUT 120)
