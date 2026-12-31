@@ -188,10 +188,14 @@ class TokenGame:
         require(entries <= 8192, "token ledger capacity exceeded")
         return expected, entries
 
-    def prepare(self, requests):
+    def prepare(self, requests, reserve=None):
         """Freeze eligibility and reserve gross inputs before creating any output posting."""
         tick = integer(self._tick + 1)
-        decisions = self._reserve(requests)
+        decisions = (
+            self._reserve(requests)
+            if reserve is None
+            else reserve(self._model, self._counts, requests)
+        )
         _, entries = self._projection(decisions)
         postings = []
         for key, d in decisions.items():
@@ -277,7 +281,7 @@ class TokenGame:
         return self.commit(requests, self.prepare(requests))
 
 
-def run(source, previous):
+def run(source, previous, reserve=None):
     doc = json.loads(read(source), object_pairs_hook=unique)
     require(
         isinstance(doc, dict)
@@ -289,7 +293,10 @@ def run(source, previous):
         if previous is None
         else TokenGame.restore(json.loads(read(previous), object_pairs_hook=unique)["checkpoint"])
     )
-    receipt = game.step(doc["requests"])
+    requests = doc["requests"]
+    receipt = game.commit(requests, game.prepare(requests, reserve))
     result = {"receipt": receipt, "checkpoint": game.snapshot()}
+    if reserve is not None:
+        result["placement"] = reserve.placement
     require(len(json.dumps(result, indent=2)) + 1 <= 4 * MIB, "token result exceeds 4 MiB")
     return result

@@ -85,3 +85,35 @@ The [installed tests](../tests/contract/tokens.py) cover competing
 reservations, unchanged gates, generated stock limits, duplicate
 postings, interrupted execution at a committed boundary and 1,024
 small paired-rule cases.
+
+## Device reservations
+
+```sh
+bin=build/macos-metal/biosphere
+"$bin" project tokens examples/tokens.json --backend metal > build/batch.json
+"$bin" project tokens examples/tokens-next.json build/batch.json
+"$bin" project families --run SUB07 --backend metal
+ctest --preset macos-metal -R '^token_metal$' --output-on-failure
+```
+
+CPU remains the default. The CLI and Studio family selector can request
+an installed Metal, CUDA or ROCm worker. A missing worker fails the
+request. Placement metadata sits outside the portable checkpoint.
+
+The first dispatch evaluates eligibility against the original counts.
+The second reserves inputs in declared order within each group of
+transitions connected by shared consumption, including indirect links.
+Groups with disjoint inputs run independently. A predicate can inspect
+a stock in another group because eligibility is frozen before reservation.
+Consumed and returned units stay unavailable until the next batch.
+
+The host groups rules, constructs gross postings and independently
+recomputes all decisions before commit. Capacity, generated slots and
+conservation checks still apply. For R rules and S stocks the packed
+buffer uses 4 × (2 + 4R + 2S + 3RS) bytes on each side, up to 199,688
+bytes each. This excludes driver allocations and host JSON objects.
+
+The [M1 Pro receipt](../benchmarks/receipts/token-metal-m1-pro.json)
+covers the [device contract](../tests/contract/token_device.py), including
+128 rules over 128 stocks, wide counts, ordered conflicts and CPU/Metal
+continuation in both directions. Physical CUDA and HIP validation remains open.

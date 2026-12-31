@@ -1,0 +1,59 @@
+#if defined(__HIP__)
+#include <hip/hip_runtime.h>
+#ifndef __HIP_PLATFORM_AMD__
+#error "ROCm token requires AMD HIP"
+#endif
+#else
+#include <cuda_runtime.h>
+#endif
+#include "compute/api/token.hpp"
+#include "compute/common/token.h"
+#include <stdexcept>
+
+namespace biosphere::token {
+namespace {
+__global__ void token_allocate(unsigned *data, unsigned n, unsigned phase) {
+    token_step(data, n, phase, blockIdx.x * blockDim.x + threadIdx.x);
+}
+void check(@api@Error_t status) {
+    if (status != @api@Success)
+        throw std::runtime_error(@api@GetErrorString(status));
+}
+struct Buffer {
+    unsigned *ptr = nullptr;
+    ~Buffer() {
+        if (ptr)
+            @api@Free(ptr);
+    }
+};
+} // namespace
+
+void accelerate(Batch &s) {
+    check(@api@SetDevice(0));
+#if defined(__HIP__)
+    hipDeviceProp_t prop{};
+#else
+    cudaDeviceProp prop{};
+#endif
+    check(@api@GetDeviceProperties(&prop, 0));
+    int version = 0;
+    check(@api@RuntimeGetVersion(&version));
+    s.width = 128;
+    s.backend = "@BIOSPHERE_PROBE@";
+    s.device = prop.name;
+    s.runtime = std::to_string(version);
+    if (s.data.empty())
+        return;
+    Buffer storage;
+    unsigned n = s.data[0];
+    auto bytes = s.data.size() * sizeof(uint32_t);
+    check(@api@Malloc(reinterpret_cast<void **>(&storage.ptr), bytes));
+    check(@api@Memcpy(storage.ptr, s.data.data(), bytes, @api@MemcpyHostToDevice));
+    for (unsigned phase = 0; phase < 2; ++phase) {
+        token_allocate<<<(n + s.width - 1) / s.width, s.width>>>(storage.ptr, n, phase);
+        check(@api@GetLastError());
+    }
+    check(@api@DeviceSynchronize());
+    check(@api@Memcpy(s.data.data(), storage.ptr, bytes, @api@MemcpyDeviceToHost));
+}
+} // namespace biosphere::token

@@ -516,21 +516,21 @@ replaced. Committed solver updates never wait for display acknowledgment.
 
 | Condition | Million site updates/s | Presented or written | Replaced | Preview fps | p95 input ms | Peak RSS bytes | Sampled Metal peak bytes |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| No subscriber | 313.87 | 0 | 0 | — | — | 62,259,200 | — |
-| Local viewer | 310.13 | 207 | 1 | 39.85 | 25.06 | 140,132,352 | 21,970,944 |
-| Viewer with 100 ms delay | 308.84 | 52 | 157 | 9.66 | 98.41 | 140,017,664 | 17,776,640 |
-| File exporter | 309.85 | 208 | 0 | — | — | 62,423,040 | — |
+| No subscriber | 311.02 | 0 | 0 | — | — | 62,308,352 | — |
+| Local viewer | 297.57 | 215 | 1 | 39.71 | 26.21 | 140,328,960 | 21,970,944 |
+| Viewer with 100 ms delay | 304.60 | 53 | 159 | 9.72 | 97.77 | 139,575,296 | 17,776,640 |
+| File exporter | 305.30 | 212 | 0 | — | — | 62,488,576 | — |
 
 The local viewer met the 30 fps and sub-100 ms p95 targets on this
-run. Its p95 frame interval was 27.53 ms. A preliminary test injected
+run. Its p95 frame interval was 27.21 ms. A preliminary test injected
 input every 50 ms in the display loop and measured 4.91 ms p95.
 That interval aligned with every second preview. The retained run uses
 a separate thread posting timestamped marker events every 47 ms.
 Latency ends when SDL returns from presenting the marker. This measures
 software feedback, excluding physical input hardware and panel scanout.
-One of 111 local probes arrived after the last presentation. It counts
+One of 116 local probes arrived after the last presentation. It counts
 as infinite latency in the nearest-rank percentile. The p95 delay until
-the next solver commit was 3.20 ms for acknowledged probes. The marker
+the next solver commit was 5.31 ms for acknowledged probes. The marker
 does not command a solver update.
 
 Rows record monotonic nanoseconds relative to the start of each run.

@@ -61,7 +61,7 @@ SUB03,Graph,M03,SYS11,Implemented,tests/contract/graph_view.cpp,Qualify the segm
 SUB04,Hypergraph,M03,SYS11,Hardware,protocols/hypergraph-v1.md,Finish device parity for tiled and untiled competition
 SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Qualify mixed precision forces on CUDA and HIP and extend campaign placement
 SUB06,Agent,M07,SYS11,Implemented,tests/contract/agents.py,Qualify exact integer allocation on physical CUDA and HIP devices
-SUB07,Abstract chemistry,M07,SYS11,Implemented,tests/contract/tokens.py,Retain duplicate posting and exact conservation checks for additional token rules
+SUB07,Abstract chemistry,M07,SYS11,Implemented,tests/contract/tokens.py,Qualify ordered token reservations and checkpoint exchange on physical CUDA and HIP devices
 SUB08,Virtual machine,M07,SYS11,Implemented,docs/substrates.md,Extend bounded VM replay to device kernels and campaign placement
 SUB09,Neural,M07,SYS11,Implemented,docs/substrates.md,Extend sparse recurrence and delayed replay to device kernels
 SUB10,Recursive,M08,SYS11,Implemented,docs/recursive.md,Extend ordered CPU reference to campaign placement and other providers

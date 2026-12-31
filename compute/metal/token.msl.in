@@ -1,0 +1,10 @@
+constexpr auto token_source = R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+@TOKEN_MATH@
+kernel void token_allocate(device uint *data [[buffer(0)]],
+                           constant uint2 &args [[buffer(1)]],
+                           uint k [[thread_position_in_grid]]) {
+    token_step(data, args.x, args.y, k);
+}
+)MSL";

@@ -13,6 +13,7 @@ on:
       - 'apps/cli/graph*'
       - 'engines/graph/**'
       - 'apps/cli/agent_worker.cpp'
+      - 'apps/cli/token_worker.cpp'
       - 'apps/cli/particle_worker.cpp'
       - 'apps/cli/substrate.hpp'
       - 'engines/particle/**'

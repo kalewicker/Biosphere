@@ -1,0 +1,75 @@
+{
+  "backend": "metal",
+  "worker_sha256": "38864bb7b0e67681254ffdda5c51ae1e0c1f63d79fcea610f0c5016e955f6e63",
+  "cases": [
+    {
+      "input": "171f96beb9e43bdefc8196657cb2f6b75fc61cc43274982af14fd2391fb914bb",
+      "decisions": "b9be52007160cae4c6e774bc848702951a93f30ee29c0176155b311123c48aaa",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 240,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "token.reserve.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    },
+    {
+      "input": "2ddead64f642c9a2d92299a66a537d4073d7190c3e80c88295106e2559a841ce",
+      "decisions": "9731a3af3a9e3fdd86b329dcacf61ce1420dd47f5574310adea1b17147ff531b",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 104,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "token.reserve.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    },
+    {
+      "input": "5d233f933541d8eff64ba5db4d7e7c053cb3555108eb37a48d9382989040f830",
+      "decisions": "b296e2d623865878b02b84a2b48e0dd7cb5925226627425847e2fc0d7dddb8f1",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 3600,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "token.reserve.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    },
+    {
+      "input": "90a33685e8702cc5a0299c97cbf9c7341f49f17c06738792b33446d04dba2348",
+      "decisions": "a6973c599645f76989e50aa7c3785cbb108a63b2f23bebc5e66438197a35a823",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 49920,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "token.reserve.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    },
+    {
+      "input": "3121e54facdd4e10e16fd04b9fb40638413beb79626cd1c1922c40d1009e0791",
+      "decisions": "95466c60470e33d47af7cb3a7b935646d06660707b1ac48f60cf48f9505186ac",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 199688,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "token.reserve.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    }
+  ],
+  "first": "0e640a711f9375b1e283ae55e388c66c4c4a13d2707391a0d4be9bcc99a3c771",
+  "second": "3dbd95bb58c9d56d7c44022edb0447b06f9809d49c05c93c7d0b86d62880ee91",
+  "control": "biosphere project: error: expected integer between 0 and 3",
+  "status": "passed"
+}

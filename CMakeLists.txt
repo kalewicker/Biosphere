@@ -138,6 +138,11 @@ if(BUILD_TESTING)
     add_test(NAME agent_kernel COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/agent.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:agent-kernel-test> host-test ${PROJECT_BINARY_DIR}/agent-host.json)
+    add_executable(token-kernel-test apps/cli/token_worker.cpp tests/contract/token_kernel.cpp)
+    target_link_libraries(token-kernel-test PRIVATE biosphere_core)
+    add_test(NAME token_kernel COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/token_device.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:token-kernel-test> host-test ${PROJECT_BINARY_DIR}/token-host.json)
     add_test(NAME graph_cpu COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/graph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere> cpu ${PROJECT_BINARY_DIR}/graph-cpu.json)

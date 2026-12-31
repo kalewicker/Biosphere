@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[SUB06 integer allocation](agents.md#device-allocation) passed the physical M1 Pro Metal contract with exact grant, receipt and checkpoint agreement. The [Linux builds](https://github.com/kalewicker/Biosphere/actions/runs/52905773268) verified CUDA and HIP compilation for the prior graph and particle workers. The new agent worker requires its own build checks and all three still require physical Linux receipts.
+[SUB07 device reservations](tokens.md#device-reservations) passed on M1 Pro Metal with exact CPU agreement and checkpoint exchange. The host retains ledger reconciliation. CUDA and HIP hardware checks remain open.
+
+[SUB06 integer allocation](agents.md#device-allocation) passed the physical M1 Pro Metal contract with exact grant, receipt and checkpoint agreement. The [Linux builds](https://github.com/kalewicker/Biosphere/actions/runs/52906514216) verified CUDA and HIP compilation for graph, particle and agent workers. All three still require physical Linux receipts.
 
 [SUB05 device forces](particles.md#device-forces) passed the M1 Pro Metal contract including exhaustive first-step forces, exact same-provider continuation and the dense coincidence regression. CPU binning and FP64 integration remain on the host. Physical CUDA and HIP receipts remain open.
 
@@ -28,7 +30,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 [EVO10](extensions.md#learning-plugins) verifies a CPU learner through project submission, midpoint restoration, episode and founder resets, and offline history. Gradient and optimizer requests fail during planning.
 
-[REN09](studio.md#recorded-playback-and-capture) exports verified images and timestamped PNG sequences. The [M1 Pro native viewer](release.md#ren09-native-preview-and-feedback) measured 39.85 fps and 25.06 ms p95 marker feedback with a concurrent 1024² field. This is separate from Qt playback performance.
+[REN09](studio.md#recorded-playback-and-capture) exports verified images and timestamped PNG sequences. The [M1 Pro native viewer](release.md#ren09-native-preview-and-feedback) measured 39.71 fps and 26.21 ms p95 marker feedback with a concurrent 1024² field. This is separate from Qt playback performance.
 
 [REN08](studio.md#mesh-and-volume) adds orthographic scalar slices and clipped planar mesh inspection. The installed CPU and Qt contracts check voxel identity, original triangle coordinates, rejected geometry and read-only rotation. Offscreen checks do not qualify interactive performance.
 

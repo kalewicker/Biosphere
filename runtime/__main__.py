@@ -22,7 +22,7 @@ def main():
         "--backend",
         choices=("cpu", "metal", "cuda", "rocm"),
         default="cpu",
-        help="require a SUB03, SUB05 or SUB06 provider",
+        help="require a SUB03, SUB05, SUB06 or SUB07 provider",
     )
     family_mode = families_parser.add_mutually_exclusive_group()
     family_mode.add_argument("--run", metavar="SUBxx|all")
@@ -45,6 +45,7 @@ def main():
     symbolic.add_argument("source", type=Path)
     symbolic.add_argument("previous", nargs="?", type=Path)
     tokens = sub.add_parser("tokens", help="resolve one batch of declared token transitions")
+    tokens.add_argument("--backend", choices=("cpu", "metal", "cuda", "rocm"), default="cpu")
     tokens.add_argument("source", type=Path)
     tokens.add_argument("previous", nargs="?", type=Path)
     agents = sub.add_parser("agents", help="settle one bounded agent phase")
@@ -419,9 +420,11 @@ def main():
             result = run(args.source, args.previous)
             code = int(not result["normal"])
         elif action == "tokens":
+            from engines.chemistry.token_device import Reservation
             from engines.chemistry.tokens import run
 
-            result = run(args.source, args.previous)
+            reserve = None if args.backend == "cpu" else Reservation(args.bin, args.backend)
+            result = run(args.source, args.previous, reserve)
         elif action == "curiosity":
             from discovery import curiosity
 
