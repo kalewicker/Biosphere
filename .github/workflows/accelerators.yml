@@ -13,6 +13,8 @@ on:
       - 'apps/cli/graph*'
       - 'engines/graph/**'
       - 'apps/cli/agent_worker.cpp'
+      - 'apps/cli/recursive_worker.cpp'
+      - 'engines/recursive/**'
       - 'apps/cli/neural_worker.cpp'
       - 'engines/neural/**'
       - 'apps/cli/vm_worker.cpp'

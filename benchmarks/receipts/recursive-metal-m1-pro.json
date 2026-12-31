@@ -1,0 +1,497 @@
+{
+  "backend": "metal",
+  "worker_sha256": "2f0ac8e1e184c5c32a0f7562245b3b542551c94804f3b938da4a0a81fb506e55",
+  "cases": [
+    {
+      "case": "seed",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 524384,
+        "dispatches": 5,
+        "gather_dispatches": 5,
+        "group_width": 32,
+        "growth_dispatches": 0,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 0,
+      "stop_reason": "horizon",
+      "state_sha256": "e871df2382a1f1f8a7e50f14ecdd106a88b2eeed0bff01441f43aad360dbf199",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 1,
+        "links": 4,
+        "policy": "once",
+        "repeated_targets": 2,
+        "unique_discovered": 3,
+        "visits": 3
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 2,
+        "links": 7,
+        "policy": "finite_unfolding",
+        "repeated_targets": 5,
+        "unique_discovered": 3,
+        "visits": 8
+      }
+    },
+    {
+      "case": "limited",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 524832,
+        "dispatches": 15,
+        "gather_dispatches": 12,
+        "group_width": 32,
+        "growth_dispatches": 3,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 3,
+      "stop_reason": "node_cap",
+      "state_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 4,
+        "links": 25,
+        "policy": "once",
+        "repeated_targets": 9,
+        "unique_discovered": 17,
+        "visits": 17
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 6,
+        "links": 492,
+        "policy": "finite_unfolding",
+        "repeated_targets": 476,
+        "unique_discovered": 17,
+        "visits": 493
+      }
+    },
+    {
+      "case": "direct",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 525344,
+        "dispatches": 17,
+        "gather_dispatches": 13,
+        "group_width": 32,
+        "growth_dispatches": 4,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 5,
+        "links": 49,
+        "policy": "once",
+        "repeated_targets": 17,
+        "unique_discovered": 33,
+        "visits": 33
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 6,
+        "links": 588,
+        "policy": "finite_unfolding",
+        "repeated_targets": 556,
+        "unique_discovered": 33,
+        "visits": 589
+      }
+    },
+    {
+      "case": "resume-limited-child",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 525344,
+        "dispatches": 14,
+        "gather_dispatches": 13,
+        "group_width": 32,
+        "growth_dispatches": 1,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 5,
+        "links": 49,
+        "policy": "once",
+        "repeated_targets": 17,
+        "unique_discovered": 33,
+        "visits": 33
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 6,
+        "links": 588,
+        "policy": "finite_unfolding",
+        "repeated_targets": 556,
+        "unique_discovered": 33,
+        "visits": 589
+      }
+    },
+    {
+      "case": "resume-limited-cpu-child",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 525344,
+        "dispatches": 14,
+        "gather_dispatches": 13,
+        "group_width": 32,
+        "growth_dispatches": 1,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 5,
+        "links": 49,
+        "policy": "once",
+        "repeated_targets": 17,
+        "unique_discovered": 33,
+        "visits": 33
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 6,
+        "links": 588,
+        "policy": "finite_unfolding",
+        "repeated_targets": 556,
+        "unique_discovered": 33,
+        "visits": 589
+      }
+    },
+    {
+      "case": "workspace_bytes",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 524832,
+        "dispatches": 12,
+        "gather_dispatches": 12,
+        "group_width": 32,
+        "growth_dispatches": 0,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 3,
+      "stop_reason": "workspace_bytes",
+      "state_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 4,
+        "links": 25,
+        "policy": "once",
+        "repeated_targets": 9,
+        "unique_discovered": 17,
+        "visits": 17
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 6,
+        "links": 492,
+        "policy": "finite_unfolding",
+        "repeated_targets": 476,
+        "unique_discovered": 17,
+        "visits": 493
+      }
+    },
+    {
+      "case": "checkpoint_bytes",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 524832,
+        "dispatches": 12,
+        "gather_dispatches": 12,
+        "group_width": 32,
+        "growth_dispatches": 0,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 3,
+      "stop_reason": "checkpoint_bytes",
+      "state_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 4,
+        "links": 25,
+        "policy": "once",
+        "repeated_targets": 9,
+        "unique_discovered": 17,
+        "visits": 17
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 6,
+        "links": 492,
+        "policy": "finite_unfolding",
+        "repeated_targets": 476,
+        "unique_discovered": 17,
+        "visits": 493
+      }
+    },
+    {
+      "case": "frontier_cap",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 524832,
+        "dispatches": 12,
+        "gather_dispatches": 12,
+        "group_width": 32,
+        "growth_dispatches": 0,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 3,
+      "stop_reason": "frontier_cap",
+      "state_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 4,
+        "links": 25,
+        "policy": "once",
+        "repeated_targets": 9,
+        "unique_discovered": 17,
+        "visits": 17
+      },
+      "unfold": {
+        "budget_stop": false,
+        "evaluated_depth": 6,
+        "links": 492,
+        "policy": "finite_unfolding",
+        "repeated_targets": 476,
+        "unique_discovered": 17,
+        "visits": 493
+      }
+    },
+    {
+      "case": "partial-1",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 1088,
+        "dispatches": 6,
+        "gather_dispatches": 2,
+        "group_width": 32,
+        "growth_dispatches": 4,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": true,
+        "evaluated_depth": 0,
+        "links": 2,
+        "policy": "once",
+        "repeated_targets": 1,
+        "unique_discovered": 1,
+        "visits": 1
+      },
+      "unfold": {
+        "budget_stop": true,
+        "evaluated_depth": 0,
+        "links": 1,
+        "policy": "finite_unfolding",
+        "repeated_targets": 1,
+        "unique_discovered": 1,
+        "visits": 1
+      }
+    },
+    {
+      "case": "partial-2",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 1120,
+        "dispatches": 6,
+        "gather_dispatches": 2,
+        "group_width": 32,
+        "growth_dispatches": 4,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": true,
+        "evaluated_depth": 0,
+        "links": 3,
+        "policy": "once",
+        "repeated_targets": 1,
+        "unique_discovered": 2,
+        "visits": 1
+      },
+      "unfold": {
+        "budget_stop": true,
+        "evaluated_depth": 0,
+        "links": 2,
+        "policy": "finite_unfolding",
+        "repeated_targets": 1,
+        "unique_discovered": 1,
+        "visits": 1
+      }
+    },
+    {
+      "case": "partial-7",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 1280,
+        "dispatches": 9,
+        "gather_dispatches": 5,
+        "group_width": 32,
+        "growth_dispatches": 4,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": true,
+        "evaluated_depth": 2,
+        "links": 12,
+        "policy": "once",
+        "repeated_targets": 5,
+        "unique_discovered": 7,
+        "visits": 5
+      },
+      "unfold": {
+        "budget_stop": true,
+        "evaluated_depth": 1,
+        "links": 7,
+        "policy": "finite_unfolding",
+        "repeated_targets": 5,
+        "unique_discovered": 3,
+        "visits": 3
+      }
+    },
+    {
+      "case": "partial-17",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 1600,
+        "dispatches": 12,
+        "gather_dispatches": 8,
+        "group_width": 32,
+        "growth_dispatches": 4,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": true,
+        "evaluated_depth": 4,
+        "links": 27,
+        "policy": "once",
+        "repeated_targets": 10,
+        "unique_discovered": 17,
+        "visits": 10
+      },
+      "unfold": {
+        "budget_stop": true,
+        "evaluated_depth": 2,
+        "links": 17,
+        "policy": "finite_unfolding",
+        "repeated_targets": 13,
+        "unique_discovered": 5,
+        "visits": 7
+      }
+    },
+    {
+      "case": "partial-16385",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 525344,
+        "dispatches": 20,
+        "gather_dispatches": 16,
+        "group_width": 32,
+        "growth_dispatches": 4,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 4,
+      "stop_reason": "horizon",
+      "state_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 5,
+        "links": 49,
+        "policy": "once",
+        "repeated_targets": 17,
+        "unique_discovered": 33,
+        "visits": 33
+      },
+      "unfold": {
+        "budget_stop": true,
+        "evaluated_depth": 9,
+        "links": 16385,
+        "policy": "finite_unfolding",
+        "repeated_targets": 16353,
+        "unique_discovered": 33,
+        "visits": 6371
+      }
+    },
+    {
+      "case": "largest",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 17301536,
+        "dispatches": 162,
+        "gather_dispatches": 144,
+        "group_width": 32,
+        "growth_dispatches": 18,
+        "operation": "recursive.frontier.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "generation": 18,
+      "stop_reason": "node_cap",
+      "state_sha256": "3fe5771e4d9f551489b15b87afba7399427eeb77bb8484777480484d415999d4",
+      "once": {
+        "budget_stop": false,
+        "evaluated_depth": 19,
+        "links": 786433,
+        "policy": "once",
+        "repeated_targets": 262145,
+        "unique_discovered": 524289,
+        "visits": 524289
+      },
+      "unfold": {
+        "budget_stop": true,
+        "evaluated_depth": 14,
+        "links": 4000000,
+        "policy": "finite_unfolding",
+        "repeated_targets": 3983616,
+        "unique_discovered": 16385,
+        "visits": 1444413
+      }
+    }
+  ],
+  "status": "passed"
+}

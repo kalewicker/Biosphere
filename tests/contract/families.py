@@ -88,9 +88,12 @@ def desktop():
         row = call(*command, "--run", "SUB09", "--backend", backend)[0]
         assert row["view"]["placement"]["backend"] == backend
         launches.append((8, backend, row))
+        row = call(*command, "--run", "SUB10", "--backend", backend)[0]
+        assert row["view"]["placement"]["backend"] == backend
+        launches.append((9, backend, row))
     for i, backend, expected in launches:
         window.choice.setCurrentIndex(i)
-        assert window.backend.isVisible() == (i in (2, 4, 5, 6, 7, 8))
+        assert window.backend.isVisible() == (i in (2, 4, 5, 6, 7, 8, 9))
         index = window.backend.findData(backend)
         assert index >= 0
         window.backend.setCurrentIndex(index)

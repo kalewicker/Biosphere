@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[SUB09 sparse recurrence](substrates.md#sub09-device-recurrence) passed ten CPU comparisons on M1 Pro Metal, including exact same-provider split replay and frozen weights. CUDA and HIP hardware checks remain open.
+[SUB10 device growth and traversal](recursive.md#device-growth-and-traversal) matched CPU checkpoint bytes, ordered query counts and capacity stops through 524,289 nodes on M1 Pro Metal. Campaign placement and physical CUDA and HIP runs remain open.
+
+[SUB09 sparse recurrence](substrates.md#sub09-device-recurrence) passed ten CPU comparisons on M1 Pro Metal, including exact same-provider split replay and frozen weights. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52917634347) compiled the neural workers. CUDA and HIP hardware checks remain open.
 
 [SUB08 batched execution](substrates.md#sub08-batched-execution) matched CPU checkpoints, child identities and messages on M1 Pro Metal. The CLI and Studio support explicit provider selection. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52917080897) compiled the VM workers. Campaign placement and physical CUDA and HIP checks remain open.
 

@@ -17,6 +17,7 @@ PROVIDERS = {
     "SUB07": "token",
     "SUB08": "vm",
     "SUB09": "neural",
+    "SUB10": "recursive",
 }
 BUNDLE = ROOT / "examples/families"
 
@@ -74,6 +75,8 @@ def inventory():
 
 def command(key, source, backend):
     if backend != "cpu":
+        if key == "SUB10":
+            return "recursive", source, "output", "--backend", backend
         if key in ("SUB06", "SUB07"):
             return "project", source.stem, source, "--backend", backend
         return "substrate", source, "--backend", backend
@@ -232,6 +235,9 @@ def prepare_arm(binary, key, source, backend):
         if key == "SUB03":
             n, m = len(initial["vertices"]), len(initial["links"])
             device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        elif key == "SUB10":
+            scratch = 32 * min(16384, data["visit_cap"])
+            device = native["peak_live_bytes"] + scratch
         elif key == "SUB09":
             n, m = len(initial["units"]), len(initial["edges"])
             device = 4 * (11 * n + 6 * m + 1) + budget["buffers"]["history"] // 2
@@ -249,10 +255,11 @@ def prepare_arm(binary, key, source, backend):
             device = 4 * (8 * m + 5 * n + 1)
             budget["buffers"]["contacts_and_indices"] = 56 * m
             budget["workspace_bytes"] += 56 * m
-        budget["buffers"]["packed_host"] = device
+        budget["buffers"]["packed_host"] = scratch if key == "SUB10" else device
         budget["buffers"]["device"] = device
-        budget["workspace_bytes"] += 2 * device
-        budget["native"] = {"backend": backend, "device_buffer_bytes": device}
+        budget["workspace_bytes"] += device + budget["buffers"]["packed_host"]
+        if key != "SUB10":
+            budget["native"] = {"backend": backend, "device_buffer_bytes": device}
     return source, data, plan, budget
 
 
@@ -321,7 +328,24 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu" and key == "SUB09":
+    if backend != "cpu" and key == "SUB10":
+        cpu = json.loads(call(binary, tmp, "recursive", source, "reference", code=int(not control)))
+        placement = report.pop("placement")
+        require(
+            report["backend"] == placement["backend"] == backend
+            and placement["operation"] == "recursive.frontier.v1"
+            and placement["growth_dispatches"] == report["generation"]
+            and placement["gather_dispatches"] >= 2
+            and placement["dispatches"]
+            == placement["growth_dispatches"] + placement["gather_dispatches"]
+            and placement["device_buffer_bytes"] == budget["buffers"]["device"]
+            and report == {**cpu, "backend": backend}
+            and (tmp / "output/state.bin").read_bytes()
+            == (tmp / "reference/state.bin").read_bytes(),
+            "recursive device result differs from CPU or forecast",
+        )
+        view.update(placement=placement)
+    elif backend != "cpu" and key == "SUB09":
         placement = report.pop("placement")
         cpu = json.loads(call(binary, tmp, "substrate", source))
         for run_result in (report, cpu):
@@ -454,7 +478,7 @@ def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, tr
     if backend != "cpu":
         require(
             selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08 or SUB09",
+            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08, SUB09 or SUB10",
         )
         require(
             (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),

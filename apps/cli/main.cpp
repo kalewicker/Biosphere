@@ -72,15 +72,16 @@ int main(int argc, char **argv) {
             std::cout << draft_source(read(argv[2])).dump() << '\n';
             return 0;
         }
-        if (command == "substrate" && (argc == 5 || argc == 6) &&
+        if (((command == "substrate" && (argc == 5 || argc == 6)) ||
+             (command == "recursive" && (argc == 6 || argc == 7))) &&
             std::string_view(argv[argc - 2]) == "--backend") {
             std::string backend = argv[argc - 1];
             if (backend != "metal" && backend != "cuda" && backend != "rocm")
                 throw std::invalid_argument("expected metal, cuda or rocm");
-            auto kind = parse_json(read(argv[2], 32 * 1024 * 1024)).at("kind").get<std::string>();
+            auto kind = command == "recursive" ? "recursive" : parse_json(read(argv[2], 32 * 1024 * 1024)).at("kind").get<std::string>();
             if (kind == "vm-batch")
                 kind = "vm";
-            if (kind != "neural" && kind != "vm" && kind != "particle" && !(kind == "graph" && argc == 5))
+            if (command == "substrate" && kind != "neural" && kind != "vm" && kind != "particle" && !(kind == "graph" && argc == 5))
                 throw std::invalid_argument("expected a graph, VM, neural or particle request");
             auto worker = worker_dir() / ("biosphere-" + kind + "-" + backend);
             argv[argc - 2] = nullptr;
@@ -257,7 +258,7 @@ int main(int argc, char **argv) {
                       << "       biosphere substrate REQUEST.json [PREVIOUS.json]\n"
                       << "       biosphere substrate REQUEST.json [PREVIOUS.json] --backend metal|cuda|rocm\n"
                       << "       biosphere recursive-plan PLAN.json\n"
-                      << "       biosphere recursive PLAN.json NEW_DIRECTORY [PARENT]\n"
+                      << "       biosphere recursive PLAN.json NEW_DIRECTORY [PARENT] [--backend metal|cuda|rocm]\n"
                       << "       biosphere gallery list|create SLUG PROJECT|verify PROJECT\n"
                       << "       biosphere studio [PROJECT]\n"
                       << "       biosphere project --help\n"

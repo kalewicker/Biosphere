@@ -69,7 +69,16 @@ bool Arena::advance(const Limits &limit) {
     return true;
 }
 
-Json Arena::traverse(uint32_t budget, bool unique, uint32_t unfold_depth) const {
+void Arena::grow(Provider &provider, uint32_t end, uint32_t budget, const Limits &limit) {
+    require(depth <= end && end <= 18, "invalid recursive horizon");
+    for (uint32_t g = depth; g < end; ++g)
+        require(predict(1ull << g, limit).reason.empty(), "unadmitted recursive cohort");
+    provider.grow(rows, depth, end, budget);
+    depth = end;
+    validate();
+}
+
+Json Arena::traverse(uint32_t budget, bool unique, uint32_t unfold_depth, Provider *provider) const {
     require(budget > 0 && budget <= 4000000, "invalid visit budget");
     std::deque<std::pair<Handle, uint32_t>> queue;
     std::vector<bool> seen(rows.size());
@@ -77,16 +86,33 @@ Json Arena::traverse(uint32_t budget, bool unique, uint32_t unfold_depth) const 
     seen[0] = true;
     uint32_t visits = 0, links = 0, repeated = 0, distinct = 1, evaluated = 0;
     bool stopped = false;
+    std::vector<Node> batch;
+    if (provider)
+        batch.reserve(std::min(budget, Provider::window));
+    size_t cursor = 0;
     while (!queue.empty()) {
+        // Prefetch only already scheduled visits. The ordered host loop decides
+        // exactly where a partial walk ends, even inside a prefetched row.
+        if (provider && cursor == batch.size()) {
+            batch.resize(std::min<size_t>(queue.size(), Provider::window));
+            for (size_t i = 0; i < batch.size(); ++i) {
+                batch[i].generation = queue[i].first.slot;
+                batch[i].count = queue[i].first.generation;
+            }
+            provider->gather(batch);
+            cursor = 0;
+        }
         auto [handle, level] = queue.front();
         queue.pop_front();
         ++visits;
         evaluated = level;
+        const auto &node = provider ? batch[cursor++] : at(handle);
+        require(node.count <= 3 && node.generation == handle.generation, "invalid recursive row");
         if (!unique && level == unfold_depth)
             continue;
-        const auto &node = at(handle);
         for (unsigned i = 0; i < node.count; ++i) {
             auto child = node.links[i];
+            require(child.slot < rows.size(), "invalid recursive target");
             ++links;
             if (seen[child.slot]) {
                 ++repeated;
@@ -166,12 +192,19 @@ Arena Arena::restore(const std::string &bytes, const Limits &limit) {
         }
     }
     require(offset == bytes.size(), "invalid recursive payload");
+    result.validate();
+    return result;
+}
+
+void Arena::validate() const {
+    const auto n = rows.size();
+    require(n == (2u << depth) + 1, "invalid recursive row count");
     // Version one has a single deterministic growth law. Reject even in-range
     // changes to membership order or coalescing of structurally identical leaves.
     Arena seed;
-    require(result.rows[0] == seed.rows[0] && result.rows[1] == seed.rows[1], "invalid seed links");
+    require(rows[0] == seed.rows[0] && rows[1] == seed.rows[1], "invalid seed links");
     for (uint32_t slot = 2; slot < n; ++slot) {
-        auto &node = result.rows[slot];
+        auto &node = rows[slot];
         uint32_t epoch = std::bit_width(slot - 1) - 1;
         require(node.generation == epoch, "invalid allocation cohort");
         if (epoch == depth)
@@ -182,10 +215,9 @@ Arena Arena::restore(const std::string &bytes, const Limits &limit) {
                         node.links[2] == Handle{2 * slot, epoch + 1},
                     "invalid ordered membership");
     }
-    return result;
 }
 
-Json run(const Json &plan, const fs::path &root, const fs::path &parent) {
+Json run(const Json &plan, const fs::path &root, const fs::path &parent, Provider *provider) {
     require(plan.is_object() && plan.size() == 7, "invalid recursive plan");
     Limits limit{number(plan, "node_cap", max_nodes), number(plan, "frontier_cap", max_nodes),
                  number(plan, "workspace_bytes"), number(plan, "checkpoint_bytes")};
@@ -233,8 +265,11 @@ Json run(const Json &plan, const fs::path &root, const fs::path &parent) {
                 {"checkpoint_bytes", serialized(2 * width + 1, width)},
                 {"attempts", steps}};
     }
-    while (state.generation() < horizon && state.advance(limit)) {
-    }
+    if (provider)
+        state.grow(*provider, generation, budget, limit);
+    else
+        while (state.generation() < horizon && state.advance(limit)) {
+        }
     require(state.generation() == generation, "recursive forecast mismatch");
     auto bytes = state.snapshot();
     Json report = {{"format", "BSRCRS01"},
@@ -251,8 +286,12 @@ Json run(const Json &plan, const fs::path &root, const fs::path &parent) {
                    {"checkpoint_bytes", bytes.size()},
                    {"stop_reason", reason},
                    {"attempts", steps},
-                   {"once", state.traverse(budget, true)},
-                   {"unfold", state.traverse(budget, false, unfolding)}};
+                   {"once", state.traverse(budget, true, 0, provider)},
+                   {"unfold", state.traverse(budget, false, unfolding, provider)}};
+    if (provider) {
+        report["placement"] = provider->placement();
+        report["backend"] = report["placement"].at("backend");
+    }
     require(fs::create_directory(root), "recursive output exists");
     publish(root / "state.bin", bytes);
     publish(root / "report.json", report.dump(2) + "\n");

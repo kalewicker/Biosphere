@@ -1,0 +1,10 @@
+constexpr auto recursive_source = R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+@RECURSIVE_MATH@
+kernel void recursive_dispatch(device unsigned *p [[buffer(0)]],
+                           constant uint4 &args [[buffer(1)]],
+                           uint k [[thread_position_in_grid]]) {
+    recursive_step(p, args.x, args.y, args.z, k);
+}
+)MSL";
