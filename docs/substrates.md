@@ -132,6 +132,46 @@ A request accepts 1–256 steps. Limits are 4,096 units, 65,536 edges,
 delay ring, edge eligibility times, weights, traces, tick, saturation
 and edge-visit counts, and ID bounds.
 
+### SUB09 device recurrence
+
+```sh
+bin=build/macos-metal/biosphere
+"$bin" substrate examples/sparse-neural.json --backend metal
+"$bin" project families --run SUB09 --backend metal
+ctest --preset macos-metal -R '^neural_metal$' --output-on-failure
+```
+
+CPU remains the FP64 default. Select an installed Metal, CUDA or ROCm
+worker with `--backend metal`, `--backend cuda` or `--backend rocm`.
+The backend-specific `neural.sparse32` profile is part of the checkpoint
+digest. Resume on the same backend. The CLI rejects CPU/device profile
+changes. Exact split replay was tested on one M1 Pro.
+
+The first dispatch assigns one thread to each target unit. It reads
+eligible history slots in edge-ID order, compensates summation roundoff,
+then computes gain, activation and interpolation. When modulation and
+edges are present, a second dispatch computes traces and weight deltas
+from the completed activations. Both passes use FP32. Input conversion
+accepts zero and finite values within the normal FP32 range. Hardware may
+flush underflow to zero. The host keeps the canonical ring, resolves
+edge eligibility and structural edits, adds deltas to FP64 weights and
+applies the original clamp bounds. Frozen weights and traces are copied
+unchanged. Output validation precedes the step commit.
+
+For N units, M edges and ring depth D, host and device each use a packed
+buffer of 4 × (11N + 6M + 1 + ND) bytes. Placement reports maximum
+fan-in and the packed delay portion separately. These counts exclude
+driver overhead and the host's canonical model.
+
+The [M1 Pro receipt](../benchmarks/receipts/neural-metal-m1-pro.json)
+records ten [CPU comparisons](../tests/contract/neural.py). The largest
+absolute error was 5.83 × 10⁻⁸ or less across activities, history, weights
+and traces, within the 10⁻⁵ fixture tolerance. The tests include a
+4,096-edge target, a depth-64 ring, interrupted plasticity, delayed
+delivery cancellation and exact continuation after a split. These
+bounds apply to the tested trajectories only. Physical CUDA and HIP
+validation remains open.
+
 ## EVO06 structural boundary
 
 A continuation can include one explicit `edit` before its first step.
@@ -151,5 +191,5 @@ The [native tests](../tests/contract/substrates.cpp) compare canonical VM
 traces across worker counts and storage permutations and check delayed
 neural replay across edits. The [installed test](../tests/contract/substrate_cli.py)
 resumes both models across processes. [B08](release.md#sys27-uneven-workloads)
-measures the two CPU paths. Campaign scheduling, neural accelerator kernels
+measures the two CPU paths. Campaign scheduling
 and arbitrary cross-host numerical replay remain separate work.

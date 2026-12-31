@@ -63,7 +63,7 @@ SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Qualify mixed precision f
 SUB06,Agent,M07,SYS11,Implemented,tests/contract/agents.py,Qualify exact integer allocation on physical CUDA and HIP devices
 SUB07,Abstract chemistry,M07,SYS11,Implemented,tests/contract/tokens.py,Qualify ordered token reservations and checkpoint exchange on physical CUDA and HIP devices
 SUB08,Virtual machine,M07,SYS11,Implemented,docs/substrates.md,Verify physical CUDA and HIP batch replay and add VM campaign placement
-SUB09,Neural,M07,SYS11,Implemented,docs/substrates.md,Extend sparse recurrence and delayed replay to device kernels
+SUB09,Neural,M07,SYS11,Implemented,docs/substrates.md,Verify sparse recurrence and delayed replay on physical CUDA and HIP devices
 SUB10,Recursive,M08,SYS11,Implemented,docs/recursive.md,Extend ordered CPU reference to campaign placement and other providers
 SUB11,Mesh,M09,SYS11,Implemented,tests/contract/mesh.py,Check projected geometry and rejection masks in REN08 and qualify device kernels separately
 SUB12,Symbolic,M08,SYS11,Implemented,tests/contract/symbolic.py,Retain W12 occurrence and quota controls for K5 device matching

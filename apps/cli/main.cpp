@@ -80,8 +80,8 @@ int main(int argc, char **argv) {
             auto kind = parse_json(read(argv[2], 32 * 1024 * 1024)).at("kind").get<std::string>();
             if (kind == "vm-batch")
                 kind = "vm";
-            if (kind != "vm" && kind != "particle" && !(kind == "graph" && argc == 5))
-                throw std::invalid_argument("expected a graph, VM or particle request");
+            if (kind != "neural" && kind != "vm" && kind != "particle" && !(kind == "graph" && argc == 5))
+                throw std::invalid_argument("expected a graph, VM, neural or particle request");
             auto worker = worker_dir() / ("biosphere-" + kind + "-" + backend);
             argv[argc - 2] = nullptr;
             argv[1] = const_cast<char *>(worker.c_str());

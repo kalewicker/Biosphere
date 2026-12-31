@@ -1,0 +1,167 @@
+{
+  "backend": "metal",
+  "worker_sha256": "a83290f2846a43f0103281401dc9d375444b23a6be68cb0ef5721f3531c69261",
+  "cases": [
+    {
+      "case": "linear",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 8,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 148,
+        "dispatches": 4,
+        "group_width": 32,
+        "max_fan_in": 1,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 7.450580152834618e-10,
+      "checkpoint": "1c810e992fc883520ef878ecfe8ce0e663cde1683993a62d9948bd389593b86d"
+    },
+    {
+      "case": "frozen",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 8,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 148,
+        "dispatches": 2,
+        "group_width": 32,
+        "max_fan_in": 1,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 7.258252443520519e-09,
+      "checkpoint": "459597278d0309562e0c29f26c990a40e34ca2ccebfd4fbbca7b4f0652b1606f"
+    },
+    {
+      "case": "pending",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 24,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 164,
+        "dispatches": 1,
+        "group_width": 32,
+        "max_fan_in": 1,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 0.0,
+      "checkpoint": "234399401a174bab516a8381207bfca001de9976ce434c59c70e0677dc1e32a2"
+    },
+    {
+      "case": "delivery",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 24,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 164,
+        "dispatches": 2,
+        "group_width": 32,
+        "max_fan_in": 1,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 0.0,
+      "checkpoint": "0188c096c0e74aa0197e2a88e62bb7e9e48ff76635290e07563b10bf43a22dd3"
+    },
+    {
+      "case": "replace",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 24,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 164,
+        "dispatches": 2,
+        "group_width": 32,
+        "max_fan_in": 1,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 0.0,
+      "checkpoint": "def206fc4da0a34657ce833f4c8b12fe4f7050e4b0c622f6c592e92851328085"
+    },
+    {
+      "case": "expand",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 512,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 676,
+        "dispatches": 1,
+        "group_width": 32,
+        "max_fan_in": 2,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 0.0,
+      "checkpoint": "db9416457c8f6732728780ff990b51f945cdb84c212d29be59c94dce4fe8a3bb"
+    },
+    {
+      "case": "shrink",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 24,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 164,
+        "dispatches": 1,
+        "group_width": 32,
+        "max_fan_in": 1,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 0.0,
+      "checkpoint": "75f994112cc3fdf280544552d4b0b876f51fb1a202393e136b0448290022f5f2"
+    },
+    {
+      "case": "mixed",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 8,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 148,
+        "dispatches": 48,
+        "group_width": 32,
+        "max_fan_in": 1,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 5.823539678262435e-08,
+      "checkpoint": "f05e89002312f2c8df488919e3ce5262dd51d596c9f30e903f211feaa86575ce"
+    },
+    {
+      "case": "fan_in",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 8,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 98404,
+        "dispatches": 4,
+        "group_width": 32,
+        "max_fan_in": 4096,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 0.0,
+      "checkpoint": "d47217b647418117fd7b5e0feebb442133fb6b9fd13c210f9ac51e8eaa60ec5b"
+    },
+    {
+      "case": "isolated",
+      "placement": {
+        "backend": "metal",
+        "delay_bytes": 8,
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 100,
+        "dispatches": 2,
+        "group_width": 32,
+        "max_fan_in": 0,
+        "operation": "neural.sparse32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      },
+      "max_absolute_error": 0.0,
+      "checkpoint": "ad94bb82a2caf9d9472358dc22d30eaf8f4a3af4171668275a4fa9f35852ce94"
+    }
+  ],
+  "status": "passed"
+}

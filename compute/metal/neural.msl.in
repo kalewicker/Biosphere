@@ -1,0 +1,10 @@
+constexpr auto neural_source = R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+@NEURAL_MATH@
+kernel void neural_update(device float *p [[buffer(0)]],
+                           constant uint4 &args [[buffer(1)]],
+                           uint k [[thread_position_in_grid]]) {
+    neural_step(p, args.x, args.y, args.z, k);
+}
+)MSL";

@@ -128,10 +128,21 @@ inline neural::Network create(const Json &initial) {
     require(Json(rule) == initial.at("rule"));
     return neural::Network(std::move(nodes), std::move(links), rule);
 }
-inline Json neural_steps(const Json &request, const Json &previous) {
+inline Json neural_steps(const Json &request, const Json &previous,
+                         neural::Provider *provider = nullptr) {
     require(request.size() == 2 + size_t(previous.is_null()) + size_t(request.contains("edit")));
-    auto net = previous.is_null() ? create(request.at("initial"))
-                                  : neural::Network::restore(previous.at("checkpoint").dump());
+    auto restore = [&]() {
+        auto checkpoint = previous.at("checkpoint");
+        if (provider) {
+            auto &body = checkpoint.at("body");
+            require(body.at("profile") == provider->profile() &&
+                    checkpoint.at("sha256") == digest(body.dump()));
+            body.erase("profile");
+            checkpoint["sha256"] = digest(body.dump());
+        }
+        return neural::Network::restore(checkpoint.dump());
+    };
+    auto net = previous.is_null() ? create(request.at("initial")) : restore();
     uint64_t dropped = 0;
     if (request.contains("edit")) {
         auto &edit = request.at("edit");
@@ -159,14 +170,22 @@ inline Json neural_steps(const Json &request, const Json &previous) {
             modulation = step.at("modulation").get<std::vector<double>>();
             require(modulation.size() == net.units().size());
         }
-        net.step(inputs.get<std::vector<double>>(), modulation);
+        auto input = inputs.get<std::vector<double>>();
+        if (provider)
+            provider->step(net, input, modulation);
+        else
+            net.step(input, modulation);
         Json output = Json::array();
         for (auto &unit : net.units())
             output.push_back(unit.activity);
         outputs.push_back(output);
     }
-    return {
-        {"cancelled", dropped}, {"activity", outputs}, {"checkpoint", parse_json(net.snapshot())}};
+    auto checkpoint = parse_json(net.snapshot());
+    if (provider) {
+        checkpoint["body"]["profile"] = provider->profile();
+        checkpoint["sha256"] = digest(checkpoint["body"].dump());
+    }
+    return {{"cancelled", dropped}, {"activity", outputs}, {"checkpoint", std::move(checkpoint)}};
 }
 inline particle::Vec point(const Json &v) {
     require(v.is_array() && v.size() == 2 && v[0].is_number() && v[1].is_number());

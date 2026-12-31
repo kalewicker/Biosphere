@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[SUB08 batched execution](substrates.md#sub08-batched-execution) matched CPU checkpoints, child identities and messages on M1 Pro Metal. The CLI and Studio support explicit provider selection. Campaign placement and physical CUDA and HIP checks remain open.
+[SUB09 sparse recurrence](substrates.md#sub09-device-recurrence) passed ten CPU comparisons on M1 Pro Metal, including exact same-provider split replay and frozen weights. CUDA and HIP hardware checks remain open.
+
+[SUB08 batched execution](substrates.md#sub08-batched-execution) matched CPU checkpoints, child identities and messages on M1 Pro Metal. The CLI and Studio support explicit provider selection. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52917080897) compiled the VM workers. Campaign placement and physical CUDA and HIP checks remain open.
 
 [SUB07 device reservations](tokens.md#device-reservations) passed on M1 Pro Metal with exact CPU agreement and checkpoint exchange. The host retains ledger reconciliation. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52916561292) compiled CUDA and HIP workers. Hardware checks remain open.
 

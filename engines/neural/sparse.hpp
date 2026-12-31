@@ -27,7 +27,14 @@ struct Edit {
     std::vector<Unit> grow_units;
     std::vector<Edge> grow_edges;
 };
+class Network;
+struct Provider {
+    virtual ~Provider() = default;
+    virtual void step(Network &, std::span<const double>, std::span<const double>) = 0;
+    virtual std::string profile() const = 0;
+};
 class Network {
+    friend struct Device;
     Rule rule;
     std::vector<Unit> nodes;
     std::vector<Edge> links;

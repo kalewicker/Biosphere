@@ -16,6 +16,7 @@ PROVIDERS = {
     "SUB06": "agent",
     "SUB07": "token",
     "SUB08": "vm",
+    "SUB09": "neural",
 }
 BUNDLE = ROOT / "examples/families"
 
@@ -231,6 +232,9 @@ def prepare_arm(binary, key, source, backend):
         if key == "SUB03":
             n, m = len(initial["vertices"]), len(initial["links"])
             device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        elif key == "SUB09":
+            n, m = len(initial["units"]), len(initial["edges"])
+            device = 4 * (11 * n + 6 * m + 1) + budget["buffers"]["history"] // 2
         elif key == "SUB08":
             device = 4 * (10 + 256 * 3 + 64)
         elif key == "SUB07":
@@ -250,6 +254,19 @@ def prepare_arm(binary, key, source, backend):
         budget["workspace_bytes"] += 2 * device
         budget["native"] = {"backend": backend, "device_buffer_bytes": device}
     return source, data, plan, budget
+
+
+def neural_error(actual, expected):
+    """Bound roundoff in state values while requiring exact topology, times and counts."""
+    if isinstance(expected, dict):
+        require(actual.keys() == expected.keys(), "neural fields changed")
+        return max((neural_error(actual[k], v) for k, v in expected.items()), default=0)
+    if isinstance(expected, list):
+        return max((neural_error(a, b) for a, b in zip(actual, expected, strict=True)), default=0)
+    if isinstance(expected, float):
+        return abs(actual - expected)
+    require(actual == expected, "neural structure or counters changed")
+    return 0
 
 
 def observe(binary, key, arm, control, backend):
@@ -304,7 +321,28 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu" and key == "SUB08":
+    if backend != "cpu" and key == "SUB09":
+        placement = report.pop("placement")
+        cpu = json.loads(call(binary, tmp, "substrate", source))
+        for run_result in (report, cpu):
+            run_result["checkpoint"].pop("sha256")
+        require(
+            report["checkpoint"]["body"].pop("profile") == f"neural.sparse32.{backend}.v1"
+            and placement["backend"] == backend
+            and placement["operation"] == "neural.sparse32.v1"
+            and placement["dispatches"]
+            == sum(
+                1 + int("modulation" in step and bool(data["initial"]["edges"]))
+                for step in data["steps"]
+            )
+            and placement["device_buffer_bytes"] == budget["buffers"]["device"]
+            and 2 * placement["delay_bytes"] == budget["buffers"]["history"],
+            "unexpected neural placement",
+        )
+        error = neural_error(report, cpu)
+        require(error <= 1e-5, "neural state tolerance exceeded")
+        view.update(placement=placement, max_state_error=error)
+    elif backend != "cpu" and key == "SUB08":
         placements = []
         for i, state in enumerate(states):
             args = [tmp / "vm-commit.json", "parent.json"] if i else [source]
@@ -416,7 +454,7 @@ def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, tr
     if backend != "cpu":
         require(
             selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03, SUB05, SUB06, SUB07 or SUB08",
+            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08 or SUB09",
         )
         require(
             (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),

@@ -138,6 +138,11 @@ if(BUILD_TESTING)
     add_test(NAME agent_kernel COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/agent.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:agent-kernel-test> host-test ${PROJECT_BINARY_DIR}/agent-host.json)
+    add_executable(neural-kernel-test apps/cli/neural_worker.cpp tests/contract/neural_kernel.cpp)
+    target_link_libraries(neural-kernel-test PRIVATE biosphere_core)
+    add_test(NAME neural_kernel COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/neural.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:neural-kernel-test> host-test ${PROJECT_BINARY_DIR}/neural-host.json)
     add_executable(vm-kernel-test apps/cli/vm_worker.cpp tests/contract/vm_kernel.cpp)
     target_link_libraries(vm-kernel-test PRIVATE biosphere_core)
     add_test(NAME vm_kernel COMMAND ${Python3_EXECUTABLE} -I -B
