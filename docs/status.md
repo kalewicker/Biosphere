@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SUB03 device reduction](devices.md#directed-graph-reduction) reproduces the CPU multigraph example, null and four additional valid cases on M1 Pro Metal. CUDA and HIP sources share the reduction kernel. Their builds and device results are unverified.
+
 [LIB06](extensions.md#portable-research-templates) transfers the four research templates between fresh installation prefixes on one host. The receiver verifies inputs, preserves experiment IDs and diagnoses missing or incompatible optional SDK providers. Three partial and eight hardware rows remain in the [supplemental register](supplemental.md).
 
 [LIB05](gallery.md#substrate-examples) checks twelve CPU examples during the default build and launches the same recipes from Studio.

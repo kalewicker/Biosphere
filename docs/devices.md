@@ -188,3 +188,49 @@ promotion. Windows builds remain open. Separate release checks still
 include threaded CPU execution, broader device conformance, the 48-route
 [exchange matrix](../protocols/e02.md), multi-host worker recovery and
 [endurance](release.md). This report cannot certify a release.
+
+## Directed graph reduction
+
+The standalone SUB03 path accepts the [multigraph example](../examples/graph.json).
+Use an accelerator build and select its installed provider explicitly.
+For Linux builds substitute `cuda` or `rocm` for `metal`.
+
+```sh
+biosphere substrate examples/graph.json --backend metal
+biosphere project families --plan SUB03 --backend metal
+biosphere project families --run SUB03 --backend metal
+```
+
+Omitting the backend runs the CPU reference. Studio lists installed
+graph workers under **Substrate examples → SUB03 Graph**. A missing
+device, unavailable worker or failed dispatch fails the selected run.
+The family check compares both valid arms against a separate CPU run
+and checks the invalid endpoint diagnostic.
+
+The host validates stable IDs and packs two segments per vertex in
+ascending ID order. Incoming links sort by source then link ID. Outgoing
+links sort by destination then link ID. One device lane per segment
+computes its degree and the sum of link IDs multiplied by their one-based
+positions modulo 2³². The positional sum helps detect ordering mistakes
+but can collide. A loop contributes once in each direction. The input
+occupies `4 × (2V + 1 + 2E)` bytes and output occupies `16V` bytes.
+Placement records logical buffer sizes, device, runtime, dispatch count
+and threadgroup width. These sizes exclude driver and allocation overhead.
+
+The [contract](../tests/contract/graph.py) checks an independent serial
+oracle, reversed storage, relabeling with sparse IDs, empty segments,
+a partial threadgroup, and 65,536 links entering a single vertex. It
+also rejects an absent endpoint, duplicate ID, negative ID and excess
+link count. The [arm64 CPU](../benchmarks/receipts/graph-cpu-arm64.json)
+and [M1 Pro Metal](../benchmarks/receipts/graph-metal-m1-pro.json)
+receipts have matching input and result digests for all six valid cases.
+Run the corresponding hardware test with the following command.
+
+```sh
+ctest --preset macos-metal -R '^graph_metal$' --output-on-failure
+```
+
+This evidence covers the standalone integer reduction. Adjacency
+construction stays on the host. Arbitrary weighted reducers, topology
+edits, campaign placement and the SYS26 hardware matrix remain outside
+this test. CUDA and HIP require their own builds and physical runs.

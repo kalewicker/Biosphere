@@ -72,6 +72,14 @@ int main(int argc, char **argv) {
             std::cout << draft_source(read(argv[2])).dump() << '\n';
             return 0;
         }
+        if (command == "substrate" && argc == 5 && std::string_view(argv[3]) == "--backend") {
+            std::string backend = argv[4];
+            if (backend != "metal" && backend != "cuda" && backend != "rocm")
+                throw std::invalid_argument("expected metal, cuda or rocm");
+            auto worker = worker_dir() / ("biosphere-graph-" + backend);
+            execl(worker.c_str(), worker.c_str(), argv[2], static_cast<char *>(nullptr));
+            throw std::runtime_error("unavailable graph backend: " + backend);
+        }
         if (command == "substrate" && (argc == 3 || argc == 4)) {
             auto request = parse_json(read(argv[2], 32 * 1024 * 1024));
             Json previous;
@@ -239,6 +247,7 @@ int main(int argc, char **argv) {
                       << "       biosphere restore NATIVE_CAMPAIGN STEP|latest NEW_CAMPAIGN "
                          "[--edge-cap N]\n"
                       << "       biosphere substrate REQUEST.json [PREVIOUS.json]\n"
+                      << "       biosphere substrate GRAPH.json --backend metal|cuda|rocm\n"
                       << "       biosphere recursive-plan PLAN.json\n"
                       << "       biosphere recursive PLAN.json NEW_DIRECTORY [PARENT]\n"
                       << "       biosphere gallery list|create SLUG PROJECT|verify PROJECT\n"

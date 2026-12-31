@@ -57,7 +57,7 @@ REN08,3D and volume view,M09,REN04,Implemented,tests/contract/spatial.py,Retain 
 REN09,Capture and performance,M09,REN05,Implemented,tests/contract/preview_receipt.py,Repeat M1 Pro feedback and installed Studio capture checks at release
 SUB01,Lattice,M03,SYS11,Hardware,protocols/life-v1.md,Qualify both lattice fixtures on remaining devices
 SUB02,Field,M03,SYS11,Hardware,protocols/gray-scott-v1.md,Complete full-field bounds on CUDA and HIP
-SUB03,Graph,M03,SYS11,Implemented,tests/contract/graph_view.cpp,Qualify segmented reductions beyond the CPU reference
+SUB03,Graph,M03,SYS11,Implemented,tests/contract/graph_view.cpp,Qualify the segmented graph reduction on physical CUDA and HIP devices
 SUB04,Hypergraph,M03,SYS11,Hardware,protocols/hypergraph-v1.md,Finish device parity for tiled and untiled competition
 SUB05,Particle,M07,SYS11,Implemented,docs/particles.md,Extend B07 to campaign placement and particle device kernels
 SUB06,Agent,M07,SYS11,Implemented,tests/contract/agents.py,Retain permutation and delivery replay checks when adding evolution models

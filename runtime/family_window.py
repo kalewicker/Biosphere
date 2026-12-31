@@ -62,6 +62,13 @@ class FamilyWindow(W.QDialog):
         self.choice = W.QComboBox()
         for card in self.cards:
             self.choice.addItem(f"{card['id']}   {card['family']}")
+        self.backend = W.QComboBox()
+        self.backend.setAccessibleName("Graph backend")
+        self.backend.addItem("CPU", "cpu")
+        for provider in ("metal", "cuda", "rocm"):
+            if (binary / f"biosphere-graph-{provider}").is_file():
+                self.backend.addItem(provider.upper(), provider)
+        self.backend.currentIndexChanged.connect(self.provider_changed)
         self.run = W.QPushButton("Run CPU example")
         self.status = W.QLabel()
         self.report = W.QPlainTextEdit()
@@ -74,7 +81,14 @@ class FamilyWindow(W.QDialog):
         self.tabs.addTab(self.control, "Null")
         self.diagnostic = W.QLabel()
         self.diagnostic.setWordWrap(True)
-        for widget in (self.choice, self.run, self.status, self.tabs, self.diagnostic):
+        for widget in (
+            self.choice,
+            self.backend,
+            self.run,
+            self.status,
+            self.tabs,
+            self.diagnostic,
+        ):
             layout.addWidget(widget)
         self.process = QProcess(self)
         self.process.setProgram(str(binary / "biosphere"))
@@ -91,12 +105,19 @@ class FamilyWindow(W.QDialog):
         self.diagnostic.clear()
 
     def preview(self):
+        self.backend.setCurrentIndex(0)
+        self.backend.setVisible(self.cards[self.choice.currentIndex()]["id"] == "SUB03")
+        self.provider_changed()
+
+    def provider_changed(self):
+        self.run.setText(f"Run {self.backend.currentText()} example")
         self.reset_views()
         self.status.setText("Expected observations • Temporary files are discarded after the run")
         self.report.setPlainText(json.dumps(self.cards[self.choice.currentIndex()], indent=2))
 
     def busy(self, active):
         self.choice.setEnabled(not active)
+        self.backend.setEnabled(not active)
         self.run.setEnabled(not active)
 
     def launch(self):
@@ -104,8 +125,10 @@ class FamilyWindow(W.QDialog):
         self.reset_views()
         self.report.clear()
         key = self.cards[self.choice.currentIndex()]["id"]
-        self.status.setText(f"Running {key} on CPU…")
-        self.process.setArguments(["project", "families", "--run", key])
+        self.status.setText(f"Running {key} on {self.backend.currentText()}…")
+        self.process.setArguments(
+            ["project", "families", "--run", key, "--backend", self.backend.currentData()]
+        )
         self.process.start()
 
     def failed(self, error):
@@ -115,7 +138,7 @@ class FamilyWindow(W.QDialog):
 
     def complete(self, code, status):
         ok = code == 0 and status == QProcess.NormalExit
-        self.status.setText("Verified on CPU" if ok else "Example failed")
+        self.status.setText(f"Verified on {self.backend.currentText()}" if ok else "Example failed")
         output = self.process.readAllStandardOutput() if ok else self.process.readAllStandardError()
         self.report.setPlainText(bytes(output).decode(errors="replace"))
         if ok:

@@ -18,6 +18,12 @@ def main():
     from . import controller, dynamics, information, innovation, research
 
     families_parser = sub.add_parser("families", help="list or verify substrate examples")
+    families_parser.add_argument(
+        "--backend",
+        choices=("cpu", "metal", "cuda", "rocm"),
+        default="cpu",
+        help="require a specific SUB03 provider",
+    )
     family_mode = families_parser.add_mutually_exclusive_group()
     family_mode.add_argument("--run", metavar="SUBxx|all")
     family_mode.add_argument(
@@ -389,9 +395,12 @@ def main():
                     args.bin,
                     args.run if args.plan is None else args.plan,
                     plan_only=args.plan is not None,
+                    backend=args.backend,
                     workspace=args.workspace_bytes,
                     trace=args.trace_bytes,
                 )
+            elif args.backend != "cpu":
+                parser.error("device selection requires --run or --plan")
             elif args.workspace_bytes is not None or args.trace_bytes is not None:
                 parser.error("resource limits require --plan or --run")
             else:

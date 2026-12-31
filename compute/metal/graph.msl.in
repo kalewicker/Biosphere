@@ -1,0 +1,11 @@
+constexpr auto graph_source = R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+@GRAPH_MATH@
+kernel void graph_reduce(device const uint *input [[buffer(0)]],
+                         device uint *output [[buffer(1)]],
+                         constant uint &segments [[buffer(2)]],
+                         uint k [[thread_position_in_grid]]) {
+    graph_segment(input, output, segments, k);
+}
+)MSL";

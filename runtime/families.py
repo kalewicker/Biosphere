@@ -64,7 +64,9 @@ def inventory():
     ]
 
 
-def command(key, source):
+def command(key, source, backend):
+    if backend != "cpu":
+        return "substrate", source, "--backend", backend
     if key in ("SUB01", "SUB02", "SUB04"):
         return "run", source, "output"
     if key == "SUB10":
@@ -205,7 +207,7 @@ def measure(key, r, data):
     raise ValueError("unknown observation")
 
 
-def prepare_arm(binary, key, source):
+def prepare_arm(binary, key, source, backend):
     tmp = source.parent
     plan = None
     if source.suffix == ".yaml":
@@ -215,14 +217,24 @@ def prepare_arm(binary, key, source):
         data = json.loads(source.read_bytes())
     native = json.loads(call(binary, tmp, "recursive-plan", source)) if key == "SUB10" else plan
     budget = family_budget.forecast(key, data, native)
+    if backend != "cpu":
+        n, m = len(data["initial"]["vertices"]), len(data["initial"]["links"])
+        # Two segments per vertex, two edge occurrences per link.
+        device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        budget["buffers"]["packed_host"] = device
+        budget["buffers"]["device"] = device
+        budget["workspace_bytes"] += 2 * device
+        budget["native"] = {"backend": backend, "device_buffer_bytes": device}
     return source, data, plan, budget
 
 
-def observe(binary, key, arm, control):
+def observe(binary, key, arm, control, backend):
     source, data, plan, budget = arm
     tmp = source.parent
     unit, bound = estimate(key, data, len(plan["jobs"]) if plan else 1)
-    raw = call(binary, tmp, *command(key, source), code=int(key == "SUB10" and not control))
+    raw = call(
+        binary, tmp, *command(key, source, backend), code=int(key == "SUB10" and not control)
+    )
     if plan:
         report = json.loads((tmp / "output/reports/summary.json").read_bytes())
         require(
@@ -260,10 +272,25 @@ def observe(binary, key, arm, control):
     if plan:
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
-    return endpoint, {"work": cost, "rows": rows, "resources": resources}
+    view = {"work": cost, "rows": rows, "resources": resources}
+    if backend != "cpu":
+        placement = report["placement"]
+        require(
+            placement["backend"] == backend
+            and placement["device_buffer_bytes"] == budget["buffers"]["device"]
+            and placement["dispatches"] == 1,
+            "unexpected graph placement",
+        )
+        cpu = json.loads(call(binary, tmp, "substrate", source))
+        require(
+            all(report[k] == cpu[k] for k in ("rows", "ordered_id_sums", "link_visits")),
+            "graph device result differs from CPU",
+        )
+        view.update(placement=placement, ordered_id_sums=report["ordered_id_sums"])
+    return endpoint, view
 
 
-def prepare(binary, card, tmp):
+def prepare(binary, card, tmp, backend):
     tmp.mkdir()
     key = card["id"]
     for name, digest in card["inputs"].items():
@@ -271,7 +298,7 @@ def prepare(binary, card, tmp):
         require(hashlib.sha256(data).hexdigest() == digest, f"{key} changed input {name}")
         (tmp / name).write_bytes(data)
     source = tmp / next(iter(card["inputs"]))
-    reference = prepare_arm(binary, key, source)
+    reference = prepare_arm(binary, key, source, backend)
     null, bad = variants(key, reference[1])
     paths = []
     for label, variant in (("null", null), ("invalid", bad)):
@@ -280,19 +307,21 @@ def prepare(binary, card, tmp):
         path = folder / source.name
         path.write_text(encode(variant))
         paths.append(path)
-    return card, reference, prepare_arm(binary, key, paths[0]), paths[1]
+    return card, reference, prepare_arm(binary, key, paths[0], backend), paths[1]
 
 
-def check(binary, card, reference, control, bad):
+def check(binary, backend, card, reference, control, bad):
     key = card["id"]
-    observed, view = observe(binary, key, reference, False)
+    observed, view = observe(binary, key, reference, False, backend)
     require(observed == card["expected"], f"{key} expected {card['expected']}, observed {observed}")
-    result, null_view = observe(binary, key, control, True)
+    result, null_view = observe(binary, key, control, True, backend)
     require(result == card["null_expected"], f"{key} unexpected null {result}")
-    diagnostic = call(binary, bad.parent, *command(key, bad), code=2, rejection=CONTROLS[key][2])
+    diagnostic = call(
+        binary, bad.parent, *command(key, bad, backend), code=2, rejection=CONTROLS[key][2]
+    )
     return {
         **card,
-        "backend": "cpu",
+        "backend": backend,
         "observed": observed,
         "view": view,
         "null": result,
@@ -303,13 +332,22 @@ def check(binary, card, reference, control, bad):
     }
 
 
-def run(binary, selection, *, plan_only=False, workspace=None, trace=None):
+def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, trace=None):
     require(selection == "all" or selection in CASES, "unknown family")
+    if backend != "cpu":
+        require(
+            selection == "SUB03" and backend in ("metal", "cuda", "rocm"),
+            "device selection requires SUB03",
+        )
+        require(
+            (binary / f"biosphere-graph-{backend}").is_file(),
+            f"unavailable graph backend: {backend}",
+        )
     binary = binary.resolve()
     with TemporaryDirectory() as folder:
         root = Path(folder).resolve()
         prepared = [
-            prepare(binary, card, root / card["id"])
+            prepare(binary, card, root / card["id"], backend)
             for card in inventory()
             if selection in ("all", card["id"])
         ]
@@ -320,4 +358,4 @@ def run(binary, selection, *, plan_only=False, workspace=None, trace=None):
         receipt = family_budget.admission(cases, workspace, trace)
         if plan_only:
             return receipt
-        return [check(binary, *case) for case in prepared]
+        return [check(binary, backend, *case) for case in prepared]

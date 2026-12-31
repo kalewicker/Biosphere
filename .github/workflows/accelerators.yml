@@ -10,6 +10,8 @@ on:
       - 'apps/cli/grid_benchmark.hpp'
       - 'apps/cli/cadence.hpp'
       - 'apps/cli/hypergraph_worker.cpp'
+      - 'apps/cli/graph*'
+      - 'engines/graph/**'
       - 'apps/cli/rewrite_benchmark.hpp'
       - 'apps/cli/field_worker.cpp'
       - 'sdk/host/rule.hpp'

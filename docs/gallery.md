@@ -54,8 +54,9 @@ generation. Removed IDs stay reserved.
 [Graph tests](../tests/contract/graph_view.cpp) compare mapped neighborhoods,
 multiplicity and degrees under relabeling and reversed storage. Relabeling
 can change the order of a noncommutative reduction. The test checks that
-order explicitly. This CPU reference has no accelerator reduction or
-interactive directed-graph editor.
+order explicitly. See [device graph reductions](devices.md#directed-graph-reduction)
+for the standalone CPU and GPU comparison. Studio exposes backend selection
+for **Substrate examples → SUB03 Graph**. The gallery adapter remains CPU-only.
 
 ## Guided tutorial
 

@@ -133,6 +133,9 @@ if(BUILD_TESTING)
   set_tests_properties(unknown_command PROPERTIES WILL_FAIL TRUE)
   find_package(Python3 3.10 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME graph_cpu COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/graph.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:biosphere> cpu ${PROJECT_BINARY_DIR}/graph-cpu.json)
     add_test(NAME rule_workspace COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/workspace.py $<TARGET_FILE:biosphere>)
     set_tests_properties(rule_workspace PROPERTIES TIMEOUT 60)

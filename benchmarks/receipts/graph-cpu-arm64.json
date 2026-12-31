@@ -1,0 +1,70 @@
+{
+  "schema": "biosphere.graph.v1",
+  "backend": "cpu",
+  "worker_sha256": "a840631a6f335ec75adb67dc759d07e5c6e9ddf3d31dd5dfb2c35e6841ed8b37",
+  "cases": [
+    {
+      "case": "example",
+      "vertices": 3,
+      "links": 4,
+      "placement": {
+        "backend": "cpu"
+      },
+      "input_sha256": "28a73673e1e007711f8b7dae81556f8c4b8c4d4ed79b27cf7d9c9e901599f4ac",
+      "result_sha256": "e11fc568d0fcd40aae12fed1cf79433b5de55b99f865399c68699d4c7481e9b3"
+    },
+    {
+      "case": "permuted",
+      "vertices": 3,
+      "links": 4,
+      "placement": {
+        "backend": "cpu"
+      },
+      "input_sha256": "bd80ea9c76592cb3d7a718db375a17312a5f2208bf9bcb0e20c67bca1dca7b21",
+      "result_sha256": "e11fc568d0fcd40aae12fed1cf79433b5de55b99f865399c68699d4c7481e9b3"
+    },
+    {
+      "case": "relabeled",
+      "vertices": 3,
+      "links": 4,
+      "placement": {
+        "backend": "cpu"
+      },
+      "input_sha256": "ad73bb1b00fec79e53cf549f75b784478302ef1fe3d0b457fb713d0d764917b5",
+      "result_sha256": "32e4f3f5ac8ee727cc760121ebb3602d6b4cfac1a947c8f3fd74f11b417ba101"
+    },
+    {
+      "case": "null",
+      "vertices": 3,
+      "links": 0,
+      "placement": {
+        "backend": "cpu"
+      },
+      "input_sha256": "3799dbb9d12251a46a4b2e2990fa3838345dae58642113baaa6d4ed03e9e7aff",
+      "result_sha256": "cb9fca5acd22ab9c92ceb74884ac31b67599b9dd59b69ca816950b61d51c83f9"
+    },
+    {
+      "case": "tail",
+      "vertices": 67,
+      "links": 513,
+      "placement": {
+        "backend": "cpu"
+      },
+      "input_sha256": "b10ed89377c14605c0f45b27cbc6277e323bd33020758f62e5c42b23f887bb4d",
+      "result_sha256": "1ecd707ada634bbba2d1909c341968948e72a6772124e75fc7e9d0ab1f89334b"
+    },
+    {
+      "case": "long segment",
+      "vertices": 4096,
+      "links": 65536,
+      "placement": {
+        "backend": "cpu"
+      },
+      "input_sha256": "1f475dd09d49bbaaa0895092107296fc5d482a905fc06bf71e649cabf734eb8b",
+      "result_sha256": "daf9ec9900359eade9420397ba79db4455b68f0cf0141d203fd8aa041a3d2e14"
+    }
+  ],
+  "negative_cases": 4,
+  "family_control": "biosphere: invalid graph link",
+  "status": "passed"
+}

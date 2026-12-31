@@ -1,0 +1,55 @@
+#if defined(__HIP__)
+#include <hip/hip_runtime.h>
+#ifndef __HIP_PLATFORM_AMD__
+#error "ROCm graph requires AMD HIP"
+#endif
+#else
+#include <cuda_runtime.h>
+#endif
+#include "compute/api/graph.hpp"
+#include "compute/common/graph.h"
+#include <stdexcept>
+
+namespace biosphere::graph {
+namespace {
+__global__ void graph_reduce(const unsigned *input, unsigned *output, unsigned count) {
+    graph_segment(input, output, count, blockIdx.x * blockDim.x + threadIdx.x);
+}
+void check(@api@Error_t status) {
+    if (status != @api@Success)
+        throw std::runtime_error(@api@GetErrorString(status));
+}
+struct Buffer {
+    unsigned *ptr = nullptr;
+    ~Buffer() {
+        if (ptr)
+            @api@Free(ptr);
+    }
+};
+} // namespace
+
+void accelerate(Segments &s) {
+    check(@api@SetDevice(0));
+#if defined(__HIP__)
+    hipDeviceProp_t prop{};
+#else
+    cudaDeviceProp prop{};
+#endif
+    check(@api@GetDeviceProperties(&prop, 0));
+    int version = 0;
+    check(@api@RuntimeGetVersion(&version));
+    s.width = 128;
+    Buffer input, output;
+    auto bytes = s.input.size() * sizeof(uint32_t), result = s.output.size() * sizeof(uint32_t);
+    check(@api@Malloc(reinterpret_cast<void **>(&input.ptr), bytes));
+    check(@api@Malloc(reinterpret_cast<void **>(&output.ptr), result));
+    check(@api@Memcpy(input.ptr, s.input.data(), bytes, @api@MemcpyHostToDevice));
+    graph_reduce<<<(s.count + s.width - 1) / s.width, s.width>>>(input.ptr, output.ptr, s.count);
+    check(@api@GetLastError());
+    check(@api@DeviceSynchronize());
+    check(@api@Memcpy(s.output.data(), output.ptr, result, @api@MemcpyDeviceToHost));
+    s.backend = "@BIOSPHERE_PROBE@";
+    s.device = prop.name;
+    s.runtime = std::to_string(version);
+}
+} // namespace biosphere::graph

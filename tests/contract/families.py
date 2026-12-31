@@ -67,17 +67,27 @@ def desktop():
     window = FamilyWindow(cli.parent)
     window.show()
     assert window.choice.count() == 12
-    for i, expected in enumerate(results):
+    launches = [(i, "cpu", expected) for i, expected in enumerate(results)]
+    if "--device" in sys.argv:
+        backend = sys.argv[sys.argv.index("--device") + 1]
+        row = call(*command, "--run", "SUB03", "--backend", backend)[0]
+        assert row["view"]["placement"]["backend"] == backend
+        launches.append((2, backend, row))
+    for i, backend, expected in launches:
         window.choice.setCurrentIndex(i)
+        assert window.backend.isVisible() == (i == 2)
+        index = window.backend.findData(backend)
+        assert index >= 0
+        window.backend.setCurrentIndex(index)
         assert not window.tabs.isTabVisible(1)
         window.run.click()
-        assert not window.choice.isEnabled()
+        assert not window.choice.isEnabled() and not window.backend.isEnabled()
         deadline = time.monotonic() + 30
         while not window.run.isEnabled():
             app.processEvents()
             assert time.monotonic() < deadline
             time.sleep(0.01)
-        assert window.status.text() == "Verified on CPU", window.report.toPlainText()
+        assert window.status.text() == f"Verified on {backend.upper()}", window.report.toPlainText()
         assert json.loads(window.report.toPlainText()) == [expected]
         for index, panel, key in ((1, window.reference, "view"), (2, window.control, "null_view")):
             window.tabs.setCurrentIndex(index)
@@ -164,6 +174,14 @@ with TemporaryDirectory() as folder:
     if "--qt" in sys.argv:
         desktop()
     assets = runtime / "examples/families"
+    for backend in ("metal", "cuda", "rocm"):
+        if not (cli.parent / f"biosphere-graph-{backend}").is_file():
+            assert "unavailable graph backend" in call(
+                *command, "--run", "SUB03", "--backend", backend, code=2
+            )
+            assert "unavailable graph backend" in call(
+                "substrate", assets / "graph.json", "--backend", backend, code=2
+            )
     graph = assets / "graph.json"
     data = json.loads(graph.read_bytes())
     data["initial"]["links"].append([5, 8, 999])
