@@ -44,11 +44,19 @@ def main():
     dest.add_argument("--compare", type=Path)
     args = parser.parse_args()
     directory = args.directory.resolve()
-    schema = "biosphere.family-cpu.v1"
+    schema = "biosphere.family-cpu.v2"
     cases = capture(directory)
     if args.compare:
         old = json.loads(args.compare.read_bytes())
-        if old["schema"] != schema or old["cases"] != cases:
+        if old["schema"] == "biosphere.family-cpu.v1":
+            # Historical receipts predate the payload and trace plans.
+            for case in cases:
+                for arm in ("view", "null_view"):
+                    del case[arm]["resources"]
+            print("Comparing v1 observations only. Byte estimates excluded.")
+        elif old["schema"] != schema:
+            raise ValueError("unknown CPU family receipt")
+        if old["cases"] != cases:
             raise ValueError("CPU family results differ")
         print("Twelve CPU families reproduced")
         return

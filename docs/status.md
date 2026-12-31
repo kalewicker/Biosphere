@@ -12,7 +12,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 [LIB05](gallery.md#substrate-examples) checks twelve CPU examples during the default build and launches the same recipes from Studio.
 
-[SUB16](extensions.md#event-only-engines) adds the external event-only example, a queue timeline and [CPU particle replay](particles.md#particle-recipes) in the trace inspector. All twelve examples now have [CPU controls and observation tables](gallery.md#cpu-controls-and-observations), logical work checks and a repeated CPU receipt. General memory and trace bounds, remaining backend implementations and physical device receipts are still open.
+[SUB16](extensions.md#event-only-engines) adds the external event-only example, a queue timeline and [CPU particle replay](particles.md#particle-recipes) in the trace inspector. All twelve examples now have [CPU controls and observation tables](gallery.md#cpu-controls-and-observations), logical work checks and a repeated CPU receipt. The [CPU preflight](gallery.md#cpu-family-preflight) checks packed workspace estimates and compact observation limits before launch. Process memory qualification, remaining backend implementations and physical device receipts are still open.
 
 [MET13](instruments.md#standalone-analysis-sdk) ships a standalone C and Python segment reader and reconstructs measurement reports from raw censuses.
 

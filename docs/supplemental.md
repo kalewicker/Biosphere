@@ -191,8 +191,9 @@ missing device runs. The counts measure rows, not effort.
    [LIB06](extensions.md#portable-research-templates) verifies data-only
    template exchange and optional provider diagnostics between fresh installations.
    [SUB16 CPU controls](gallery.md#cpu-controls-and-observations) cover all
-   twelve examples. Complete memory and trace estimates and qualify each
-   family on Metal, CUDA and HIP.
+   twelve examples. [CPU preflight](gallery.md#cpu-family-preflight)
+   checks payload estimates and observation caps for the pinned cases.
+   Extend provider coverage and qualify each family on Metal, CUDA and HIP.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

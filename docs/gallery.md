@@ -156,8 +156,8 @@ Use **Receipt** for the input digests, endpoints and full row data.
 
 The runner calculates these bounds before executing each valid input and
 checks the resulting counts. They describe the pinned examples. A count
-may be derived from reported steps and topology. Time, peak scratch
-memory and trace storage require separate qualification. The three YAML
+may be derived from reported steps and topology. Peak process memory and
+wall time require separate qualification. The three YAML
 studies also include the planner's storage projection.
 
 The [arm64 CPU receipt](../benchmarks/receipts/families-cpu-arm64.json)
@@ -169,4 +169,46 @@ Host and build metadata are excluded from the comparison.
 
 ```sh
 python3 -B benchmarks/families.py build/cpu-dev --compare benchmarks/receipts/families-cpu-arm64.json
+```
+
+### CPU family preflight
+
+Plan one family or the full catalog. Both the example and its null are
+included. The command checks the input hashes, generates the variants
+and invokes the relevant planners without advancing the simulations.
+
+```sh
+biosphere project families --plan all
+biosphere project families --run all --workspace-bytes 36043 --trace-bytes 78185
+```
+
+The limits are optional. The runner checks the entire selection before
+launching the first example. Sequential execution uses the largest
+single workspace estimate. Trace capacity adds the bounds for all
+retained observation arrays. The invalid-input checks must produce no
+report and have no observation allocation.
+
+- **Workspace** sums the named logical buffer sizes for an arm, including
+  conversion space and family-specific work such as graph sorting, neural
+  delay history and particle pair storage. The estimates describe packed
+  data for these fixtures. Interpreter memory, object headers, allocator
+  capacity, worker RSS and the Studio UI are outside the estimate.
+- **Trace** covers each Studio observation array encoded as compact,
+  sorted JSON. Each bound includes brackets and one separator byte per
+  row. The runner checks the row count, individual row sizes, total
+  encoded size and endpoint size before returning the receipt. This
+  excludes envelope metadata, CLI indentation and campaign files.
+- **Native estimates** retain campaign storage projections, mesh and
+  symbolic compact report limits, and recursive node and checkpoint
+  forecasts. The runner checks the compact reports and recursive
+  forecasts against the returned data.
+
+The [arm64 v2 receipt](../benchmarks/receipts/families-cost-cpu-arm64.json)
+records 10,098 bytes of observation arrays across the 24 valid runs,
+within 78,185 bytes reserved by the model. The maximum logical workspace
+estimate was 36,043 bytes for the symbolic reducer. Compare the v2
+receipt to verify these fields as well as the original observations.
+
+```sh
+python3 -B benchmarks/families.py build/cpu-dev --compare benchmarks/receipts/families-cost-cpu-arm64.json
 ```

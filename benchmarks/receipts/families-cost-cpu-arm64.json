@@ -1,0 +1,1140 @@
+{
+  "schema": "biosphere.family-cpu.v2",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "host": "macOS-15.8.3-arm64-arm-64bit",
+  "programs_sha256": "d1134a7a71e54ec1453df8a80eff869efba1a2772448a2e990a927b45316fe79",
+  "repetitions": 2,
+  "cases": [
+    {
+      "id": "SUB01",
+      "family": "Lattice",
+      "inputs": {
+        "life.yaml": "3051f87fdbf65fcea4f312a4f77dd1e3a05fa266c33bdf7e9dd45bf0c6da68c0"
+      },
+      "control": "Stable block",
+      "backend": "cpu",
+      "observed": {
+        "ticks": 48,
+        "final populations": [
+          4,
+          5
+        ]
+      },
+      "view": {
+        "work": {
+          "unit": "cell updates",
+          "bound": 9504,
+          "observed": 9504,
+          "projected_bytes": 183780
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "current": 99,
+              "next": 99,
+              "writer": 254,
+              "snapshot": 127,
+              "input_json": 1169,
+              "row_conversion": 128,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 2004,
+            "native": {
+              "decision_bytes_upper_bound": 0,
+              "frame_bytes_upper_bound": 127,
+              "manifest_bytes_upper_bound": 49152,
+              "projected_bytes": 183780,
+              "retained_checkpoints": [
+                0,
+                12,
+                24,
+                36,
+                48
+              ],
+              "segment_bytes_upper_bound": 131072,
+              "snapshot_bytes": 3302,
+              "snapshot_bytes_upper_bound": 3556,
+              "writer_capacity_bytes": 254
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 49,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 6323
+          },
+          "trace_bytes": 1510,
+          "endpoint_bytes": 38
+        },
+        "row_count": 49,
+        "rows_sha256": "8f6901cc10c73e42191802f8c1f5b4d33940675cba6d7f556f917fffdd101124"
+      },
+      "null": {
+        "ticks": 48,
+        "final populations": [
+          4,
+          4
+        ]
+      },
+      "null_view": {
+        "work": {
+          "unit": "cell updates",
+          "bound": 9504,
+          "observed": 9504,
+          "projected_bytes": 183780
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "current": 99,
+              "next": 99,
+              "writer": 254,
+              "snapshot": 127,
+              "input_json": 1163,
+              "row_conversion": 128,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 1998,
+            "native": {
+              "decision_bytes_upper_bound": 0,
+              "frame_bytes_upper_bound": 127,
+              "manifest_bytes_upper_bound": 49152,
+              "projected_bytes": 183780,
+              "retained_checkpoints": [
+                0,
+                12,
+                24,
+                36,
+                48
+              ],
+              "segment_bytes_upper_bound": 131072,
+              "snapshot_bytes": 3302,
+              "snapshot_bytes_upper_bound": 3556,
+              "writer_capacity_bytes": 254
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 49,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 6323
+          },
+          "trace_bytes": 1510,
+          "endpoint_bytes": 38
+        },
+        "row_count": 49,
+        "rows_sha256": "a28691f387bf7ec204de558850b2e88c88740994e7799eef32185f0821173fd0"
+      },
+      "diagnostic": "biosphere: initial cell out of bounds",
+      "null_sha256": "cfa0611d27dfe9af7c05d6203dd6d5bffeb72742a8f1f560118fdc7c4215280c",
+      "invalid_sha256": "513c38c6ed5dcb5583ab3484de16ac1b6d75f5efbadfa37f7c2aab93cf013cf9"
+    },
+    {
+      "id": "SUB02",
+      "family": "Field",
+      "inputs": {
+        "gray-scott.yaml": "c48e2b793c6fb52328dc92667df4de4c6ea5f98832315f3a12fefcc0ecbbde42"
+      },
+      "control": "Uniform equilibrium",
+      "backend": "cpu",
+      "observed": {
+        "final center (6 decimals)": [
+          0.988522,
+          0.00515
+        ]
+      },
+      "view": {
+        "work": {
+          "unit": "cell updates",
+          "bound": 1008,
+          "observed": 1008,
+          "projected_bytes": 160732
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "current": 504,
+              "next": 504,
+              "writer": 1080,
+              "snapshot": 540,
+              "input_json": 766,
+              "row_conversion": 128,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 3650,
+            "native": {
+              "decision_bytes_upper_bound": 0,
+              "frame_bytes_upper_bound": 540,
+              "manifest_bytes_upper_bound": 20480,
+              "projected_bytes": 160732,
+              "segment_bytes_upper_bound": 131072,
+              "snapshot_bytes_upper_bound": 9180,
+              "writer_capacity_bytes": 1080
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 17,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 2195
+          },
+          "trace_bytes": 973,
+          "endpoint_bytes": 48
+        },
+        "row_count": 17,
+        "rows_sha256": "cd7accbd77be08efd0e5b344bbfb31c676af471a7c8059717899319642eb70b6"
+      },
+      "null": {
+        "final center (6 decimals)": [
+          1.0,
+          0.0
+        ]
+      },
+      "null_view": {
+        "work": {
+          "unit": "cell updates",
+          "bound": 1008,
+          "observed": 1008,
+          "projected_bytes": 160732
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "current": 504,
+              "next": 504,
+              "writer": 1080,
+              "snapshot": 540,
+              "input_json": 765,
+              "row_conversion": 128,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 3649,
+            "native": {
+              "decision_bytes_upper_bound": 0,
+              "frame_bytes_upper_bound": 540,
+              "manifest_bytes_upper_bound": 20480,
+              "projected_bytes": 160732,
+              "segment_bytes_upper_bound": 131072,
+              "snapshot_bytes_upper_bound": 9180,
+              "writer_capacity_bytes": 1080
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 17,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 2195
+          },
+          "trace_bytes": 467,
+          "endpoint_bytes": 39
+        },
+        "row_count": 17,
+        "rows_sha256": "217327e784dee22147434c7b0c7c1ddf8894fb1c5bbe3d94d5da7eb4a782a469"
+      },
+      "diagnostic": "biosphere: /model/parameters/dx expected 1",
+      "null_sha256": "0922e9996948df125b0d1c1b5c0df64605a20bc8f3867665edd9d38237f7b28b",
+      "invalid_sha256": "9e3d147b71ebb8d583b1b27103c3ec76c004a638d344f776ed88493c8ae43a81"
+    },
+    {
+      "id": "SUB03",
+      "family": "Graph",
+      "inputs": {
+        "graph.json": "941f65bd196cc454b70250803fd2d4e28e116f4d55a0ef70690c58f147b2e1d3"
+      },
+      "control": "Remove links",
+      "backend": "cpu",
+      "observed": {
+        "incoming by vertex": {
+          "8": 0,
+          "9": 3,
+          "10": 1
+        },
+        "link visits": 4
+      },
+      "view": {
+        "work": {
+          "unit": "link visits",
+          "bound": 4,
+          "observed": 4
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "link_generations": 320,
+              "sort": 160,
+              "offsets": 32,
+              "counts": 24,
+              "input_json": 91,
+              "row_conversion": 128,
+              "endpoint_conversion": 224
+            },
+            "workspace_bytes": 979,
+            "native": {},
+            "endpoint_bytes_bound": 224,
+            "rows_bound": 3,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 389
+          },
+          "trace_bytes": 107,
+          "endpoint_bytes": 59
+        },
+        "row_count": 3,
+        "rows_sha256": "5c9635722cc8c90897159791474c337bcc7375937ab773533ebe014c6be69884"
+      },
+      "null": {
+        "incoming by vertex": {
+          "8": 0,
+          "9": 0,
+          "10": 0
+        },
+        "link visits": 0
+      },
+      "null_view": {
+        "work": {
+          "unit": "link visits",
+          "bound": 0,
+          "observed": 0
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "link_generations": 0,
+              "sort": 0,
+              "offsets": 32,
+              "counts": 24,
+              "input_json": 59,
+              "row_conversion": 128,
+              "endpoint_conversion": 224
+            },
+            "workspace_bytes": 467,
+            "native": {},
+            "endpoint_bytes_bound": 224,
+            "rows_bound": 3,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 389
+          },
+          "trace_bytes": 107,
+          "endpoint_bytes": 59
+        },
+        "row_count": 3,
+        "rows_sha256": "efe62f717f0c58e817a6b500e94343b5b56bb442e64f8a3f8aa6d62909d0b9ef"
+      },
+      "diagnostic": "biosphere: invalid graph link",
+      "null_sha256": "c74ad7cab2e00dac17fc2d1d786f57f06d4041395fe8481a1eab35d87140e9b0",
+      "invalid_sha256": "070e8a3f28929208c7fc907d5f0db831d16c0534247191401ab1958174a7e69f"
+    },
+    {
+      "id": "SUB04",
+      "family": "Hypergraph",
+      "inputs": {
+        "hypergraph.yaml": "3123a2fa5c7778015b168313d047949c35843138ca2ee88cb74299db73672ce6"
+      },
+      "control": "Disconnect matches",
+      "backend": "cpu",
+      "observed": {
+        "candidates": 3,
+        "accepted": 2
+      },
+      "view": {
+        "work": {
+          "unit": "ordered candidates",
+          "bound": 20,
+          "observed": 3,
+          "projected_bytes": 79476
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "edge_generations": 160,
+              "marks": 100,
+              "claims": 5,
+              "pair_indices": 200,
+              "writer": 2656,
+              "snapshot": 108,
+              "input_json": 790,
+              "row_conversion": 256,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 4403,
+            "native": {
+              "decision_bytes_upper_bound": 1328,
+              "frame_bytes_upper_bound": 108,
+              "manifest_bytes_upper_bound": 12288,
+              "projected_bytes": 79476,
+              "segment_bytes_upper_bound": 65536,
+              "snapshot_bytes_upper_bound": 324,
+              "writer_capacity_bytes": 2656
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 1,
+            "row_bytes_bound": 256,
+            "trace_bytes_bound": 259
+          },
+          "trace_bytes": 128,
+          "endpoint_bytes": 29
+        },
+        "row_count": 1,
+        "rows_sha256": "bfef1165d5ee0940fd189f7784f8aede7ce0e70a0838760c031867898e66ba00"
+      },
+      "null": {
+        "candidates": 0,
+        "accepted": 0
+      },
+      "null_view": {
+        "work": {
+          "unit": "ordered candidates",
+          "bound": 20,
+          "observed": 0,
+          "projected_bytes": 79476
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "edge_generations": 160,
+              "marks": 100,
+              "claims": 5,
+              "pair_indices": 200,
+              "writer": 2656,
+              "snapshot": 108,
+              "input_json": 792,
+              "row_conversion": 256,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 4405,
+            "native": {
+              "decision_bytes_upper_bound": 1328,
+              "frame_bytes_upper_bound": 108,
+              "manifest_bytes_upper_bound": 12288,
+              "projected_bytes": 79476,
+              "segment_bytes_upper_bound": 65536,
+              "snapshot_bytes_upper_bound": 324,
+              "writer_capacity_bytes": 2656
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 1,
+            "row_bytes_bound": 256,
+            "trace_bytes_bound": 259
+          },
+          "trace_bytes": 128,
+          "endpoint_bytes": 29
+        },
+        "row_count": 1,
+        "rows_sha256": "d5bb14344f56667fc8beeaed760df9a875c3e27f7f596928f20bb01b140f95c1"
+      },
+      "diagnostic": "biosphere: duplicate edge ID",
+      "null_sha256": "7dd23a2932a1dc4df2b607313e04d777faa21646d5a18c1571f0bc2423780261",
+      "invalid_sha256": "550b687c7885fe427cd1f748cf3ab3cec4b3e87656650ab8e102888bb75d9f3f"
+    },
+    {
+      "id": "SUB05",
+      "family": "Particle",
+      "inputs": {
+        "particles.json": "135410d482b20bca82d6183aa0855fe8c2544d896d5f3b5f1801aa4a4ecc43d9"
+      },
+      "control": "Disable wraparound",
+      "backend": "cpu",
+      "observed": {
+        "tick": 12,
+        "frames": 13,
+        "last pairs": 1
+      },
+      "view": {
+        "work": {
+          "unit": "nearby pairs",
+          "bound": 36,
+          "observed": 12
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "states": 384,
+              "forces": 48,
+              "pairs": 48,
+              "sort": 48,
+              "positions": 624,
+              "input_json": 370,
+              "row_conversion": 160,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 1810,
+            "native": {},
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 39,
+            "row_bytes_bound": 160,
+            "trace_bytes_bound": 6281
+          },
+          "trace_bytes": 1600,
+          "endpoint_bytes": 38
+        },
+        "row_count": 39,
+        "rows_sha256": "46d83f80540597463803d7d1ea82ea168536a3b8f2f68262ca37ad42433f19e7"
+      },
+      "null": {
+        "tick": 12,
+        "frames": 13,
+        "last pairs": 0
+      },
+      "null_view": {
+        "work": {
+          "unit": "nearby pairs",
+          "bound": 36,
+          "observed": 0
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "states": 384,
+              "forces": 48,
+              "pairs": 48,
+              "sort": 48,
+              "positions": 624,
+              "input_json": 371,
+              "row_conversion": 160,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 1811,
+            "native": {},
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 39,
+            "row_bytes_bound": 160,
+            "trace_bytes_bound": 6281
+          },
+          "trace_bytes": 1336,
+          "endpoint_bytes": 38
+        },
+        "row_count": 39,
+        "rows_sha256": "d1c8e310074cbd33fa89fe2e3473f0555996780df6891f5754f27422b91502f9"
+      },
+      "diagnostic": "biosphere: particle pair budget exceeded",
+      "null_sha256": "37d3a123c7de2b2bda2461b96c2c5c133a2d85b9c732a0817842e1b2edf28b65",
+      "invalid_sha256": "ea628b9cd9189423c27f63f69af017916a380f995fc61a34ec69e4ca2bc9b70f"
+    },
+    {
+      "id": "SUB06",
+      "family": "Agent",
+      "inputs": {
+        "agents.json": "9ce56557c8f603c42afb9f4dd54cc1e1eca0e01d24e7a965cdecdea7c741de8b"
+      },
+      "control": "Idle phase",
+      "backend": "cpu",
+      "observed": {
+        "transfers": [
+          2,
+          1
+        ],
+        "births": 1
+      },
+      "view": {
+        "work": {
+          "unit": "transfers",
+          "bound": 2,
+          "observed": 2
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "initial": 214,
+              "proposal": 982,
+              "request_order": 16,
+              "deliveries": 256,
+              "input_json": 451,
+              "row_conversion": 256,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 2303,
+            "native": {},
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 3,
+            "row_bytes_bound": 256,
+            "trace_bytes_bound": 773
+          },
+          "trace_bytes": 146,
+          "endpoint_bytes": 30
+        },
+        "row_count": 2,
+        "rows_sha256": "bea46222c4528b5ff109b1b55a6b253db6920df1b0a2cc1f8b5ccefa227f5e08"
+      },
+      "null": {
+        "transfers": [],
+        "births": 0
+      },
+      "null_view": {
+        "work": {
+          "unit": "transfers",
+          "bound": 0,
+          "observed": 0
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "initial": 214,
+              "proposal": 726,
+              "request_order": 0,
+              "deliveries": 0,
+              "input_json": 249,
+              "row_conversion": 256,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 1573,
+            "native": {},
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 2,
+            "row_bytes_bound": 256,
+            "trace_bytes_bound": 516
+          },
+          "trace_bytes": 83,
+          "endpoint_bytes": 27
+        },
+        "row_count": 2,
+        "rows_sha256": "d8901a5c7be0a7257f158194504f40a05c5a0ffe5e291482ffeb7c411f847ddd"
+      },
+      "diagnostic": "biosphere project: error: duplicate agent",
+      "null_sha256": "73e8e7187d10a711a2979d574862a54d958ca7154bb103927b2887554058f981",
+      "invalid_sha256": "58c2dea25ba4d3bbece0a2ea5b45d93c53bd4c14370b43f6c02aa6a0ae15c783"
+    },
+    {
+      "id": "SUB07",
+      "family": "Abstract chemistry",
+      "inputs": {
+        "tokens.json": "1279b0527e405db55897c56b2e2a45b7027b1204928f6c76ca2307abf62aaaf4"
+      },
+      "control": "No requests",
+      "backend": "cpu",
+      "observed": {
+        "join requests": 3,
+        "joins": 2
+      },
+      "view": {
+        "work": {
+          "unit": "firings",
+          "bound": 5,
+          "observed": 2
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "stock_generations": 48,
+              "decision_order": 16,
+              "posting_deltas": 48,
+              "model": 316,
+              "input_json": 358,
+              "row_conversion": 192,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 1106,
+            "native": {},
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 2,
+            "row_bytes_bound": 192,
+            "trace_bytes_bound": 388
+          },
+          "trace_bytes": 131,
+          "endpoint_bytes": 29
+        },
+        "row_count": 2,
+        "rows_sha256": "fc2f99ae2cdb9b0278bcf20d7dbf70aeeaad2e7371a917e0645ba73e73bc69ec"
+      },
+      "null": {
+        "join requests": 0,
+        "joins": 0
+      },
+      "null_view": {
+        "work": {
+          "unit": "firings",
+          "bound": 0,
+          "observed": 0
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "stock_generations": 48,
+              "decision_order": 16,
+              "posting_deltas": 48,
+              "model": 316,
+              "input_json": 340,
+              "row_conversion": 192,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 1088,
+            "native": {},
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 2,
+            "row_bytes_bound": 192,
+            "trace_bytes_bound": 388
+          },
+          "trace_bytes": 131,
+          "endpoint_bytes": 29
+        },
+        "row_count": 2,
+        "rows_sha256": "f9edc30e442c9b847e52add47d683d7bf39169357830d4bfca0f1f4146751c41"
+      },
+      "diagnostic": "biosphere project: error: expected integer between 0 and 3",
+      "null_sha256": "1310a5e1285b53fede8987c7250b9999f4c0b7ecb577a7d98a0debc5fd1ed21c",
+      "invalid_sha256": "70e1c343e1a99859d7feec406dd2983c25a1a6b611d1186a14899c5113c9aad2"
+    },
+    {
+      "id": "SUB08",
+      "family": "Virtual machine",
+      "inputs": {
+        "vm-copy.json": "d0b028680aecc553d1a36c6bfd91ac805c4cb2b037d6930d6613e068582e1f57",
+        "vm-commit.json": "2025e19e06eaa576533fbca47f5ca2c988ae41eb20dfb8b014133f5d08113248"
+      },
+      "control": "Halt before copying",
+      "backend": "cpu",
+      "observed": {
+        "pause": "quota",
+        "child tape": [
+          9,
+          1,
+          0,
+          255
+        ]
+      },
+      "view": {
+        "work": {
+          "unit": "instructions",
+          "bound": 6,
+          "observed": 5
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "programs": 24,
+              "tapes": 1152,
+              "input_json": 228,
+              "row_conversion": 2304,
+              "endpoint_conversion": 1152
+            },
+            "workspace_bytes": 4860,
+            "native": {},
+            "endpoint_bytes_bound": 1152,
+            "rows_bound": 2,
+            "row_bytes_bound": 2304,
+            "trace_bytes_bound": 4612
+          },
+          "trace_bytes": 141,
+          "endpoint_bytes": 42
+        },
+        "row_count": 2,
+        "rows_sha256": "5bbe6c00d484c44f3bf383c8238ecf02d10648e3ad93d6591c83c478bc14699d"
+      },
+      "null": {
+        "pause": "halted",
+        "child tape": null
+      },
+      "null_view": {
+        "work": {
+          "unit": "instructions",
+          "bound": 6,
+          "observed": 1
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "programs": 24,
+              "tapes": 1152,
+              "input_json": 228,
+              "row_conversion": 2304,
+              "endpoint_conversion": 1152
+            },
+            "workspace_bytes": 4860,
+            "native": {},
+            "endpoint_bytes_bound": 1152,
+            "rows_bound": 2,
+            "row_bytes_bound": 2304,
+            "trace_bytes_bound": 4612
+          },
+          "trace_bytes": 67,
+          "endpoint_bytes": 36
+        },
+        "row_count": 1,
+        "rows_sha256": "a39b4798ae9295c6db15607c21cdb86c3ce7502a86614112e2d355bccfc3b13d"
+      },
+      "diagnostic": "biosphere: invalid substrate request or checkpoint",
+      "null_sha256": "3635f5d0808f46e81e265af0de132b193fca4dadc7c92d6a78dc3b7caa35289b",
+      "invalid_sha256": "3cb305aaf8d02ccec2ab70451a533c25474d277ebd84d4115fc1fe50e615652d"
+    },
+    {
+      "id": "SUB09",
+      "family": "Neural",
+      "inputs": {
+        "sparse-neural.json": "81b932455e3e941e122bf20fcd2b1abd1b37ec06b6f3241bf94205cd74fd899a"
+      },
+      "control": "Zero initial activity",
+      "backend": "cpu",
+      "observed": {
+        "activity": [
+          [
+            0.0,
+            0.5
+          ],
+          [
+            -0.5,
+            0.0
+          ]
+        ]
+      },
+      "view": {
+        "work": {
+          "unit": "edge updates",
+          "bound": 4,
+          "observed": 4
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "units": 96,
+              "links": 80,
+              "sort": 80,
+              "history": 16,
+              "index": 36,
+              "input_modulation_next": 48,
+              "activity": 32,
+              "input_json": 443,
+              "row_conversion": 128,
+              "endpoint_conversion": 256
+            },
+            "workspace_bytes": 1215,
+            "native": {},
+            "endpoint_bytes_bound": 256,
+            "rows_bound": 4,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 518
+          },
+          "trace_bytes": 142,
+          "endpoint_bytes": 35
+        },
+        "row_count": 4,
+        "rows_sha256": "ff8eb2eb8104e8b8c3b31bc51607914f22a101c22d1876ede06e182c6fa808b9"
+      },
+      "null": {
+        "activity": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "null_view": {
+        "work": {
+          "unit": "edge updates",
+          "bound": 4,
+          "observed": 4
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "units": 96,
+              "links": 80,
+              "sort": 80,
+              "history": 16,
+              "index": 36,
+              "input_modulation_next": 48,
+              "activity": 32,
+              "input_json": 443,
+              "row_conversion": 128,
+              "endpoint_conversion": 256
+            },
+            "workspace_bytes": 1215,
+            "native": {},
+            "endpoint_bytes_bound": 256,
+            "rows_bound": 4,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 518
+          },
+          "trace_bytes": 141,
+          "endpoint_bytes": 34
+        },
+        "row_count": 4,
+        "rows_sha256": "0f98fa614b1075b1192cee51d3f451809644eebf5187eb30076ddbd67198f93e"
+      },
+      "diagnostic": "biosphere: invalid sparse network, state or update",
+      "null_sha256": "581fefc3abbc78873c43b441369075496114d9c13549cb27a2fbabd4602ca1e2",
+      "invalid_sha256": "165cd4ddab0531337038036393797531a0a45ea28d6cf5fda97373936feb2c55"
+    },
+    {
+      "id": "SUB10",
+      "family": "Recursive",
+      "inputs": {
+        "recursive.json": "8bfa9cde38c8c14d2a3170875e0be2f33b1e8fef08e60022e163d75c4fd5d8ab"
+      },
+      "control": "No expansion",
+      "backend": "cpu",
+      "observed": {
+        "stop": "node_cap",
+        "unique nodes": 17,
+        "visits": 493
+      },
+      "view": {
+        "work": {
+          "unit": "unfold visits",
+          "bound": 100000,
+          "observed": 493
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "expansion": 832,
+              "snapshot": 352,
+              "seen": 17,
+              "queue": 8748,
+              "input_json": 140,
+              "row_conversion": 320,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 10537,
+            "native": {
+              "checkpoint_bytes": 352,
+              "nodes": 17
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 2,
+            "row_bytes_bound": 320,
+            "trace_bytes_bound": 644
+          },
+          "trace_bytes": 267,
+          "endpoint_bytes": 50
+        },
+        "row_count": 2,
+        "rows_sha256": "c7455d895ce9203230783d063d2c02eac32330be8b66e91c23b2a36cdd9b152b"
+      },
+      "null": {
+        "stop": "horizon",
+        "unique nodes": 3,
+        "visits": 24
+      },
+      "null_view": {
+        "work": {
+          "unit": "unfold visits",
+          "bound": 100000,
+          "observed": 24
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "expansion": 96,
+              "snapshot": 72,
+              "seen": 3,
+              "queue": 8748,
+              "input_json": 140,
+              "row_conversion": 320,
+              "endpoint_conversion": 128
+            },
+            "workspace_bytes": 9507,
+            "native": {
+              "checkpoint_bytes": 72,
+              "nodes": 3
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 2,
+            "row_bytes_bound": 320,
+            "trace_bytes_bound": 644
+          },
+          "trace_bytes": 260,
+          "endpoint_bytes": 47
+        },
+        "row_count": 2,
+        "rows_sha256": "c70af9bd71493223fd32d25c296b3d830bf8424d5a65991d50cd4646410887a9"
+      },
+      "diagnostic": "biosphere: invalid recursive limit",
+      "null_sha256": "6f8555450d433080521e093d98f777e6223c00a9c463faa7543f8db0ad4f3d23",
+      "invalid_sha256": "24b1f901374bf6506e055dc1d32d5cb8ebe438bb83ffff84ac55679fbaf4b4b5"
+    },
+    {
+      "id": "SUB11",
+      "family": "Mesh",
+      "inputs": {
+        "mesh.json": "84b4da676d240b47b97f7dfacad88f669f1e0f6accda4d23f80848dee3b2aeec"
+      },
+      "control": "Stationary sheet",
+      "backend": "cpu",
+      "observed": {
+        "tick": 4,
+        "areas": [
+          1.0
+        ],
+        "failure": null,
+        "first vertex": [
+          1.0,
+          2.0
+        ]
+      },
+      "view": {
+        "work": {
+          "unit": "constraint visits",
+          "bound": 36,
+          "observed": 36
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "positions": 144,
+              "velocities": 48,
+              "corrections": 96,
+              "geometry": 32,
+              "input_json": 498,
+              "row_conversion": 128,
+              "endpoint_conversion": 128,
+              "report": 11274
+            },
+            "workspace_bytes": 12348,
+            "native": {
+              "compact_report_bytes_bound": 11274
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 3,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 389
+          },
+          "trace_bytes": 88,
+          "endpoint_bytes": 64
+        },
+        "row_count": 3,
+        "rows_sha256": "fb843c08a8e1d422e0fc7991402c7fbd84cf3f8963709d9c5b2b46a4e0d33f16"
+      },
+      "null": {
+        "tick": 4,
+        "areas": [
+          1.0
+        ],
+        "failure": null,
+        "first vertex": [
+          0.0,
+          0.0
+        ]
+      },
+      "null_view": {
+        "work": {
+          "unit": "constraint visits",
+          "bound": 36,
+          "observed": 36
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "positions": 144,
+              "velocities": 48,
+              "corrections": 96,
+              "geometry": 32,
+              "input_json": 498,
+              "row_conversion": 128,
+              "endpoint_conversion": 128,
+              "report": 11274
+            },
+            "workspace_bytes": 12348,
+            "native": {
+              "compact_report_bytes_bound": 11274
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 3,
+            "row_bytes_bound": 128,
+            "trace_bytes_bound": 389
+          },
+          "trace_bytes": 88,
+          "endpoint_bytes": 64
+        },
+        "row_count": 3,
+        "rows_sha256": "de51000de88e9bb6477e46baa64a9420e181555042ba17281d0d68627dc39b4a"
+      },
+      "diagnostic": "biosphere project: error: Degenerate or inverted initial face",
+      "null_sha256": "9b8e1d65b697b3b529e447edb76f5bfb6d1d314588d95e224832e01fbe742698",
+      "invalid_sha256": "5cfae297a4603c36251484eb42efac6fffe889da1601d87c43bf10eaa562f4a3"
+    },
+    {
+      "id": "SUB12",
+      "family": "Symbolic",
+      "inputs": {
+        "symbolic.json": "a53b45cae9bd44af362e422a21007065e1262bd9434859c8e3a6b3803758327d"
+      },
+      "control": "No equal arguments",
+      "backend": "cpu",
+      "observed": {
+        "reason": "normal",
+        "reductions": 1,
+        "work": 20
+      },
+      "view": {
+        "work": {
+          "unit": "matching work",
+          "bound": 2048,
+          "observed": 20
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "arena": 8192,
+              "intern_indices": 512,
+              "path": 64,
+              "occurrences": 2048,
+              "input_json": 267,
+              "row_conversion": 256,
+              "endpoint_conversion": 128,
+              "report": 24576
+            },
+            "workspace_bytes": 36043,
+            "native": {
+              "compact_report_bytes_bound": 24576
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 64,
+            "row_bytes_bound": 256,
+            "trace_bytes_bound": 16450
+          },
+          "trace_bytes": 330,
+          "endpoint_bytes": 44
+        },
+        "row_count": 6,
+        "rows_sha256": "68005b8782184e39929f720367bae6f78e1fb683b03a474987dba39d2d06a5b0"
+      },
+      "null": {
+        "reason": "normal",
+        "reductions": 0,
+        "work": 18
+      },
+      "null_view": {
+        "work": {
+          "unit": "matching work",
+          "bound": 2048,
+          "observed": 18
+        },
+        "resources": {
+          "plan": {
+            "buffers": {
+              "arena": 8192,
+              "intern_indices": 512,
+              "path": 64,
+              "occurrences": 2048,
+              "input_json": 267,
+              "row_conversion": 256,
+              "endpoint_conversion": 128,
+              "report": 24576
+            },
+            "workspace_bytes": 36043,
+            "native": {
+              "compact_report_bytes_bound": 24576
+            },
+            "endpoint_bytes_bound": 128,
+            "rows_bound": 64,
+            "row_bytes_bound": 256,
+            "trace_bytes_bound": 16450
+          },
+          "trace_bytes": 217,
+          "endpoint_bytes": 44
+        },
+        "row_count": 4,
+        "rows_sha256": "daf30a25216a70f6e489afcfff2f6d30e13a754e65845910e3b078fcb737217a"
+      },
+      "diagnostic": "biosphere project: error: Unknown symbol",
+      "null_sha256": "22760a54298d9ee09bf25b25f2178a8c8592ad2bd884edc0e80fd3bd0692c091",
+      "invalid_sha256": "a5e2c2eb7cfb063ea2520820ea6134fc16e11974436372dcad95b177b07e52bf"
+    }
+  ]
+}

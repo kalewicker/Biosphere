@@ -12,12 +12,15 @@ class ObservationTable(W.QWidget):
     def __init__(self):
         super().__init__()
         self.cost = W.QLabel()
+        self.resources = W.QLabel()
+        self.resources.setWordWrap(True)
         self.table = W.QTableWidget()
         self.table.setEditTriggers(W.QAbstractItemView.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
         self.table.setSelectionBehavior(W.QAbstractItemView.SelectRows)
         layout = W.QVBoxLayout(self)
         layout.addWidget(self.cost)
+        layout.addWidget(self.resources)
         layout.addWidget(self.table)
 
     def populate(self, view):
@@ -25,6 +28,12 @@ class ObservationTable(W.QWidget):
         self.cost.setText(
             f"{work['unit'].capitalize()}   •   {work['observed']:,} observed   /   {work['bound']:,} upper bound"
         )
+        resources = view["resources"]
+        plan = resources["plan"]
+        self.resources.setText(
+            f"Estimated workspace {plan['workspace_bytes']:,} B   •   Trace {resources['trace_bytes']:,} / {plan['trace_bytes_bound']:,} B"
+        )
+        self.resources.setToolTip("\n".join(f"{k}  {v:,} B" for k, v in plan["buffers"].items()))
         rows = view["rows"]
         columns = list(rows[0])
         self.table.clear()

@@ -18,7 +18,17 @@ def main():
     from . import controller, dynamics, information, innovation, research
 
     families_parser = sub.add_parser("families", help="list or verify substrate examples")
-    families_parser.add_argument("--run", metavar="SUBxx|all")
+    family_mode = families_parser.add_mutually_exclusive_group()
+    family_mode.add_argument("--run", metavar="SUBxx|all")
+    family_mode.add_argument(
+        "--plan", metavar="SUBxx|all", help="forecast both arms without running simulations"
+    )
+    families_parser.add_argument(
+        "--workspace-bytes", type=int, help="maximum estimated sequential payload"
+    )
+    families_parser.add_argument(
+        "--trace-bytes", type=int, help="maximum combined compact observation bytes"
+    )
     families_parser.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
     mesh = sub.add_parser("mesh", help="advance a bounded planar triangle mesh")
     mesh.add_argument("source", type=Path)
@@ -374,7 +384,18 @@ def main():
         elif action == "families":
             from . import families
 
-            result = families.run(args.bin, args.run) if args.run else families.inventory()
+            if args.run is not None or args.plan is not None:
+                result = families.run(
+                    args.bin,
+                    args.run if args.plan is None else args.plan,
+                    plan_only=args.plan is not None,
+                    workspace=args.workspace_bytes,
+                    trace=args.trace_bytes,
+                )
+            elif args.workspace_bytes is not None or args.trace_bytes is not None:
+                parser.error("resource limits require --plan or --run")
+            else:
+                result = families.inventory()
             if args.quiet:
                 return 0
         elif action == "mesh":

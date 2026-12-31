@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from . import family_budget
 from .family_controls import CONTROLS, estimate, variants
 from .plan import ROOT, encode, require
 
@@ -204,11 +205,22 @@ def measure(key, r, data):
     raise ValueError("unknown observation")
 
 
-def observe(binary, tmp, key, source, data, control):
+def prepare_arm(binary, key, source):
+    tmp = source.parent
     plan = None
     if source.suffix == ".yaml":
         plan = json.loads(call(binary, tmp, "plan", source))
         data = plan["recipe"]
+    else:
+        data = json.loads(source.read_bytes())
+    native = json.loads(call(binary, tmp, "recursive-plan", source)) if key == "SUB10" else plan
+    budget = family_budget.forecast(key, data, native)
+    return source, data, plan, budget
+
+
+def observe(binary, key, arm, control):
+    source, data, plan, budget = arm
+    tmp = source.parent
     unit, bound = estimate(key, data, len(plan["jobs"]) if plan else 1)
     raw = call(binary, tmp, *command(key, source), code=int(key == "SUB10" and not control))
     if plan:
@@ -247,43 +259,65 @@ def observe(binary, tmp, key, source, data, control):
     cost = {"unit": unit, "bound": bound, "observed": used}
     if plan:
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
-    return endpoint, {"work": cost, "rows": rows}, data
+    resources = family_budget.verify(budget, endpoint, rows, report)
+    return endpoint, {"work": cost, "rows": rows, "resources": resources}
 
 
-def check(binary, card, tmp):
+def prepare(binary, card, tmp):
+    tmp.mkdir()
     key = card["id"]
     for name, digest in card["inputs"].items():
         data = (BUNDLE / name).read_bytes()
         require(hashlib.sha256(data).hexdigest() == digest, f"{key} changed input {name}")
         (tmp / name).write_bytes(data)
     source = tmp / next(iter(card["inputs"]))
-    data = None if source.suffix == ".yaml" else json.loads(source.read_bytes())
-    observed, reference, data = observe(binary, tmp, key, source, data, False)
-    require(observed == card["expected"], f"{key} expected {card['expected']}, observed {observed}")
-    null, bad = variants(key, data)
-    validation = {}
+    reference = prepare_arm(binary, key, source)
+    null, bad = variants(key, reference[1])
+    paths = []
     for label, variant in (("null", null), ("invalid", bad)):
         folder = tmp / label
         folder.mkdir()
         path = folder / source.name
         path.write_text(encode(variant))
-        validation[label + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-        if label == "null":
-            result, view, _ = observe(binary, folder, key, path, variant, True)
-            require(result == card["null_expected"], f"{key} unexpected null {result}")
-            validation.update(null=result, null_view=view)
-        else:
-            validation["diagnostic"] = call(
-                binary, folder, *command(key, path), code=2, rejection=CONTROLS[key][2]
-            )
-    return {**card, "backend": "cpu", "observed": observed, "view": reference, **validation}
+        paths.append(path)
+    return card, reference, prepare_arm(binary, key, paths[0]), paths[1]
 
 
-def run(binary, selection):
+def check(binary, card, reference, control, bad):
+    key = card["id"]
+    observed, view = observe(binary, key, reference, False)
+    require(observed == card["expected"], f"{key} expected {card['expected']}, observed {observed}")
+    result, null_view = observe(binary, key, control, True)
+    require(result == card["null_expected"], f"{key} unexpected null {result}")
+    diagnostic = call(binary, bad.parent, *command(key, bad), code=2, rejection=CONTROLS[key][2])
+    return {
+        **card,
+        "backend": "cpu",
+        "observed": observed,
+        "view": view,
+        "null": result,
+        "null_view": null_view,
+        "diagnostic": diagnostic,
+        "null_sha256": hashlib.sha256(control[0].read_bytes()).hexdigest(),
+        "invalid_sha256": hashlib.sha256(bad.read_bytes()).hexdigest(),
+    }
+
+
+def run(binary, selection, *, plan_only=False, workspace=None, trace=None):
     require(selection == "all" or selection in CASES, "unknown family")
-    results = []
-    for card in inventory():
-        if selection in ("all", card["id"]):
-            with TemporaryDirectory() as folder:
-                results.append(check(binary.resolve(), card, Path(folder).resolve()))
-    return results
+    binary = binary.resolve()
+    with TemporaryDirectory() as folder:
+        root = Path(folder).resolve()
+        prepared = [
+            prepare(binary, card, root / card["id"])
+            for card in inventory()
+            if selection in ("all", card["id"])
+        ]
+        cases = [
+            {"id": card["id"], "reference": ref[3], "null": null[3]}
+            for card, ref, null, _ in prepared
+        ]
+        receipt = family_budget.admission(cases, workspace, trace)
+        if plan_only:
+            return receipt
+        return [check(binary, *case) for case in prepared]
