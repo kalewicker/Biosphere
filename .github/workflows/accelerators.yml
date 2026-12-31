@@ -15,6 +15,8 @@ on:
       - 'apps/cli/agent_worker.cpp'
       - 'apps/cli/recursive_worker.cpp'
       - 'engines/recursive/**'
+      - 'apps/cli/mesh_worker.cpp'
+      - 'engines/mesh/**'
       - 'apps/cli/neural_worker.cpp'
       - 'engines/neural/**'
       - 'apps/cli/vm_worker.cpp'

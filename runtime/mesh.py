@@ -1,4 +1,4 @@
-"""Plan, advance and independently replay a bounded CPU mesh project."""
+"""Plan, advance and independently replay a bounded mesh project."""
 
 import json
 import sys
@@ -17,10 +17,18 @@ def load(path):
         raise ValueError("Mesh input nested too deeply") from exc
 
 
-def run(source, previous=None):
+def run(source, previous=None, binary=None, backend="cpu"):
     mesh = load(source)
+
+    def solve(prior):
+        if backend == "cpu":
+            return mesh.run(prior)
+        from engines.mesh.device import execute
+
+        return execute(mesh, prior, binary, backend)
+
     if previous is None:
-        return mesh.run()
+        return solve(None)
     require(
         previous.is_file() and previous.stat().st_size <= 16 * 1024 * 1024,
         "Missing or oversized mesh checkpoint",
@@ -28,7 +36,7 @@ def run(source, previous=None):
     try:
         prior = json.loads(previous.read_bytes(), object_pairs_hook=unique)
         require(isinstance(prior, dict), "Expected mesh report")
-        return mesh.run(prior)
+        return solve(prior)
     except RecursionError as exc:
         raise ValueError("Mesh checkpoint nested too deeply") from exc
 

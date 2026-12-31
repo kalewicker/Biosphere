@@ -212,7 +212,7 @@ class Surface:
         return None
 
 
-def load(path):
+def load(path, binary=None):
     require(
         path.is_file() and path.stat().st_size <= 16 * 1024 * 1024, "Missing or oversized scene"
     )
@@ -224,7 +224,13 @@ def load(path):
         if doc.get("schema") == "biosphere.mesh.v1":
             return "Local CPU model", Mesh(doc).run()
         require(doc.get("schema") == "biosphere.mesh.report.v1", "Unknown scene schema")
-        replay = Mesh(dict(doc["model"], steps=doc["requested_steps"])).run()
+        mesh = Mesh(dict(doc["model"], steps=doc["requested_steps"]))
+        if "placement" in doc:
+            from engines.mesh.device import execute
+
+            replay = execute(mesh, None, binary, doc["placement"]["backend"])
+        else:
+            replay = mesh.run()
         require(encode(replay) == encode(doc), "Mesh report replay mismatch")
         return "Replayed report", replay
     except RecursionError as exc:

@@ -1,0 +1,182 @@
+{
+  "backend": "metal",
+  "worker_sha256": "a712fe203f3d32c75bbedc430c6f79a364324f84cc6c69570422101966eba112",
+  "cases": [
+    {
+      "case": "translation",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 24,
+        "device_buffer_bytes": 208
+      },
+      "state": "a38462f1f8735f8feb8a115fc3263825a4893a8d1f3bc5a2a749aa612784e516",
+      "max_absolute_error": 0,
+      "failure": null
+    },
+    {
+      "case": "pinned",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 192,
+        "device_buffer_bytes": 276
+      },
+      "state": "9ac842470c76b886bbe6f7877ecd28a84586a408e153b2cc16375d8751c1a836",
+      "max_absolute_error": 3.3763019047228227e-09,
+      "failure": null
+    },
+    {
+      "case": "weighted",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 2,
+        "device_buffer_bytes": 208
+      },
+      "state": "14d5d8916544753d55f3fa6b6b2ee881b1bbff8d103caaf71ee63facdae398a2",
+      "max_absolute_error": 0,
+      "failure": null
+    },
+    {
+      "case": "fixed",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 2,
+        "device_buffer_bytes": 208
+      },
+      "state": "dee1999f8154b9a8fac570bd603da4fb08fe07376a8c5eb69f6d44d6eb303e8a",
+      "max_absolute_error": 0,
+      "failure": null
+    },
+    {
+      "case": "collapse",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 0,
+        "device_buffer_bytes": 0
+      },
+      "state": "d7adc1272de829022381780ea6b5a8ab02c97505c64b235366be54b9a007d208",
+      "max_absolute_error": 0,
+      "failure": {
+        "tick": 1,
+        "iteration": 0,
+        "group": null,
+        "face_mask": [
+          1
+        ],
+        "edge_mask": [
+          0,
+          1,
+          0
+        ],
+        "vertex_mask": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "inversion",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 2,
+        "device_buffer_bytes": 132
+      },
+      "state": "10889f8ac6db64524d3df30c86c7e44534efe5a7ae856a861ce0ea6fbd1afa70",
+      "max_absolute_error": 0,
+      "failure": {
+        "tick": 1,
+        "iteration": 1,
+        "group": 0,
+        "face_mask": [
+          2,
+          0
+        ],
+        "edge_mask": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "vertex_mask": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "rollback",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 6,
+        "device_buffer_bytes": 208
+      },
+      "state": "bcb341e9f5a19824efdd3a224c1cee4635b9df9c3150c7f89938d897221ff3c6",
+      "max_absolute_error": 0,
+      "failure": {
+        "tick": 2,
+        "iteration": 0,
+        "group": null,
+        "face_mask": [
+          0
+        ],
+        "edge_mask": [
+          0,
+          0,
+          0
+        ],
+        "vertex_mask": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "case": "fan",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "group_width": 32,
+        "operation": "mesh.jacobi32.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)",
+        "dispatches": 4,
+        "device_buffer_bytes": 278484
+      },
+      "state": "91fab27b817bf0a4a757a7664a8276cf1f2b02f210f763322112ef930e03d7b1",
+      "max_absolute_error": 0,
+      "failure": null
+    }
+  ],
+  "status": "passed"
+}

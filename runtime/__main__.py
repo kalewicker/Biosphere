@@ -22,7 +22,7 @@ def main():
         "--backend",
         choices=("cpu", "metal", "cuda", "rocm"),
         default="cpu",
-        help="require a SUB03, SUB05, SUB06, SUB07, SUB08, SUB09 or SUB10 provider",
+        help="require a SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10 or SUB11 provider",
     )
     family_mode = families_parser.add_mutually_exclusive_group()
     family_mode.add_argument("--run", metavar="SUBxx|all")
@@ -37,6 +37,7 @@ def main():
     )
     families_parser.add_argument("--quiet", action="store_true", help=argparse.SUPPRESS)
     mesh = sub.add_parser("mesh", help="advance a bounded planar triangle mesh")
+    mesh.add_argument("--backend", choices=("cpu", "metal", "cuda", "rocm"), default="cpu")
     mesh.add_argument("source", type=Path)
     mesh.add_argument("previous", nargs="?", type=Path)
     symbolic = sub.add_parser(
@@ -412,7 +413,7 @@ def main():
         elif action == "mesh":
             from .mesh import run
 
-            result = run(args.source, args.previous)
+            result = run(args.source, args.previous, args.bin, args.backend)
             code = int(result["failure"] is not None)
         elif action == "symbolic":
             from .symbolic import run

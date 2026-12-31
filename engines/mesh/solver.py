@@ -189,7 +189,7 @@ class Mesh:
             result[i] = [p[i][k] + math.fsum(s[k] for s in parts) / divisor for k in (0, 1)]
         return result, divisor, skipped
 
-    def advance(self, p, v, tick):
+    def advance(self, p, v, tick, provider=None):
         trial = [
             [x + self.dt * u for x, u in zip(point, speed, strict=True)]
             for point, speed in zip(p, v, strict=True)
@@ -214,7 +214,10 @@ class Mesh:
             return p, v, trace, failure
         for iteration in range(1, self.iterations + 1):
             for group, constraints in self.groups.items():
-                trial, divisor, skipped = self.project(trial, constraints)
+                if provider is None:
+                    trial, divisor, skipped = self.project(trial, constraints)
+                else:
+                    trial, divisor, skipped = provider.project(self, trial, constraints)
                 failure = check(iteration, group)
                 errors = [
                     abs(distance(trial, a, b) - rest)
@@ -239,7 +242,7 @@ class Mesh:
         ]
         return trial, velocity, trace, None
 
-    def run(self, previous=None):
+    def run(self, previous=None, provider=None):
         p, v = self.initial, self.velocity
         trace = []
         start = 0
@@ -249,7 +252,7 @@ class Mesh:
                 "Mesh checkpoint model mismatch",
             )
             start = integer(previous["state"]["tick"], 1, self.steps)
-            replay = Mesh(dict(self.model, steps=start)).run()
+            replay = Mesh(dict(self.model, steps=start)).run(provider=provider)
             require(
                 encode(previous) == encode(replay) and not replay["failure"],
                 "Changed or rejected mesh checkpoint",
@@ -259,13 +262,13 @@ class Mesh:
         failure = None
         committed = start
         for tick in range(start + 1, self.steps + 1):
-            p, v, rows, failure = self.advance(p, v, tick)
+            p, v, rows, failure = self.advance(p, v, tick, provider)
             trace.extend(rows)
             if failure:
                 break
             committed = tick
         state = {"tick": committed, "positions": p, "velocities": v}
-        return {
+        report = {
             "schema": "biosphere.mesh.report.v1",
             "model": self.model,
             "model_sha256": self.identity,
@@ -278,3 +281,6 @@ class Mesh:
             "passes": trace,
             "failure": failure,
         }
+        if provider is not None:
+            report["placement"] = provider.placement()
+        return report

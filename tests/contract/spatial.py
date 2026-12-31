@@ -116,7 +116,7 @@ def desktop(report):
     from runtime.spatial_window import Spatial
 
     app = W.QApplication([])
-    window = Spatial()
+    window = Spatial(prefix / "bin")
     window.resize(940, 680)
     window.show()
     app.processEvents()
@@ -189,6 +189,29 @@ def desktop(report):
     capture("rejected")
     window.load(damaged)
     assert window.scene is None and window.hit is None and "mismatch" in window.status.text()
+    if "--device" in sys.argv:
+        backend = sys.argv[sys.argv.index("--device") + 1]
+        model = json.loads((examples / "mesh-sheet.json").read_bytes())
+        model["vertices"][3].update(position=[0, 2], velocity=[0, 0], fixed=True, inverse_mass=0)
+        model["vertices"][2]["velocity"] = [0, 0]
+        for edge in model["constraints"]:
+            edge["group"] = 1
+            if edge["vertices"] == [2, 3]:
+                edge.update(group=0, rest=3)
+        path.write_text(json.dumps(model))
+        p = subprocess.run(
+            [prefix / "bin/biosphere", "project", "mesh", path, "--backend", backend],
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        assert p.returncode == 1, p.stderr
+        path.write_bytes(p.stdout)
+        window.load(path)
+        assert window.report["placement"]["dispatches"] == 2 and not window.scene.rejected
+        window.failed.click()
+        assert window.scene.rejected and window.scene.faces[0].mask == 2
+        assert path.read_bytes() == p.stdout
     window.close()
 
 

@@ -143,6 +143,11 @@ if(BUILD_TESTING)
     add_test(NAME recursive_kernel COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/recursive_device.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:recursive-kernel-test> host-test ${PROJECT_BINARY_DIR}/recursive-host.json)
+    add_executable(mesh-kernel-test apps/cli/mesh_worker.cpp tests/contract/mesh_kernel.cpp)
+    target_link_libraries(mesh-kernel-test PRIVATE biosphere_core)
+    add_test(NAME mesh_kernel COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/mesh_device.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:mesh-kernel-test> host-test ${PROJECT_BINARY_DIR}/mesh-host.json)
     add_executable(neural-kernel-test apps/cli/neural_worker.cpp tests/contract/neural_kernel.cpp)
     target_link_libraries(neural-kernel-test PRIVATE biosphere_core)
     add_test(NAME neural_kernel COMMAND ${Python3_EXECUTABLE} -I -B

@@ -1,4 +1,4 @@
-# Planar mesh CPU reference
+# Planar mesh projection
 
 [SUB11](supplemental.csv) advances oriented 2D triangles with stretch
 constraints. The [translation control](../examples/mesh.json) starts at
@@ -87,6 +87,48 @@ reserves 256 MiB host and 64 MiB disk per task by default.
 The [installed contract](../tests/contract/mesh.py) covers the largest
 vertex index, weighted corrections, pinned edges, inversion during
 projection, rollback after a successful tick, replay and offline export.
-This reference uses binary64 arithmetic. It does not establish device
-parity, collision handling, continuous nonintersection between steps
-or a 3D material model.
+The CPU reference uses binary64 arithmetic. Collision handling,
+continuous nonintersection between steps and 3D materials are outside
+this model.
+
+## Device projection
+
+```sh
+bin=build/macos-metal/biosphere
+"$bin" project mesh examples/mesh-sheet.json --backend metal > build/sheet-metal.json
+"$bin" project families --run SUB11 --backend metal
+ctest --preset macos-metal -R '^mesh_metal$' --output-on-failure
+```
+
+CPU remains the default. The standalone command and Studio family
+selector can choose an installed Metal, CUDA or ROCm worker. Project
+campaigns still run the CPU reference. Use the same worker for a
+continuation. The prefix must replay exactly, including the placement
+metadata, geometry and residuals. Studio's spatial inspector also
+replays device reports with that backend before displaying the committed
+or rejected geometry. Missing workers and altered reports fail closed.
+
+The host predicts positions, checks geometry and computes edge
+displacement, length and stretch error in FP64. Each Jacobi group uses
+two device dispatches. The first normalizes displacement and computes
+opposite inverse-mass corrections. The second accumulates each movable
+vertex's corrections in canonical edge order with compensated FP32
+summation. The host combines the sum and residual in FP64, divides by
+the group maximum degree, applies the displacement and checks all masks
+before continuing. Fixed pairs contribute no corrections. Nonzero packed
+inputs below the normal FP32 range are rejected. Rounding can change a
+decision near a degeneracy threshold.
+
+For N vertices and M constraints in the largest group, host and device
+each use a packed buffer of 4 × (12M + 5N + 1) bytes. This excludes JSON
+transport, incidence lists and driver overhead. Prediction can reject
+a step before any device dispatch. The report retains the rejected
+positions and masks alongside the last committed state.
+
+The [M1 Pro receipt](../benchmarks/receipts/mesh-metal-m1-pro.json)
+covers eight [device comparisons](../tests/contract/mesh_device.py).
+The largest observed absolute difference was 3.38 × 10⁻⁹ on the pinned
+sheet, within the 10⁻⁵ test tolerance. The tested rejection masks matched
+exactly. The [Qt contract](../tests/contract/spatial.py) accepts
+`--qt --device metal` to inspect an inverted projection after installation.
+Physical CUDA and HIP qualification remains open.

@@ -18,6 +18,7 @@ PROVIDERS = {
     "SUB08": "vm",
     "SUB09": "neural",
     "SUB10": "recursive",
+    "SUB11": "mesh",
 }
 BUNDLE = ROOT / "examples/families"
 
@@ -77,7 +78,7 @@ def command(key, source, backend):
     if backend != "cpu":
         if key == "SUB10":
             return "recursive", source, "output", "--backend", backend
-        if key in ("SUB06", "SUB07"):
+        if key in ("SUB06", "SUB07", "SUB11"):
             return "project", source.stem, source, "--backend", backend
         return "substrate", source, "--backend", backend
     if key in ("SUB01", "SUB02", "SUB04"):
@@ -235,6 +236,13 @@ def prepare_arm(binary, key, source, backend):
         if key == "SUB03":
             n, m = len(initial["vertices"]), len(initial["links"])
             device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        elif key == "SUB11":
+            from collections import Counter
+
+            from engines.mesh.device import buffer_bytes
+
+            groups = Counter(e["group"] for e in data["constraints"])
+            device = buffer_bytes(len(data["vertices"]), max(groups.values()))
         elif key == "SUB10":
             scratch = 32 * min(16384, data["visit_cap"])
             device = native["peak_live_bytes"] + scratch
@@ -258,7 +266,7 @@ def prepare_arm(binary, key, source, backend):
         budget["buffers"]["packed_host"] = scratch if key == "SUB10" else device
         budget["buffers"]["device"] = device
         budget["workspace_bytes"] += device + budget["buffers"]["packed_host"]
-        if key != "SUB10":
+        if key not in ("SUB10", "SUB11"):
             budget["native"] = {"backend": backend, "device_buffer_bytes": device}
     return source, data, plan, budget
 
@@ -328,7 +336,19 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu" and key == "SUB10":
+    if backend != "cpu" and key == "SUB11":
+        placement = report.pop("placement")
+        cpu = json.loads(call(binary, tmp, "project", "mesh", source))
+        require(
+            placement["backend"] == backend
+            and placement["operation"] == "mesh.jacobi32.v1"
+            and placement["device_buffer_bytes"] == budget["buffers"]["device"]
+            and placement["dispatches"] == 2 * len(report["passes"])
+            and report == cpu,
+            "Mesh device control differs from CPU or forecast",
+        )
+        view.update(placement=placement)
+    elif backend != "cpu" and key == "SUB10":
         cpu = json.loads(call(binary, tmp, "recursive", source, "reference", code=int(not control)))
         placement = report.pop("placement")
         require(
@@ -478,7 +498,7 @@ def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, tr
     if backend != "cpu":
         require(
             selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08, SUB09 or SUB10",
+            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10 or SUB11",
         )
         require(
             (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),

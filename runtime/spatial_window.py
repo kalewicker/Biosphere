@@ -168,8 +168,9 @@ class Canvas(W.QWidget):
 
 
 class Spatial(W.QWidget):
-    def __init__(self):
+    def __init__(self, binary=None):
         super().__init__()
+        self.binary = binary
         self.scene = self.report = self.hit = None
         box = W.QVBoxLayout(self)
         head = line(box)
@@ -231,7 +232,7 @@ class Spatial(W.QWidget):
         self.failed.setEnabled(False)
         self.failed.blockSignals(False)
         try:
-            self.origin, source = spatial.load(path)
+            self.origin, source = spatial.load(path, self.binary)
             volume = isinstance(source, spatial.Volume)
             self.axis.blockSignals(True)
             self.axis.clear()

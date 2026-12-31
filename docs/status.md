@@ -8,7 +8,9 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[SUB10 device growth and traversal](recursive.md#device-growth-and-traversal) matched CPU checkpoint bytes, ordered query counts and capacity stops through 524,289 nodes on M1 Pro Metal. Campaign placement and physical CUDA and HIP runs remain open.
+[SUB11 device projection](mesh.md#device-projection) passed eight CPU comparisons on M1 Pro Metal. The installed Qt inspector replayed the rejected projection and retained the inversion mask. Physical CUDA and HIP tests remain open.
+
+[SUB10 device growth and traversal](recursive.md#device-growth-and-traversal) matched CPU checkpoint bytes, ordered query counts and capacity stops through 524,289 nodes on M1 Pro Metal. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52946990251) compiled the recursive workers. Campaign placement and physical CUDA and HIP runs remain open.
 
 [SUB09 sparse recurrence](substrates.md#sub09-device-recurrence) passed ten CPU comparisons on M1 Pro Metal, including exact same-provider split replay and frozen weights. [Linux CI](https://github.com/kalewicker/Biosphere/actions/runs/52917634347) compiled the neural workers. CUDA and HIP hardware checks remain open.
 
@@ -40,7 +42,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 [REN08](studio.md#mesh-and-volume) adds orthographic scalar slices and clipped planar mesh inspection. The installed CPU and Qt contracts check voxel identity, original triangle coordinates, rejected geometry and read-only rotation. Offscreen checks do not qualify interactive performance.
 
-[SUB11](mesh.md) implements bounded planar mesh dynamics on CPU. The installed contract checks translation, pinned and weighted corrections, inversion, rollback and offline masks. Device kernels and visualization qualification remain open.
+[SUB11](mesh.md) implements bounded planar mesh dynamics on CPU. The installed contract checks translation, pinned and weighted corrections, inversion, rollback and offline masks.
 
 [UI19](studio.md#research-notebook) stores private Markdown notes and revisions with immutable observation selections, plots and bookmarks. Installed tests reopen the original evidence after a second study run and removal of the source project and bookmark from the test library.
 

@@ -348,7 +348,7 @@ class Inspector(W.QDialog):
         tabs.addTab(self.events, "Causal events")
         self.terms = Terms(home.library.binary)
         tabs.addTab(self.terms, "Symbolic terms")
-        self.spatial = Spatial()
+        self.spatial = Spatial(home.library.binary)
         tabs.addTab(self.spatial, "Mesh and volume")
         self.particles = Particles(home.library.binary)
         tabs.addTab(self.particles, "Particles")
