@@ -10,7 +10,7 @@ follow progress, close the viewer and reconnect to the same work.
 
 This is a repository assessment against the 21 December 2026 revision
 1.0 supplements, starting from [3ac2050](https://github.com/kalewicker/Biosphere/tree/3ac205095744acf3f39f27c65410ddd340d7a815)
-and updated through SYS12 plus SYS14–27, SUB03, SUB05–15, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–13, DIS01–11 and LIB01–06. The bundled master plan
+and updated through SYS12 plus SYS14–27, SUB03, SUB05–16, RUL01–09, EVO01–10, UI01–19, REN01–09, MET01–13, DIS01–11 and LIB01–06. The bundled master plan
 has the same SHA-256 as the [original audit](v1-audit.md). The Life
 study, reference generator and frozen outputs already match the
 checkout byte for byte. The bundle's separate teaching verifier is
@@ -26,13 +26,13 @@ proposals remain separate from the public engineering assessment.
 | Product runtime and distribution | 23 | 2 | 3 | 0 |
 | Studio and interaction | 19 | 0 | 0 | 0 |
 | Rendering | 9 | 0 | 0 | 0 |
-| Substrates | 12 | 1 | 3 | 0 |
+| Substrates | 12 | 0 | 4 | 0 |
 | Rules | 7 | 0 | 2 | 0 |
 | Evolution and learning | 10 | 0 | 0 | 0 |
 | Instruments | 13 | 0 | 0 | 0 |
 | Discovery | 11 | 0 | 0 | 0 |
 | Example library | 6 | 0 | 0 | 0 |
-| Required through v1.0 | **110** | **3** | **8** | **0** |
+| Required through v1.0 | **110** | **2** | **9** | **0** |
 
 **Implemented** means an implementation and relevant fixture exist at
 the named scope. It does not certify a release, close dependencies or
@@ -194,7 +194,8 @@ missing device runs. The counts measure rows, not effort.
    twelve examples. [CPU preflight](gallery.md#cpu-family-preflight)
    checks payload estimates and observation caps for the pinned cases.
    [Device checks](gallery.md#device-checks-for-all-twelve-families) reproduced all
-   twelve on M1 Pro Metal. Qualify process memory and collect CUDA and HIP receipts.
+   twelve on M1 Pro Metal. [Process memory samples](gallery.md#process-memory)
+   cover CPU and Metal. Physical CUDA and HIP receipts remain open.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

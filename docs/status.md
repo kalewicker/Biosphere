@@ -26,11 +26,11 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 [SUB03 device reduction](devices.md#directed-graph-reduction) reproduces the CPU multigraph example, null and four additional valid cases on M1 Pro Metal. CUDA and HIP sources share the reduction kernel. Physical CUDA and HIP results remain unverified.
 
-[LIB06](extensions.md#portable-research-templates) transfers the four research templates between fresh installation prefixes on one host. The receiver verifies inputs, preserves experiment IDs and diagnoses missing or incompatible optional SDK providers. Three partial and eight hardware rows remain in the [supplemental register](supplemental.md).
+[LIB06](extensions.md#portable-research-templates) transfers the four research templates between fresh installation prefixes on one host. The receiver verifies inputs, preserves experiment IDs and diagnoses missing or incompatible optional SDK providers. Two partial and nine hardware rows remain in the [supplemental register](supplemental.md).
 
 [LIB05](gallery.md#substrate-examples) checks twelve CPU examples during the default build and launches the same recipes from Studio.
 
-[SUB16](extensions.md#event-only-engines) adds the external event-only example, a queue timeline and [CPU particle replay](particles.md#particle-recipes) in the trace inspector. All twelve examples now have [CPU controls and observation tables](gallery.md#cpu-controls-and-observations), logical work checks and a repeated CPU receipt. The [CPU preflight](gallery.md#cpu-family-preflight) checks packed workspace estimates and compact observation limits before launch. The [device selector](gallery.md#device-checks-for-all-twelve-families) now covers all twelve examples with two matching Metal passes. Process memory qualification and physical CUDA and HIP receipts are still open.
+[SUB16](extensions.md#event-only-engines) adds the external event-only example, a queue timeline and [CPU particle replay](particles.md#particle-recipes) in the trace inspector. All twelve examples now have [CPU controls and observation tables](gallery.md#cpu-controls-and-observations), logical work checks and a repeated CPU receipt. The [CPU preflight](gallery.md#cpu-family-preflight) checks packed workspace estimates and compact observation limits before launch. The [device selector](gallery.md#device-checks-for-all-twelve-families) now covers all twelve examples with two matching Metal passes. The [process memory benchmark](gallery.md#process-memory) passed 48 CPU and Metal launches on M1 Pro. Physical CUDA and HIP receipts remain open.
 
 [MET13](instruments.md#standalone-analysis-sdk) ships a standalone C and Python segment reader and reconstructs measurement reports from raw censuses.
 

@@ -1,0 +1,266 @@
+{
+  "schema": "biosphere.family-rss.v1",
+  "backend": "cpu",
+  "reference_sha256": "be7295158b07e9a18c00dd4a88b243914edffc5133d9c7907924a89546b9031b",
+  "programs_sha256": "5ca6685578d44d1b39f8800de1412bc06cf9fe2d6b58d31ea82bc301fed09a73",
+  "host": "macOS-15.8.3-arm64-arm-64bit",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "psutil": "7.2.2",
+  "limit_bytes": 268435456,
+  "sleep_ms": 0.25,
+  "status": "passed",
+  "cases": {
+    "SUB01": [
+      {
+        "elapsed_ns": 268992583,
+        "samples": 769,
+        "largest_gap_ns": 1720250,
+        "max_processes": 3,
+        "tree_peak_bytes": 39124992,
+        "root_peak_bytes": 28999680,
+        "descendants_peak_bytes": 10371072
+      },
+      {
+        "elapsed_ns": 280021791,
+        "samples": 773,
+        "largest_gap_ns": 1932833,
+        "max_processes": 3,
+        "tree_peak_bytes": 43204608,
+        "root_peak_bytes": 32620544,
+        "descendants_peak_bytes": 10600448
+      }
+    ],
+    "SUB02": [
+      {
+        "elapsed_ns": 230005125,
+        "samples": 657,
+        "largest_gap_ns": 1871584,
+        "max_processes": 3,
+        "tree_peak_bytes": 38273024,
+        "root_peak_bytes": 28737536,
+        "descendants_peak_bytes": 9568256
+      },
+      {
+        "elapsed_ns": 241735500,
+        "samples": 666,
+        "largest_gap_ns": 2254667,
+        "max_processes": 3,
+        "tree_peak_bytes": 39059456,
+        "root_peak_bytes": 29261824,
+        "descendants_peak_bytes": 9830400
+      }
+    ],
+    "SUB03": [
+      {
+        "elapsed_ns": 119936125,
+        "samples": 350,
+        "largest_gap_ns": 1679208,
+        "max_processes": 2,
+        "tree_peak_bytes": 30277632,
+        "root_peak_bytes": 28688384,
+        "descendants_peak_bytes": 1703936
+      },
+      {
+        "elapsed_ns": 125448833,
+        "samples": 359,
+        "largest_gap_ns": 2568667,
+        "max_processes": 2,
+        "tree_peak_bytes": 32473088,
+        "root_peak_bytes": 31113216,
+        "descendants_peak_bytes": 1409024
+      }
+    ],
+    "SUB04": [
+      {
+        "elapsed_ns": 214894209,
+        "samples": 618,
+        "largest_gap_ns": 2128042,
+        "max_processes": 3,
+        "tree_peak_bytes": 37486592,
+        "root_peak_bytes": 28033024,
+        "descendants_peak_bytes": 9486336
+      },
+      {
+        "elapsed_ns": 219517041,
+        "samples": 624,
+        "largest_gap_ns": 1755250,
+        "max_processes": 3,
+        "tree_peak_bytes": 39796736,
+        "root_peak_bytes": 30277632,
+        "descendants_peak_bytes": 9535488
+      }
+    ],
+    "SUB05": [
+      {
+        "elapsed_ns": 124311708,
+        "samples": 362,
+        "largest_gap_ns": 2034292,
+        "max_processes": 2,
+        "tree_peak_bytes": 32030720,
+        "root_peak_bytes": 28016640,
+        "descendants_peak_bytes": 4030464
+      },
+      {
+        "elapsed_ns": 126039084,
+        "samples": 367,
+        "largest_gap_ns": 1593500,
+        "max_processes": 2,
+        "tree_peak_bytes": 34357248,
+        "root_peak_bytes": 30375936,
+        "descendants_peak_bytes": 4030464
+      }
+    ],
+    "SUB06": [
+      {
+        "elapsed_ns": 472170583,
+        "samples": 1358,
+        "largest_gap_ns": 1654583,
+        "max_processes": 2,
+        "tree_peak_bytes": 61472768,
+        "root_peak_bytes": 30359552,
+        "descendants_peak_bytes": 31129600
+      },
+      {
+        "elapsed_ns": 446238084,
+        "samples": 1272,
+        "largest_gap_ns": 1901917,
+        "max_processes": 2,
+        "tree_peak_bytes": 59408384,
+        "root_peak_bytes": 29016064,
+        "descendants_peak_bytes": 30507008
+      }
+    ],
+    "SUB07": [
+      {
+        "elapsed_ns": 415232542,
+        "samples": 1193,
+        "largest_gap_ns": 1903042,
+        "max_processes": 2,
+        "tree_peak_bytes": 54280192,
+        "root_peak_bytes": 27049984,
+        "descendants_peak_bytes": 27246592
+      },
+      {
+        "elapsed_ns": 415551625,
+        "samples": 1191,
+        "largest_gap_ns": 1740625,
+        "max_processes": 2,
+        "tree_peak_bytes": 61669376,
+        "root_peak_bytes": 29065216,
+        "descendants_peak_bytes": 32636928
+      }
+    ],
+    "SUB08": [
+      {
+        "elapsed_ns": 132860334,
+        "samples": 388,
+        "largest_gap_ns": 1730250,
+        "max_processes": 2,
+        "tree_peak_bytes": 35028992,
+        "root_peak_bytes": 30982144,
+        "descendants_peak_bytes": 4063232
+      },
+      {
+        "elapsed_ns": 131189666,
+        "samples": 382,
+        "largest_gap_ns": 1999583,
+        "max_processes": 2,
+        "tree_peak_bytes": 31784960,
+        "root_peak_bytes": 27754496,
+        "descendants_peak_bytes": 4096000
+      }
+    ],
+    "SUB09": [
+      {
+        "elapsed_ns": 125829292,
+        "samples": 368,
+        "largest_gap_ns": 1605875,
+        "max_processes": 2,
+        "tree_peak_bytes": 33767424,
+        "root_peak_bytes": 29835264,
+        "descendants_peak_bytes": 3948544
+      },
+      {
+        "elapsed_ns": 127070834,
+        "samples": 371,
+        "largest_gap_ns": 1700542,
+        "max_processes": 2,
+        "tree_peak_bytes": 34275328,
+        "root_peak_bytes": 30228480,
+        "descendants_peak_bytes": 4063232
+      }
+    ],
+    "SUB10": [
+      {
+        "elapsed_ns": 137091167,
+        "samples": 399,
+        "largest_gap_ns": 1785292,
+        "max_processes": 2,
+        "tree_peak_bytes": 35536896,
+        "root_peak_bytes": 31522816,
+        "descendants_peak_bytes": 4030464
+      },
+      {
+        "elapsed_ns": 133662541,
+        "samples": 392,
+        "largest_gap_ns": 1648083,
+        "max_processes": 2,
+        "tree_peak_bytes": 32735232,
+        "root_peak_bytes": 28737536,
+        "descendants_peak_bytes": 4046848
+      }
+    ],
+    "SUB11": [
+      {
+        "elapsed_ns": 423386208,
+        "samples": 1190,
+        "largest_gap_ns": 1720375,
+        "max_processes": 2,
+        "tree_peak_bytes": 60588032,
+        "root_peak_bytes": 29147136,
+        "descendants_peak_bytes": 31457280
+      },
+      {
+        "elapsed_ns": 414806292,
+        "samples": 1194,
+        "largest_gap_ns": 1719459,
+        "max_processes": 2,
+        "tree_peak_bytes": 58966016,
+        "root_peak_bytes": 29245440,
+        "descendants_peak_bytes": 29736960
+      }
+    ],
+    "SUB12": [
+      {
+        "elapsed_ns": 437463458,
+        "samples": 1202,
+        "largest_gap_ns": 1840583,
+        "max_processes": 2,
+        "tree_peak_bytes": 59572224,
+        "root_peak_bytes": 30097408,
+        "descendants_peak_bytes": 29491200
+      },
+      {
+        "elapsed_ns": 425345500,
+        "samples": 1202,
+        "largest_gap_ns": 1874667,
+        "max_processes": 2,
+        "tree_peak_bytes": 61030400,
+        "root_peak_bytes": 31916032,
+        "descendants_peak_bytes": 29130752
+      }
+    ]
+  }
+}

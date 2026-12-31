@@ -159,8 +159,8 @@ The [M1 Pro Metal receipt](../benchmarks/receipts/families-metal-m1-pro.json)
 records two matching passes. All twelve references dispatched device work.
 The idle agent control has zero requests and zero dispatches. Device receipts
 include native worker hashes, so exact comparison requires the same binaries.
-These checks cover the listed operations and logical buffers. Peak process
-memory and physical CUDA and HIP comparisons remain open.
+These checks cover the listed operations and logical buffers.
+Physical CUDA and HIP comparisons remain open.
 
 ### CPU controls and observations
 
@@ -186,9 +186,8 @@ Use **Receipt** for the input digests, endpoints and full row data.
 
 The runner calculates these bounds before executing each valid input and
 checks the resulting counts. They describe the pinned examples. A count
-may be derived from reported steps and topology. Peak process memory and
-wall time require separate qualification. The three YAML
-studies also include the planner's storage projection.
+may be derived from reported steps and topology. The [process memory benchmark](#process-memory)
+records RSS samples and elapsed time separately. The three YAML studies also include the planner's storage projection.
 
 The [arm64 CPU receipt](../benchmarks/receipts/families-cpu-arm64.json)
 records two matching Release runs. The build includes Metal support.
@@ -242,3 +241,37 @@ receipt to verify these fields as well as the original observations.
 ```sh
 python3 -B benchmarks/families.py build/cpu-dev --compare benchmarks/receipts/families-cost-cpu-arm64.json
 ```
+
+### Process memory
+
+Run the benchmark from a checkout with a Release build. Each invocation
+requires a fresh output path. The optional sampler uses psutil 7.2.2.
+On CUDA or HIP, first record a matching device receipt with
+`benchmarks/families.py`, then use that file and backend here.
+
+```sh
+uv run --with psutil==7.2.2 python -B benchmarks/family_memory.py build/macos-metal cpu benchmarks/receipts/families-cost-cpu-arm64.json build/rss-cpu.json
+uv run --with psutil==7.2.2 python -B benchmarks/family_memory.py build/macos-metal metal benchmarks/receipts/families-metal-m1-pro.json build/rss-metal.json
+```
+
+The benchmark runs two passes in catalog order. Each family starts a fresh
+CLI process including planning, the example, null, invalid input and any
+CPU comparisons. Each result must reproduce the reference observations,
+table digests and resource plans. The first failure stops the benchmark
+and leaves the partial receipt. The 256 MiB limit is a local regression
+budget for these small examples. It does not change runtime admission.
+
+| M1 Pro Release | Family launches | Largest sampled tree RSS | Family | Largest sampling gap |
+|---|---:|---:|---|---:|
+| [CPU](../benchmarks/receipts/families-rss-cpu-m1-pro.json) | 24 | 61,669,376 bytes | Abstract chemistry | 2.57 ms |
+| [Metal](../benchmarks/receipts/families-rss-metal-m1-pro.json) | 24 | 73,449,472 bytes | Mesh | 14.18 ms |
+
+The sampler adds resident bytes for the CLI and live descendants in each
+scan and checks the largest sum. Root and descendant maxima can occur at
+different times. A valid run needs at least two scans and positive memory
+observations for both root and descendants. An initial 2 ms sleep with
+system-wide enumeration missed the short CPU graph worker. The recorded
+passes use a 0.25 ms sleep and direct child enumeration on macOS.
+Scans are sequential, can count shared pages more than once and can miss
+short peaks. The sampler excludes Studio and its own process. RSS does
+not isolate GPU allocations or establish endurance under sustained load.

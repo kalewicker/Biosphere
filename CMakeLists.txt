@@ -506,6 +506,8 @@ if(BUILD_TESTING)
     set_tests_properties(composition PROPERTIES TIMEOUT 90)
     add_test(NAME family_catalog COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/families.py $<TARGET_FILE:biosphere>)
+    add_test(NAME family_memory COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/family_memory.py)
     add_test(NAME event_provider COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/event_provider.py $<TARGET_FILE:biosphere>)
     add_test(NAME plugin_project COMMAND ${Python3_EXECUTABLE}

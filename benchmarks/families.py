@@ -21,6 +21,10 @@ def capture(directory, backend):
     )
     if [r["id"] for r in data] != [f"SUB{i:02}" for i in range(1, 13)]:
         raise ValueError("incomplete family evidence")
+    return summarize(data, backend)
+
+
+def summarize(data, backend):
     for r in data:
         if (
             r["backend"] != backend
@@ -47,6 +51,21 @@ def capture(directory, backend):
                 json.dumps(rows, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
             )
     return data
+
+
+def programs(directory, backend):
+    runtime = directory / "project-runtime"
+    files = [
+        directory / ("biosphere" + suffix) for suffix in ("", "-life", "-field", "-hypergraph")
+    ]
+    if backend != "cpu":
+        files.extend(sorted(directory.glob(f"biosphere-*-{backend}")))
+    files.extend(sorted(runtime.rglob("*.py")))
+    return sha(
+        json.dumps(
+            {str(p.relative_to(directory)): sha(p.read_bytes()) for p in files}, sort_keys=True
+        ).encode()
+    )
 
 
 def main():
@@ -77,22 +96,11 @@ def main():
         return
     if cases != capture(directory, backend):
         raise ValueError("family evidence changed between repetitions")
-    runtime = directory / "project-runtime"
-    files = [
-        directory / ("biosphere" + suffix) for suffix in ("", "-life", "-field", "-hypergraph")
-    ]
-    if backend != "cpu":
-        files.extend(sorted(directory.glob(f"biosphere-*-{backend}")))
-    files.extend(sorted(runtime.rglob("*.py")))
     receipt = {
         "schema": schema,
         "build": json.loads((directory / "build-info.json").read_bytes()),
         "host": platform.platform(),
-        "programs_sha256": sha(
-            json.dumps(
-                {str(p.relative_to(directory)): sha(p.read_bytes()) for p in files}, sort_keys=True
-            ).encode()
-        ),
+        "programs_sha256": programs(directory, backend),
         "repetitions": 2,
         "cases": cases,
     }
