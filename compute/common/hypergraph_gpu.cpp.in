@@ -7,6 +7,7 @@
 #include <cuda_runtime.h>
 #endif
 #include "compute/common/hypergraph_dispatch.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace biosphere::hypergraph {
@@ -53,6 +54,7 @@ class Device final : public Backend {
                  Run run) {
         Scratch tmp;
         check(@api@Malloc(reinterpret_cast<void **>(&tmp.data), bytes));
+        meter.device_peak_bytes = std::max<uint64_t>(meter.device_peak_bytes, bytes);
         check(@api@Memcpy(tmp.data, src, upload, @api@MemcpyHostToDevice));
         return run([&](unsigned phase, unsigned count, unsigned offset, void *dst, size_t bytes) {
             rewrite<<<(count + group_width - 1) / group_width, group_width>>>(

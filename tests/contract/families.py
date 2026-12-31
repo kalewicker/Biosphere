@@ -20,7 +20,25 @@ def call(*args, code=0):
 
 
 def budget_checks():
+    import struct
+
     from runtime import families, family_budget
+    from runtime.family_native import field_error
+
+    # A non-center concentration can diverge without changing the endpoint.
+    frame = bytes(44)
+    for changed in (
+        frame[:-1],
+        b"x" + frame[1:],
+        bytes(36) + struct.pack("<ff", 0.001, 0),
+        bytes(36) + struct.pack("<ff", float("nan"), 0),
+    ):
+        try:
+            field_error(changed, frame, 1)
+        except ValueError as exc:
+            assert "field" in str(exc)
+        else:
+            raise AssertionError("invalid field frame admitted")
 
     # Planning can invoke the native planners. It must never start a run,
     # including when the last family exceeds capacity.
@@ -68,38 +86,10 @@ def desktop():
     window.show()
     assert window.choice.count() == 12
     launches = [(i, "cpu", expected) for i, expected in enumerate(results)]
-    if "--device" in sys.argv:
-        backend = sys.argv[sys.argv.index("--device") + 1]
-        row = call(*command, "--run", "SUB03", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((2, backend, row))
-        row = call(*command, "--run", "SUB05", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((4, backend, row))
-        row = call(*command, "--run", "SUB06", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((5, backend, row))
-        row = call(*command, "--run", "SUB07", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((6, backend, row))
-        row = call(*command, "--run", "SUB08", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((7, backend, row))
-        row = call(*command, "--run", "SUB09", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((8, backend, row))
-        row = call(*command, "--run", "SUB10", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((9, backend, row))
-        row = call(*command, "--run", "SUB11", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((10, backend, row))
-        row = call(*command, "--run", "SUB12", "--backend", backend)[0]
-        assert row["view"]["placement"]["backend"] == backend
-        launches.append((11, backend, row))
+    launches.extend((i, row["backend"], row) for i, row in enumerate(device_results))
     for i, backend, expected in launches:
         window.choice.setCurrentIndex(i)
-        assert window.backend.isVisible() == (i in (2, 4, 5, 6, 7, 8, 9, 10, 11))
+        assert window.backend.isVisible()
         index = window.backend.findData(backend)
         assert index >= 0
         window.backend.setCurrentIndex(index)
@@ -195,6 +185,39 @@ with TemporaryDirectory() as folder:
         {"vertex": i, "x": x, "y": y} for i, (x, y) in enumerate([(0, 0), (2, 0), (0, 1)])
     ]
     assert "unknown family" in call(*command, "--run", "SUB13", code=2)
+    device_results = []
+    if "--device" in sys.argv:
+        backend = sys.argv[sys.argv.index("--device") + 1]
+        flags = ("--backend", backend)
+        worker = cli.parent / f"biosphere-symbolic-{backend}"
+        missing = worker.rename(worker.with_suffix(".disabled"))
+        try:
+            assert "unavailable symbolic backend" in call(*command, "--run", "all", *flags, code=2)
+        finally:
+            missing.rename(worker)
+        device_plan = call(*command, "--plan", "all", *flags)
+        limits = []
+        for name, field in (("workspace", "workspace_bytes"), ("trace", "trace_bytes_bound")):
+            limit = device_plan[field]
+            flag = f"--{name}-bytes"
+            assert f"{name} requires" in call(
+                *command, "--run", "all", *flags, flag, str(limit - 1), code=2
+            )
+            limits.extend([flag, str(limit)])
+        device_results = call(*command, "--run", "all", *flags, *limits)
+        for row, case, card in zip(device_results, device_plan["cases"], catalog, strict=True):
+            assert row["id"] == case["id"] == card["id"] and row["backend"] == backend
+            for view, arm in (("view", "reference"), ("null_view", "null")):
+                evidence = row[view]
+                assert evidence["resources"]["plan"] == case[arm]
+                placement = evidence["placement"]
+                assert placement["backend"] == backend
+                assert 0 <= placement["device_buffer_bytes"] <= case[arm]["buffers"]["device"]
+                if row["id"] in ("SUB01", "SUB02", "SUB04"):
+                    assert (
+                        evidence["verified_frames"]
+                        == {"SUB01": 26, "SUB02": 17, "SUB04": 1 if arm == "null" else 2}[row["id"]]
+                    )
     if "--qt" in sys.argv:
         desktop()
     assets = runtime / "examples/families"

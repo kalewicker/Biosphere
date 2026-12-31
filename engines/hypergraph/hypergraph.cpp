@@ -189,6 +189,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
                     {"group_width", backend->group_width},
                     {"dispatches", backend->dispatches},
                     {"kernel", s.grow ? "double_live" : "swap_middle"}}}};
+    if (backend->name != "cpu")
+        trace["placement"]["buffer_bytes"] = backend->meter.device_peak_bytes;
     if (lineage) {
         trace["manifest_version"] = 2;
         trace["lineage"] = job.value("lineage_truncated", false) ? "truncated" : "complete";

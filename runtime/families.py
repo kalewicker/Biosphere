@@ -1,4 +1,4 @@
-"""LIB05. Run the same bounded CPU examples from Studio and the CLI."""
+"""LIB05. Run the same bounded examples from Studio and the CLI."""
 
 import hashlib
 import json
@@ -10,7 +10,9 @@ from . import family_budget
 from .family_controls import CONTROLS, estimate, variants
 from .plan import ROOT, encode, require
 
+NATIVE = {"SUB01": "life", "SUB02": "field", "SUB04": "hypergraph"}
 PROVIDERS = {
+    **NATIVE,
     "SUB03": "graph",
     "SUB05": "particle",
     "SUB06": "agent",
@@ -76,14 +78,14 @@ def inventory():
 
 
 def command(key, source, backend):
+    if key in NATIVE:
+        return "run", source, "output"
     if backend != "cpu":
         if key == "SUB10":
             return "recursive", source, "output", "--backend", backend
         if key in ("SUB06", "SUB07", "SUB11", "SUB12"):
             return "project", source.stem, source, "--backend", backend
         return "substrate", source, "--backend", backend
-    if key in ("SUB01", "SUB02", "SUB04"):
-        return "run", source, "output"
     if key == "SUB10":
         return "recursive", source, "output"
     if key in ("SUB06", "SUB07", "SUB11", "SUB12"):
@@ -233,6 +235,20 @@ def prepare_arm(binary, key, source, backend):
     native = json.loads(call(binary, tmp, "recursive-plan", source)) if key == "SUB10" else plan
     budget = family_budget.forecast(key, data, native)
     if backend != "cpu":
+        if plan:
+            require(
+                plan["placement"]["backend"] == backend
+                and plan["placement"]["policy"] == "require",
+                "unexpected native placement",
+            )
+            if key == "SUB04":
+                n = len(data["model"]["initial"]["edges"])
+                device = 4 * (12 * n + 2 * n * n)
+            else:
+                device = 2 * budget["buffers"]["current"] + (4 if key == "SUB01" else 0)
+            budget["buffers"]["device"] = device
+            budget["workspace_bytes"] += device
+            return source, data, plan, budget
         initial = data.get("initial")
         if key == "SUB03":
             n, m = len(initial["vertices"]), len(initial["links"])
@@ -303,11 +319,11 @@ def observe(binary, key, arm, control, backend):
     if plan:
         report = json.loads((tmp / "output/reports/summary.json").read_bytes())
         require(
-            report["backend"] == "cpu"
+            report["backend"] == backend
             and report["completed"] == report["planned"] == len(plan["jobs"])
             and not report["failed_attempts"]
             and report["study_sha256"] == plan["study_sha256"],
-            f"{key} incomplete CPU campaign",
+            f"{key} incomplete campaign",
         )
     else:
         report = json.loads(raw)
@@ -345,7 +361,14 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu" and key == "SUB12":
+    if backend != "cpu" and plan:
+        from .family_native import compare
+
+        cpu_path = tmp / "cpu.yaml"
+        cpu_path.write_text(encode({**data, "execution": {**data["execution"], "backend": "cpu"}}))
+        call(binary, tmp, "run", cpu_path, "cpu")
+        view.update(compare(binary, tmp, NATIVE[key], plan, report, budget["buffers"]["device"]))
+    elif backend != "cpu" and key == "SUB12":
         placement = report.pop("placement")
         cpu = json.loads(call(binary, tmp, "project", "symbolic", source))
         require(
@@ -481,6 +504,10 @@ def prepare(binary, card, tmp, backend):
     for name, digest in card["inputs"].items():
         data = (BUNDLE / name).read_bytes()
         require(hashlib.sha256(data).hexdigest() == digest, f"{key} changed input {name}")
+        if key in NATIVE and backend != "cpu":
+            token = b"  backend: cpu\n"
+            require(data.count(token) == 1, "expected one native CPU selection")
+            data = data.replace(token, f"  backend: {backend}\n".encode())
         (tmp / name).write_bytes(data)
     source = tmp / next(iter(card["inputs"]))
     reference = prepare_arm(binary, key, source, backend)
@@ -520,14 +547,13 @@ def check(binary, backend, card, reference, control, bad):
 def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, trace=None):
     require(selection == "all" or selection in CASES, "unknown family")
     if backend != "cpu":
-        require(
-            selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10, SUB11 or SUB12",
-        )
-        require(
-            (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),
-            f"unavailable {PROVIDERS[selection]} backend: {backend}",
-        )
+        require(backend in ("metal", "cuda", "rocm"), "unknown device backend")
+        for key in CASES if selection == "all" else [selection]:
+            provider = PROVIDERS[key]
+            require(
+                (binary / f"biosphere-{provider}-{backend}").is_file(),
+                f"unavailable {provider} backend: {backend}",
+            )
     binary = binary.resolve()
     with TemporaryDirectory() as folder:
         root = Path(folder).resolve()

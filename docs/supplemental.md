@@ -193,7 +193,8 @@ missing device runs. The counts measure rows, not effort.
    [SUB16 CPU controls](gallery.md#cpu-controls-and-observations) cover all
    twelve examples. [CPU preflight](gallery.md#cpu-family-preflight)
    checks payload estimates and observation caps for the pinned cases.
-   Extend provider coverage and qualify each family on Metal, CUDA and HIP.
+   [Device checks](gallery.md#device-checks-for-all-twelve-families) reproduced all
+   twelve on M1 Pro Metal. Qualify process memory and collect CUDA and HIP receipts.
    M04 remains open. The later model, editor, evolution, discovery and
    library work stays in the index.
 

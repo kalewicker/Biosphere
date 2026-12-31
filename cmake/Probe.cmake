@@ -135,3 +135,10 @@ foreach(engine IN ITEMS life field hypergraph graph particle agent token vm neur
     set_tests_properties(${engine}_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)
   endif()
 endforeach()
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME families_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+           ${PROJECT_SOURCE_DIR}/tests/contract/families.py $<TARGET_FILE:biosphere>
+           --device ${BIOSPHERE_PROBE})
+  set_tests_properties(families_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 240 LABELS hardware)
+endif()

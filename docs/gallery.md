@@ -133,6 +133,35 @@ The CPU reduction accepts up to 4,096 vertices and 65,536 links and emits
 incoming and outgoing counts per vertex. These examples check selected
 observations. Full replay and accelerator qualification have separate gates.
 
+### Device checks for all twelve families
+
+Select an installed backend in Studio or require it for the whole catalog.
+Replace `metal` with `cuda` or `rocm` on the corresponding build. The runner
+checks that all selected workers exist before planning. Native plans probe
+the device. A missing worker fails the selection without falling back to CPU.
+
+```sh
+biosphere project families --plan all --backend metal
+biosphere project families --run all --backend metal
+python3 -B benchmarks/families.py build/macos-metal --backend metal --write families-metal.json
+```
+
+Life, Gray–Scott and ordered hypergraphs use temporary copies of the
+hash-checked recipes with the requested backend. Each valid arm also runs
+on CPU. The comparison checks the planned worker digest, device, dispatches
+and buffer sizes. Life requires identical saved grids and population counts.
+Gray–Scott checks every saved concentration against an absolute tolerance
+of 2e-6 plus 2e-5 times the absolute CPU value. Hypergraph snapshots and
+ordered candidates, winners and rejections must agree. Each backend records
+its own conflict rounds. The disconnected control stops at the initial state.
+
+The [M1 Pro Metal receipt](../benchmarks/receipts/families-metal-m1-pro.json)
+records two matching passes. All twelve references dispatched device work.
+The idle agent control has zero requests and zero dispatches. Device receipts
+include native worker hashes, so exact comparison requires the same binaries.
+These checks cover the listed operations and logical buffers. Peak process
+memory and physical CUDA and HIP comparisons remain open.
+
 ### CPU controls and observations
 
 Each launch runs the reference and a null in separate temporary directories.

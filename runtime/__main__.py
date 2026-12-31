@@ -22,7 +22,7 @@ def main():
         "--backend",
         choices=("cpu", "metal", "cuda", "rocm"),
         default="cpu",
-        help="require a SUB03, SUB05, SUB06, SUB07, SUB08, SUB09, SUB10, SUB11 or SUB12 provider",
+        help="require this backend for every selected family",
     )
     family_mode = families_parser.add_mutually_exclusive_group()
     family_mode.add_argument("--run", metavar="SUBxx|all")
