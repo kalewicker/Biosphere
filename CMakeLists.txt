@@ -133,6 +133,11 @@ if(BUILD_TESTING)
   set_tests_properties(unknown_command PROPERTIES WILL_FAIL TRUE)
   find_package(Python3 3.10 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_executable(agent-kernel-test apps/cli/agent_worker.cpp tests/contract/agent_kernel.cpp)
+    target_link_libraries(agent-kernel-test PRIVATE biosphere_core)
+    add_test(NAME agent_kernel COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/agent.py $<TARGET_FILE:biosphere>
+             $<TARGET_FILE:agent-kernel-test> host-test ${PROJECT_BINARY_DIR}/agent-host.json)
     add_test(NAME graph_cpu COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/graph.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:biosphere> cpu ${PROJECT_BINARY_DIR}/graph-cpu.json)

@@ -1,0 +1,73 @@
+{
+  "schema": "biosphere.agent.integer_shares.v1",
+  "backend": "metal",
+  "vectors": [
+    {
+      "groups": 0,
+      "requests": 0,
+      "input": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "grants": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 0,
+        "dispatches": 0,
+        "group_width": 32,
+        "operation": "agent.integer_shares.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    },
+    {
+      "groups": 512,
+      "requests": 1536,
+      "input": "0fd991a462088b9b78c67386bb6f92b462bfc8387890f662082650e7997866e6",
+      "grants": "729c3f185f54fc6fe28948ee81ae32b484531ffdc2e17b264a6cb365b872d54f",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 98304,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "agent.integer_shares.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    },
+    {
+      "groups": 260,
+      "requests": 3992,
+      "input": "5e762fda772309b3c9a8b73d83671fc6696f2eb130022bebdbb6ddabec3a03bc",
+      "grants": "fee0508e46c294f6193130f84d973a79089dd2ce81f354e3aabcc6c57762f1cc",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 255488,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "agent.integer_shares.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    },
+    {
+      "groups": 1,
+      "requests": 8192,
+      "input": "d34fe9b0480d54d63961a32661284bb496cdcfeaf252f5f7667194be2f180c43",
+      "grants": "58af328823a076097dedb475f6a170d0bed6b05c1c652bdd467bb62bb864b9ce",
+      "placement": {
+        "backend": "metal",
+        "device": "Apple M1 Pro",
+        "device_buffer_bytes": 524288,
+        "dispatches": 2,
+        "group_width": 32,
+        "operation": "agent.integer_shares.v1",
+        "runtime": "Version 15.8.3 (Build 24H241)"
+      }
+    }
+  ],
+  "worker_sha256": "c9eeafa7f41d67aee78b5152b539f7704fdb099a96033e0621d84ae00efcad95",
+  "first": "5049057432e1625a0207f8731c54537ba893226e646772e06f2eda5749e39354",
+  "second": "b8fe24601ea1ea5a42229d8c2b9f2c956dfc3ba0a7ad3880aeb1375977a7b583",
+  "multiple": "79ea0f8eb8d611f32f611f07ded5f5c325e88bbf3bd56f9476a7fc34f3937f99",
+  "tied": "c29d6311c225b5dabc593611c4d5c2691188c511b03c0dfded49d2c912a90df4",
+  "control": "biosphere project: error: duplicate agent",
+  "status": "passed"
+}

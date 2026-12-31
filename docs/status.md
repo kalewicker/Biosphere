@@ -8,9 +8,11 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
-[SUB05 device forces](particles.md#device-forces) passed the M1 Pro Metal contract including exhaustive first-step forces, exact same-provider continuation and the dense coincidence regression. CPU binning and FP64 integration remain on the host. CUDA and HIP builds and physical receipts remain open.
+[SUB06 integer allocation](agents.md#device-allocation) passed the physical M1 Pro Metal contract with exact grant, receipt and checkpoint agreement. The [Linux builds](https://github.com/kalewicker/Biosphere/actions/runs/52905773268) verified CUDA and HIP compilation for the prior graph and particle workers. The new agent worker requires its own build checks and all three still require physical Linux receipts.
 
-[SUB03 device reduction](devices.md#directed-graph-reduction) reproduces the CPU multigraph example, null and four additional valid cases on M1 Pro Metal. CUDA and HIP sources share the reduction kernel. Their builds and device results are unverified.
+[SUB05 device forces](particles.md#device-forces) passed the M1 Pro Metal contract including exhaustive first-step forces, exact same-provider continuation and the dense coincidence regression. CPU binning and FP64 integration remain on the host. Physical CUDA and HIP receipts remain open.
+
+[SUB03 device reduction](devices.md#directed-graph-reduction) reproduces the CPU multigraph example, null and four additional valid cases on M1 Pro Metal. CUDA and HIP sources share the reduction kernel. Physical CUDA and HIP results remain unverified.
 
 [LIB06](extensions.md#portable-research-templates) transfers the four research templates between fresh installation prefixes on one host. The receiver verifies inputs, preserves experiment IDs and diagnoses missing or incompatible optional SDK providers. Three partial and eight hardware rows remain in the [supplemental register](supplemental.md).
 

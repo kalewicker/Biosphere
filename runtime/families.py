@@ -10,7 +10,7 @@ from . import family_budget
 from .family_controls import CONTROLS, estimate, variants
 from .plan import ROOT, encode, require
 
-PROVIDERS = {"SUB03": "graph", "SUB05": "particle"}
+PROVIDERS = {"SUB03": "graph", "SUB05": "particle", "SUB06": "agent"}
 BUNDLE = ROOT / "examples/families"
 
 # Family, inputs and expected observations. Only fixed commands can be launched.
@@ -67,6 +67,8 @@ def inventory():
 
 def command(key, source, backend):
     if backend != "cpu":
+        if key == "SUB06":
+            return "project", "agents", source, "--backend", backend
         return "substrate", source, "--backend", backend
     if key in ("SUB01", "SUB02", "SUB04"):
         return "run", source, "output"
@@ -223,6 +225,8 @@ def prepare_arm(binary, key, source, backend):
         if key == "SUB03":
             n, m = len(initial["vertices"]), len(initial["links"])
             device = 4 * (2 * n + 1 + 2 * m + 4 * n)
+        elif key == "SUB06":
+            device = 64 * sum(len(a.get("requests", [])) for a in data["phase"]["actions"])
         else:
             n = len(initial["bodies"])
             m = min(initial["pair_cap"], n * (n - 1) // 2) + len(initial["bonds"])
@@ -281,7 +285,17 @@ def observe(binary, key, arm, control, backend):
         cost["projected_bytes"] = plan["storage"]["projected_bytes"]
     resources = family_budget.verify(budget, endpoint, rows, report)
     view = {"work": cost, "rows": rows, "resources": resources}
-    if backend != "cpu" and key == "SUB05":
+    if backend != "cpu" and key == "SUB06":
+        cpu = json.loads(call(binary, tmp, "project", "agents", source))
+        placement = report.pop("placement")
+        require(
+            report == cpu
+            and placement["backend"] == backend
+            and placement["device_buffer_bytes"] <= budget["buffers"]["device"],
+            "agent device result differs from CPU",
+        )
+        view.update(placement=placement)
+    elif backend != "cpu" and key == "SUB05":
         placement = report["placement"]
         require(
             placement["backend"] == backend
@@ -366,7 +380,7 @@ def run(binary, selection, *, backend="cpu", plan_only=False, workspace=None, tr
     if backend != "cpu":
         require(
             selection in PROVIDERS and backend in ("metal", "cuda", "rocm"),
-            "device selection requires SUB03 or SUB05",
+            "device selection requires SUB03, SUB05 or SUB06",
         )
         require(
             (binary / f"biosphere-{PROVIDERS[selection]}-{backend}").is_file(),

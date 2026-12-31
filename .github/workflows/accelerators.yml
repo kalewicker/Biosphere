@@ -12,6 +12,7 @@ on:
       - 'apps/cli/hypergraph_worker.cpp'
       - 'apps/cli/graph*'
       - 'engines/graph/**'
+      - 'apps/cli/agent_worker.cpp'
       - 'apps/cli/particle_worker.cpp'
       - 'apps/cli/substrate.hpp'
       - 'engines/particle/**'

@@ -22,7 +22,7 @@ def main():
         "--backend",
         choices=("cpu", "metal", "cuda", "rocm"),
         default="cpu",
-        help="require a SUB03 or SUB05 provider",
+        help="require a SUB03, SUB05 or SUB06 provider",
     )
     family_mode = families_parser.add_mutually_exclusive_group()
     family_mode.add_argument("--run", metavar="SUBxx|all")
@@ -49,6 +49,7 @@ def main():
     tokens.add_argument("previous", nargs="?", type=Path)
     agents = sub.add_parser("agents", help="settle one bounded agent phase")
     agents.add_argument("source", type=Path)
+    agents.add_argument("--backend", choices=("cpu", "metal", "cuda", "rocm"), default="cpu")
     agents.add_argument("previous", nargs="?", type=Path)
     selection = sub.add_parser("selection", help="compare matched reproductive opportunities")
     selection.add_argument("source", type=Path)
@@ -508,9 +509,11 @@ def main():
 
             result = run(args.source, args.previous)
         elif action == "agents":
+            from engines.coupled.agent_device import IntegerAllocator
             from engines.coupled.agents import run
 
-            result = run(args.source, args.previous)
+            allocator = None if args.backend == "cpu" else IntegerAllocator(args.bin, args.backend)
+            result = run(args.source, args.previous, allocator=allocator)
         elif action == "grant":
             result = research.issue(Project(args.project, args.bin), Path(args.policy))
         elif action == "revoke":

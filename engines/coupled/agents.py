@@ -198,11 +198,11 @@ def _commands(phase, actors, stocks, used, units, reserve):
     return commands
 
 
-def _clear(groups, commands, inbox, stocks, balances, cap, units, pool):
+def _clear(groups, commands, inbox, stocks, balances, cap, units, pool, allocator):
     """Commit all accepted debits and credits together within each activation group."""
     transfers = []
     suppressed = []
-    clear = settle_units if units else settle
+    clear = allocator if allocator is not None else (settle_units if units else settle)
     for group in groups:
         claims = []
         for i, key in enumerate(group):
@@ -303,7 +303,7 @@ def _lifecycle(state, tick, order, actors, commands, balances, stocks, pending, 
     return next_agents, births, deaths, retired, conceptions
 
 
-def advance(state, phase, pool=None):
+def advance(state, phase, pool=None, *, allocator=None):
     """Stage all effects privately. No caller-owned state changes on failure."""
     # Callers may keep any storage order between commits.
     if isinstance(state, dict) and "agents" in state:
@@ -349,7 +349,12 @@ def advance(state, phase, pool=None):
     used = set(state["used"])
     commands = _commands(phase, actors, stocks, used, units, reserve)
     groups = [order] if synchronous else [[key] for key in order]
-    transfers, suppressed = _clear(groups, commands, inbox, stocks, balances, cap, units, pool)
+    require(
+        allocator is None or (synchronous and units), "device requires synchronous integer agents"
+    )
+    transfers, suppressed = _clear(
+        groups, commands, inbox, stocks, balances, cap, units, pool, allocator
+    )
     next_agents, births, deaths, retired, conceptions = _lifecycle(
         state, tick, order, actors, commands, balances, stocks, pending, units
     )
@@ -397,7 +402,7 @@ def advance(state, phase, pool=None):
     return deepcopy(updated), deepcopy(receipt)
 
 
-def run(source, previous):
+def run(source, previous, *, allocator=None):
     doc = json.loads(read(source), object_pairs_hook=unique)
     require(
         isinstance(doc, dict)
@@ -409,8 +414,10 @@ def run(source, previous):
         if previous is None
         else restore(json.loads(read(previous), object_pairs_hook=unique)["checkpoint"])
     )
-    updated, receipt = advance(state, doc["phase"])
+    updated, receipt = advance(state, doc["phase"], allocator=allocator)
     result = {"checkpoint": snapshot(updated), "receipt": receipt}
+    if allocator is not None:
+        result["placement"] = allocator.placement
     require(len(json.dumps(result, indent=2)) + 1 <= 4 * MIB, "agent result exceeds 4 MiB")
     return result
 

@@ -90,3 +90,53 @@ against independent quotient and remainder calculations, tests asynchronous
 order sensitivity and resumes delayed deliveries across processes.
 This CPU interface runs explicit action buffers. [Genome variation](genomes.md) is optional at birth. Accelerator
 qualification remains separate.
+
+## Device allocation
+
+Select **Substrate examples → SUB06 Agent** in Studio or use an installed
+worker for synchronous integer exchange. The default remains CPU. The
+device path rejects asynchronous and rational models, missing workers
+and unavailable hardware.
+
+```sh
+biosphere project families --plan SUB06 --backend metal
+biosphere project families --run SUB06 --backend metal
+biosphere project agents examples/agents.json --backend metal > first.json
+biosphere project agents examples/agents-next.json first.json
+```
+
+The host checks identities and receiver reservations and filters claims
+using committed stocks and delivered messages. It groups eligible claims
+by source, preserving agent ID then request ID order. Each nonempty
+batch uses two dispatches of `agent.integer_shares.v1`.
+
+1. One lane per request computes its integer floor and remainder.
+   Three unsigned 32-bit words hold aggregate demand and intermediate
+   remainders. Processing the 63 bits of the request in order avoids
+   storing a potentially 126-bit product.
+2. Each lane ranks its remainder within its source, counting earlier
+   requests first on ties. It adds one unit if its rank is below the
+   remaining allocatable stock.
+
+The second pass takes quadratic work within each source. Device storage
+is 64 bytes per eligible claim, at most 512 KiB for 8,192 requests.
+Preflight allows for all submitted claims. An idle phase reports zero
+dispatches. Before committing, the host verifies each share, the total
+spent per source and the ordering across the rounding boundary. The
+existing host lifecycle applies births, deaths and deliveries. Placement
+metadata stays outside the checkpoint and phase receipt. A CPU run can
+resume a Metal checkpoint and vice versa.
+
+The [contract](../tests/contract/agent.py) compares 13,720 grants with
+independent integer division and sorting. It includes zero stock,
+maximum 63-bit requests, randomized contention and an 8,192-claim
+single source. Phase tests cover permuted storage, multiple sources,
+tied ports, suppressed claims and delivery after sender death. The
+[M1 Pro receipt](../benchmarks/receipts/agent-metal-m1-pro.json) records
+the physical device and result digests. The host arithmetic test runs
+the same kernel serially and provides no device evidence.
+
+```sh
+ctest --preset cpu-dev -R '^(agent_kernel|agent_phases)$' --output-on-failure
+ctest --preset macos-metal -R '^agent_metal$' --output-on-failure
+```

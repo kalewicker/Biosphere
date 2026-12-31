@@ -1,0 +1,10 @@
+constexpr auto agent_source = R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+@AGENT_MATH@
+kernel void agent_allocate(device uint *data [[buffer(0)]],
+                           constant uint2 &args [[buffer(1)]],
+                           uint k [[thread_position_in_grid]]) {
+    agent_step(data, args.x, args.y, k);
+}
+)MSL";
