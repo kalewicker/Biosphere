@@ -74,8 +74,7 @@ two one-minute windows. The M1 Pro completed 300,544 measured updates
 and 462 mixed campaigns in 77 cycles. The older v1 pilot completed 522
 campaigns in 60.135 seconds. The v2 pilot took 60.775 seconds, about
 12% fewer campaigns per second. This comparison spans different builds,
-instrumentation and concurrent test activity. Repeat with matched builds
-on an idle host before deciding whether to accept a regression.
+instrumentation and concurrent test activity. See the [matched comparison](#mixed-throughput-investigation) below.
 
 The verifier reads the sibling JSONL stream, reconciles the Life steps,
 memory samples, cycle counts and replay digests and checks both clocks.
@@ -91,6 +90,57 @@ window. Each checks a single attempt. They cannot establish coverage of
 other GPU families, installer quality or the rest of the release matrix.
 The package payload digest covers relative file names and content hashes
 before any worker removal. Archive hashes may differ across packaging runs.
+
+### Mixed throughput investigation
+
+The historical build comes from c890e63. The current build started at
+ed6a041. Both Metal Life workers reproduced their archived pilot hashes
+exactly. All three recipes were byte-identical. The second comparison
+changed only the CLI binary among the seven measured programs. It uses
+process exit notifications for preflight and worker completion. Both
+paths still call waitpid to collect status and retain the 5 ms polling
+bound for progress and timeout checks. macOS uses kqueue and Linux uses
+pidfd when available. The measurement below covers macOS only.
+
+| M1 Pro Release comparison | Historical campaigns/s | Current without journaling | Current with journaling | Paired change with journal |
+|---|---:|---:|---:|---:|
+| [Before](../benchmarks/receipts/e13-compare-before-m1-pro.json) | 8.76 | 7.76 | 7.84 | −10.64% |
+| [After](../benchmarks/receipts/e13-compare-after-m1-pro.json) | 8.92 | 8.43 | 8.51 | −4.59% |
+
+Each column reports a median. The last column uses within-block ratios.
+Before the change three of six paired drops exceeded 10%. Afterward none
+did, with changes from −7.06% to +0.26%. Median CPU Life launch and run
+time with journaling fell from 60.2 to 45.2 ms. The journal write itself
+took a median 0.18 ms per full cycle in both comparisons. Retain journaling
+and recovery checks. The remaining mixed gap is below the investigation
+threshold on this fixture. Individual operations still cost more than
+their historical equivalents, especially CPU runs and report rebuilds.
+These aggregate measurements cannot isolate the costs of individual
+features added since c890e63.
+
+The [diagnostic](../benchmarks/e13_compare.py) runs separate first-use
+and warm-up cycles, then all six permutations of the three conditions.
+Each timed condition runs three complete cycles, 18 campaigns and 18
+reindexes. The same host runs CPU then Metal serially. Each campaign
+must match the first frame hash maps and reindex its reports byte for
+byte. The first-use observations can share caches. Each comparison
+used AC power with no recorded thermal warning. No other Biosphere
+tests ran during timing. Background OS activity was uncontrolled.
+The two comparisons were sequential. They do not measure endurance.
+
+To repeat on the original host and toolchain, use a fresh baseline
+directory, a built current macOS Metal preset and a new output path.
+The script requires the archived worker hashes. The offline test
+recomputes the summaries and checks the frames against the v2 pilot.
+
+```sh
+mkdir -p build/sys27-history
+git archive c890e630dfc47cede3431038e02920a3dfe7789f | tar -xf - -C build/sys27-history
+cmake -S build/sys27-history -B build/sys27-base -G Ninja -DCMAKE_BUILD_TYPE=Release -DBIOSPHERE_PROBE=metal -DBUILD_TESTING=OFF
+cmake --build build/sys27-base --parallel 5
+python3 -B benchmarks/e13_compare.py build/sys27-base build/macos-metal build/compare.json
+ctest --preset cpu-dev -R '^e13_comparison$' --no-tests=error --output-on-failure
+```
 
 ## SYS27 grid benchmarks
 

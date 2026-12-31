@@ -1,3 +1,4 @@
+#include "core/child_wait.hpp"
 #include "core/api.hpp"
 #include "engines/external/live.hpp"
 #include <chrono>
@@ -5,7 +6,6 @@
 #include <fcntl.h>
 #include <optional>
 #include <sys/wait.h>
-#include <thread>
 #include <unistd.h>
 
 namespace biosphere {
@@ -87,6 +87,7 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
     if (channel)
         channel->in_parent();
     int status = 0;
+    ChildWait wake(pid);
     auto stop = [&] {
         if (kill(-pid, SIGKILL) != 0)
             kill(pid, SIGKILL);
@@ -123,7 +124,7 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
                 return finish(failure("invalid_progress", SIGKILL));
             }
         }
-        std::this_thread::sleep_for(milliseconds(5));
+        wake.pause();
     }
     if (channel) {
         try {

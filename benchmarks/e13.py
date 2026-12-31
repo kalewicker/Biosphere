@@ -58,6 +58,52 @@ def check_catalog(db):
         )
 
 
+def log_cycle(journal, elapsed, cycle, reference, backends, previous):
+    row = {
+        "phase": "mixed",
+        "elapsed_ns": elapsed,
+        "wall_ns": time.time_ns(),
+        "cycle": cycle,
+    }
+    if reference:
+        fingerprint = hashlib.sha256(
+            json.dumps(list(reference.values()), sort_keys=True).encode()
+        ).hexdigest()
+        row["frames_sha256"] = fingerprint
+    with journal.open("a") as stream:
+        stream.write(json.dumps(row, separators=(",", ":")) + "\n")
+
+    check_clock(row, previous, 60 * NS * 6 * len(backends))
+    return row
+
+
+def check_frames(doc, engine, backend, reference):
+    rows = doc[engine]
+    values = [r["value"] for r in doc["runs"]]
+    require(
+        len(rows) == len(values) == doc["completed"]
+        and not doc["failed_attempts"]
+        and all(r["backend"] == backend and r["sha256"] for r in rows),
+        "mixed placement mismatch",
+    )
+    if engine == "field":
+        center = 0.005149519070982933
+        require(
+            len(values) == 1 and abs(values[0] - center) <= 2e-6 + 2e-5 * center,
+            "F1 endpoint mismatch",
+        )
+    else:
+        require(
+            values == ([5, 4] if engine == "life" else [2]),
+            "mixed endpoint mismatch",
+        )
+    hashes = [r["sha256"] for r in rows]
+    require(
+        hashes == reference.setdefault((backend, engine), hashes),
+        "mixed replay drift",
+    )
+
+
 def mixed(run, cli, examples, home, args, receipt):
     backends = list(dict.fromkeys(["cpu", args.backend]))
     stats = {
@@ -70,28 +116,7 @@ def mixed(run, cli, examples, home, args, receipt):
     reference = {}
     start = time.monotonic_ns()
 
-    previous = None
-
-    def log_cycle(elapsed):
-        nonlocal previous
-        row = {
-            "phase": "mixed",
-            "elapsed_ns": elapsed,
-            "wall_ns": time.time_ns(),
-            "cycle": stats["cycles"],
-        }
-        if reference:
-            fingerprint = hashlib.sha256(
-                json.dumps(list(reference.values()), sort_keys=True).encode()
-            ).hexdigest()
-            receipt["mixed_frames_sha256"] = row["frames_sha256"] = fingerprint
-        with args.journal.open("a") as stream:
-            stream.write(json.dumps(row, separators=(",", ":")) + "\n")
-
-        check_clock(row, previous, 60 * NS * 6 * len(backends))
-        previous = row
-
-    log_cycle(0)
+    previous = log_cycle(args.journal, 0, 0, reference, backends, None)
     while True:
         for backend in backends:
             for engine, recipe in (
@@ -108,38 +133,19 @@ def mixed(run, cli, examples, home, args, receipt):
                     run(cli, "run", study, root)
                     saved = reports(root)
                     doc = json.loads(saved[0])
-                    rows = doc[engine]
-                    values = [r["value"] for r in doc["runs"]]
                     require(
-                        len(rows) == len(values) == doc["completed"]
-                        and not doc["failed_attempts"]
-                        and doc["placement"]["policy"] == "require"
-                        and doc["placement"]["backend"] == backend
-                        and all(r["backend"] == backend and r["sha256"] for r in rows),
-                        "mixed placement mismatch",
+                        doc["placement"]["policy"] == "require"
+                        and doc["placement"]["backend"] == backend,
+                        "mixed campaign placement mismatch",
                     )
-                    if engine == "field":
-                        center = 0.005149519070982933
-                        require(
-                            len(values) == 1 and abs(values[0] - center) <= 2e-6 + 2e-5 * center,
-                            "F1 endpoint mismatch",
-                        )
-                    else:
-                        require(
-                            values == ([5, 4] if engine == "life" else [2]),
-                            "mixed endpoint mismatch",
-                        )
-                    hashes = [r["sha256"] for r in rows]
-                    require(
-                        hashes == reference.setdefault((backend, engine), hashes),
-                        "mixed replay drift",
-                    )
+                    check_frames(doc, engine, backend, reference)
                     run(cli, "reindex", root)
                     require(reports(root) == saved, "mixed report drift")
                     stats["campaigns"] += 1
         stats["cycles"] += 1
         elapsed = time.monotonic_ns() - start
-        log_cycle(elapsed)
+        previous = log_cycle(args.journal, elapsed, stats["cycles"], reference, backends, previous)
+        receipt["mixed_frames_sha256"] = previous["frames_sha256"]
         stats["seconds"] = elapsed / NS
         if stats["seconds"] >= args.mixed_seconds:
             return

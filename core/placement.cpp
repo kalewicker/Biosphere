@@ -1,3 +1,4 @@
+#include "core/child_wait.hpp"
 #include "engines/field/field.hpp"
 #include "engines/lattice/life.hpp"
 #include "operations.hpp"
@@ -5,7 +6,6 @@
 #include <csignal>
 #include <fcntl.h>
 #include <sys/wait.h>
-#include <thread>
 #include <unistd.h>
 namespace biosphere {
 const Json &operation_catalog() {
@@ -43,6 +43,7 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
         throw std::runtime_error(message + "preflight fork failed");
     using namespace std::chrono;
     auto deadline = steady_clock::now() + seconds(30);
+    ChildWait wake(pid);
     for (;;) {
         int status = 0;
         auto done = waitpid(pid, &status, WNOHANG);
@@ -59,7 +60,7 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
             }
             throw std::runtime_error(message + "preflight timeout");
         }
-        std::this_thread::sleep_for(milliseconds(5));
+        wake.pause();
     }
     // Native probes emit a single small record. Never wait for inherited writers.
     if (fcntl(reader.fd, F_SETFL, O_NONBLOCK) < 0)

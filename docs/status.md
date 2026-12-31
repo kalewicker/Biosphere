@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[SYS27 mixed throughput](release.md#mixed-throughput-investigation) reproduced a 10.64% median paired slowdown against c890e63 on M1 Pro. Waking on child exit reduced the gap to 4.59%. All frame hashes agreed across both comparisons.
+
 [SYS27 endurance evidence](release.md#verify-an-endurance-attempt) now includes per-sample RSS and step counts, mixed-cycle frame digests and separate checks for the 24-hour and 72-hour windows. A short pilot cannot satisfy either gate.
 
 [SYS28](release.md#installed-walkthroughs) ships starter, external adapter, recovery and SDK exercises. The installed guide passed automated rehearsal on macOS arm64. Fresh-user walkthroughs remain open.
