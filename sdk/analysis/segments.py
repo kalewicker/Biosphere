@@ -4,14 +4,12 @@ import ctypes
 import json
 import os
 import sys
+from functools import cache
 from pathlib import Path
 
 
-def read_segment(root, descriptor):
-    """Load a single observations.v1 descriptor from a trusted campaign inventory."""
-    folder = os.fsencode(root)
-    if b"\0" in folder:
-        raise ValueError("invalid recording path")
+@cache
+def _reader():
     extension = "dylib" if sys.platform == "darwin" else "so"
     name = (
         "biosphere_analysis.dll"
@@ -25,6 +23,15 @@ def read_segment(root, descriptor):
     release = lib.biosphere_analysis_free_v1
     release.argtypes = [ctypes.c_void_p]
     release.restype = None
+    return read, release
+
+
+def read_segment(root, descriptor):
+    """Load a single observations.v1 descriptor from a trusted campaign inventory."""
+    folder = os.fsencode(root)
+    if b"\0" in folder:
+        raise ValueError("invalid recording path")
+    read, release = _reader()
     output = ctypes.c_void_p()
     raw = json.dumps(descriptor, allow_nan=False).encode()
     status = read(folder, raw, ctypes.byref(output))

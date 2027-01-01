@@ -35,12 +35,9 @@ def check(folder):
     print(folder.name, len(rows), "rows checked")
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    root = Path(tmp)
-    prefix = root / "moved SDK"
-    shutil.copytree(sys.argv[1], prefix)
+def client(prefix, source):
+    root = prefix.parent
     sys.path.insert(0, str(prefix / "share/biosphere/analysis"))
-    source = Path(sys.argv[2]).resolve()
     # Move the data separately from the SDK, including a non-ASCII path.
     for model in ("life", "gray-scott", "hypergraph", "growth"):
         check(shutil.copytree(source / model, root / "Δ recording" / model))
@@ -55,3 +52,26 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([launcher, *args], cwd=root, check=True, timeout=40)
     for name in ("series.json", "histograms.jsonl", "report.json", "report.md"):
         assert (reference / name).read_bytes() == (report / name).read_bytes(), name
+
+
+if sys.argv[1] == "--client":
+    client(Path(sys.argv[2]), Path(sys.argv[3]))
+else:
+    # Windows keeps DLLs mapped until the reader exits. Require successful
+    # removal of the entire moved SDK after a real client lifetime.
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = shutil.copytree(sys.argv[1], Path(tmp) / "moved SDK")
+        subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                Path(__file__).resolve(),
+                "--client",
+                prefix,
+                Path(sys.argv[2]).resolve(),
+            ],
+            cwd=tmp,
+            check=True,
+            timeout=100,
+        )
