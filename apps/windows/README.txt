@@ -15,7 +15,7 @@ each selected grid and hypergraph worker. Hashes detect accidental
 changes. Obtain this kit only from a trusted build.
 
 Component support
-  Core          Recipe compiler, diagnostics, sample plugin source
+  Core          Campaign CLI, compiler, diagnostics, sample plugin source
   Life          CPU Life worker and boundary example
   Field         CPU Gray-Scott worker
   Hypergraph    CPU ordered rewrites
@@ -25,8 +25,14 @@ Component support
   Trace         Diagnostic CPU causal recording
   Analysis      C reader, import library and Python measurement client
 
-The campaign scheduler, Studio and GPU workers are unavailable in this
-build. Use the installed worker protocol from a compatible host.
+Run a campaign with the matching worker installed. The CLI uses system
+SQLite with JSON support. Choose new output directories outside the kit.
+
+./bin/biosphere.exe run share/biosphere/examples/life.yaml "$HOME/Life campaign"
+./bin/biosphere.exe query "$HOME/Life campaign" 0 4 --selected
+
+Live adapters, Python project scheduling, Studio and GPU workers are
+unavailable in this build.
 To build the sample observer DLL and test the installed C ABI, install
 CMake 3.25+ and Visual Studio C++ tools and run
 

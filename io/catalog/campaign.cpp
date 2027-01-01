@@ -13,9 +13,13 @@
 #include <map>
 #include <random>
 #include <set>
+#ifdef _WIN32
+#include "core/windows_process.hpp"
+#else
 #include <sys/file.h>
 #include <sys/utsname.h>
 #include <unistd.h>
+#endif
 
 namespace biosphere {
 namespace {
@@ -25,6 +29,9 @@ std::string extension(const Json &lock) {
            : lock.at("profile") == "field"    ? ".field"
                                               : ".life";
 }
+#ifdef _WIN32
+using Lease = windows::Lease;
+#else
 struct Lease {
     // Inherited by the worker so recovery waits for any orphan to exit.
     int fd;
@@ -40,11 +47,16 @@ struct Lease {
     Lease(const Lease &) = delete;
     ~Lease() { close(fd); }
 };
+#endif
 auto now_ms() {
     return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
 }
 std::string binary_id(const fs::path &binary) {
+#ifdef _WIN32
+    if (!fs::is_regular_file(binary) || binary.extension() != ".exe")
+#else
     if (!fs::is_regular_file(binary) || access(binary.c_str(), X_OK) != 0)
+#endif
         throw std::runtime_error("expected an executable file");
     return file_digest(binary);
 }
@@ -192,10 +204,14 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         auto execution = identity;
         execution["started_ms"] = now_ms();
         execution["wall_seconds"] = timeout;
+#ifdef _WIN32
+        execution["host"] = "Windows x64";
+#else
         struct utsname system{};
         if (uname(&system) == 0)
             execution["host"] =
                 std::string(system.sysname) + " " + system.release + " " + system.machine;
+#endif
         if (native) {
             execution["storage_policy"] = storage::policy();
             // Allocate real blocks before launching. Release them even if the
@@ -453,7 +469,8 @@ int latest_common(const fs::path &parent, const Json &origin, Json &extra) {
 
 bool retryable(const Json &a) {
     return a.at("state") == "failed" &&
-           (a.at("reason") == "worker_signal" || a.at("reason") == "interrupted");
+           (a.at("reason") == "worker_signal" || a.at("reason") == "worker_exception" ||
+            a.at("reason") == "interrupted");
 }
 
 // Reconciliation stops at the first terminal trial. Check the entire directory
@@ -529,7 +546,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
                 exhausted = true;
             started += (n == 1);
             retried += (n == 2);
-            a["path"] = relative.string();
+            a["path"] = relative.generic_string();
             a["selected"] = a.at("state") == "completed";
             if (lock.at("profile") != "external" &&
                 (a.at("state") == "failed" || a.at("state") == "pending") &&
@@ -550,7 +567,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
             if (a.at("selected") == true) {
                 job["state"] = "completed";
                 job["value"] = a.at("value");
-                job["source"] = relative.string();
+                job["source"] = relative.generic_string();
                 ++completed;
                 break;
             }
@@ -671,6 +688,10 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         lock["birth_protocol"] = 2;
     if (lock.at("profile") != "external")
         lock["sample_protocol"] = 1;
+#ifdef _WIN32
+    if (lock.at("profile") == "external" && lock.at("recipe").at("model").value("adapter_level", 1) > 1)
+        throw std::runtime_error("live adapter transport unavailable on Windows");
+#endif
     lock["segment_protocol"] = 1;
     lock["binary_sha256"] = binary_id(binary);
     if (lock.contains("placement"))

@@ -2,7 +2,11 @@
 #include "io/checkpoint/publication.hpp"
 #include <algorithm>
 #include <memory>
+#ifdef _WIN32
+#include <winsqlite3.h>
+#else
 #include <sqlite3.h>
+#endif
 
 namespace biosphere {
 namespace {
@@ -95,7 +99,9 @@ Json query(const fs::path &root, int first, int last, const std::string &run,
     sqlite3 *raw = nullptr;
     // SQLite may need to recreate WAL sidecars after a clean close. Never create
     // a missing catalog, and disable writes before preparing the range query.
-    auto rc = sqlite3_open_v2((root / "catalog.sqlite").c_str(), &raw, SQLITE_OPEN_READWRITE, nullptr);
+    auto filename = (root / "catalog.sqlite").u8string();
+    auto rc = sqlite3_open_v2(reinterpret_cast<const char *>(filename.c_str()), &raw,
+                              SQLITE_OPEN_READWRITE, nullptr);
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     auto check = [&](int status) {
         if (status != SQLITE_OK)

@@ -1,13 +1,19 @@
 #include "core/api.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
-#include "engines/recursive/arena.hpp"
 #include "io/storage/writer.hpp"
+#ifndef BIOSPHERE_CAMPAIGN_CLI
+#include "engines/recursive/arena.hpp"
 #include "sdk/host/cli.hpp"
 #include "substrate.hpp"
+#endif
 #include <cstdlib>
 #include <iostream>
 #include <string_view>
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 #include <vector>
 
 #include <charconv>
@@ -16,7 +22,14 @@
 #endif
 static biosphere::fs::path worker_dir() {
     namespace fs = std::filesystem;
-#ifdef __APPLE__
+#ifdef _WIN32
+    std::wstring path(32768, L'\0');
+    auto length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+    if (!length || length >= path.size())
+        throw std::runtime_error("cannot locate worker");
+    path.resize(length);
+    return fs::canonical(path).parent_path();
+#elif defined(__APPLE__)
     uint32_t size = 0;
     _NSGetExecutablePath(nullptr, &size);
     std::string path(size, '\0');
@@ -72,6 +85,7 @@ int main(int argc, char **argv) {
             std::cout << draft_source(read(argv[2])).dump() << '\n';
             return 0;
         }
+#ifndef BIOSPHERE_CAMPAIGN_CLI
         if (((command == "substrate" && (argc == 5 || argc == 6)) ||
              (command == "recursive" && (argc == 6 || argc == 7))) &&
             std::string_view(argv[argc - 2]) == "--backend") {
@@ -131,6 +145,7 @@ int main(int argc, char **argv) {
         }
         if (command == "sdk")
             return sdk::command(argc, argv, worker_dir());
+#endif
         if (command == "version" && argc == 2)
             std::cout << "Biosphere " << BIOSPHERE_VERSION << '\n';
         else if (command == "operations" && argc == 2)
@@ -179,10 +194,10 @@ int main(int argc, char **argv) {
                       std::string_view(argv[5]) == "--engine")))) {
             int tick = 0;
             std::string_view arg = argv[3];
-            auto [end, error] = std::from_chars(arg.begin(), arg.end(), tick);
+            auto [end, error] = std::from_chars(arg.data(), arg.data() + arg.size(), tick);
             if (arg == "latest")
                 tick = -1;
-            else if (error != std::errc{} || end != arg.end() || tick < 0)
+            else if (error != std::errc{} || end != arg.data() + arg.size() || tick < 0)
                 throw std::runtime_error("invalid restore tick");
             if (command == "inspect") {
                 std::cout << inspect_external(argv[2], tick).dump() << '\n';
@@ -200,8 +215,8 @@ int main(int argc, char **argv) {
             int cap = 0;
             if (argc == 7) {
                 std::string_view value = argv[6];
-                auto [last, err] = std::from_chars(value.begin(), value.end(), cap);
-                if (err != std::errc{} || last != value.end() || cap <= 0)
+                auto [last, err] = std::from_chars(value.data(), value.data() + value.size(), cap);
+                if (err != std::errc{} || last != value.data() + value.size() || cap <= 0)
                     throw std::runtime_error("invalid edge cap");
             }
             return run_native(fs::path(argv[2]) / "study.yaml", argv[4], worker_dir(), argv[2],
@@ -224,8 +239,8 @@ int main(int argc, char **argv) {
         } else if (command == "query" && argc >= 5) {
             auto time = [](std::string_view arg) {
                 int value = 0;
-                auto [end, error] = std::from_chars(arg.begin(), arg.end(), value);
-                if (error != std::errc{} || end != arg.end() || value < 0)
+                auto [end, error] = std::from_chars(arg.data(), arg.data() + arg.size(), value);
+                if (error != std::errc{} || end != arg.data() + arg.size() || value < 0)
                     throw std::runtime_error("invalid query time");
                 return value;
             };
@@ -249,12 +264,15 @@ int main(int argc, char **argv) {
         } else {
             std::cerr << "Usage: biosphere version | operations | validate RECIPE | plan RECIPE [--dry-run]\n"
                       << "       validate, plan and run accept repeated --set /pointer=JSON\n"
+#ifndef BIOSPHERE_CAMPAIGN_CLI
                       << "       biosphere sdk new|check|bench|run|rule|compile|execute|migrate|inspect ...\n"
+#endif
                       << "       biosphere run RECIPE NEW_CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere fork LIFE_CAMPAIGN PLAN.json NEW_CAMPAIGN\n"
                       << "       biosphere replay FORK_CAMPAIGN NEW_CAMPAIGN\n"
                       << "       biosphere restore NATIVE_CAMPAIGN STEP|latest NEW_CAMPAIGN "
                          "[--edge-cap N]\n"
+#ifndef BIOSPHERE_CAMPAIGN_CLI
                       << "       biosphere substrate REQUEST.json [PREVIOUS.json]\n"
                       << "       biosphere substrate REQUEST.json [PREVIOUS.json] --backend metal|cuda|rocm\n"
                       << "       biosphere recursive-plan PLAN.json\n"
@@ -262,6 +280,7 @@ int main(int argc, char **argv) {
                       << "       biosphere gallery list|create SLUG PROJECT|verify PROJECT\n"
                       << "       biosphere studio [PROJECT]\n"
                       << "       biosphere project --help\n"
+#endif
                       << "       biosphere resume CAMPAIGN [--engine EXECUTABLE]\n"
                       << "       biosphere pause CAMPAIGN | inspect CAMPAIGN TICK|latest\n"
                       << "       biosphere restore CAMPAIGN TICK|latest CHILD --engine PATH "

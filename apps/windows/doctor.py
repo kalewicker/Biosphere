@@ -51,38 +51,20 @@ def example(destination):
     destination = destination.resolve()
     if destination.is_relative_to(ROOT):
         raise ValueError("choose an output outside the installation")
-    worker = executable("life")
+    cli = ROOT / "bin/biosphere.exe"
     recipe = ROOT / "share/biosphere/examples/life.yaml"
-    plan = json.loads(subprocess.check_output([executable("compile"), recipe], timeout=30))
-    destination.mkdir()
+    subprocess.run(
+        [cli, "run", recipe, destination], check=True, timeout=250, stdout=subprocess.PIPE
+    )
+    summary = json.loads((destination / "reports/summary.json").read_bytes())
     counts = {}
-    for row in plan["jobs"]:
-        arm = row["treatment"]
-        if arm not in ("torus", "wall"):
-            raise ValueError("unexpected treatment")
-        folder = destination / arm
-        out = folder / "output"
-        out.mkdir(parents=True)
-        job = {
-            "protocol": 1,
-            "backend": "cpu",
-            "binary_sha256": sha(worker.read_bytes()),
-            "model": plan["models"][row["model_sha256"]],
-            "record": plan["recipe"]["record"],
-            "stop": plan["recipe"]["execution"]["stop"]["at"],
-            "seed": row["seed"],
-            "run_id": row["run_id"],
-        }
-        job["attempt_id"] = sha(json.dumps(job, sort_keys=True, separators=(",", ":")).encode())
-        request = folder / "input.json"
-        request.write_text(json.dumps(job))
-        subprocess.run([worker, request, out], check=True, timeout=120)
-        result = json.loads((out / "result.json").read_bytes())
+    for row in summary["runs"]:
+        out = destination / row["source"] / "output"
         evidence = json.loads((out / "evidence.json").read_bytes())
         frame = (out / "48.life").read_bytes()
-        if sha(frame) != evidence["sha256"]["48"] or sum(frame[28:]) != result["value"]:
+        if sha(frame) != evidence["sha256"]["48"] or sum(frame[28:]) != row["value"]:
             raise ValueError("final checkpoint mismatch")
-        counts[arm] = result["value"]
+        counts[row["treatment"]] = row["value"]
     if counts != {"torus": 5, "wall": 4}:
         raise ValueError(f"unexpected Life endpoints: {counts}")
     return counts

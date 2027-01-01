@@ -37,7 +37,7 @@ ANALYSIS = [
 
 
 def prepare(workers, sdk, stage):
-    files = {"bin/biosphere-compile.exe": "core"}
+    files = {"bin/biosphere-compile.exe": "core", "bin/biosphere.exe": "core"}
     for engine in ENGINES:
         files[f"bin/biosphere-{engine}.exe"] = engine
     for engine, recipe in EXAMPLES.items():

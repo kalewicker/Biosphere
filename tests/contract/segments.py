@@ -171,7 +171,7 @@ with tempfile.TemporaryDirectory() as folder:
     rows = verify(failed)
     assert len(rows) == 34 and all(not r["valid"] for r in rows)
     batch = tmp / "batch"
-    engine = CLI.with_name("seed-square")
+    engine = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else CLI.with_name("seed-square")
     if not engine.exists():
         engine = CLI.parents[1] / "libexec/biosphere/seed-square"
     study = tmp / "zero.yaml"

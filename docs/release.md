@@ -132,8 +132,28 @@ The compiler prints a recipe lock before device selection. An external
 host supplies protocol v1 job JSON and a fresh output directory to each
 grid or hypergraph worker. Keep these directories outside the prefix.
 To uninstall, stop the workers and remove the dedicated prefix.
-The [analysis SDK](instruments.md) installs separately. The full Windows
-campaign CLI, scheduler and Studio remain open.
+The [analysis SDK](instruments.md) installs separately.
+
+Windows worker builds include the native campaign CLI by default.
+It uses Windows job objects, exclusive file handles and system SQLite
+with JSON support. The coordinator selects and probes the installed
+CPU worker, saves an execution lock and indexes each attempt. It supports
+batch external executables at adapter level 1. The live socket adapters,
+Python project scheduler, Studio and GPU workers remain open on Windows.
+Use fresh directories outside the installation. For example, in PowerShell
+
+```powershell
+$cli = "./worker-install/bin/biosphere.exe"
+& $cli run worker-install/share/biosphere/examples/life.yaml "life run"
+& $cli query "life run" 0 4 --selected
+& $cli restore "life run" 12 "life continuation"
+& $cli report "life continuation"
+```
+
+`BIOSPHERE_CAMPAIGN_CLI=ON` also enables this build on POSIX with SQLite
+3.38+. The [process tests](../tests/contract/check.py) cover a busy lease,
+interruption, timeout, invalid outputs and retry. The Windows fixture
+simulates a fatal exception exit code to avoid opening a crash dialog.
 
 The [transfer contract](../tests/contract/worker_transfer.py) exports
 reference frames from a full CPU build. On the receiving host, it checks

@@ -72,9 +72,10 @@ def recovery(tmp):
     assert [a["ordinal"] for a in results["attempts"]] == [1, 1, 2, 1]
     assert len({a["attempt_id"] for a in results["attempts"]}) == 4
     crash = results["attempts"][1]
-    assert (crash["reason"], crash["code"]) == ("worker_signal", signal.SIGKILL)
+    expected = ("worker_exception", -1073741819) if sys.platform == "win32" else ("worker_signal", signal.SIGKILL)
+    assert (crash["reason"], crash["code"]) == expected
     assert "seed 2" in (root / crash["path"] / "logs/stderr.log").read_text()
-    assert "worker_signal" in md.read_text()
+    assert expected[0] in md.read_text()
     for path in re.findall(r'\]\(([^)]+)\)', md.read_text()):
         assert (md.parent / path).is_file(), path
     (root / "catalog.sqlite").unlink()

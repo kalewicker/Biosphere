@@ -1,12 +1,18 @@
+#ifdef _WIN32
+#include "core/windows_process.hpp"
+#else
 #include "core/child_wait.hpp"
+#endif
 #include "engines/field/field.hpp"
 #include "engines/lattice/life.hpp"
 #include "operations.hpp"
 #include <chrono>
+#ifndef _WIN32
 #include <csignal>
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#endif
 namespace biosphere {
 const Json &operation_catalog() {
     static const auto catalog = parse_json(operation_catalog_json);
@@ -17,6 +23,11 @@ namespace {
 Json probe(const fs::path &path, const std::string &backend, const std::string &width,
            const std::string &height) {
     std::string message = "required " + backend + " ";
+#ifdef _WIN32
+    if (!fs::is_regular_file(path))
+        throw std::runtime_error(message + "worker unavailable: " + path.filename().string());
+    auto result = parse_json(windows::probe(path, backend, width, height));
+#else
     if (!fs::is_regular_file(path) || access(path.c_str(), X_OK) != 0)
         throw std::runtime_error(message + "worker unavailable: " + path.filename().string());
     // A file-size limit on campaign publications must not truncate the probe.
@@ -81,6 +92,7 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
     if (!size || size == sizeof buffer)
         throw std::runtime_error(message + "invalid preflight output");
     auto result = parse_json(std::string(buffer, size));
+#endif
     if (result.at("backend") != backend)
         throw std::runtime_error(message + "preflight failed");
     return result;
@@ -196,7 +208,13 @@ fs::path select_worker(Json &lock, const fs::path &directory) {
     auto &params = lock.at("recipe").at("model").at("parameters");
     auto w = params.value("width", uint64_t{0}), h = params.value("height", uint64_t{0});
     auto path = [&](const std::string &backend) {
-        return backend == "cpu" ? cpu_path : fs::path(cpu_path.string() + "-" + backend);
+        auto binary = cpu_path;
+        if (backend != "cpu")
+            binary += "-" + backend;
+#ifdef _WIN32
+        binary += ".exe";
+#endif
+        return binary;
     };
     auto required = operations(lock);
     auto qualify = [&](const std::string &backend) {

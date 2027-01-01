@@ -43,3 +43,32 @@ install(TARGETS biosphere-life biosphere-field biosphere-hypergraph biosphere-co
         RUNTIME DESTINATION bin COMPONENT Workers)
 install(FILES examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
         DESTINATION share/biosphere/examples COMPONENT Workers)
+
+option(BIOSPHERE_CAMPAIGN_CLI "Include the standalone native campaign coordinator" ${WIN32})
+if(BIOSPHERE_CAMPAIGN_CLI)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS compute/operations/catalog.json)
+  file(READ compute/operations/catalog.json OPERATION_CATALOG)
+  configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
+  add_executable(biosphere apps/cli/main.cpp core/placement.cpp engines/external/process.cpp
+                 engines/external/live.cpp io/catalog/campaign.cpp io/catalog/catalog.cpp
+                 io/catalog/segments.cpp io/catalog/instruments.cpp io/reports/summary.cpp
+                 io/reports/table.cpp)
+  target_include_directories(biosphere PRIVATE ${PROJECT_BINARY_DIR})
+  target_compile_definitions(biosphere PRIVATE BIOSPHERE_CAMPAIGN_CLI BIOSPHERE_VERSION="${PROJECT_VERSION}-dev")
+  target_link_libraries(biosphere PRIVATE worker_core)
+  if(WIN32)
+    target_sources(biosphere PRIVATE core/windows_process.cpp)
+    target_link_libraries(biosphere PRIVATE winsqlite3)
+  else()
+    find_package(SQLite3 3.38 REQUIRED)
+    if(NOT TARGET SQLite3::SQLite3)
+      add_library(SQLite3::SQLite3 ALIAS SQLite::SQLite3)
+    endif()
+    target_link_libraries(biosphere PRIVATE SQLite3::SQLite3)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(seed-square tests/fixtures/seed_square.cpp)
+    target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
+  endif()
+  install(TARGETS biosphere RUNTIME DESTINATION bin COMPONENT Workers)
+endif()

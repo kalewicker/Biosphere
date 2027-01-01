@@ -1,6 +1,10 @@
 #include "io/catalog/catalog.hpp"
 #include <memory>
+#ifdef _WIN32
+#include <winsqlite3.h>
+#else
 #include <sqlite3.h>
+#endif
 
 namespace biosphere {
 void index(const fs::path &path, const Json &summary, IndexHook hook) {
@@ -9,7 +13,7 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
             hook(name);
     };
     sqlite3 *raw = nullptr;
-    int rc = sqlite3_open(path.c_str(), &raw);
+    int rc = sqlite3_open(reinterpret_cast<const char *>(path.u8string().c_str()), &raw);
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     auto check = [&](int status) {
         if (status != SQLITE_OK)

@@ -79,7 +79,8 @@ def windows(root, installer):
                     )
             marker = prefix / "unmanaged.txt"
             marker.write_bytes(b"preserve")
-            checkpoint = output / "torus/output/48.life"
+            runs = json.loads((output / "reports/summary.json").read_bytes())["runs"]
+            checkpoint = output / runs[0]["source"] / "output/48.life"
             saved = checkpoint.read_bytes()
         finally:
             run(prefix / "unins000.exe", *flags)
@@ -106,6 +107,8 @@ def staging(root, local):
     prefix = stage / "payload"
     for path in (prefix / "bin").glob("*.exe"):
         path.chmod(0o755)
+    # POSIX placement resolves siblings without an executable suffix.
+    (prefix / "bin/biosphere-life").symlink_to("biosphere-life.exe")
     selected = {"core", *setup.ENGINES, "analysis"}
     (prefix / "components.ini").write_text("[Biosphere]\nselected=" + ",".join(sorted(selected)))
     diagnose(prefix, root / "local results", selected)

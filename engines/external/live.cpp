@@ -1,12 +1,14 @@
 #include "engines/external/live.hpp"
+#include <climits>
+#ifndef _WIN32
 #include <arpa/inet.h>
 #include <cerrno>
-#include <climits>
 #include <cstring>
 #include <fcntl.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 namespace biosphere::external {
 namespace {
@@ -79,6 +81,7 @@ Json patched_view(const Json &view, const Json &patch) {
     return result;
 }
 
+#ifndef _WIN32
 Channel::Channel(const fs::path &dir, const Json &identity)
     : journal(initial(identity)), file(dir / "progress.json"),
       level(identity.value("adapter_level", 2)),
@@ -301,6 +304,7 @@ bool Channel::complete() const {
     const auto &points = journal.at("points");
     return ready && !points.empty() && points.back().at("tick") == points.back().at("total");
 }
+#endif
 Json receipt(const Json &journal) {
     const auto &points = journal.at("points");
     if (points.empty())
@@ -317,6 +321,11 @@ Json Channel::receipt() const { return external::receipt(journal); }
 Json read_progress(const fs::path &dir, const Json &identity) {
     auto path = dir / "progress.json";
     auto result = initial(identity);
+#ifdef _WIN32
+    if (!fs::exists(path))
+        return result;
+    auto bytes = read(path, 512 * 1024);
+#else
     // Open once so concurrent atomic replacement cannot mix sizes and contents.
     int fd = open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0 && errno == ENOENT)
@@ -337,6 +346,7 @@ Json read_progress(const fs::path &dir, const Json &identity) {
         check(n > 0);
         offset += n;
     }
+#endif
     auto data = parse_json(bytes);
     check(data.at("points").is_array() && !data.at("points").empty());
     int level = result.at("level");

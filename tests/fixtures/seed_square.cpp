@@ -1,5 +1,6 @@
 #include <chrono>
 #include <csignal>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -18,7 +19,11 @@ int main(int argc, char **argv) {
     if (seed != parameters.value("fault_seed", -1))
         fault = "none";
     if (fault == "kill_first" && job.at("ordinal") == 1)
+#ifdef _WIN32
+        std::_Exit(-1073741819); // Simulate STATUS_ACCESS_VIOLATION without a crash dialog.
+#else
         std::raise(SIGKILL);
+#endif
     if (fault == "delay_first" && job.at("ordinal") == 1)
         std::this_thread::sleep_for(std::chrono::milliseconds(800));
     if (fault == "timeout")
