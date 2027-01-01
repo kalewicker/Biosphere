@@ -16,7 +16,7 @@ int main(int argc, char **argv) {
             std::cout << biosphere::grids::benchmark(factory, argv[2], argv[3]).dump() << '\n';
             return 0;
         }
-        if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
+        if ((argc == 5 || argc == 6) && std::string_view(argv[1]) == "--preflight") {
             biosphere::Probe probe;
             Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
                       static_cast<uint32_t>(std::stoul(argv[4]))};
@@ -25,6 +25,9 @@ int main(int argc, char **argv) {
             std::vector<Cell> initial(grid.size());
             initial[0] = {0.5f, 0.25f};
             auto backend = factory(grid, initial);
+            if (argc == 6)
+                probe.cpu_threads = biosphere::configure_grid_threads(
+                    *backend, biosphere::parse_json(argv[5]), grid.height);
             if (backend->name != argv[2])
                 return 1;
             auto cells = backend->step();

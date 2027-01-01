@@ -1,3 +1,4 @@
+#include "core/grid_threads.hpp"
 #include "core/interactive.hpp"
 #include "engines/field/field.hpp"
 #include "engines/field/finite.hpp"
@@ -66,6 +67,9 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                        p.at("x").get<size_t>()) = {p.at("u"), p.at("v")};
     }
     auto backend = create(grid, initial);
+    unsigned threads = 0;
+    if (job.contains("cpu_threads"))
+        threads = configure_grid_threads(*backend, job.at("cpu_threads"), grid.height);
     if (job.contains("device") && job.at("device") != backend->device)
         throw std::runtime_error("pinned device mismatch");
     if (backend->name != job.at("backend").get<std::string>())
@@ -174,6 +178,8 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                     {"buffer_bytes", grid.size() * 16},
                     {"completed_steps", backend->completed},
                     {"host", "initialization, finite checks, sampling and snapshots"}}}};
+    if (threads)
+        trace["placement"]["cpu_threads"] = threads;
     Json result = {{"protocol", 1},
                    {"run_id", job.at("run_id")},
                    {"attempt_id", job.at("attempt_id")},
@@ -191,6 +197,10 @@ void summarize(const fs::path &root, Json &summary) {
         auto job = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
         auto grid = grid_of(job.at("model"));
         auto trace = evidence(dir, a);
+        if (summary.contains("placement") &&
+            trace.at("placement").value("cpu_threads", Json(nullptr)) !=
+                summary.at("placement").value("cpu_threads", Json(nullptr)))
+            throw std::runtime_error("CPU thread receipt mismatch");
         if (trace.at("backend") != summary.at("backend") ||
             trace.at("placement").at("completed_steps") != trace.at("dispatches") ||
             trace.at("centers").back().at(1) != a.at("value"))

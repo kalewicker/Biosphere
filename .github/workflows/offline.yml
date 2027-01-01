@@ -72,6 +72,7 @@ jobs:
       - run: cmake --build build/workers --config Release --parallel 4
       - run: cmake --install build/workers --config Release --component Workers --prefix worker-install
       - run: python -I -B tests/contract/worker_transfer.py verify worker-install worker-frames
+      - run: python -I -B tests/contract/threaded_grids.py worker-install/bin/biosphere.exe
       - run: python -I -B tests/contract/segments.py worker-install/bin/biosphere.exe --engine build/workers/Release/seed-square.exe
       - run: python -I -B tests/contract/e05.py build/workers/Release/biosphere.exe cpu
       - run: python -I -B tests/contract/check.py worker-install/bin/biosphere.exe build/workers/Release/seed-square.exe

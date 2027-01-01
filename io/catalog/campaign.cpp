@@ -162,6 +162,9 @@ std::pair<Json, Json> attempt_inputs(const fs::path &dir, const Json &identity, 
                     input["lineage_truncated"] = true;
             }
         }
+        const auto &execution = lock.at("recipe").at("execution");
+        if (execution.contains("cpu_threads"))
+            input["cpu_threads"] = execution.at("cpu_threads");
         input["model"] = model;
         input["record"] = lock.at("recipe").at("record");
         input["stop"] = lock.at("recipe").at("execution").at("stop").at("at");

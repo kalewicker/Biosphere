@@ -21,12 +21,12 @@ const Json &operation_catalog() {
 
 namespace {
 Json probe(const fs::path &path, const std::string &backend, const std::string &width,
-           const std::string &height) {
+           const std::string &height, const std::string &threads) {
     std::string message = "required " + backend + " ";
 #ifdef _WIN32
     if (!fs::is_regular_file(path))
         throw std::runtime_error(message + "worker unavailable: " + path.filename().string());
-    auto result = parse_json(windows::probe(path, backend, width, height));
+    auto result = parse_json(windows::probe(path, backend, width, height, threads));
 #else
     if (!fs::is_regular_file(path) || access(path.c_str(), X_OK) != 0)
         throw std::runtime_error(message + "worker unavailable: " + path.filename().string());
@@ -46,7 +46,7 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
         if (channel[1] != STDOUT_FILENO)
             close(channel[1]);
         execl(path.c_str(), path.c_str(), "--preflight", backend.c_str(), width.c_str(),
-              height.c_str(), static_cast<char *>(nullptr));
+              height.c_str(), threads.empty() ? nullptr : threads.c_str(), static_cast<char *>(nullptr));
         _exit(127);
     }
     close(channel[1]);
@@ -144,6 +144,8 @@ Json decide(const Json &lock, const Json &results) {
             failures += " " + pool[i].get<std::string>() + ": " + r.at("rejection").get<std::string>();
             continue;
         }
+        if (r.value("cpu_threads", Json(nullptr)) != exec.value("cpu_threads", Json(nullptr)))
+            throw std::runtime_error("CPU thread preflight mismatch");
         check_operations(r, required);
         if (policy == "auto" && (!r.at("probe_ns").is_number_unsigned() || r.at("probe_ns") == 0))
             throw std::runtime_error("invalid placement calibration");
@@ -163,6 +165,8 @@ Json decide(const Json &lock, const Json &results) {
                     {"reason", policy == "auto" ? "lowest measured probe time including readback"
                              : policy == "prefer" ? "first qualified declared provider"
                                                   : "required provider qualified"}};
+    if (exec.contains("cpu_threads"))
+        receipt["cpu_threads"] = exec.at("cpu_threads");
     receipt["sha256"] = digest(receipt.dump());
     return receipt;
 }
@@ -220,7 +224,10 @@ fs::path select_worker(Json &lock, const fs::path &directory) {
     auto qualify = [&](const std::string &backend) {
         check_budget(lock, backend);
         auto binary = path(backend);
-        auto result = probe(binary, backend, std::to_string(w), std::to_string(h));
+        auto threads = exec.contains("cpu_threads") ? exec.at("cpu_threads").dump() : "";
+        auto result = probe(binary, backend, std::to_string(w), std::to_string(h), threads);
+        if (result.value("cpu_threads", Json(nullptr)) != exec.value("cpu_threads", Json(nullptr)))
+            throw std::runtime_error("CPU thread preflight mismatch");
         check_operations(result, required);
         result["binary_sha256"] = file_digest(binary);
         result["transfers"] = backend == "cpu" ? Json::array()

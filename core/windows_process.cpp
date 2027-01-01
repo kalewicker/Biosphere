@@ -114,14 +114,17 @@ Exit execute(const fs::path &binary, const std::vector<fs::path> &args, HANDLE o
 }
 
 std::string probe(const fs::path &binary, const std::string &backend, const std::string &width,
-                  const std::string &height) {
+                  const std::string &height, const std::string &threads) {
     SECURITY_ATTRIBUTES security{sizeof(security), nullptr, TRUE};
     HANDLE in, out;
     require(CreatePipe(&in, &out, &security, 8192), "create probe pipe");
     Handle reader(in), writer(out);
     Handle err(CreateFileW(L"NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
                            &security, OPEN_EXISTING, 0, nullptr));
-    auto result = execute(binary, {"--preflight", backend, width, height}, out, err.value, 30, false);
+    std::vector<fs::path> args{"--preflight", backend, width, height};
+    if (!threads.empty())
+        args.emplace_back(threads);
+    auto result = execute(binary, args, out, err.value, 30, false);
     if (result.code)
         throw std::runtime_error("required " + backend + " worker preflight failed");
     DWORD bytes = 0;

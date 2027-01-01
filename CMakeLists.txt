@@ -616,6 +616,9 @@ if(BUILD_TESTING)
     set_tests_properties(experimental_correctness PROPERTIES TIMEOUT 90)
     add_test(NAME life_restore COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/life.py $<TARGET_FILE:biosphere> $<TARGET_FILE:biosphere-life>)
+    add_test(NAME threaded_grids COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/threaded_grids.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(threaded_grids PROPERTIES TIMEOUT 120)
     add_test(NAME device_placement COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/placement.py
              $<TARGET_FILE:biosphere>)
     add_test(NAME recipe_overrides COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/contract/recipes.py

@@ -182,6 +182,7 @@
               "items": {"type": "string", "minLength": 1, "maxLength": 80}
             },
             "queue_order": {"enum": ["by_seed", "by_treatment"]},
+            "cpu_threads": {"type": "integer", "minimum": 1, "maximum": 32},
             "max_workers": {
               "const": 1
             },
@@ -748,6 +749,7 @@
               "maxItems": 16,
               "items": {"type": "string", "minLength": 1, "maxLength": 80}
             },
+            "cpu_threads": {"type": "integer", "minimum": 1, "maximum": 32},
             "max_workers": {
               "const": 1
             },

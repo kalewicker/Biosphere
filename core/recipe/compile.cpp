@@ -200,6 +200,12 @@ Json compile(const std::string &recipe, RecipeUse use, const Json &overrides) {
     if (!overrides.empty())
         check(doc, schema.at("$defs").at(profile), schema, "");
     const auto &execution = doc.at("execution");
+    if (execution.contains("cpu_threads")) {
+        require(execution.at("backend") == "cpu" && execution.at("placement") == "require",
+                "cpu_threads requires pinned CPU placement");
+        require(execution.at("cpu_threads") <= doc.at("model").at("parameters").at("height"),
+                "cpu_threads exceeds grid height");
+    }
     if (execution.contains("alternatives")) {
         require(execution.at("placement") != "require", "require forbids alternatives");
         std::set<Json> pool{execution.at("backend")};

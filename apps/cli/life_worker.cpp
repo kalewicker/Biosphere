@@ -50,7 +50,7 @@ int main(int argc, char **argv) {
             std::cout << biosphere::sdk::portable(argv[2], argv[3], factory).dump() << '\n';
             return 0;
         }
-        if (argc == 5 && std::string_view(argv[1]) == "--preflight") {
+        if ((argc == 5 || argc == 6) && std::string_view(argv[1]) == "--preflight") {
             biosphere::Probe probe;
             Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
                       static_cast<uint32_t>(std::stoul(argv[4])), Boundary::fixed_zero};
@@ -60,6 +60,9 @@ int main(int argc, char **argv) {
             std::vector<uint8_t> cells(grid.size());
             cells[0] = cells[1] = cells[grid.width] = 1;
             auto backend = factory(grid, cells);
+            if (argc == 6)
+                probe.cpu_threads = biosphere::configure_grid_threads(
+                    *backend, biosphere::parse_json(argv[5]), grid.height);
             if (backend->name() != argv[2] || backend->count() != 3)
                 return 1;
             backend->step();

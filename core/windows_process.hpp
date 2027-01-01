@@ -44,5 +44,5 @@ fs::path python();
 Exit execute(const fs::path &binary, const std::vector<fs::path> &args, HANDLE out, HANDLE err,
              int seconds, bool inherit_lease, external::Channel *channel = nullptr);
 std::string probe(const fs::path &binary, const std::string &backend, const std::string &width,
-                  const std::string &height);
+                  const std::string &height, const std::string &threads);
 } // namespace biosphere::windows

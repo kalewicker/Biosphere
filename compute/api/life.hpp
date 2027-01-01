@@ -25,6 +25,8 @@ struct Dispatch {
 struct Backend {
     Meter meter;
     virtual ~Backend() = default;
+    // Configure before the first step. Accelerators cannot claim CPU lanes.
+    virtual unsigned configure_cpu(unsigned) { return 0; }
     virtual std::string_view name() const = 0;
     virtual Dispatch receipt() const = 0;
     virtual uint32_t count() const = 0;
