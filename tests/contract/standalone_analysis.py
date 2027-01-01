@@ -144,6 +144,12 @@ int main(int argc, char **argv) {
             return row["attempt_id"], row["series"], row["step"]
 
         assert rows and sorted(rows, key=key) == sorted(online, key=key)
+        if len(sys.argv) == 3:
+            export = Path(sys.argv[2]).resolve() / model
+            shutil.copytree(detached, export)
+            (export / "expected.json").write_text(json.dumps({
+                "pages": summary["segments"], "observations": online
+            }))
         if model == "growth":
             assert any(r["value"] is None and not r["valid"] for r in rows)
         assert b"identity" in call(exe, detached, json.dumps(dict(d, run_id="wrong")), code=1)
@@ -164,6 +170,8 @@ int main(int argc, char **argv) {
         "3",
         cwd=ROOT,
     )
+    if len(sys.argv) == 3:
+        shutil.copytree(reference, Path(sys.argv[2]).resolve() / "reference")
     for original in (
         reference,
         tmp / "life-report",

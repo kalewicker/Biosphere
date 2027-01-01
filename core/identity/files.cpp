@@ -1,12 +1,19 @@
 #include "core/evidence.hpp"
 #include "core/api.hpp"
+#include <algorithm>
 #include <array>
 #include <cerrno>
 #include <cstdlib>
+#ifdef _WIN32
+#include <windows.h>
+#include <bcrypt.h>
+#include <atomic>
+#else
 #include <unistd.h>
+#include <openssl/evp.h>
+#endif
 #include <fstream>
 #include <memory>
-#include <openssl/evp.h>
 #include <set>
 #include <sstream>
 
@@ -24,6 +31,37 @@ std::string read(const fs::path &path, size_t limit) {
 }
 void publish(const fs::path &path, const std::string &data) {
     fs::create_directories(path.parent_path());
+#ifdef _WIN32
+    static std::atomic<unsigned long long> serial{0};
+    auto tmp = path;
+    tmp += L".tmp." + std::to_wstring(GetCurrentProcessId()) + L"." + std::to_wstring(++serial);
+    auto file = CreateFileW(tmp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
+                            FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        throw std::system_error(GetLastError(), std::system_category(), "create temporary file");
+    DWORD error = ERROR_SUCCESS;
+    for (size_t offset = 0; offset < data.size();) {
+        DWORD written = 0;
+        auto chunk = static_cast<DWORD>(std::min<size_t>(data.size() - offset, 1048576));
+        if (!WriteFile(file, data.data() + offset, chunk, &written, nullptr)) {
+            error = GetLastError();
+            break;
+        }
+        if (!written) {
+            error = ERROR_WRITE_FAULT;
+            break;
+        }
+        offset += written;
+    }
+    if (!CloseHandle(file) && !error)
+        error = GetLastError();
+    if (!error && !MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
+        error = GetLastError();
+    if (error) {
+        DeleteFileW(tmp.c_str());
+        throw std::system_error(error, std::system_category(), "publish file");
+    }
+#else
     auto tmp = path.string() + ".tmp.XXXXXX";
     auto fail = [&](int error) {
         throw std::system_error(error, std::generic_category(), "cannot publish " + path.string());
@@ -51,8 +89,23 @@ void publish(const fs::path &path, const std::string &data) {
         ::unlink(tmp.c_str());
         fail(error);
     }
+#endif
 }
 static std::string hash_stream(std::istream &stream) {
+    unsigned char bytes[32];
+#ifdef _WIN32
+    BCRYPT_HASH_HANDLE handle = nullptr;
+    if (!BCRYPT_SUCCESS(BCryptCreateHash(BCRYPT_SHA256_ALG_HANDLE, &handle, nullptr, 0, nullptr, 0, 0)))
+        throw std::runtime_error("SHA-256 initialization failed");
+    std::unique_ptr<void, decltype(&BCryptDestroyHash)> ctx(handle, BCryptDestroyHash);
+    std::array<unsigned char, 65536> buf;
+    while (stream) {
+        stream.read(reinterpret_cast<char *>(buf.data()), buf.size());
+        if (!BCRYPT_SUCCESS(BCryptHashData(ctx.get(), buf.data(), static_cast<ULONG>(stream.gcount()), 0)))
+            throw std::runtime_error("SHA-256 update failed");
+    }
+    if (!stream.eof() || stream.bad() || !BCRYPT_SUCCESS(BCryptFinishHash(ctx.get(), bytes, sizeof(bytes), 0)))
+#else
     std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
     if (!ctx || EVP_DigestInit_ex(ctx.get(), EVP_sha256(), nullptr) != 1)
         throw std::runtime_error("SHA-256 initialization failed");
@@ -62,8 +115,8 @@ static std::string hash_stream(std::istream &stream) {
         if (EVP_DigestUpdate(ctx.get(), buf.data(), stream.gcount()) != 1)
             throw std::runtime_error("SHA-256 update failed");
     }
-    unsigned char bytes[32];
     if (!stream.eof() || stream.bad() || EVP_DigestFinal_ex(ctx.get(), bytes, nullptr) != 1)
+#endif
         throw std::runtime_error("SHA-256 read or finalization failed");
     std::string hex;
     for (auto b : bytes) {

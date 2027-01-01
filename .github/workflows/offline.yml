@@ -42,6 +42,30 @@ jobs:
           name: ubuntu-cpu-dev
           path: packages/*.deb
           retention-days: 1
+      - name: Export CPU pages and independent online observations
+        run: python3 -I -B tests/contract/standalone_analysis.py build/cpu-release/biosphere detached
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: detached-observations
+          path: detached/
+          retention-days: 1
+  windows-analysis:
+    needs: sender
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: detached-observations
+          path: detached
+      - run: cmake -S . -B build/analysis -A x64 -DBIOSPHERE_ANALYSIS_ONLY=ON -DBUILD_TESTING=ON
+      - run: cmake --build build/analysis --config Release --parallel 3
+      - run: ctest --test-dir build/analysis -C Release --output-on-failure --no-tests=error
+      - run: cmake --install build/analysis --config Release --component Analysis --prefix sdk-install
+      - run: python -I -B tests/contract/analysis_transfer.py sdk-install detached
   debian-install:
     needs: sender
     runs-on: ubuntu-24.04

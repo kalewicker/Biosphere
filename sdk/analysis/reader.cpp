@@ -14,8 +14,14 @@ const char *copy_text(const char *value) noexcept {
 
 biosphere::Json page(const char *root, const char *descriptor) {
     using namespace biosphere;
-    if (!root || !*root || !descriptor || std::strlen(descriptor) > 16384 ||
-        !fs::is_directory(fs::symlink_status(fs::path(root) / "segments")))
+    if (!root || !*root || !descriptor || std::strlen(descriptor) > 16384)
+        throw std::runtime_error("invalid recording or descriptor");
+#ifdef _WIN32
+    const fs::path folder(std::u8string(reinterpret_cast<const char8_t *>(root), std::strlen(root)));
+#else
+    const fs::path folder(root);
+#endif
+    if (!fs::is_directory(fs::symlink_status(folder / "segments")))
         throw std::runtime_error("invalid recording or descriptor");
     const auto d = parse_json(descriptor);
     if (!d.at("rows").is_number_unsigned() || !d.at("offsets").is_array() ||
@@ -24,7 +30,7 @@ biosphere::Json page(const char *root, const char *descriptor) {
     for (const auto &offset : d.at("offsets"))
         if (!offset.is_number_unsigned() || offset > 128 * 1024)
             throw std::runtime_error("invalid segment offset");
-    auto rows = read_segment(root, d);
+    auto rows = read_segment(folder, d);
     if (!d.at("first").is_number_unsigned() ||
         !d.at("last").is_number_unsigned() || d.at("last") > 256 ||
         d.at("first") > d.at("last") ||

@@ -13,7 +13,12 @@ def read_segment(root, descriptor):
     if b"\0" in folder:
         raise ValueError("invalid recording path")
     extension = "dylib" if sys.platform == "darwin" else "so"
-    lib = ctypes.CDLL(str(Path(__file__).resolve().with_name("libbiosphere_analysis." + extension)))
+    name = (
+        "biosphere_analysis.dll"
+        if sys.platform == "win32"
+        else "libbiosphere_analysis." + extension
+    )
+    lib = ctypes.CDLL(str(Path(__file__).resolve().with_name(name)))
     read = lib.biosphere_read_segment_v1
     read.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
     read.restype = ctypes.c_int

@@ -62,8 +62,8 @@ def markdown(report):
 
 def verify(folder):
     result = recompute(folder)
-    require(dump(result) == (folder / "report.json").read_text(), "measurement mismatch")
-    require(markdown(result) == (folder / "report.md").read_text(), "report mismatch")
+    require(dump(result) == (folder / "report.json").read_text(encoding="utf-8"), "measurement mismatch")
+    require(markdown(result) == (folder / "report.md").read_text(encoding="utf-8"), "report mismatch")
     return result
 
 
@@ -107,8 +107,8 @@ def main():
             path.mkdir()
             (path / "series.json").write_bytes(metadata)
             (path / "histograms.jsonl").write_bytes(raw)
-            (path / "report.json").write_text(dump(result))
-            (path / "report.md").write_text(markdown(result))
+            (path / "report.json").write_bytes(dump(result).encode())
+            (path / "report.md").write_bytes(markdown(result).encode())
             verify(path)
             path.rename(dest)
     for run in result["runs"]:

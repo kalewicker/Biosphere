@@ -27,9 +27,9 @@ print(attempt["activity"], attempt["resources"])
 
 ## Standalone analysis SDK
 
-MET13 ships a separate analysis component. A fresh build needs a POSIX
-host, CMake 3.25+, C++20, OpenSSL Crypto and the pinned nlohmann JSON
-headers. CMake fetches those headers by default. Use Python 3.10+ with
+MET13 ships a separate analysis component. Both POSIX and Windows builds need
+CMake 3.25+, C++20 and the pinned nlohmann JSON headers. POSIX uses
+OpenSSL Crypto. Windows 10+ uses the system BCrypt provider. CMake fetches those headers by default. Use Python 3.10+ with
 the standard library. The following build skips Studio, SQLite, YAML and
 all simulation targets.
 
@@ -50,7 +50,26 @@ diff build/census/report.md build/recomputed/report.md
 
 Use new directories for each output. An existing full build can also
 install just the `Analysis` component. Move the prefix as a unit on a
-compatible host with Python and the same OpenSSL runtime.
+compatible host with Python and the corresponding native runtime.
+
+For a standalone Windows x64 install, use Visual Studio with the C++
+workload and Python 3.10+ on PATH. Run these commands from PowerShell.
+
+```powershell
+cmake -S . -B build/analysis -A x64 -DBIOSPHERE_ANALYSIS_ONLY=ON -DBUILD_TESTING=ON
+cmake --build build/analysis --config Release --parallel 3
+ctest --test-dir build/analysis -C Release --output-on-failure
+cmake --install build/analysis --config Release --component Analysis --prefix sdk-install
+./sdk-install/bin/biosphere-analyze.cmd evaluate examples/histograms.json build/census
+./sdk-install/bin/biosphere-analyze.cmd verify build/census
+```
+
+Windows C clients link `lib/biosphere_analysis.lib`, load
+`share/biosphere/analysis/biosphere_analysis/biosphere_analysis.dll`
+and pass UTF-8 paths. The analysis component reads existing evidence.
+It does not install the scheduler, workers or Studio. The
+[transfer test](../tests/contract/analysis_transfer.py) checks Linux
+observations on Windows after relocating the SDK and data separately.
 
 **Data requirements.** For a [measurement report](../protocols/measurements-v1.md)
 keep the two recording files together. The roster carries run identity,
