@@ -1,4 +1,5 @@
 #include "io/catalog/catalog.hpp"
+#include "io/checkpoint/publication.hpp"
 #include <algorithm>
 #include <memory>
 #include <sqlite3.h>
@@ -16,7 +17,7 @@ void emit(const fs::path &root, Json &segments, const Json &attempt, const Json 
     const bool selected = attempt.at("selected");
     const bool observed =
         selected || (attempt.at("state") == "stopped" && attempt.at("reason") != "paused");
-    if (first < 0 || first > last || last - first > 256 ||
+    if (first < 0 || first > last || last > checkpoint::max_life_ticks ||
         values.size() > static_cast<size_t>(last - first + 1) || (observed && values.empty()))
         throw std::runtime_error("invalid observation coverage");
     Json rows = Json::array();
@@ -124,7 +125,9 @@ Json query(const fs::path &root, int first, int last, const std::string &run,
     while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
         auto descriptor = parse_json(text(0));
         auto step = sqlite3_column_int64(stmt, 5);
-        if (step < 0 || step > 256 || descriptor.at("first") != step ||
+        if (step < 0 || step > sqlite3_column_int64(stmt, 6) ||
+            sqlite3_column_int64(stmt, 6) > checkpoint::max_life_ticks ||
+            descriptor.at("first") != step ||
             descriptor.at("last") != sqlite3_column_int64(stmt, 6) ||
             descriptor.at("run_id") != text(1) || descriptor.at("attempt_id") != text(2) ||
             descriptor.at("series") != text(4) || descriptor.at("sha256") != text(7) ||

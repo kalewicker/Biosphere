@@ -192,7 +192,7 @@ python3 -B benchmarks/e13_verify.py benchmarks/receipts/linux-x86_64/pilot.json
 
 The original §17.4 target is under 5% median runtime overhead on long
 runs with instrumentation disabled. **Open.** All four bounded comparisons
-exceeded 5% on the M1 Pro. The 256-step limit keeps even the slowest
+exceeded 5% on the M1 Pro. The original 256-step comparison keeps even the slowest
 median below one second. These measurements include startup and cannot
 predict steady-state overhead for long runs.
 
@@ -229,6 +229,40 @@ the archived ratios, pair order, treatment sets and endpoint agreement.
 python3 -B benchmarks/overhead.py build/macos-metal build/overhead.json --accelerator metal
 python3 -B benchmarks/overhead.py --verify benchmarks/receipts/overhead-m1-pro.json
 ctest --preset macos-metal -R '^campaign_overhead$' --output-on-failure
+```
+
+[Linux CPU measurements](../benchmarks/receipts/overhead-linux-epyc7763.json)
+from [run 53101786977](https://github.com/kalewicker/Biosphere/actions/runs/53101786977)
+at `3fc39ff` show 10.02% median paired overhead for Life and 22.87% for
+Gray–Scott at 256 steps. This EPYC 7763 runner differs from the EPYC 9V45
+host above. These field timings predate the validation optimization.
+
+### Long Life campaigns
+
+The [extended Life profile](../protocols/life-v1.md) allows 4,096 ticks
+with sparse snapshots. The [M1 Pro measurement](../benchmarks/receipts/long-life-m1-pro.json)
+kept the original grids, initial cells, boundary treatments, backend
+factories, per-tick counts and endpoint-only persistence schedule. Each
+pair now covers 2,015,363,072 cell updates per process. All 32 campaign
+endpoints matched their minimal processes, including first use and warm-up.
+CPU and Metal also agreed across devices.
+
+| Backend | Minimal s | Campaign s | Paired overhead median (range) | Against step loop only |
+|---|---:|---:|---:|---:|
+| CPU | 10.075 | 10.270 | 3.72% (−5.44% to 30.53%) | 3.80% |
+| Metal | 3.436 | 3.733 | 3.87% (−4.51% to 24.42%) | 5.76% |
+
+Both process medians for paired overhead fall below 5%. The Metal
+comparison against the inner loop exceeds 5%. Concurrent local work
+and the wide spread limit interpretation. Longer runs are consistent
+with amortizing fixed costs, but these measurements do not isolate
+startup. Repeat on a dedicated host and cover other engines before
+closing the product target.
+
+```sh
+python3 -B benchmarks/overhead.py build/macos-metal build/long-life.json --long-life --accelerator metal
+python3 -B benchmarks/overhead.py --verify benchmarks/receipts/long-life-m1-pro.json
+ctest --preset macos-metal -R '^(campaign_overhead|checkpoint_grids)$' --output-on-failure
 ```
 
 ### Gray–Scott validation cost

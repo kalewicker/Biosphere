@@ -192,6 +192,7 @@ Json project(const Json &plan) {
     Json result = Json::object();
     if (plan.at("profile") == "life") {
         result = life::storage_plan(recipe, jobs);
+        manifest = life_manifest_bytes(stop);
         frame = life::grid_of(model).size() + 28;
         files = result.at("snapshot_bytes_upper_bound").get<uint64_t>() / frame;
         commits = result.at("retained_checkpoints").size() * jobs + 2;

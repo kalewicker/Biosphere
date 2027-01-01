@@ -6,7 +6,14 @@ The [example](../examples/life.yaml) uses Conway B3/S23 on an 11 by 9 grid. Each
 
 Keep `biosphere-life` and any selected GPU worker beside `biosphere`. The CLI locates that worker automatically and records its digest. Each logical job uses a fresh process with one attempt and the recipe's wall timeout. The [backend interface](../compute/api/life.hpp) accepts a logical grid, advances one complete tick per call and exposes a read-only byte view until the next step. Dispatch is synchronous. The [hardware procedure](../docs/devices.md) describes the development GPU workers and their evidence.
 
-The current execution profile requires one per-tick count series, one regularly sampled grid series and one final count endpoint. Execution preflights at most 1,000 jobs, 16,448 count samples across all jobs, 256 ticks per job, 16 Mi cells per grid, seven bytes per cell against the host buffer budget and 128 Mi cell states across the full study. The count and cell-state limits include tick zero. The count limit preserves the previous envelope of 64 jobs at 257 samples each. These are reference implementation limits, separate from the recipe schema.
+The current execution profile requires one per-tick count series, one regularly sampled grid series and one final count endpoint. Execution allows up to 1,000 jobs, 16,448 count samples across all jobs, 16 Mi cells per grid and seven bytes per cell against the host buffer budget. Counts and work include tick zero.
+
+| Horizon | Maximum cell states processed per study | Additional output bounds |
+|---|---:|---|
+| 1–256 ticks | 134,217,728 | Existing short-run schedule |
+| 257–4,096 ticks | 2,147,483,648 | 257 scheduled frames per job and 134,217,728 cells across scheduled writes |
+
+The longer horizon trades recording frequency for compute. A scheduled write counts once at tick zero, the endpoint or any tick selected by either the snapshot or checkpoint cadence. A rolling checkpoint counts even when later retired. Protective checkpoints can interrupt the schedule under storage pressure. The storage plan separately reserves rolling slots and includes up to nine extra bytes per tick for the population prefix in each long-run manifest. Count queries remain indexed in chunks of 64 samples. The extended horizon applies to native Life campaigns. Causal recording and other engine limits are unchanged.
 
 ## Paired comparisons and exports
 

@@ -14,17 +14,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 from grids import conditions, metadata, spread
 
+LONG = "biosphere.long-life-overhead.v1"
 WIDTH = {"life": 496, "field": 352}
 TREATMENTS = {"life": ["torus", "wall"], "field": ["periodic"]}
 
 
-def recipe(directory, engine, backend, smoke):
+def recipe(directory, engine, backend, smoke, extended=False):
     example = "life.yaml" if engine == "life" else "gray-scott.yaml"
     doc = json.loads(
         subprocess.check_output([directory / "biosphere", "plan", ROOT / "examples" / example])
     )["recipe"]
     width = 16 if smoke else WIDTH[engine]
-    steps = 8 if smoke else 256
+    steps = 8 if smoke else (4096 if extended else 256)
     doc["model"]["parameters"].update(width=width, height=width)
     doc["execution"]["backend"] = backend
     doc["execution"]["stop"]["at"] = steps
@@ -47,7 +48,7 @@ def pair(directory, engine, backend, doc, reverse, smoke=False):
         study.write_text(json.dumps(doc))
         commands = {
             "minimal": [directory / ("minimal-" + engine + suffix)]
-            + (["--smoke"] if smoke else []),
+            + (["--smoke"] if smoke else ["--long"] if steps == 4096 else []),
             "campaign": [directory / "biosphere", "run", study, root],
         }
         result = {"order": list(commands)[::-1] if reverse else list(commands)}
@@ -104,14 +105,14 @@ def validate(row, engine, backend, steps):
     return sum(times[2:])
 
 
-def summarize(point):
+def summarize(point, steps=256):
     engine = point["engine"]
-    if len(point["trials"]) != 6 or point["width"] != WIDTH[engine] or point["steps"] != 256:
+    if len(point["trials"]) != 6 or point["width"] != WIDTH[engine] or point["steps"] != steps:
         raise ValueError("incomplete workload")
     walls, loops = [], []
     orders = (["minimal", "campaign"], ["campaign", "minimal"])
     for i, row in enumerate([point["cold"], point["warmup"], *point["trials"]]):
-        kernel = validate(row, engine, point["backend"], 256)
+        kernel = validate(row, engine, point["backend"], steps)
         if row["outputs"] != point["cold"]["outputs"] or row["order"] != orders[i % 2]:
             raise ValueError("device, result or pair order changed")
         if i >= 2:
@@ -126,9 +127,12 @@ def summarize(point):
 
 def verify(report):
     accelerator = report["accelerator"]
-    expected = [(engine, b) for engine in WIDTH for b in filter(None, ["cpu", accelerator])]
+    extended = report["schema"] == LONG
+    steps = 4096 if extended else 256
+    engines = ["life"] if extended else WIDTH
+    expected = [(engine, b) for engine in engines for b in filter(None, ["cpu", accelerator])]
     if (
-        report["schema"] != "biosphere.overhead.v1"
+        report["schema"] not in ("biosphere.overhead.v1", LONG)
         or report["status"] != "complete"
         or report["build"]["build_type"] != "Release"
         or (accelerator and accelerator != report["build"]["probe"])
@@ -141,11 +145,11 @@ def verify(report):
         params = doc["model"]["parameters"]
         if (
             doc["execution"]["backend"] != point["backend"]
-            or doc["execution"]["stop"]["at"] != 256
-            or doc["record"]["checkpoint_every"] != 256
+            or doc["execution"]["stop"]["at"] != steps
+            or doc["record"]["checkpoint_every"] != steps
             or params["width"] != point["width"]
             or params["height"] != point["width"]
-            or point["summary"] != summarize(point)
+            or point["summary"] != summarize(point, steps)
         ):
             raise ValueError("workload or summary mismatch")
         if point["engine"] == "life":
@@ -165,9 +169,12 @@ def main():
         help="verify an existing receipt in place of a build directory",
     )
     parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
+    parser.add_argument(
+        "--long-life", action="store_true", help="run 4096 ticks per Life treatment"
+    )
     args = parser.parse_args()
     if args.verify:
-        if args.output or args.accelerator:
+        if args.output or args.accelerator or args.long_life:
             parser.error("verification takes a single receipt")
         report = json.loads(args.directory.read_bytes())
         verify(report)
@@ -177,18 +184,21 @@ def main():
     if not args.output:
         parser.error("output path required")
     directory = args.directory.resolve()
-    report = metadata(directory, args.accelerator, "biosphere.overhead.v1")
+    report = metadata(
+        directory, args.accelerator, LONG if args.long_life else "biosphere.overhead.v1"
+    )
+    steps = 4096 if args.long_life else 256
     start = time.perf_counter_ns()
     with args.output.open("x") as out:
         try:
-            for engine, width in WIDTH.items():
+            for engine in ["life"] if args.long_life else WIDTH:
                 for backend in filter(None, ["cpu", args.accelerator]):
-                    doc = recipe(directory, engine, backend, False)
+                    doc = recipe(directory, engine, backend, False, args.long_life)
                     point = {
                         "engine": engine,
                         "backend": backend,
-                        "width": width,
-                        "steps": 256,
+                        "width": WIDTH[engine],
+                        "steps": steps,
                         "trials": [],
                         "recipe": doc,
                     }
@@ -199,7 +209,7 @@ def main():
                             point[["cold", "warmup"][i]] = row
                         else:
                             point["trials"].append(row)
-                    point["summary"] = summarize(point)
+                    point["summary"] = summarize(point, steps)
                     print(engine, backend, point["summary"], flush=True)
             report["status"] = "complete"
             verify(report)

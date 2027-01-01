@@ -8,6 +8,10 @@ enum class Phase {
 };
 using Hook = void (*)(uint32_t step, Phase phase);
 enum class Format { life, field, graph };
+constexpr int max_life_ticks = 4096;
+constexpr uint32_t max_step(Format format) {
+    return format == Format::life ? max_life_ticks : 256;
+}
 std::string commit(const fs::path &output, const Json &job, Format format, uint32_t step,
                    const std::string &bytes, const Json &samples, Hook hook, bool protective = false,
                    const std::vector<std::string> *births = nullptr);

@@ -69,3 +69,21 @@ for point in comparison["points"]:
         except ValueError:
             continue
         raise AssertionError(case)
+
+for name, extended in (("overhead-linux-epyc7763", False), ("long-life-m1-pro", True)):
+    data = json.loads((bench / "receipts" / (name + ".json")).read_bytes())
+    overhead.verify(data)
+    for point in data["points"]:
+        assert point["recipe"] == overhead.recipe(
+            directory, point["engine"], point["backend"], False, extended
+        )
+    if extended:
+        assert data["schema"] == overhead.LONG
+        assert [p["backend"] for p in data["points"]] == ["cpu", "metal"]
+        bad = deepcopy(data)
+        bad["points"][0]["trials"][0]["loops"][0]["steps"] = 256
+        try:
+            overhead.verify(bad)
+        except ValueError:
+            continue
+        raise AssertionError("short loop accepted for long campaign")

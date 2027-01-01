@@ -1,0 +1,791 @@
+{
+  "schema": "biosphere.overhead.v1",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "machine": "x86_64",
+  "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "GNU 13.3.0",
+    "cmake": "3.31.6",
+    "platform": "Linux",
+    "processor": "x86_64",
+    "build_type": "Release",
+    "probe": "",
+    "sqlite": "3.45.1",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.0.13"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror"
+  },
+  "accelerator": null,
+  "started": "2027-01-01T06:47:16Z",
+  "before": {
+    "power": "unknown",
+    "thermal": "unknown"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "engine": "life",
+      "backend": "cpu",
+      "width": 496,
+      "steps": 256,
+      "trials": [
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 670615444,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 331274706,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 333849823,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 733229535,
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 740874037,
+          "minimal_ns": 660869927,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 319984456,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 335388392,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 660305975,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 320001417,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 334674545,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 731037992,
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 732371390,
+          "minimal_ns": 676142429,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 335962259,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 334680100,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 660358074,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 320594964,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 334234805,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 732254375,
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 732479700,
+          "minimal_ns": 671016768,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 331307433,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 334288702,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        }
+      ],
+      "recipe": {
+        "analysis": {
+          "compare": [
+            "torus",
+            "wall"
+          ],
+          "endpoints": [
+            {
+              "at": 256,
+              "id": "final_live_count",
+              "series": "live_count"
+            }
+          ],
+          "outputs": [
+            "markdown",
+            "parquet",
+            "csv"
+          ]
+        },
+        "execution": {
+          "backend": "cpu",
+          "budget_per_run": {
+            "device_mib": 128,
+            "host_mib": 512,
+            "wall_seconds": 120
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "tick"
+          }
+        },
+        "model": {
+          "engine": "biosphere.lattice.life",
+          "initial": {
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "kind": "live_cells_xy"
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "height": 496,
+            "width": 496
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "initial": true,
+          "keep": [
+            "initial",
+            "latest",
+            "pinned"
+          ],
+          "observations": [
+            {
+              "every": 1,
+              "id": "live_count",
+              "reducer": "sum_u32",
+              "source": "observe.grid_u8"
+            },
+            {
+              "every": 256,
+              "id": "state",
+              "reducer": "snapshot",
+              "source": "observe.grid_u8"
+            }
+          ]
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "life_boundary_probe",
+          "mode": "confirmatory",
+          "primary_endpoint": "final_live_count",
+          "question": "Does passage across the boundary preserve the glider?"
+        },
+        "treatments": [
+          {
+            "id": "torus",
+            "set": {
+              "/model/parameters/boundary": "periodic"
+            }
+          },
+          {
+            "id": "wall",
+            "set": {
+              "/model/parameters/boundary": "fixed_zero"
+            }
+          }
+        ]
+      },
+      "cold": {
+        "order": [
+          "minimal",
+          "campaign"
+        ],
+        "minimal_ns": 684834293,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 336319430,
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+            "steps": 256,
+            "treatment": "torus"
+          },
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 343422693,
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+            "steps": 256,
+            "treatment": "wall"
+          }
+        ],
+        "campaign_ns": 730244138,
+        "outputs": {
+          "torus": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+          },
+          "wall": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+          }
+        }
+      },
+      "warmup": {
+        "order": [
+          "campaign",
+          "minimal"
+        ],
+        "campaign_ns": 730144021,
+        "minimal_ns": 659720678,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 319575435,
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+            "steps": 256,
+            "treatment": "torus"
+          },
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 334703379,
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+            "steps": 256,
+            "treatment": "wall"
+          }
+        ],
+        "outputs": {
+          "torus": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+          },
+          "wall": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+          }
+        }
+      },
+      "summary": {
+        "overhead_pct": {
+          "median": 10.024408188157096,
+          "minimum": 8.316141479711803,
+          "maximum": 12.105878438617479
+        },
+        "vs_loop_pct": {
+          "median": 10.951766209968394,
+          "minimum": 9.204463477679026,
+          "maximum": 13.046190311503425
+        },
+        "below_5_pct": false
+      }
+    },
+    {
+      "engine": "field",
+      "backend": "cpu",
+      "width": 352,
+      "steps": 256,
+      "trials": [
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 326008187,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 317032925,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 405331814,
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 406227879,
+          "minimal_ns": 330216916,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 321335756,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 331210840,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 322348587,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 405294405,
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 400926680,
+          "minimal_ns": 329920587,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 321043293,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 329901153,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 320995754,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 408613656,
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 404984823,
+          "minimal_ns": 330001026,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 321019233,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        }
+      ],
+      "recipe": {
+        "execution": {
+          "backend": "cpu",
+          "budget_per_run": {
+            "device_mib": 64,
+            "host_mib": 64,
+            "wall_seconds": 30
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "step"
+          }
+        },
+        "model": {
+          "engine": "biosphere.field.gray_scott",
+          "initial": {
+            "cells": [
+              {
+                "u": 0.5,
+                "v": 0.25,
+                "x": 176,
+                "y": 176
+              }
+            ]
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "diffusion_u": 0.16,
+            "diffusion_v": 0.08,
+            "dt": 1,
+            "dx": 1,
+            "feed": 0.035,
+            "height": 352,
+            "kill": 0.065,
+            "width": 352
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "snapshot_every": 256
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "gray_scott_f1",
+          "mode": "diagnostic",
+          "primary_endpoint": "final_center_v",
+          "question": "How does a central perturbation diffuse over 16 steps?"
+        },
+        "treatments": [
+          {
+            "id": "periodic",
+            "set": {}
+          }
+        ]
+      },
+      "cold": {
+        "order": [
+          "minimal",
+          "campaign"
+        ],
+        "minimal_ns": 330376503,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 321938567,
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+            "steps": 256,
+            "treatment": "periodic"
+          }
+        ],
+        "campaign_ns": 405322211,
+        "outputs": {
+          "periodic": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+          }
+        }
+      },
+      "warmup": {
+        "order": [
+          "campaign",
+          "minimal"
+        ],
+        "campaign_ns": 406179641,
+        "minimal_ns": 326073037,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 317109324,
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+            "steps": 256,
+            "treatment": "periodic"
+          }
+        ],
+        "outputs": {
+          "periodic": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+          }
+        }
+      },
+      "summary": {
+        "overhead_pct": {
+          "median": 22.87039334417001,
+          "minimum": 21.522177092877204,
+          "maximum": 24.331789863915287
+        },
+        "vs_loop_pct": {
+          "median": 26.28722440681421,
+          "minimum": 24.882434469671356,
+          "maximum": 27.85164632348518
+        },
+        "below_5_pct": false
+      }
+    }
+  ],
+  "status": "complete",
+  "wall_ns": 17162323056,
+  "after": {
+    "power": "unknown",
+    "thermal": "unknown"
+  }
+}

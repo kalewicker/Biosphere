@@ -179,6 +179,62 @@ def rolling(tmp):
         assert [p.name for p in out.glob("*.manifest.json")] == ["48.manifest.json"]
 
 
+def long_life(tmp):
+    recipe = tmp / "long.yaml"
+    doc = json.loads(invoke("plan", EXAMPLES / "life.yaml"))["recipe"]
+    doc["execution"]["stop"]["at"] = doc["analysis"]["endpoints"][0]["at"] = 4096
+    doc["record"]["observations"][1]["every"] = 4096
+    doc["record"].update(checkpoint_every=1024, pinned_ticks=[3072])
+    recipe.write_text(json.dumps(doc))
+    storage = json.loads(invoke("plan", recipe))["storage"]
+    assert storage["retained_checkpoints"] == [0, 3072, 4096]
+    assert storage["manifest_bytes_upper_bound"] == 8 * (4096 + 9 * 4096)
+    clean = tmp / "long-clean"
+    invoke("run", recipe, clean)
+    ref = outputs(clean)
+    for out in ref.values():
+        assert (out / "3072.manifest.json").stat().st_size > 4096
+        assert not (out / "2048.manifest.json").exists()
+    rows = json.loads(invoke("query", clean, 3071, 4096))["rows"]
+    assert len(rows) == 2 * 1026 and all(r["valid"] for r in rows)
+    invoke("reindex", clean)
+    assert json.loads(invoke("query", clean, 3071, 4096))["rows"] == rows
+
+    # A torn final manifest must leave the pinned prefix usable by both arms.
+    broken = tmp / "long-broken"
+    invoke("run", recipe, broken, code=1, phase="pressure", step=4096)
+    child = tmp / "long-child"
+    invoke("restore", broken, "latest", child)
+    check_child(broken, child, 3072, ref, "life", 4096)
+    for stream in summary(child)["sample_streams"]:
+        assert stream["inherited"] == 3072 and len(stream["values"]) == 4097
+
+    def values(root):
+        return sorted(
+            (r["run_id"], r["step"], r["value"])
+            for r in json.loads(invoke("query", root, 0, 4096))["rows"]
+        )
+
+    assert values(child) == values(clean)
+
+    # Independent tick, sample, work, write count and serialized volume bounds.
+    for key in ("ticks", "samples", "work", "frames", "volume"):
+        bad = json.loads(json.dumps(doc))
+        if key == "ticks":
+            bad["execution"]["stop"]["at"] = bad["analysis"]["endpoints"][0]["at"] = 4097
+        elif key == "samples":
+            bad["replication"]["seeds"] = [1, 2, 3]
+        elif key == "work":
+            bad["model"]["parameters"].update(width=512, height=512)
+        elif key == "frames":
+            bad["record"]["checkpoint_every"] = 8
+        else:
+            bad["record"]["checkpoint_every"] = 16
+            bad["model"]["parameters"].update(width=511, height=512)
+        recipe.write_text(json.dumps(bad))
+        assert "work budget exceeded" in invoke("plan", recipe, code=2)
+
+
 def project(tmp):
     manifest = tmp / "queue.json"
     root = tmp / "project"
@@ -221,5 +277,6 @@ with TemporaryDirectory() as folder:
     ):
         shutil.copy2(WRITER, base / ("biosphere-" + ext))
         exercise(base / ext, EXAMPLES / recipe, ext, period, stop)
+    long_life(base)
     rolling(base)
     project(base)

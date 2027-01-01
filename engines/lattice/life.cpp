@@ -20,6 +20,26 @@ int cadence(const Json &record, const std::string &reducer) {
     throw std::runtime_error("Life requires one sum_u32 and one snapshot observation");
 }
 std::string filename(int tick) { return std::to_string(tick) + ".life"; }
+bool within_work_budget(uint64_t cells, int stop, size_t jobs, const Json &record) {
+    if (stop < 1 || stop > checkpoint::max_life_ticks || jobs * (stop + 1) > 64 * 257)
+        return false;
+    constexpr uint64_t short_limit = 128ull << 20;
+    const auto work = cells * (stop + 1) * jobs;
+    if (stop <= 256)
+        return work <= short_limit;
+    // Long campaigns trade snapshot frequency for more compute. Count all
+    // writes, including rolling checkpoints that are subsequently retired.
+    if (work > 16 * short_limit)
+        return false;
+    int every = cadence(record, "snapshot"), period = record.at("checkpoint_every");
+    if (every < 1 || period < 1)
+        return false;
+    unsigned frames = 0;
+    for (int tick = 0; tick <= stop; ++tick)
+        if (tick == stop || tick % every == 0 || tick % period == 0)
+            ++frames;
+    return frames <= 257 && cells * frames * jobs <= short_limit;
+}
 struct Schedule {
     int start, stop, every, period;
     bool initial, pinned;
@@ -66,10 +86,9 @@ void preflight(const Json &lock) {
     auto size = grid_of(recipe.at("model")).size();
     int stop = execution.at("stop").at("at");
     uint64_t budget = execution.at("budget_per_run").at("host_mib").get<uint64_t>() << 20;
-    // Permit more short runs without increasing the previous 64 x 257 sample envelope.
     const auto jobs = lock.at("jobs").size();
-    if (jobs > 1000 || size > budget / 7 || size > 16 * 1024 * 1024 || stop > 256 ||
-        jobs * (stop + 1) > 64 * 257 || size * (stop + 1) * jobs > 128 * 1024 * 1024)
+    if (jobs > 1000 || size > budget / 7 || size > 16 * 1024 * 1024 ||
+        !within_work_budget(size, stop, jobs, record))
         throw std::runtime_error("Life reference grid, tick or campaign work budget exceeded");
     if (record.at("observations").size() != 2 || cadence(record, "sum_u32") != 1 ||
         cadence(record, "snapshot") < 1 || endpoints.size() != 1 || endpoints[0].at("at") != stop)
@@ -86,7 +105,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
     const auto &record = job.at("record");
     int start = 0, stop = job.at("stop");
     if (grid.size() > 16 * 1024 * 1024 || record.at("checkpoint_every").get<int>() <= 0 ||
-        cadence(record, "snapshot") <= 0 || stop > 256 || stop < 1)
+        cadence(record, "snapshot") <= 0 || stop < 1 ||
+        (stop > 256 && !within_work_budget(grid.size(), stop, 1, record)))
         throw std::runtime_error("invalid Life worker request");
     std::vector<uint8_t> initial;
     if (job.contains("restore")) {
@@ -118,6 +138,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
     const auto frame = grid.size() + 28;
     Interactive interactive(output, job);
     storage::Writer writer(output, frame, storage::policy());
+    const auto manifest = storage::life_manifest_bytes(stop);
     int rolling = -1;
     for (int tick = start; tick <= stop; ++tick) {
         if (tick != start) {
@@ -127,7 +148,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
         }
         backend->meter.observe([&] { counts.push_back(backend->count()); });
         bool observe = schedule.observe(tick), save = schedule.checkpoint(tick);
-        bool protect = tick < stop && writer.pressure(frame, frame + 8192);
+        bool protect = tick < stop && writer.pressure(frame, frame + 4096 + manifest);
         if (observe)
             frames.push_back(tick);
         auto boundary = [&] {
@@ -145,8 +166,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
             hash =
                 checkpoint::commit(output, job, checkpoint::Format::life, tick, bytes, counts, hook, !save);
             backend->meter.committed = backend->meter.accepted;
-            writer.committed(frame,
-                             rolling < 0 ? 0 : 4096 + (schedule.observe(rolling) ? 0 : frame));
+            writer.committed(frame, rolling < 0 ? 0 : manifest + (schedule.observe(rolling) ? 0 : frame),
+                             manifest);
             if (protect)
                 writer.finish(true, &backend->meter);
             if (rolling >= 0)

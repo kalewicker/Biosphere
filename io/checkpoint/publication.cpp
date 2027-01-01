@@ -181,7 +181,7 @@ Generation load(const fs::path &output, const Json &job, Format format, uint32_t
     const auto first = job.contains("restore") ? job.at("restore").at("tick").get<uint32_t>() : 0;
     const auto stop = job.at("stop").get<uint32_t>();
     const auto period = job.at("record").at("checkpoint_every").get<uint32_t>();
-    if (!period || step < first || step > stop || stop > (format == Format::life ? 4096u : 256u))
+    if (!period || step < first || step > stop || stop > max_step(format))
         throw std::runtime_error("invalid checkpoint generation");
     auto key = std::to_string(step);
     auto path = output / (key + ".manifest.json");
@@ -189,7 +189,7 @@ Generation load(const fs::path &output, const Json &job, Format format, uint32_t
         throw std::runtime_error("missing checkpoint manifest");
     auto limit = format == Format::field ? 16384u : 4096u;
     if (stop > 256)
-        limit += 9 * step; // Long Life benchmark population prefix.
+        limit += 9 * step; // Long Life population prefix.
     auto raw = read(path, job.contains("birth_protocol") ? 4096 + 35 * 4096 : limit);
     auto bytes = read(output / (key + suffix(format)),
                       format == Format::graph ? 28 + 16 * 4096 : 16 * 1024 * 1024 + 28);
@@ -215,7 +215,7 @@ Json verified(const fs::path &output, const Json &job, Format format) {
     uint32_t first = job.contains("restore") ? job.at("restore").at("tick").get<uint32_t>() : 0;
     const auto stop = job.at("stop").get<uint32_t>();
     const auto period = job.at("record").at("checkpoint_every").get<uint32_t>();
-    if (!period || stop > 256)
+    if (!period || stop > max_step(format))
         throw std::runtime_error("invalid checkpoint range");
     // Graph termination can produce an off-cadence final checkpoint.
     for (uint32_t step = first; step <= stop; ++step) {

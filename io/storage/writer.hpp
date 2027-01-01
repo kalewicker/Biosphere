@@ -13,6 +13,10 @@ struct Pressure : std::runtime_error {
 };
 int failure(const std::exception &error);
 Json project(const Json &plan);
+// The long Life prefix has at most eight digits and a comma per tick.
+constexpr uint64_t life_manifest_bytes(uint64_t stop) {
+    return stop <= 256 ? 4096 : 4096 + 9 * stop;
+}
 // Two finite FP32 channels serialized as JSON numbers at each logical step.
 constexpr uint64_t field_manifest_bytes(uint64_t stop) {
     auto bytes = 1024 + 56 * (stop + 1);

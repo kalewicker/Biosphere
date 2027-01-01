@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Long Life campaigns](release.md#long-life-campaigns) support 4,096 ticks, pinned recovery and indexed count queries. The M1 Pro paired process overhead medians were 3.72% on CPU and 3.87% on Metal. The spread and the Metal inner-loop comparison leave qualification open.
+
 [Gray–Scott validation](release.md#grayscott-validation-cost) reduced median paired campaign time by 7.58% on CPU and 7.29% on Metal on the M1 Pro. Both updated overhead medians remain above 5%.
 
 [Linux x86_64 CPU evidence](release.md#linux-x86_64-cpu-evidence) covers B01–B08 with virtual presentation and two one-minute E13 pilot windows. The installed worker hash matches the cost suite.
