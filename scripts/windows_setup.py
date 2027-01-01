@@ -98,7 +98,9 @@ def build(workers, sdk, output):
         release.mkdir()
         setup = stage / "Biosphere-CPU-x64-dev.exe"
         setup.rename(release / setup.name)
-        offline.publish(release, output)
+        # On Windows rename fails if the destination exists, including an
+        # empty directory. Keep the same-volume move and refuse races.
+        release.rename(output)
 
 
 if __name__ == "__main__":
