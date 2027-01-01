@@ -679,9 +679,20 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
     // particular, a full volume may still reject the derived SQLite WAL
     // after the terminal reserve has been released and the outcome saved.
     try {
-        if (lock.contains("segment_protocol"))
-            segment_evidence(root, lock, summary);
-        index(root / "catalog.sqlite", summary);
+        std::future<Json> pages;
+        if (lock.contains("segment_protocol")) {
+            if (lock.at("profile") == "field" &&
+                lock.at("recipe").at("execution").at("stop").at("at") >= 1024) {
+                // The page writers and SQLite read the same sealed samples.
+                // Neither mutates the shared summary until the writers join.
+                pages = std::async(std::launch::async | std::launch::deferred, [&] {
+                    return segment_evidence(root, lock, summary);
+                });
+            } else {
+                summary["segments"] = segment_evidence(root, lock, summary);
+            }
+        }
+        index(root / "catalog.sqlite", summary, nullptr, std::move(pages));
         render(root, lock, summary);
     } catch (const std::exception &error) {
         throw PublicationError(std::string("catalog or report publication failed: ") +

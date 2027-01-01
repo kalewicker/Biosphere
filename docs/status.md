@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Concurrent field indexing](release.md#overlapping-field-segment-publication-and-indexing) reduced median paired reconstruction time by 6.75% on the M1 Pro. A failed page check rolls back the SQLite transaction. Full 4,096-step campaign overhead remains above the 5% target at 11.07% on CPU and 18.90% on Metal.
+
 [Ordered hypergraph rewrites](devices.md#ordered-hypergraph-rewrites) now support pinned CPU thread counts. Scalar and threaded tests compare match decisions, checkpoints, birth IDs, resource stops and restored continuations. Four threads delivered 2.44× to 3.21× the single-thread median throughput across six M1 Pro sparse B03 workloads. Dense campaign speedups remain unmeasured.
 
 [Threaded CPU grids](devices.md#threaded-cpu-grids) support explicit CPU thread counts for Life and Gray–Scott. Four-thread M1 Pro campaigns matched scalar histories and snapshots with median speedups of 2.72× and 1.68× respectively. The overhead and accelerator gates remain open.

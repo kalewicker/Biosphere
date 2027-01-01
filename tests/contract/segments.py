@@ -165,6 +165,47 @@ with tempfile.TemporaryDirectory() as folder:
     assert report_file.read_bytes() == raw
     assert verify(restored_field) == restored_rows
 
+    # Long field indexing can prepare the new samples while page writers
+    # are still running. A late page failure must preserve the old transaction.
+    long_field = tmp / "overlap"
+    recipe = json.loads(call("plan", EX / "gray-scott.yaml"))["recipe"]
+    recipe["execution"]["stop"]["at"] = 1024
+    recipe["record"].update(checkpoint_every=1024, snapshot_every=1024)
+    long_source = tmp / "overlap.yaml"
+    long_source.write_text(json.dumps(recipe))
+    call("run", long_source, long_field)
+    summary = long_field / "reports/summary.json"
+    saved_report = summary.read_bytes()
+    pages = json.loads(saved_report)["segments"]
+    assert [(p["series"], p["first"]) for p in pages] == [
+        (series, step) for series in ("center_u", "center_v") for step in range(0, 1025, 64)
+    ]
+    tail = long_field / "segments" / (pages[-1]["sha256"] + ".parquet")
+    saved_page = tail.read_bytes()
+    tail.write_bytes(saved_page[:-1])
+    connection = sqlite3.connect(long_field / "catalog.sqlite")
+    try:
+        # This index disappears with DROP TABLE samples on successful rebuild.
+        connection.execute("CREATE INDEX rollback_marker ON samples(step)")
+        connection.commit()
+
+        def marker():
+            return connection.execute(
+                "SELECT count(*) FROM sqlite_schema WHERE name='rollback_marker'"
+            ).fetchone()[0]
+
+        assert "corrupt" in call("reindex", long_field, code=2)
+        assert marker() == 1 and summary.read_bytes() == saved_report
+        assert tail.read_bytes() == saved_page[:-1]
+        tail.unlink()
+        call("reindex", long_field)
+        assert marker() == 0 and summary.read_bytes() == saved_report
+        assert tail.read_bytes() == saved_page
+        assert connection.execute("SELECT count(*) FROM samples").fetchone() == (1025,)
+    finally:
+        connection.close()
+    assert len(query(long_field, 1023, 1024)["rows"]) == 4
+
     life = tmp / "life"
     call("run", EX / "life.yaml", life)
     rows = verify(life)

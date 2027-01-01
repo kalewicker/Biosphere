@@ -567,6 +567,36 @@ python3 -B benchmarks/overhead.py --verify benchmarks/receipts/long-field-rebuil
 ctest --preset macos-metal -R '^(indexed_segments|campaign_overhead|checkpoint_grids|long_field_metal)$' --output-on-failure
 ```
 
+### Overlapping field segment publication and indexing
+
+For fields with a horizon of at least 1,024 steps, SQLite can prepare the
+catalog while the two channel writers publish and read back immutable pages.
+The writers read sealed observations and return their descriptors in channel
+order. The transaction waits for both writers before inserting descriptors
+and committing. If the last page is corrupt, the previous SQLite catalog
+and reports survive. The indexed segment test checks rollback with a marker
+index, removes the damaged page and verifies successful reconstruction.
+
+Two local comparisons used the same baseline CLI from `2d359b1` on the
+M1 Pro. Each used a separate recorded 4,096-step field campaign and the v2
+alternating reconstruction protocol. All 28 builds in each comparison
+matched the reports, 260 segment files and logical SQLite contents.
+
+| Candidate | Baseline median | Candidate median | Paired change, median (range) |
+|---|---:|---:|---:|
+| [Four page writers](../benchmarks/receipts/reindex-split-m1-pro.json) | 84.24 ms | 80.19 ms | −4.49% (−14.87 to +0.22%) |
+| [Two writers with concurrent indexing](../benchmarks/receipts/reindex-overlap-m1-pro.json) | 83.52 ms | 77.98 ms | −6.75% (−11.86 to −0.16%) |
+
+The four-writer prototype split each channel at the midpoint in whole pages.
+Only the concurrent indexing version shipped. It used fewer writers and
+reduced reconstruction time in all 12 timed pairs.
+
+The [separate full campaign comparison](../benchmarks/receipts/long-field-overlap-m1-pro.json)
+matched the original final snapshots. Median process overhead measured
+11.07% on CPU (5.30–14.32%) and 18.90% on Metal (−15.67–49.54%).
+Both exceed the 5% target. The wide spread on Metal limits comparisons
+between revisions.
+
 ### Gray–Scott validation cost
 
 The M1 Pro [worker comparison](../benchmarks/receipts/field-compare-m1-pro.json)

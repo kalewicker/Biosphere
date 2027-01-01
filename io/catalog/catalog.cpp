@@ -3,7 +3,8 @@
 #include <sqlite3.h>
 
 namespace biosphere {
-void index(const fs::path &path, const Json &summary, IndexHook hook) {
+void index(const fs::path &path, Json &report, IndexHook hook, std::future<Json> pages) {
+    const auto &summary = report;
     auto stage = [hook](std::string_view name) {
         if (hook)
             hook(name);
@@ -149,6 +150,10 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
         }
         stage("samples");
     }
+    // Finish all immutable page checks before changing the report or
+    // committing the transaction. A writer exception rolls back the index.
+    if (pages.valid())
+        report["segments"] = pages.get();
     if (summary.contains("segments")) {
         load(R"sql(INSERT INTO segments SELECT value->>'attempt_id', value->>'series',
              value->>'first',value->>'last',value->>'sequence_first',value->>'sequence_last',

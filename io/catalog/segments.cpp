@@ -49,9 +49,9 @@ void emit(const fs::path &root, Json &segments, const Json &attempt, const Json 
 }
 } // namespace
 
-void segment_evidence(const fs::path &root, const Json &lock, Json &summary) {
+Json segment_evidence(const fs::path &root, const Json &lock, const Json &summary) {
     check_directory(root);
-    auto &segments = summary["segments"] = Json::array();
+    auto segments = Json::array();
     const auto &recipe = lock.at("recipe");
     const bool external = lock.at("profile") == "external";
     const int horizon = external ? 0 : recipe.at("execution").at("stop").at("at").get<int>();
@@ -99,6 +99,7 @@ void segment_evidence(const fs::path &root, const Json &lock, Json &summary) {
                  -1, first, horizon, inherited);
         }
     }
+    return segments;
 }
 
 Json query(const fs::path &root, int first, int last, const std::string &run,
