@@ -22,15 +22,21 @@ folder = ROOT / "benchmarks/receipts/hardware"
 cpu = folder / "macos-arm64-cpu.json"
 metal = folder / "macos-arm64-metal.json"
 linux = folder / "linux-x86_64-cpu.json"
+windows = folder / "windows-x64-cpu.json"
+win = q.load(windows)
 host = q.load(cpu)
 device = q.load(metal)
-report = q.matrix([host, device, device, q.load(linux)])
+assert win["tests"]["field"]["final_sha256"] == host["tests"]["field"]["final_sha256"]
+assert "Windows scalar" in q.matrix([host, device, q.load(linux)])["missing"]
+report = q.matrix([host, device, device, q.load(linux), win])
+assert report["coverage"]["Windows scalar"]
+assert "Windows CUDA" in report["missing"] and "Windows AMD HIP" in report["missing"]
 assert report["coverage"]["Linux x86_64 scalar"]
 assert report["coverage"]["macOS arm64 scalar"] and report["coverage"]["Metal M1 Pro"]
 assert "Metal two families" in report["missing"]
-assert len(report["missing"]) == 9
+assert len(report["missing"]) == 8
 p = subprocess.run(
-    [sys.executable, q.__file__, "matrix", cpu, metal, linux, "--require-coverage"],
+    [sys.executable, q.__file__, "matrix", cpu, metal, linux, windows, "--require-coverage"],
     capture_output=True,
     check=False,
 )
@@ -63,6 +69,25 @@ with TemporaryDirectory() as tmp:
         target.write_text(json.dumps({"record": row, "sha256": q.digest(row)}))
         try:
             q.load(target)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(path)
+    for path, value in [
+        (("build", "compiler"), "other"),
+        (("inventory", "core", "share/biosphere/build-info.json"), "0" * 64),
+        (("inventory", "core", "bin/biosphere.exe"), "0" * 64),
+        (("inventory", "life", "bin/biosphere-life.exe"), "0" * 64),
+        (("contract",), host["contract"]),
+    ]:
+        row = deepcopy(win)
+        obj = row
+        for key in path[:-1]:
+            obj = obj[key]
+        obj[path[-1]] = value
+        row["package_sha256"] = q.digest(row["inventory"])
+        try:
+            q.validate(row)
         except ValueError:
             pass
         else:

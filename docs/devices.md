@@ -138,6 +138,18 @@ through Apple10 and the active AGX driver's bundle version. Linux uses
 the loaded driver module version or source version with the kernel
 release, plus the probe's runtime and driver API versions.
 
+On Windows install the full x64 CPU kit, then run this command from the
+matching checkout with the installation directory in `$prefix`.
+
+```powershell
+python -I -B benchmarks/qualification.py windows-installed "$prefix" windows-x64-cpu.json
+```
+
+The Windows collector runs the installation diagnostic and requires
+all three workers. It records the component inventory, its canonical
+JSON digest and the exact build metadata checked against that inventory.
+The installer test performs this collection before removing the full kit.
+
 The harness runs both Life treatments with dense and sampled observation
 and checkpoint continuation, checks all Gray–Scott F1 cells against
 the frozen bounds and runs F2 controls. It checks competing rewrites,
@@ -154,12 +166,19 @@ and [Metal](../benchmarks/receipts/hardware/macos-arm64-metal.json)
 receipts come from the same M1 Pro package. The
 [Linux CPU receipt](../benchmarks/receipts/hardware/linux-x86_64-cpu.json)
 was collected by the [Ubuntu release build](https://github.com/kalewicker/Biosphere/actions/runs/52240394159/job/161548291671).
-All three runs used the same operation catalog and test vectors. They
-cover three of twelve platform and family checks. Several checks can
+The [Windows x64 receipt](../benchmarks/receipts/hardware/windows-x64-cpu.json)
+comes from a [hosted Windows Server 2025 installation](https://github.com/kalewicker/Biosphere/actions/runs/53195236769/job/164731934881)
+using MSVC 19.52 and an AMD EPYC 7763. It establishes scalar execution
+on that runner. The four records share the operation catalog, recipes,
+oracles and numerical limits. The Windows test scripts preserve executable
+suffixes and explicitly close SQLite. The validator accepts the exact
+earlier pair of Life and field script hashes only for macOS and Linux.
+
+These receipts cover four of twelve platform and family checks. Several checks can
 depend on the same physical machine.
 
-The two CPU runs produced identical final Gray–Scott frame digests.
-The Metal digest differed. All three passed the per-cell F1 bounds
+The three CPU runs produced identical final Gray–Scott frame digests.
+The Metal digest differed. All four passed the per-cell F1 bounds
 at steps 1 and 16 with no nonfinite values. At step 16 each run's
 largest absolute error was approximately 1.36 × 10⁻⁷. This evidence
 supports bounded numerical replay across these devices.
@@ -184,7 +203,7 @@ family, Linux and Windows CUDA with multiple architectures and a consumer
 card, Linux Radeon and Instinct devices, and Windows AMD HIP. Model-name
 checks for GeForce, Radeon and Instinct are conservative. Verify product
 class, operating system support and driver eligibility manually before
-promotion. Windows builds remain open. Separate release checks still
+promotion. Windows CUDA and HIP remain open. Separate release checks still
 include threaded CPU execution, broader device conformance, the 48-route
 [exchange matrix](../protocols/e02.md), multi-host worker recovery and
 [endurance](release.md). This report cannot certify a release.
