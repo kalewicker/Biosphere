@@ -1,10 +1,45 @@
 # E13 release qualification
 
-**Open.** Biosphere 0.1.0-dev has unsigned POSIX development archives. A
+**Open.** Biosphere 0.1.0-dev has unsigned POSIX development archives and a macOS development bundle. A
 successful run checks a particular package, device and time budget. No run
 authorizes promotion to 1.0.
 
 For a fresh local installation from source, see the [clean build and replay procedure](clean.md).
+
+## Build and run the macOS application
+
+Use an existing macOS build, Apple command line tools and the libraries
+listed below. This local development bundle includes the installed CLI,
+workers, Studio code and offline examples. It needs an external Python
+environment. Create it once per account with a compatible Python 3.10+
+and the pinned Qt wheels. The pip step needs network access unless you
+supply a local wheel directory.
+
+```sh
+envdir="$HOME/Library/Application Support/Biosphere/studio-env"
+python3 -m venv "$envdir"
+"$envdir/bin/python3" -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
+python3 -B scripts/offline.py pack build/macos-metal build/mac-kit
+python3 -B scripts/macos_app.py build/mac-kit build/Biosphere.app
+build/Biosphere.app/Contents/MacOS/Biosphere --check
+build/Biosphere.app/Contents/Resources/kit/payload/bin/biosphere version
+"$envdir/bin/python3" -I -B tests/contract/macos_app.py build/macos-metal
+```
+
+Choose fresh output paths. Package only trusted builds. The kit inventory
+detects accidental changes and cannot authenticate the publisher.
+Double-click the app in Finder to start [Studio](studio.md). The launcher
+uses that account's environment even if the shell has another one active.
+Use the same environment on PATH for CLI project work. The check imports
+Qt and runs the installed Studio help. The contract moves a bundle,
+starts Studio offscreen with a temporary library and verifies the kit
+again. Finder interaction and Gatekeeper still need clean-machine testing.
+
+Quit Studio and finish detached jobs before moving or removing the app.
+Keep projects outside the bundle. Trash the app to uninstall. The separate
+environment, library, notes and projects stay in place. This build has no
+Developer ID signature or notarization. Distribution still requires the
+runtime and Qt licensing review.
 
 ## Install and remove a development archive
 

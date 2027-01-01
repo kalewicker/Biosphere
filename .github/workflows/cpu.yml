@@ -34,6 +34,7 @@ jobs:
           QT_SCALE_FACTOR: "1.5"
         run: |
           python3 -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
+          python3 -I -B tests/contract/macos_app.py dist/cpu-dev
           python3 -I -B tests/contract/studio.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/builder.py dist/cpu-dev/bin/biosphere --qt
           python3 -I -B tests/contract/interactive.py dist/cpu-dev/bin/biosphere --qt
