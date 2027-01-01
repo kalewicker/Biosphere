@@ -1,6 +1,7 @@
 """SYS19. Real external workers, safe-point restoration and uncertain delivery."""
 
 import json
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -11,6 +12,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 CLI = Path(sys.argv[1]).resolve()
+if os.name == "nt":
+    os.environ["BIOSPHERE_PYTHON"] = sys.executable
 EX = Path(__file__).resolve().parents[2] / "examples"
 live = CLI.parents[1] / "share/biosphere/examples/live"
 if not live.is_dir():
@@ -61,7 +64,7 @@ def progress(root):
 with TemporaryDirectory() as temp:
     tmp = Path(temp)
     legacy = tmp / "legacy"
-    batch = CLI.with_name("seed-square")
+    batch = CLI.with_name("seed-square" + CLI.suffix)
     if not batch.exists():
         batch = CLI.parents[1] / "libexec/biosphere/seed-square"
     call("run", EX / "acceptance/E01/study.yaml", legacy, "--engine", batch)
@@ -141,10 +144,11 @@ with TemporaryDirectory() as temp:
     # must never replay that edit in a new worker, including on later resume.
     crashing = tmp / "crash.py"
     crashing.write_text(
-        worker.read_text().replace(
+        worker.read_text(encoding="utf-8").replace(
             'state["commands"][key] = patch',
-            'state["commands"][key] = patch\n            import os, signal\n            os.kill(os.getpid(), signal.SIGKILL)',
-        )
+            'state["commands"][key] = patch\n            import os, signal\n            if os.name == "nt": os._exit(-1073741819)\n            os.kill(os.getpid(), signal.SIGKILL)',
+        ),
+        encoding="utf-8",
     )
     crashing.chmod(0o755)
     original = tmp / "before-crash"
@@ -153,7 +157,8 @@ with TemporaryDirectory() as temp:
     call("restore", original, 4, edited, "--engine", crashing, "--patch", json.dumps(patch), code=1)
     call("resume", edited, "--engine", crashing, code=1)
     history = report(edited)["attempts"]
-    assert len(history) == 1 and history[0]["reason"] == "worker_signal"
+    reason = "worker_exception" if os.name == "nt" else "worker_signal"
+    assert len(history) == 1 and history[0]["reason"] == reason, history
     assert history[0]["command"]["state"] == "unconfirmed"
     paused = tmp / "paused"
     path = recipe(tmp, 4, delay=100)
@@ -176,6 +181,9 @@ with TemporaryDirectory() as temp:
     assert "digest mismatch" in call("reindex", paused, code=2)
     next(continued.glob("runs/*/restore.bin")).write_bytes(b"broken")
     assert "digest mismatch" in call("reindex", continued, code=2)
+
+    if "--campaign-only" in sys.argv:
+        sys.exit(0)
 
     doc = read(EX / "project.json")
     doc.update(

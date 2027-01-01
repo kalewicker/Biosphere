@@ -5,8 +5,13 @@
 namespace biosphere::external {
 // A socket belongs to exactly one launch. Only the child end survives exec.
 class Channel {
-    int host = -1;
-    int worker = -1;
+#ifdef _WIN32
+    using Socket = std::uintptr_t;
+#else
+    using Socket = int;
+#endif
+    static constexpr Socket invalid = static_cast<Socket>(-1);
+    Socket host = invalid, worker = invalid;
     Json hello, journal;
     fs::path file;
     std::string pending;
@@ -28,7 +33,7 @@ class Channel {
     Channel(const fs::path &dir, const Json &identity);
     Channel(const Channel &) = delete;
     ~Channel();
-    int child_fd() const { return worker; }
+    Socket child_fd() const { return worker; }
     void in_child() const;
     void in_parent();
     void pump(bool finished);

@@ -1,6 +1,7 @@
 """Exercise live observation isolation and replay through the installed CLI."""
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -8,6 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 CLI = Path(sys.argv[1]).resolve()
+if os.name == "nt":
+    os.environ["BIOSPHERE_PYTHON"] = sys.executable
 ROOT = Path(__file__).resolve().parents[2]
 EX = ROOT / "examples"
 WORKER = ROOT / "tests/fixtures/live_worker.py"
@@ -124,7 +127,7 @@ with TemporaryDirectory() as folder:
     assert [a["progress"]["count"] for a in attempts] == [1, 2]
     assert attempts[0]["attempt_id"] != attempts[1]["attempt_id"]
     legacy = tmp / "legacy"
-    engine = CLI.with_name("seed-square")
+    engine = CLI.with_name("seed-square" + CLI.suffix)
     if not engine.exists():
         engine = CLI.parents[1] / "libexec/biosphere/seed-square"
     call("run", EX / "acceptance/E01/study.yaml", legacy, "--engine", engine)
@@ -138,6 +141,9 @@ with TemporaryDirectory() as folder:
     observed = snapshot("progress", example)["attempts"][0]["progress"]
     assert observed["count"] == observed["latest"]["tick"] == 20
     assert snapshot("query", example, "0", "0")["rows"][0]["value"] == observed["latest"]["value"]
+
+    if "--campaign-only" in sys.argv:
+        sys.exit(0)
 
     project = tmp / "project"
     manifest = tmp / "manifest.json"

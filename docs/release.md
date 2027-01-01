@@ -141,7 +141,17 @@ It uses Windows job objects, exclusive file handles and SQLite
 JSON and YAML archives in `BIOSPHERE_ARCHIVES`. The system dependency
 option instead requires SQLite 3.38+ with JSON support. The coordinator selects and probes the installed
 CPU worker, saves an execution lock and indexes each attempt. It supports
-batch external executables at adapter level 1. The live socket adapters,
+external adapters at levels 1–5. For live adapters the CLI creates a
+loopback connection, checks the peer address and port, then closes the
+listener before launch. The last worker argument is an inherited Winsock
+socket handle. The same framed protocol carries progress, pause, restore,
+inspection and conditional edits on both platforms. For Python workers
+set `BIOSPHERE_PYTHON` to an absolute interpreter path. The CLI uses
+`-I -B` and binds both executable and script hashes to the campaign.
+Use trusted workers and interpreters. The job object limits process
+lifetime and provides no filesystem isolation.
+
+The
 Python project scheduler, Studio and GPU workers remain open on Windows.
 Use fresh directories outside the installation. For example, in PowerShell
 
@@ -151,6 +161,10 @@ $cli = "./worker-install/bin/biosphere.exe"
 & $cli query "life run" 0 4 --selected
 & $cli restore "life run" 12 "life continuation"
 & $cli report "life continuation"
+$env:BIOSPHERE_PYTHON = python -c "import sys; print(sys.executable)"
+$live = "worker-install/share/biosphere/examples/live"
+& $cli run "$live/stateful.yaml" "walk" --engine "$live/stateful.py"
+& $cli restore "walk" 4 "walk child" --engine "$live/stateful.py"
 ```
 
 `BIOSPHERE_CAMPAIGN_CLI=ON` also enables this build on POSIX. The [process tests](../tests/contract/check.py) cover a busy lease,

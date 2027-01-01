@@ -31,8 +31,15 @@ SQLite 3.55.0. Choose new output directories outside the kit.
 ./bin/biosphere.exe run share/biosphere/examples/life.yaml "$HOME/Life campaign"
 ./bin/biosphere.exe query "$HOME/Life campaign" 0 4 --selected
 
-Live adapters, Python project scheduling, Studio and GPU workers are
-unavailable in this build.
+Run the included live adapter with a trusted Python installation.
+
+$env:BIOSPHERE_PYTHON = python -c "import sys; print(sys.executable)"
+$live = "share/biosphere/examples/live"
+./bin/biosphere.exe run "$live/stateful.yaml" "$HOME/Walk" --engine "$live/stateful.py"
+./bin/biosphere.exe inspect "$HOME/Walk" latest
+
+Python project scheduling, Studio and GPU workers remain unavailable.
+
 To build the sample observer DLL and test the installed C ABI, install
 CMake 3.25+ and Visual Studio C++ tools and run
 

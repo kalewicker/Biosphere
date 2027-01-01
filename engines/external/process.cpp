@@ -7,10 +7,10 @@
 #include "core/api.hpp"
 #include "engines/external/live.hpp"
 #include <chrono>
+#include <optional>
 #ifndef _WIN32
 #include <csignal>
 #include <fcntl.h>
-#include <optional>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -59,9 +59,15 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
     auto out = dir / "logs/stdout.log", err = dir / "logs/stderr.log";
     fs::create_directories(output);
     fs::create_directories(out.parent_path());
-#ifdef _WIN32
+    std::optional<external::Channel> channel;
     if (live)
-        throw std::runtime_error("live adapter transport unavailable on Windows");
+        channel.emplace(dir, *live);
+    auto finish = [&](Json outcome) {
+        if (channel)
+            outcome["progress"] = channel->receipt();
+        return outcome;
+    };
+#ifdef _WIN32
     SECURITY_ATTRIBUTES security{sizeof(security), nullptr, TRUE};
     auto log = [&](const fs::path &path) {
         return windows::Handle(CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ,
@@ -70,27 +76,27 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
     auto stdout_log = log(out), stderr_log = log(err);
     try {
         auto status = windows::execute(binary, {input, output}, stdout_log.value, stderr_log.value,
-                                       seconds_limit, true);
+                                       seconds_limit, true, live ? &*channel : nullptr);
+        if (status.invalid_progress)
+            return finish(failure("invalid_progress", ERROR_INVALID_DATA));
         if (status.timeout)
-            return failure("timeout", ERROR_TIMEOUT);
+            return finish(failure("timeout", ERROR_TIMEOUT));
         if (field && status.code == 65)
-            return failure("numerical_failure", 65);
+            return finish(failure("numerical_failure", 65));
         // Only recognized fatal exception statuses qualify for crash retry.
         if (status.code == EXCEPTION_ACCESS_VIOLATION || status.code == EXCEPTION_ILLEGAL_INSTRUCTION ||
             status.code == EXCEPTION_STACK_OVERFLOW || status.code == EXCEPTION_INT_DIVIDE_BY_ZERO)
-            return failure("worker_exception", static_cast<int>(status.code));
+            return finish(failure("worker_exception", static_cast<int>(status.code)));
         if (status.code)
-            return failure("nonzero_exit", static_cast<int>(status.code));
+            return finish(failure("nonzero_exit", static_cast<int>(status.code)));
     } catch (const std::system_error &e) {
-        return failure("launch_failed", e.code().value());
+        return finish(failure("launch_failed", e.code().value()));
     }
-    return collect(dir, field);
+
 #else
     auto deadline = steady_clock::now() + seconds(seconds_limit);
-    std::optional<external::Channel> channel;
     std::string descriptor;
     if (live) {
-        channel.emplace(dir, *live);
         descriptor = std::to_string(channel->child_fd());
     }
     auto pid = fork();
@@ -127,11 +133,6 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
             kill(pid, SIGKILL);
         while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
         }
-    };
-    auto finish = [&](Json outcome) {
-        if (channel)
-            outcome["progress"] = channel->receipt();
-        return outcome;
     };
     for (;;) {
         auto done = waitpid(pid, &status, WNOHANG);
@@ -176,11 +177,11 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
         return failure("numerical_failure", 65);
     if (WEXITSTATUS(status) != 0)
         return finish(failure("nonzero_exit", WEXITSTATUS(status)));
+#endif
     if (channel && channel->paused())
         return finish({{"state", "stopped"}, {"reason", "paused"}, {"code", 0}});
     if (channel && !channel->complete())
         return finish(failure("invalid_progress", 0));
     return finish(collect(dir, field));
-#endif
 }
 } // namespace biosphere

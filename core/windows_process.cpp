@@ -1,4 +1,6 @@
 #include "core/windows_process.hpp"
+#include "engines/external/live.hpp"
+#include <cstdlib>
 
 namespace biosphere::windows {
 namespace {
@@ -20,11 +22,22 @@ struct Attributes {
 };
 } // namespace
 
+fs::path python() {
+    const auto value = _wgetenv(L"BIOSPHERE_PYTHON");
+    fs::path path(value ? value : L"");
+    if (!path.is_absolute() || !fs::is_regular_file(path) || path.extension() != ".exe")
+        throw std::invalid_argument("set BIOSPHERE_PYTHON to the absolute path to python.exe");
+    return path;
+}
+
 Exit execute(const fs::path &binary, const std::vector<fs::path> &args, HANDLE out, HANDLE err,
-             int seconds, bool inherit_lease) {
-    const auto exe = fs::absolute(binary);
+             int seconds, bool inherit_lease, external::Channel *channel) {
+    const bool script = binary.extension() == ".py";
+    const auto exe = script ? python() : fs::absolute(binary);
     // All arguments are file names or internal probe tokens, never shell expressions.
     std::wstring command = L"\"" + exe.wstring() + L"\"";
+    if (script)
+        command += L" -I -B \"" + fs::absolute(binary).wstring() + L"\"";
     for (const auto &arg : args) {
         if (arg.native().find(L'"') != std::wstring::npos || arg.native().ends_with(L'\\'))
             throw std::invalid_argument("invalid worker argument");
@@ -41,6 +54,10 @@ Exit execute(const fs::path &binary, const std::vector<fs::path> &args, HANDLE o
     std::vector<HANDLE> inherited{input.value, out, err};
     if (inherit_lease && active_lease)
         inherited.push_back(active_lease);
+    if (channel) {
+        inherited.push_back(reinterpret_cast<HANDLE>(channel->child_fd()));
+        command += L" " + std::to_wstring(channel->child_fd());
+    }
     Attributes attributes;
     require(UpdateProcThreadAttribute(attributes.list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
                                       inherited.data(), inherited.size() * sizeof(HANDLE),
@@ -60,13 +77,37 @@ Exit execute(const fs::path &binary, const std::vector<fs::path> &args, HANDLE o
                            EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW, nullptr, nullptr,
                            &startup.StartupInfo, &info), "launch worker");
     Handle process(info.hProcess), thread(info.hThread);
-    const auto wait = WaitForSingleObject(process.value, static_cast<DWORD>(seconds) * 1000);
-    if (wait == WAIT_TIMEOUT) {
-        require(TerminateJobObject(job.value, ERROR_TIMEOUT), "stop worker job");
+    if (channel)
+        channel->in_parent();
+    auto stop = [&](DWORD reason) {
+        require(TerminateJobObject(job.value, reason), "stop worker job");
         require(WaitForSingleObject(process.value, INFINITE) == WAIT_OBJECT_0, "wait for exit");
-        return {true, ERROR_TIMEOUT};
+    };
+    using namespace std::chrono;
+    const auto deadline = steady_clock::now() + std::chrono::seconds(seconds);
+    for (;;) {
+        auto wait = WaitForSingleObject(process.value, channel ? 5 : static_cast<DWORD>(seconds) * 1000);
+        require(wait == WAIT_OBJECT_0 || wait == WAIT_TIMEOUT, "wait for worker");
+        if (wait == WAIT_TIMEOUT && (!channel || steady_clock::now() >= deadline)) {
+            stop(ERROR_TIMEOUT);
+            return {true, ERROR_TIMEOUT};
+        }
+        if (channel) {
+            try {
+                channel->pump(wait == WAIT_OBJECT_0);
+                if (wait == WAIT_TIMEOUT)
+                    channel->poll_timeout();
+            } catch (const std::system_error &) {
+                stop(ERROR_WRITE_FAULT);
+                throw;
+            } catch (const std::exception &) {
+                stop(ERROR_INVALID_DATA);
+                return {false, ERROR_INVALID_DATA, true};
+            }
+        }
+        if (wait == WAIT_OBJECT_0)
+            break;
     }
-    require(wait == WAIT_OBJECT_0, "wait for worker");
     DWORD code;
     require(GetExitCodeProcess(process.value, &code), "read worker exit");
     return {false, code};

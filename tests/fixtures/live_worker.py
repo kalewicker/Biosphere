@@ -61,6 +61,8 @@ with socket.socket(fileno=int(sys.argv[3])) as sock:
         if fault == "timeout":
             time.sleep(5)
         if fault == "retry" and job["ordinal"] == 1:
+            if os.name == "nt":
+                os._exit(-1073741819)  # Simulate STATUS_ACCESS_VIOLATION without a dialog.
             os.kill(os.getpid(), signal.SIGKILL)
         changes = {
             "stale": {"attempt_id": "wrong"},

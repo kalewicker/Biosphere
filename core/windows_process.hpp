@@ -2,6 +2,7 @@
 #include "core/api.hpp"
 #include <windows.h>
 
+namespace biosphere::external { class Channel; }
 namespace biosphere::windows {
 struct Handle {
     HANDLE value;
@@ -37,9 +38,11 @@ struct Lease {
 struct Exit {
     bool timeout;
     DWORD code;
+    bool invalid_progress = false;
 };
+fs::path python();
 Exit execute(const fs::path &binary, const std::vector<fs::path> &args, HANDLE out, HANDLE err,
-             int seconds, bool inherit_lease);
+             int seconds, bool inherit_lease, external::Channel *channel = nullptr);
 std::string probe(const fs::path &binary, const std::string &backend, const std::string &width,
                   const std::string &height);
 } // namespace biosphere::windows

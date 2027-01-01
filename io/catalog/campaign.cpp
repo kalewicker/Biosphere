@@ -53,6 +53,8 @@ auto now_ms() {
 }
 std::string binary_id(const fs::path &binary) {
 #ifdef _WIN32
+    if (fs::is_regular_file(binary) && binary.extension() == ".py")
+        return digest("windows-python-isolated-v1:" + file_digest(windows::python()) + file_digest(binary));
     if (!fs::is_regular_file(binary) || binary.extension() != ".exe")
 #else
     if (!fs::is_regular_file(binary) || access(binary.c_str(), X_OK) != 0)
@@ -688,10 +690,6 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         lock["birth_protocol"] = 2;
     if (lock.at("profile") != "external")
         lock["sample_protocol"] = 1;
-#ifdef _WIN32
-    if (lock.at("profile") == "external" && lock.at("recipe").at("model").value("adapter_level", 1) > 1)
-        throw std::runtime_error("live adapter transport unavailable on Windows");
-#endif
     lock["segment_protocol"] = 1;
     lock["binary_sha256"] = binary_id(binary);
     if (lock.contains("placement"))

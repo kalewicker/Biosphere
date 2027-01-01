@@ -31,6 +31,24 @@ def diagnose(prefix, output, components):
     assert set(report["cpu_preflight"]) == components & set(setup.EXAMPLES)
     assert (prefix / "bin/biosphere-field.exe").exists() == ("field" in components)
     assert (prefix / "bin/biosphere-analyze.cmd").exists() == ("analysis" in components)
+    if os.name == "nt":
+        cli = prefix / "bin/biosphere.exe"
+        live = prefix / "share/biosphere/examples/live"
+        campaign = output.parent / (output.name + " live")
+        engine = live / "stateful.py"
+        os.environ["BIOSPHERE_PYTHON"] = "python.exe"
+        args = [cli, "run", live / "stateful.yaml", campaign, "--engine", engine]
+        assert b"BIOSPHERE_PYTHON" in run(*args, reject=True)
+        os.environ["BIOSPHERE_PYTHON"] = sys.executable
+        campaign = campaign.with_name(campaign.name + " valid")
+        run(cli, "run", live / "stateful.yaml", campaign, "--engine", engine)
+        rows = json.loads(run(cli, "progress", campaign))["attempts"]
+        assert rows[0]["sealed"] and rows[0]["progress"]["latest"]["tick"] == 20
+        os.environ["BIOSPHERE_PYTHON"] = str(cli)
+        assert b"engine binary changed" in run(
+            cli, "resume", campaign, "--engine", engine, reject=True
+        )
+        os.environ["BIOSPHERE_PYTHON"] = sys.executable
     run(*doctor, "--life", output, reject=True)
     recipe = prefix / "share/biosphere/examples/life.yaml"
     raw = recipe.read_bytes()

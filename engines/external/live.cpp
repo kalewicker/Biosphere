@@ -1,9 +1,12 @@
 #include "engines/external/live.hpp"
 #include <climits>
-#ifndef _WIN32
+#include <cstring>
+#ifdef _WIN32
+#include <winsock2.h>
+#include "core/windows_process.hpp"
+#else
 #include <arpa/inet.h>
 #include <cerrno>
-#include <cstring>
 #include <fcntl.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -81,7 +84,40 @@ Json patched_view(const Json &view, const Json &patch) {
     return result;
 }
 
-#ifndef _WIN32
+#ifdef _WIN32
+namespace {
+struct Winsock {
+    Winsock() {
+        WSADATA data{};
+        int error = WSAStartup(MAKEWORD(2, 2), &data);
+        if (error)
+            throw std::system_error(error, std::system_category(), "start Winsock");
+    }
+    ~Winsock() { WSACleanup(); }
+};
+struct Endpoint {
+    SOCKET value;
+    explicit Endpoint(SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) : value(s) {
+        check(value != INVALID_SOCKET);
+    }
+    Endpoint(const Endpoint &) = delete;
+    ~Endpoint() {
+        if (value != INVALID_SOCKET)
+            closesocket(value);
+    }
+    SOCKET release() {
+        auto result = value;
+        value = INVALID_SOCKET;
+        return result;
+    }
+};
+void close_socket(SOCKET s) { closesocket(s); }
+constexpr int nonblocking = 0; // FIONBIO is set on the coordinator endpoint only.
+} // namespace
+#else
+static void close_socket(int fd) { close(fd); }
+constexpr int nonblocking = MSG_DONTWAIT;
+#endif
 Channel::Channel(const fs::path &dir, const Json &identity)
     : journal(initial(identity)), file(dir / "progress.json"),
       level(identity.value("adapter_level", 2)),
@@ -107,6 +143,34 @@ Channel::Channel(const fs::path &dir, const Json &identity)
     auto bytes = hello.dump();
     uint32_t length = htonl(static_cast<uint32_t>(bytes.size()));
     bytes.insert(0, reinterpret_cast<const char *>(&length), sizeof(length));
+#ifdef _WIN32
+    static Winsock winsock;
+    Endpoint listener, child;
+    sockaddr_in address{};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    BOOL exclusive = TRUE;
+    check(setsockopt(listener.value, SOL_SOCKET, SO_EXCLUSIVEADDRUSE,
+                     reinterpret_cast<const char *>(&exclusive), sizeof(exclusive)) == 0);
+    check(bind(listener.value, reinterpret_cast<sockaddr *>(&address), sizeof(address)) == 0);
+    check(listen(listener.value, 1) == 0);
+    int size = sizeof(address);
+    check(getsockname(listener.value, reinterpret_cast<sockaddr *>(&address), &size) == 0);
+    check(connect(child.value, reinterpret_cast<sockaddr *>(&address), size) == 0);
+    // Reject any other local peer before sending the handshake.
+    sockaddr_in peer{}, local{};
+    Endpoint parent(::accept(listener.value, reinterpret_cast<sockaddr *>(&peer), &size));
+    check(getsockname(child.value, reinterpret_cast<sockaddr *>(&local), &size) == 0);
+    check(peer.sin_addr.s_addr == local.sin_addr.s_addr && peer.sin_port == local.sin_port);
+    u_long enabled = 1;
+    check(ioctlsocket(parent.value, FIONBIO, &enabled) == 0);
+    check(SetHandleInformation(reinterpret_cast<HANDLE>(child.value), HANDLE_FLAG_INHERIT,
+                               HANDLE_FLAG_INHERIT) != 0);
+    check(send(parent.value, bytes.data(), static_cast<int>(bytes.size()), 0) ==
+          static_cast<int>(bytes.size()));
+    host = parent.release();
+    worker = child.release();
+#else
     int ends[2];
     if (socketpair(AF_UNIX, SOCK_STREAM, 0, ends) != 0)
         throw std::system_error(errno, std::generic_category(), "progress socket");
@@ -115,38 +179,40 @@ Channel::Channel(const fs::path &dir, const Json &identity)
 #ifdef SO_NOSIGPIPE
     int enabled = 1;
     if (setsockopt(host, SOL_SOCKET, SO_NOSIGPIPE, &enabled, sizeof(enabled)) != 0) {
-        close(host);
-        close(worker);
+        close_socket(host);
+        close_socket(worker);
         throw std::runtime_error("cannot configure control socket");
     }
 #endif
     // Queue the small handshake while both descriptors are still owned here.
     if (send(host, bytes.data(), bytes.size(), 0) != static_cast<ssize_t>(bytes.size())) {
-        close(host);
-        close(worker);
+        close_socket(host);
+        close_socket(worker);
         throw std::runtime_error("cannot queue progress handshake");
     }
+#endif
 }
 Channel::~Channel() {
-    close(host);
-    if (worker >= 0)
-        close(worker);
+    close_socket(host);
+    if (worker != invalid)
+        close_socket(worker);
 }
-void Channel::in_child() const { close(host); }
+void Channel::in_child() const { close_socket(host); }
 void Channel::in_parent() {
-    close(worker);
-    worker = -1;
+    close_socket(worker);
+    worker = invalid;
 }
 void Channel::send_frame(const Json &frame) {
     auto data = frame.dump();
     check(data.size() <= 4096);
     uint32_t size = htonl(static_cast<uint32_t>(data.size()));
     data.insert(0, reinterpret_cast<const char *>(&size), sizeof(size));
-    int flags = MSG_DONTWAIT;
+    int flags = nonblocking;
 #ifdef MSG_NOSIGNAL
     flags |= MSG_NOSIGNAL;
 #endif
-    check(send(host, data.data(), data.size(), flags) == static_cast<ssize_t>(data.size()));
+    auto length = static_cast<int>(data.size());
+    check(send(host, data.data(), length, flags) == length);
 }
 void Channel::advance() {
     auto next = hello;
@@ -273,13 +339,31 @@ void Channel::pump(bool finished) {
     // Bound work per poll so a noisy worker cannot starve waitpid or the deadline.
     for (unsigned reads = 0; finished || reads < 4; ++reads) {
         char buf[8192];
-        auto n = recv(host, buf, sizeof(buf), MSG_DONTWAIT);
+        auto n = recv(host, buf, sizeof(buf), nonblocking);
+#ifdef _WIN32
+        if (n == SOCKET_ERROR) {
+            int error = WSAGetLastError();
+            if (error == WSAECONNRESET)
+                n = 0;
+            else if (error == WSAEWOULDBLOCK) {
+                if (!finished)
+                    return;
+                fd_set sockets;
+                FD_ZERO(&sockets);
+                FD_SET(host, &sockets);
+                timeval grace{0, 250000};
+                check(select(0, &sockets, nullptr, nullptr, &grace) == 1);
+                continue;
+            }
+        }
+#else
         if (n < 0 && errno == EINTR)
             continue;
         if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
             check(!finished);
             return;
         }
+#endif
         check(n >= 0);
         if (!n) {
             check(pending.empty());
@@ -304,7 +388,6 @@ bool Channel::complete() const {
     const auto &points = journal.at("points");
     return ready && !points.empty() && points.back().at("tick") == points.back().at("total");
 }
-#endif
 Json receipt(const Json &journal) {
     const auto &points = journal.at("points");
     if (points.empty())
@@ -322,9 +405,19 @@ Json read_progress(const fs::path &dir, const Json &identity) {
     auto path = dir / "progress.json";
     auto result = initial(identity);
 #ifdef _WIN32
-    if (!fs::exists(path))
+    auto h = CreateFileW(path.c_str(), GENERIC_READ,
+                         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                         OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (h == INVALID_HANDLE_VALUE && GetLastError() == ERROR_FILE_NOT_FOUND)
         return result;
-    auto bytes = read(path, 512 * 1024);
+    windows::Handle handle(h);
+    BY_HANDLE_FILE_INFORMATION info{};
+    check(GetFileType(h) == FILE_TYPE_DISK && GetFileInformationByHandle(h, &info) &&
+          !(info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
+          !info.nFileSizeHigh && info.nFileSizeLow && info.nFileSizeLow <= 512 * 1024);
+    std::string bytes(info.nFileSizeLow, '\0');
+    DWORD count = 0;
+    check(ReadFile(h, bytes.data(), info.nFileSizeLow, &count, nullptr) && count == bytes.size());
 #else
     // Open once so concurrent atomic replacement cannot mix sizes and contents.
     int fd = open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
