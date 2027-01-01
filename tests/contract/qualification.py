@@ -1,6 +1,7 @@
 """Check packaged operation declarations and reject partial or inconsistent device records."""
 
 import json
+import runpy
 import subprocess
 import sys
 from copy import deepcopy
@@ -13,7 +14,15 @@ import qualification as q
 
 cli = Path(sys.argv[1]).resolve()
 catalog = q.read(q.CATALOG)
-assert json.loads(q.run(cli, "operations")) == catalog
+compiled = json.loads(q.run(cli, "operations"))
+assert compiled == catalog
+render = runpy.run_path(str(ROOT / "scripts/operation_catalog.py"))["render"]
+assert (ROOT / "docs/operations.md").read_text() == render(catalog), (
+    "Regenerate the reference with python3 scripts/operation_catalog.py"
+)
+for row in compiled["operations"].values():
+    for path in [row["reference"], *row["vectors"]]:
+        assert (ROOT / path).exists(), path
 for profile, fixture in q.FIXTURES.items():
     plan = json.loads(q.run(cli, "plan", ROOT / f"examples/{fixture}.yaml"))
     assert plan["placement"]["required_operations"] == catalog["profiles"][profile]

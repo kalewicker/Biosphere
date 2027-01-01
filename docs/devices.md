@@ -170,7 +170,8 @@ strict locks retain their original backend and input format.
 
 ## SYS26 operation coverage
 
-Run `biosphere operations` to print the compiled
+Browse the [generated Markdown reference](operations.md) or run
+`biosphere operations` to print the compiled
 [operation catalog](../compute/operations/catalog.json). It supplies the
 required operations for the native Life, Gray–Scott and ordered hypergraph
 profiles. The packaged copy lives under `share/biosphere/operations`.
@@ -178,6 +179,10 @@ Each declaration includes layout, boundary and aliasing rules, scratch
 requirements, precision, replay expectations, reference code, test
 vectors and backend implementations. The entries describe the current
 reference profiles. A listed implementation still needs device evidence.
+
+After editing the catalog, run `python3 scripts/operation_catalog.py`
+and rebuild. The `hardware_receipts` test checks the generated reference,
+source paths, compiled declarations and placement requirements together.
 
 ### Collect on each physical host
 
