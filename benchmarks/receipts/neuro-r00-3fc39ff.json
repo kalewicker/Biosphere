@@ -1,0 +1,259 @@
+{
+  "probe": {
+    "architecture": "Apple7",
+    "backend": "metal",
+    "compiler": "17.0.0 (clang-1700.6.4.2)",
+    "device": "Apple M1 Pro",
+    "group_width": 64,
+    "groups": 5,
+    "length": 257,
+    "operation": "affine_u32",
+    "os": "Version 15.8.3 (Build 24H241)",
+    "protocol": 1,
+    "sdk": 260200,
+    "status": "passed"
+  },
+  "cpu": {
+    "activity": [
+      [
+        0.0,
+        0.5
+      ],
+      [
+        -0.5,
+        0.0
+      ]
+    ],
+    "weights": {
+      "trained": [
+        0.55,
+        -1.025
+      ],
+      "frozen": [
+        0.5,
+        -1.0
+      ]
+    },
+    "delayed": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.5
+      ]
+    ],
+    "tick3": "5144855cd32b935e41a0dfb934da59ca3bffd27bec8521e5f93800b39fa426fb",
+    "dispatches": 0
+  },
+  "metal": {
+    "activity": [
+      [
+        0.0,
+        0.5
+      ],
+      [
+        -0.5,
+        0.0
+      ]
+    ],
+    "weights": {
+      "trained": [
+        0.5500000007450581,
+        -1.025000000372529
+      ],
+      "frozen": [
+        0.5,
+        -1.0
+      ]
+    },
+    "delayed": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.5
+      ]
+    ],
+    "tick3": "c72f7b4ce1238c7dd6657a23c35bddb2719d3c7943ecfe756f0bb6a01045fbd8",
+    "dispatches": 14
+  },
+  "life": {
+    "refusals": {
+      "cuda": "biosphere: no qualified placement: cuda: required cuda worker unavailable: biosphere-life-cuda",
+      "rocm": "biosphere: no qualified placement: rocm: required rocm worker unavailable: biosphere-life-rocm"
+    },
+    "endpoints": {
+      "torus": [
+        5,
+        "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b"
+      ],
+      "wall": [
+        4,
+        "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc"
+      ]
+    },
+    "traces_sha256": "dcfbcfbd231e7243e47238d9b1bfaf65e68e86381fecf2def8f3ebf9cdfa0e1d",
+    "campaign_wall_ns": {
+      "cpu_stride_4": 76598667,
+      "cpu_stride_2": 65380583,
+      "metal_stride_4": 464727875,
+      "metal_stride_2": 261908167
+    }
+  },
+  "source": "3fc39ff4ed196d0ebe7c9605e835143de958b2af",
+  "memory_bytes": 17179869184,
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "installed_executables": [
+    "biosphere",
+    "biosphere-agent-metal",
+    "biosphere-analyze",
+    "biosphere-field",
+    "biosphere-field-metal",
+    "biosphere-graph-metal",
+    "biosphere-hypergraph",
+    "biosphere-hypergraph-metal",
+    "biosphere-life",
+    "biosphere-life-metal",
+    "biosphere-mesh-metal",
+    "biosphere-neural",
+    "biosphere-neural-metal",
+    "biosphere-particle-metal",
+    "biosphere-probe-metal",
+    "biosphere-projection",
+    "biosphere-recursive-metal",
+    "biosphere-rules",
+    "biosphere-symbolic-metal",
+    "biosphere-token-metal",
+    "biosphere-trace",
+    "biosphere-vm-metal"
+  ],
+  "ctest_passed": [
+    "agent_phases",
+    "agent_selection",
+    "atlas_campaign",
+    "atomic_recovery",
+    "biosphere-probe-metal",
+    "bs008_recorded",
+    "builder_drafts",
+    "campaign_budget",
+    "campaign_design",
+    "causal_evidence",
+    "clock_queue",
+    "collective_transfer",
+    "competing_identities",
+    "consolidated_reporting",
+    "contracts",
+    "curiosity_search",
+    "delayed_learning",
+    "device_placement",
+    "discovery_e07",
+    "distributed_e11_cpu",
+    "distributed_policy",
+    "dynamic_laws_cpu",
+    "dynamic_subworlds",
+    "dynamics",
+    "ecology_audit",
+    "environment",
+    "environment_recovery",
+    "exchange_e02_metal",
+    "external_ports",
+    "external_progress",
+    "external_state",
+    "family_catalog",
+    "field_cpu",
+    "generated_laws",
+    "genome_variation",
+    "graph_view",
+    "guided_tutorial",
+    "hardware_receipts",
+    "hypergraph_cpu",
+    "indexed_segments",
+    "information",
+    "inheritance",
+    "innovation",
+    "installed_walkthroughs",
+    "instruments_cpu",
+    "interactive_cpu",
+    "learner_plugin",
+    "life_restore",
+    "linked_analysis",
+    "mesh_cpu",
+    "mind_development",
+    "mixed_dynamics",
+    "model_projection",
+    "museum_life",
+    "neural_e09",
+    "neural_metal",
+    "observe_e06_cpu",
+    "offline_history",
+    "open_environment",
+    "ordered_rewrites",
+    "organism_editor",
+    "paired_interventions",
+    "particle_cpu",
+    "population_history",
+    "portable_expressions_cpu",
+    "portable_expressions_matrix_cpu",
+    "portable_templates",
+    "preview_receipt",
+    "preview_ring",
+    "process_graph",
+    "project_controller",
+    "project_lifecycle",
+    "python_client",
+    "queue_actions",
+    "random_domains",
+    "recipe_overrides",
+    "recursive_arena",
+    "regime_evaluator",
+    "regional_laws_cpu",
+    "regions_cpu",
+    "research_client",
+    "research_notebook",
+    "research_templates",
+    "resource_envelope_cpu",
+    "resource_panel",
+    "rule_workspace",
+    "sdk_e12_cpu",
+    "search_algorithms",
+    "slow_preview",
+    "sparse_neural_vm",
+    "spatial_inspector",
+    "standalone_analysis",
+    "starter_gallery",
+    "state_snapshots",
+    "static_tables",
+    "studio_reconnect",
+    "symbolic_reducer",
+    "sys27_cost",
+    "token_batches",
+    "trace_inspector",
+    "version",
+    "viewer_e04",
+    "visual_life"
+  ]
+}

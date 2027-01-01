@@ -1,0 +1,128 @@
+id,capability,state,ctest,scope_limit
+SYS01,Reproducible build,partial,version,"One clean archive build and install, no second binary comparison"
+SYS02,Accelerator probes,partial,biosphere-probe-metal,Runtime compilation and 257 words only
+SYS03,Project lifecycle,demonstrated,project_lifecycle,
+SYS04,Recipe compiler,demonstrated,recipe_overrides,
+SYS05,Attempt journal,demonstrated,contracts,
+SYS06,Batch adapter,demonstrated,bs008_recorded,
+SYS07,Clock and event queue,demonstrated,clock_queue,
+SYS08,Random domains,demonstrated,random_domains,
+SYS09,State snapshots,demonstrated,state_snapshots,
+SYS10,Native extension ABI,demonstrated,sdk_e12_cpu,
+SYS11,Device placement,demonstrated,device_placement,
+SYS12,Buffer lifetime,demonstrated,preview_ring,
+SYS13,Portable state,partial,exchange_e02_metal,Twelve Apple routes for three reference worlds only
+SYS14,Atomic recovery,demonstrated,atomic_recovery,
+SYS15,Resource envelope,demonstrated,resource_envelope_cpu,
+SYS16,Indexed evidence,demonstrated,indexed_segments,
+SYS17,Consolidated reporting,demonstrated,consolidated_reporting,
+SYS18,Live external adapter,demonstrated,external_progress,
+SYS19,External state and commands,demonstrated,external_state,
+SYS20,Python and CLI,demonstrated,python_client,
+SYS21,External process ports,demonstrated,external_ports,
+SYS22,Remote leases,demonstrated,distributed_e11_cpu,
+SYS23,Out-of-tree SDK,demonstrated,sdk_e12_cpu,
+SYS24,Migration and export,demonstrated,offline_history,
+SYS25,Offline distribution,partial,installed_walkthroughs,"Installed walkthroughs only, no signing or offline installer test"
+SYS26,Hardware qualification,partial,hardware_receipts,"Receipt checks only, new neural operations unqualified"
+SYS27,Endurance and cost,partial,sys27_cost,"Cost calculations only, endurance outstanding"
+SYS28,Documentation,demonstrated,installed_walkthroughs,
+UI01,Home and reconnect,demonstrated,studio_reconnect,
+UI02,Basic laboratory,demonstrated,studio_reconnect,
+UI03,Builder forms,demonstrated,builder_drafts,
+UI04,Validation and diff,demonstrated,builder_drafts,
+UI05,Controls and inspector,demonstrated,interactive_cpu,
+UI06,Selection and brush,partial,regions_cpu,Life selection only
+UI07,Timeline,partial,regions_cpu,Life timeline only
+UI08,Branch comparison,partial,regions_cpu,Life forks only
+UI09,Experiment queue,demonstrated,queue_actions,
+UI10,Analysis,demonstrated,linked_analysis,
+UI11,Visual-only mode,demonstrated,visual_life,
+UI12,Museum basics,demonstrated,museum_life,
+UI13,Rule workspace,demonstrated,rule_workspace,
+UI14,Process builder,demonstrated,process_graph,
+UI15,Organism editor,partial,organism_editor,Particle editor only
+UI16,Museum context,demonstrated,museum_life,
+UI17,Atlas,demonstrated,atlas_campaign,
+UI18,Accessibility and layout,unavailable,-,Qt accessibility test absent from this configuration
+UI19,Research notebook,demonstrated,research_notebook,
+REN01,Preview transport,demonstrated,slow_preview,
+REN02,Raster tiles,partial,viewer_e04,"Preview exercise only, no tile coverage claim"
+REN03,Graph views,demonstrated,studio_reconnect,
+REN04,Overlays and picking,demonstrated,studio_reconnect,
+REN05,Plots and differences,demonstrated,linked_analysis,
+REN06,Bodies and connections,partial,organism_editor,Particle rendering only
+REN07,Nested and causal views,demonstrated,trace_inspector,
+REN08,3D and volume view,demonstrated,spatial_inspector,
+REN09,Capture and performance,demonstrated,preview_receipt,
+SUB01,Lattice,demonstrated,life_restore,
+SUB02,Field,demonstrated,field_cpu,
+SUB03,Graph,demonstrated,graph_view,
+SUB04,Hypergraph,demonstrated,hypergraph_cpu,
+SUB05,Particle,demonstrated,particle_cpu,
+SUB06,Agent,demonstrated,agent_phases,
+SUB07,Abstract chemistry,demonstrated,token_batches,
+SUB08,Virtual machine,demonstrated,sparse_neural_vm,
+SUB09,Neural,partial,neural_metal,"Sparse rates only, native checkpoint profiles reject cross-placement"
+SUB10,Recursive,demonstrated,recursive_arena,
+SUB11,Mesh,demonstrated,mesh_cpu,
+SUB12,Symbolic,demonstrated,symbolic_reducer,
+SUB13,Coupling and clocks,demonstrated,environment_recovery,
+SUB14,Conservation,demonstrated,environment,
+SUB15,Dynamic subworlds,demonstrated,dynamic_subworlds,
+SUB16,New substrate contract,partial,starter_gallery,"Gallery smoke only, no full substrate qualification"
+RUL01,Static rule tables,demonstrated,static_tables,
+RUL02,Portable expressions,demonstrated,portable_expressions_cpu,
+RUL03,Dynamic edits,demonstrated,dynamic_laws_cpu,
+RUL04,Rewriting,demonstrated,ordered_rewrites,
+RUL05,Regional laws,demonstrated,regional_laws_cpu,
+RUL06,Mixed dynamics,demonstrated,mixed_dynamics,
+RUL07,Higher-order laws,demonstrated,generated_laws,
+RUL08,Rule ancestry,demonstrated,generated_laws,
+RUL09,Conformance,partial,portable_expressions_matrix_cpu,CPU instruction matrix only
+EVO01,Encodings and mutation,demonstrated,genome_variation,
+EVO02,Inheritance,demonstrated,inheritance,
+EVO03,Selection,demonstrated,agent_selection,
+EVO04,Population history,demonstrated,population_history,
+EVO05,Learning,demonstrated,neural_e09,
+EVO06,Development,partial,sparse_neural_vm,Sparse structural edits only
+EVO07,Evaluation,demonstrated,delayed_learning,
+EVO08,Collective reproduction,demonstrated,collective_transfer,
+EVO09,Mind development,demonstrated,mind_development,
+EVO10,Model interoperability,partial,learner_plugin,"Alternative learner only, no general neural import"
+MET01,Observation contract,partial,instruments_cpu,"Fixed instruments only, no dynamic neural subscription"
+MET02,State and cost,demonstrated,instruments_cpu,
+MET03,Structural diversity,demonstrated,observe_e06_cpu,
+MET04,Information,demonstrated,information,
+MET05,Dynamics,demonstrated,dynamics,
+MET06,Persistent novelty,demonstrated,innovation,
+MET07,Resources,demonstrated,open_environment,
+MET08,Ecology,demonstrated,ecology_audit,
+MET09,Cognition,partial,delayed_learning,Delayed cue task only
+MET10,Emergent structures,demonstrated,competing_identities,
+MET11,Causal inference,partial,causal_evidence,Existing causal evidence fixtures only
+MET12,Complexity across models,demonstrated,model_projection,
+MET13,Standalone analysis SDK,demonstrated,standalone_analysis,
+DIS01,Campaign planning,demonstrated,campaign_design,
+DIS02,Paired interventions,demonstrated,paired_interventions,
+DIS03,Evaluator,demonstrated,regime_evaluator,
+DIS04,Search algorithms,demonstrated,search_algorithms,
+DIS05,Archive,demonstrated,search_algorithms,
+DIS06,Controller,demonstrated,project_controller,
+DIS07,Independent validation,demonstrated,discovery_e07,
+DIS08,Agent API,demonstrated,research_client,
+DIS09,Curiosity and learned features,demonstrated,curiosity_search,
+DIS10,Distributed policy,demonstrated,distributed_policy,
+DIS11,Budget accounting,demonstrated,campaign_budget,
+LIB01,Starter gallery,demonstrated,starter_gallery,
+LIB02,Guided tutorials,demonstrated,guided_tutorial,
+LIB03,Hybrid examples,demonstrated,resource_panel,
+LIB04,Research templates,demonstrated,research_templates,
+LIB05,Catalog completeness,demonstrated,family_catalog,
+LIB06,Portable exchange,demonstrated,portable_templates,
+EXT01,Split a single universe across machines,unavailable,-,No baseline contract for Distributed single-world partitioning
+EXT02,Speculative rollback,unavailable,-,No baseline contract for Speculative scheduling and rollback
+EXT03,Collaborative editing,unavailable,-,No baseline contract for Conflict handling for shared edits
+EXT04,Public registry,unavailable,-,No baseline contract for Public plugin registry
+EXT05,Specialized model variants,unavailable,-,No baseline contract for Specialized model packs
+EXT06,Additional cognitive solvers,unavailable,-,No baseline contract for Additional cognitive solvers

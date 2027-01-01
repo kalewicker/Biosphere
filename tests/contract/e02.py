@@ -120,6 +120,27 @@ def transferred(tmp):
     rebuilt = tmp / "rebuilt.json"
     call("matrix", rebuilt, *sorted(archive.glob("*-*.json")))
     assert payload(rebuilt) == payload(archive / "matrix.json")
+    apple = HARNESS.with_name("apple_e02.py")
+    routes = sorted(archive.glob("*-*.json"))
+
+    def check_profile(paths, code):
+        proc = subprocess.run([sys.executable, "-B", apple, *paths], text=True,
+                              capture_output=True, timeout=30, check=False)
+        assert proc.returncode == code, (proc.stdout, proc.stderr)
+        return json.loads(proc.stdout) if proc.stdout else None
+
+    result = check_profile(routes, 0)
+    assert result["passed"] and len(result["required"]) == 12
+    assert len(result["deferred"]) == 36
+    assert result["historical_totals"] == payload(rebuilt)["totals"]
+    for missing in routes:
+        partial = check_profile([p for p in routes if p != missing], 2)
+        assert not partial["passed"]
+        assert {k for k, v in partial["required"].items() if v == "unstarted"} == {
+            missing.stem.replace("-", "/") + "/" + world for world in ("L1", "F1", "H1")
+        }
+    assert check_profile(routes + routes[:1], 1) is None
+
     for src in ("cpu", "metal"):
         # On CI the source and destination are physically separate machines.
         path = tmp / f"from-{src}.json"
