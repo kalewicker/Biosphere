@@ -81,6 +81,39 @@ headless example, launches the optional client on a virtual display
 and checks the saved summary after removal. Physical desktop behavior
 and other distributions require separate qualification.
 
+## Windows x64 development installer
+
+The per-user Inno Setup package combines the CPU workers and the
+[analysis SDK](instruments.md). It needs the Visual C++ x64 runtime.
+Build both components from the same trusted checkout and install them
+into new `worker-install` and `sdk-install` directories as described
+below and in the SDK guide. Use Python 3.10+ and Inno Setup 6.7.1 on
+Windows. The packager rejects extra or missing files in either tree.
+
+```powershell
+python -B scripts/windows_setup.py worker-install sdk-install installer
+./installer/Biosphere-CPU-x64-dev.exe
+```
+
+Choose a fresh destination and either the full kit, the minimal Life
+example or a custom worker selection. The compiler and diagnostics
+are included in all three. Open PowerShell in the installed folder.
+Run the second command only if Life is installed.
+
+```powershell
+python -I -B bin/biosphere-doctor.py
+python -I -B bin/biosphere-doctor.py --life "$HOME/Biosphere example"
+```
+
+The [installed guide](../apps/windows/README.txt) lists the supported
+components, expected results, sample observer DLL build and uninstall
+procedure. The [installer test](../tests/contract/windows_setup.py)
+runs custom and full installations on a disposable Windows runner,
+checks modified files, executes the Linux transfer fixtures and
+verifies that removal preserves unmanaged files and saved results.
+This unsigned kit still needs signing, license review, clean-machine
+testing and interactive installer qualification before distribution.
+
 ## Windows x64 CPU workers
 
 The standalone Workers component includes the recipe compiler, Life,
@@ -100,7 +133,7 @@ host supplies protocol v1 job JSON and a fresh output directory to each
 grid or hypergraph worker. Keep these directories outside the prefix.
 To uninstall, stop the workers and remove the dedicated prefix.
 The [analysis SDK](instruments.md) installs separately. The full Windows
-campaign CLI, scheduler, Studio and selectable installer remain open.
+campaign CLI, scheduler and Studio remain open.
 
 The [transfer contract](../tests/contract/worker_transfer.py) exports
 reference frames from a full CPU build. On the receiving host, it checks

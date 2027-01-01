@@ -72,6 +72,12 @@ jobs:
       - run: cmake --build build/workers --config Release --parallel 4
       - run: cmake --install build/workers --config Release --component Workers --prefix worker-install
       - run: python -I -B tests/contract/worker_transfer.py verify worker-install worker-frames
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-worker-files
+          path: worker-install/
+          if-no-files-found: error
+          retention-days: 1
   windows-analysis:
     needs: sender
     runs-on: windows-2025
@@ -89,6 +95,44 @@ jobs:
       - run: ctest --test-dir build/analysis -C Release --output-on-failure --no-tests=error
       - run: cmake --install build/analysis --config Release --component Analysis --prefix sdk-install
       - run: python -I -B tests/contract/analysis_transfer.py sdk-install detached
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-analysis-files
+          path: sdk-install/
+          if-no-files-found: error
+          retention-days: 1
+  windows-setup:
+    needs: [windows-workers, windows-analysis]
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: windows-worker-files
+          path: worker-install
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: windows-analysis-files
+          path: sdk-install
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: worker-frames
+          path: worker-frames
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: detached-observations
+          path: detached
+      - run: python -B scripts/windows_setup.py worker-install sdk-install installer
+      - run: python -I -B tests/contract/windows_setup.py installer/Biosphere-CPU-x64-dev.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-cpu-development
+          path: installer/*.exe
+          if-no-files-found: error
+          retention-days: 1
   debian-install:
     needs: sender
     runs-on: ubuntu-24.04
