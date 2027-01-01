@@ -10,6 +10,7 @@ sys.path.insert(0, str(bench))
 import field_compare
 import overhead
 import reindex_compare
+import threaded_grids
 
 directory = Path(sys.argv[1]).resolve()
 for engine in overhead.WIDTH:
@@ -18,6 +19,36 @@ for engine in overhead.WIDTH:
 
 report = json.loads((bench / "receipts/overhead-m1-pro.json").read_bytes())
 overhead.verify(report)
+threaded = json.loads((bench / "receipts/threaded-grids-m1-pro.json").read_bytes())
+previous = json.loads((bench / "receipts/threaded-grids-barrier-m1-pro.json").read_bytes())
+assert previous["status"] == "complete" and previous["schema"] == threaded["schema"]
+for old, new in zip(previous["points"], threaded["points"], strict=True):
+    assert threaded_grids.summarize(old) == old["summary"]
+    assert old["recipe"] == new["recipe"]
+    assert old["pairs"][0][0]["outputs"] == new["pairs"][0][0]["outputs"]
+assert threaded["status"] == "complete" and threaded["schema"] == "biosphere.threaded-grids.v1"
+assert [point["engine"] for point in threaded["points"]] == ["life", "field"]
+for point in threaded["points"]:
+    assert threaded_grids.summarize(point) == point["summary"]
+    old = next(
+        p for p in report["points"] if p["backend"] == "cpu" and p["engine"] == point["engine"]
+    )
+    assert old["recipe"] == point["recipe"]
+    for name, row in point["pairs"][0][0]["outputs"].items():
+        assert row["final"] == old["cold"]["outputs"][name]["sha256"]
+    for case in ("lane", "trajectory", "partial"):
+        bad = deepcopy(point)
+        if case == "lane":
+            bad["pairs"][2][0]["threads"] = 4
+        elif case == "trajectory":
+            bad["pairs"][-1][1]["outputs"][name]["trajectory"] = "0" * 64
+        else:
+            bad["pairs"].pop()
+        try:
+            threaded_grids.summarize(bad)
+        except ValueError:
+            continue
+        raise AssertionError(case)
 for point in report["points"]:
     assert point["recipe"] == overhead.recipe(directory, point["engine"], point["backend"], False)
 for case in ("missing", "partial", "order", "endpoint", "backend", "timing", "threshold", "steps"):

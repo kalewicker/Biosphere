@@ -4,6 +4,7 @@
 |---|---|---|
 | CPU | macOS arm64, Apple Clang 17 | CPU Life, Gray–Scott, hypergraph, recovery and external batch tests |
 | CPU | Ubuntu 24.04.5 LTS x86-64, Intel Xeon Platinum 8573C | [Installed reference operations](../benchmarks/receipts/hardware/linux-x86_64-cpu.json) |
+| CPU | Windows Server 2025 x64, AMD EPYC 7763 | [Installed reference operations](../benchmarks/receipts/hardware/windows-x64-cpu.json) |
 | Metal | Apple M1 Pro, macOS 15.8.3 | [Probe](../benchmarks/receipts/metal-m1-pro.json), [Life parity](../benchmarks/receipts/life-metal-m1-pro.json), [Gray–Scott](../benchmarks/receipts/field-metal-m1-pro.json) and [hypergraph](../benchmarks/receipts/hypergraph-metal-m1-pro.json) passed |
 | CUDA | NVIDIA Linux host needed | [NVIDIA 12.8.93 build passed](https://github.com/kalewicker/Biosphere/actions/runs/52240394170/job/161548291865) for SM 80. Execution untested |
 | ROCm | AMD Linux host needed | [HIP Clang 19 build passed](https://github.com/kalewicker/Biosphere/actions/runs/52240394170/job/161548292132) for gfx90a. Execution untested |
@@ -57,6 +58,57 @@ The [Linux compile checks](https://github.com/kalewicker/Biosphere/actions/runs/
 ## Checkpoint interoperability
 
 The [E02 harness](../protocols/e02.md) runs as part of the hardware suite for each configured backend. The M1 Pro passed all 12 CPU and Metal combinations. Each Linux GPU still needs its native worker runs and artifact exchanges with the other hosts.
+
+## Threaded CPU grids
+
+To run Life or Gray–Scott on four CPU threads, add `cpu_threads: 4` to
+the recipe's existing `execution` block with `backend: cpu` and
+`placement: require`. Leave `max_workers: 1` in place. It limits
+campaign processes. The thread count includes the calling thread and
+ranges from 1 through the smaller of 32 and the grid height. Omitting it
+keeps the scalar path and the previous recipe identity. Explicit counts
+participate in experiment identity, preflight, placement, worker input,
+and terminal evidence. A missing thread receipt fails validation.
+
+Each worker creates its helper threads once. Every update reads the old
+grid, writes disjoint contiguous row ranges and waits for all threads
+before swapping buffers. Life sums integer counts in row-range order.
+Gray–Scott keeps the same per-cell FP32 operation order and host checks
+before sample publication. Checkpoint bytes are independent of the thread
+count. The diagnostic event tracer stays scalar to preserve event order.
+The hypergraph and external study profiles do not accept this setting.
+
+```sh
+awk '{print} /^  backend: cpu$/ {print "  cpu_threads: 4"}' examples/life.yaml > build/threaded-life.yaml
+build/cpu-release/biosphere plan build/threaded-life.yaml
+build/cpu-release/biosphere run build/threaded-life.yaml build/threaded-life
+ctest --preset cpu-release -R '^threaded_grids$' --output-on-failure
+python3 -B benchmarks/threaded_grids.py build/cpu-release build/threaded-grids.json
+```
+
+The [M1 Pro campaign comparison](../benchmarks/receipts/threaded-grids-m1-pro.json)
+used a Release build with blocking condition variables. The earlier
+[barrier version](../benchmarks/receipts/threaded-grids-barrier-m1-pro.json)
+at `4f8e612` was faster locally but its 32-thread Life campaign
+[timed out on hosted macOS](https://github.com/kalewicker/Biosphere/actions/runs/53197402637).
+Helpers now sleep between dispatches and check the generation number
+when they wake. The stress case retains its 45-second timeout.
+
+Each engine ran eight alternating
+one-thread and four-thread pairs, excluding first use and warm-up from
+timing summaries. The clock covers CLI launch through completion,
+including preflight, worker startup and reporting. All pairs matched on
+sample histories and recorded snapshot digests. Final snapshots matched
+the earlier [scalar CPU reference](../benchmarks/receipts/overhead-m1-pro.json).
+
+| 256-step CPU campaign | Median paired speedup | Range |
+|---|---:|---:|
+| Life, 496², both boundaries | 2.72× | 2.68–2.77× |
+| Gray–Scott, 352² | 1.68× | 1.59–1.73× |
+
+These ratios measure elapsed campaign times on one machine. SYS27
+compares campaigns with minimal loops at matched settings and retains
+its separate 5% target.
 
 ## Native placement receipts
 
@@ -204,7 +256,7 @@ card, Linux Radeon and Instinct devices, and Windows AMD HIP. Model-name
 checks for GeForce, Radeon and Instinct are conservative. Verify product
 class, operating system support and driver eligibility manually before
 promotion. Windows CUDA and HIP remain open. Separate release checks still
-include threaded CPU execution, broader device conformance, the 48-route
+include broader threaded CPU and device conformance, the 48-route
 [exchange matrix](../protocols/e02.md), multi-host worker recovery and
 [endurance](release.md). This report cannot certify a release.
 

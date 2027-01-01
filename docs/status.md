@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Threaded CPU grids](devices.md#threaded-cpu-grids) support explicit CPU thread counts for Life and Gray–Scott. Four-thread M1 Pro campaigns matched scalar histories and snapshots with median speedups of 2.72× and 1.68× respectively. The overhead and accelerator gates remain open.
+
 [SYS28 first-use reviews](walkthroughs.md#record-a-review-locally) now check saved artifacts for all four tasks in an installed package. The rehearsal used synthetic outcomes. Fresh-user observations remain outstanding.
 
 [Field reconstruction and timing correction](release.md#field-reconstruction-and-timing-correction) measured a 30.24% paired median reduction against `acfb195` with matching reports, segments and SQLite contents. Long field overhead was 11.52% on CPU and 11.20% on Metal. The 5% target remains open.

@@ -1,0 +1,695 @@
+{
+  "schema": "biosphere.threaded-grids.v1",
+  "cpu": "Apple M1 Pro",
+  "machine": "arm64",
+  "os": "macOS-15.8.3-arm64-arm-64bit",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life-metal.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-life-metal.dir/compute/metal/life.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-field-metal.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-field-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-hypergraph-metal.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-hypergraph-metal.dir/compute/metal/hypergraph.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc"
+  },
+  "accelerator": null,
+  "started": "2027-01-01T20:47:48Z",
+  "before": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "engine": "life",
+      "recipe": {
+        "analysis": {
+          "compare": [
+            "torus",
+            "wall"
+          ],
+          "endpoints": [
+            {
+              "at": 256,
+              "id": "final_live_count",
+              "series": "live_count"
+            }
+          ],
+          "outputs": [
+            "markdown",
+            "parquet",
+            "csv"
+          ]
+        },
+        "execution": {
+          "backend": "cpu",
+          "budget_per_run": {
+            "device_mib": 128,
+            "host_mib": 512,
+            "wall_seconds": 120
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "tick"
+          }
+        },
+        "model": {
+          "engine": "biosphere.lattice.life",
+          "initial": {
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "kind": "live_cells_xy"
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "height": 496,
+            "width": 496
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "initial": true,
+          "keep": [
+            "initial",
+            "latest",
+            "pinned"
+          ],
+          "observations": [
+            {
+              "every": 1,
+              "id": "live_count",
+              "reducer": "sum_u32",
+              "source": "observe.grid_u8"
+            },
+            {
+              "every": 256,
+              "id": "state",
+              "reducer": "snapshot",
+              "source": "observe.grid_u8"
+            }
+          ]
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "life_boundary_probe",
+          "mode": "confirmatory",
+          "primary_endpoint": "final_live_count",
+          "question": "Does passage across the boundary preserve the glider?"
+        },
+        "treatments": [
+          {
+            "id": "torus",
+            "set": {
+              "/model/parameters/boundary": "periodic"
+            }
+          },
+          {
+            "id": "wall",
+            "set": {
+              "/model/parameters/boundary": "fixed_zero"
+            }
+          }
+        ]
+      },
+      "worker_sha256": "55c979f20c5f680e1d71fd822af1dec222c0c74dac352a750b1ed2645da1c586",
+      "pairs": [
+        [
+          {
+            "threads": 1,
+            "ns": 652951958,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 216416667,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 217726916,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 657583834,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 1,
+            "ns": 675265583,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 225025292,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 245441333,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 659409125,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 1,
+            "ns": 651577834,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 216558791,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 210907166,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 649289584,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 1,
+            "ns": 646977917,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 211950333,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 210223125,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 650490541,
+            "outputs": {
+              "torus": {
+                "final": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+                "trajectory": "84e1a5a6fc07d601de832427e9908f98477cb9e9b9b743f61328ee91c01a8e45"
+              },
+              "wall": {
+                "final": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+                "trajectory": "a66311a39545847b21ff71c64ae7413df71bf49be5f5f084d993c1d7345adecb"
+              }
+            }
+          }
+        ]
+      ],
+      "summary": {
+        "speedup": {
+          "median": 3.030639053411316,
+          "minimum": 2.6866262374805467,
+          "maximum": 3.0942863255410176
+        }
+      }
+    },
+    {
+      "engine": "field",
+      "recipe": {
+        "execution": {
+          "backend": "cpu",
+          "budget_per_run": {
+            "device_mib": 64,
+            "host_mib": 64,
+            "wall_seconds": 30
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "step"
+          }
+        },
+        "model": {
+          "engine": "biosphere.field.gray_scott",
+          "initial": {
+            "cells": [
+              {
+                "u": 0.5,
+                "v": 0.25,
+                "x": 176,
+                "y": 176
+              }
+            ]
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "diffusion_u": 0.16,
+            "diffusion_v": 0.08,
+            "dt": 1,
+            "dx": 1,
+            "feed": 0.035,
+            "height": 352,
+            "kill": 0.065,
+            "width": 352
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "snapshot_every": 256
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "gray_scott_f1",
+          "mode": "diagnostic",
+          "primary_endpoint": "final_center_v",
+          "question": "How does a central perturbation diffuse over 16 steps?"
+        },
+        "treatments": [
+          {
+            "id": "periodic",
+            "set": {}
+          }
+        ]
+      },
+      "worker_sha256": "24bb9aa90185cf68a2c05d89b73b2f548457708853f21180f1b0dbe7e27e0354",
+      "pairs": [
+        [
+          {
+            "threads": 1,
+            "ns": 150706250,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 86716375,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 84551209,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 146645667,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 1,
+            "ns": 145878500,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 80373833,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 81448083,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 146436458,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 1,
+            "ns": 152825584,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 84242917,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 90268000,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 154098292,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 1,
+            "ns": 150975041,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 4,
+            "ns": 101355000,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ],
+        [
+          {
+            "threads": 4,
+            "ns": 94605959,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          },
+          {
+            "threads": 1,
+            "ns": 152978625,
+            "outputs": {
+              "periodic": {
+                "final": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+                "trajectory": "9f4cfcb93d7a1f32f9ca00e33afcfaa90e686457e3f317b8a4c58460c7d390a3"
+              }
+            }
+          }
+        ]
+      ],
+      "summary": {
+        "speedup": {
+          "median": 1.7525157398113551,
+          "minimum": 1.4895667801292487,
+          "maximum": 1.8149999142133735
+        }
+      }
+    }
+  ],
+  "status": "complete",
+  "cli_sha256": "4c5fda7a251dca916c68401e2fa7d93858bbb39f7c687fd4fa612ac0da140f66",
+  "after": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  }
+}
