@@ -153,7 +153,7 @@ with tempfile.TemporaryDirectory() as directory:
     if BACKEND == "cpu":
         # Isolate a CLI with no accelerator binaries. A renamed CPU worker must also fail.
         import shutil
-        isolated = tmp / "biosphere"
+        isolated = tmp / ("biosphere" + CLI.suffix)
         shutil.copy2(CLI, isolated)
         request = tmp / "strict.yaml"
         for backend in ("metal", "cuda", "rocm"):
@@ -161,7 +161,7 @@ with tempfile.TemporaryDirectory() as directory:
             request.write_text(text)
             call("plan", request, error="worker unavailable", executable=isolated)
             call("run", request, tmp / "strict", error="worker unavailable", executable=isolated)
-            shutil.copy2(WORKER, tmp / f"biosphere-life-{backend}")
+            shutil.copy2(WORKER, tmp / f"biosphere-life-{backend}{WORKER.suffix}")
             call("run", request, tmp / "strict", error="preflight failed", executable=isolated)
             request.write_text(text.replace("width: 11", "width: 60000").replace("device_mib: 128", "device_mib: 1"))
             call("plan", request, error="device buffer budget exceeded", executable=isolated)

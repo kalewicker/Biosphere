@@ -84,6 +84,13 @@ def host():
             os=platform.freedesktop_os_release()["PRETTY_NAME"],
             cpu=model[1] if model else platform.processor(),
         )
+    elif info["system"] == "Windows":
+        import winreg
+
+        key = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as processor:
+            model = winreg.QueryValueEx(processor, "ProcessorNameString")[0].strip()
+        info.update(os=platform.version(), cpu=model)
     else:
         info.update(os=platform.version(), cpu=platform.processor())
     return info
@@ -122,8 +129,32 @@ def collect(build, backend, result, tmp):
     result.update(
         package_sha256=sha(marker), build=package["build"], contract=contract(), host=host()
     )
+    exercise(prefix, backend, result, tmp)
+    run(sys.executable, kit / "setup.py", "remove", prefix)
+
+
+def installed_windows(prefix, result, tmp):
+    require(platform.system() == "Windows", "Windows installation required")
+    doctor = prefix / "bin/biosphere-doctor.py"
+    report = json.loads(run(sys.executable, "-I", "-B", doctor))
+    require(set(ENGINES) <= set(report["cpu_preflight"]), "missing installed CPU workers")
+    inventory = read(prefix / "inventory.json")
+    metadata = (prefix / "share/biosphere/build-info.json").read_bytes().decode("utf-8")
+    result.update(
+        package_sha256=digest(inventory),
+        inventory=inventory,
+        build=json.loads(metadata),
+        build_metadata=metadata,
+        contract=contract(),
+        host=host(),
+    )
+    exercise(prefix, "cpu", result, tmp)
+
+
+def exercise(prefix, backend, result, tmp):
     binaries = prefix / "bin"
-    cli = binaries / "biosphere"
+    ext = ".exe" if sys.platform == "win32" else ""
+    cli = binaries / ("biosphere" + ext)
     cat = read(CATALOG)
     require(
         json.loads(run(cli, "operations")) == cat
@@ -132,7 +163,7 @@ def collect(build, backend, result, tmp):
     )
     binary = result["binaries"] = {"biosphere": sha(cli)}
     if backend != "cpu":
-        probe = binaries / ("biosphere-probe-" + backend)
+        probe = binaries / ("biosphere-probe-" + backend + ext)
         binary["probe"] = sha(probe)
         response = subprocess.run([probe], capture_output=True, timeout=30, check=False)
         result["probe"] = json.loads(response.stdout)
@@ -151,7 +182,7 @@ def collect(build, backend, result, tmp):
     results = result["tests"] = {}
     for engine in ENGINES:
         suffix = "" if backend == "cpu" else "-" + backend
-        worker = binaries / ("biosphere-" + engine + suffix)
+        worker = binaries / ("biosphere-" + engine + suffix + ext)
         binary[engine] = sha(worker)
         output = tmp / (engine + ".json")
         run(
@@ -165,14 +196,40 @@ def collect(build, backend, result, tmp):
             output,
         )
         results[engine] = read(output)
-    run(sys.executable, kit / "setup.py", "remove", prefix)
     result["date"] = datetime.now(timezone.utc).isoformat()
     validate(result)
 
 
+def matches_contract(row):
+    expected = contract()
+    if row["contract"] == expected:
+        return True
+    # The original POSIX harness omitted executable suffixes and relied on
+    # SQLite connection finalization. Only accept this exact revision pair.
+    if row["host"]["system"] not in ("Darwin", "Linux"):
+        return False
+    for name, current, original in (
+        (
+            "life",
+            "bdc9426c046f32db6cf896247a3b557216dd9b3b13a6147f134f9156f094589a",
+            "e0c929ac0517f6e8b031279ac2eb8038d7a7498864028ad5a41c7684614c9d8d",
+        ),
+        (
+            "field",
+            "07ed49410703d1bebf78aa8dc4fa6072020642443decec12711b958b2a4d340b",
+            "7bb11c2ce475176015237a1fc33a8ef8c6a65bdc091906175e31bd9dbc1a8003",
+        ),
+    ):
+        path = f"tests/contract/{name}.py"
+        if expected["vectors"][path] != current:
+            return False
+        expected["vectors"][path] = original
+    return row["contract"] == expected
+
+
 def validate(row):
     require(
-        row["format"] == FORMAT and row["contract"] == contract(),
+        row["format"] == FORMAT and matches_contract(row),
         "different qualification contract",
     )
     backend = row["backend"]
@@ -197,6 +254,20 @@ def validate(row):
         "missing package or binary identity",
     )
     device = "host CPU"
+    if host_info["system"] == "Windows" and cpu:
+        inventory = row["inventory"]
+        metadata = row["build_metadata"]
+        require(
+            digest(inventory) == row["package_sha256"]
+            and json.loads(metadata) == build
+            and hashlib.sha256(metadata.encode()).hexdigest()
+            == inventory["core"]["share/biosphere/build-info.json"]
+            and inventory["core"]["share/biosphere/operations/catalog.json"] == sha(CATALOG)
+            and inventory["core"]["bin/biosphere.exe"] == row["binaries"]["biosphere"]
+            and all(inventory[k][f"bin/biosphere-{k}.exe"] == row["binaries"][k] for k in ENGINES)
+            and build["build_type"] == "Release",
+            "different Windows installation",
+        )
     if not cpu:
         probe = row["probe"]
         device = probe["device"]
@@ -428,6 +499,10 @@ def main():
     capture.add_argument("build", type=Path)
     capture.add_argument("backend", choices=BACKENDS)
     capture.add_argument("output", type=Path)
+    installed = commands.add_parser("windows-installed")
+    installed.add_argument("prefix", type=Path)
+    installed.add_argument("output", type=Path)
+    installed.set_defaults(backend="cpu")
     check = commands.add_parser("matrix")
     check.add_argument("receipts", nargs="+", type=Path)
     check.add_argument("--require-coverage", action="store_true")
@@ -440,7 +515,10 @@ def main():
     with args.output.open("x") as out:
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                collect(args.build.resolve(), args.backend, row, Path(tmp))
+                if args.command == "windows-installed":
+                    installed_windows(args.prefix.resolve(), row, Path(tmp))
+                else:
+                    collect(args.build.resolve(), args.backend, row, Path(tmp))
             row["status"] = "passed"
         except Exception as error:
             row["error"] = str(error)

@@ -1,0 +1,11 @@
+# The qualification contract hashes the exact bytes of these inputs.
+compute/operations/catalog.json text eol=lf
+examples/life.yaml text eol=lf
+examples/gray-scott.yaml text eol=lf
+examples/hypergraph.yaml text eol=lf
+examples/growth.yaml text eol=lf
+tests/contract/life.py text eol=lf
+tests/contract/field.py text eol=lf
+tests/contract/hypergraph.py text eol=lf
+tests/fixtures/expected.json text eol=lf
+tests/fixtures/field_bounds.json text eol=lf

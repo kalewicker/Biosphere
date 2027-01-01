@@ -74,6 +74,7 @@ if(BIOSPHERE_CAMPAIGN_CLI)
       URL "${sqlite_url}"
       URL_HASH SHA512=442141e24bd3b0eac045c876faaefede5033b2e8517aaf3bc66e57cf0b391c3688c891dd27756040a738892d759500a5f2effca45ed84c768ca0f768d4249867)
     FetchContent_MakeAvailable(sqlite)
+    set(SQLite3_VERSION "3.55.0")
     add_library(worker_sqlite STATIC "${sqlite_SOURCE_DIR}/sqlite3.c")
     target_compile_definitions(worker_sqlite PRIVATE SQLITE_OMIT_LOAD_EXTENSION)
     # Expose only the header. The archive's VERSION file shadows <version>
@@ -92,6 +93,17 @@ if(BIOSPHERE_CAMPAIGN_CLI)
     add_executable(seed-square tests/fixtures/seed_square.cpp)
     target_link_libraries(seed-square PRIVATE nlohmann_json::nlohmann_json)
   endif()
+  # Embed the selected configuration even for multi-config generators.
+  set(worker_config "${CMAKE_BUILD_TYPE}")
+  set(CMAKE_BUILD_TYPE "$<CONFIG>")
+  configure_file(cmake/build-info.json.in worker-info.in @ONLY)
+  set(CMAKE_BUILD_TYPE "${worker_config}")
+  file(GENERATE OUTPUT "${PROJECT_BINARY_DIR}/$<CONFIG>/build-info.json"
+       INPUT "${PROJECT_BINARY_DIR}/worker-info.in")
+  install(FILES "${PROJECT_BINARY_DIR}/$<CONFIG>/build-info.json"
+          DESTINATION share/biosphere COMPONENT Workers)
+  install(FILES compute/operations/catalog.json
+          DESTINATION share/biosphere/operations COMPONENT Workers)
   install(FILES examples/live/walk.yaml examples/live/stateful.yaml
           DESTINATION share/biosphere/examples/live COMPONENT Workers)
   install(PROGRAMS examples/live/walk.py examples/live/stateful.py

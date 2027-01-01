@@ -131,7 +131,14 @@ jobs:
           name: detached-observations
           path: detached
       - run: python -B scripts/windows_setup.py worker-install sdk-install installer
-      - run: python -I -B tests/contract/windows_setup.py installer/Biosphere-CPU-x64-dev.exe
+      - run: python -I -B tests/contract/windows_setup.py installer/Biosphere-CPU-x64-dev.exe windows-x64-cpu.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: windows-cpu-qualification
+          path: windows-x64-cpu.json
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-cpu-development

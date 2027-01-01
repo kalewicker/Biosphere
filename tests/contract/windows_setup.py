@@ -80,6 +80,20 @@ def windows(root, installer):
             output = root / f"saved results {kind}"
             diagnose(prefix, output, selected)
             if kind == "full":
+                receipt = Path(sys.argv[2]) if len(sys.argv) > 2 else root / "windows-cpu.json"
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        ROOT / "benchmarks/qualification.py",
+                        "windows-installed",
+                        prefix,
+                        receipt,
+                    ],
+                    check=True,
+                    timeout=360,
+                )
                 sample(prefix, root / "observer build")
                 for name, folder in (
                     ("worker_transfer", "worker-frames"),

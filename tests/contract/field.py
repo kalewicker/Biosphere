@@ -1,4 +1,5 @@
 """Gray–Scott F1/F2. Decode canonical frames independently of the C++ code."""
+from contextlib import closing
 import hashlib
 import json
 import math
@@ -111,7 +112,7 @@ def f1(tmp):
     assert state["runs"][0]["value"] == trace["centers"][-1][1]
     call("reindex", full)
     assert summary(full) == state
-    with sqlite3.connect(full / "catalog.sqlite") as db:
+    with closing(sqlite3.connect(full / "catalog.sqlite")) as db:
         assert db.execute("select value from attempts where selected").fetchone()[0] == state["runs"][0]["value"]
     restored = tmp / "restored"
     call("restore", full, 4, restored)
