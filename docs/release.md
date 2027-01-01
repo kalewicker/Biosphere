@@ -135,8 +135,11 @@ To uninstall, stop the workers and remove the dedicated prefix.
 The [analysis SDK](instruments.md) installs separately.
 
 Windows worker builds include the native campaign CLI by default.
-It uses Windows job objects, exclusive file handles and system SQLite
-with JSON support. The coordinator selects and probes the installed
+It uses Windows job objects, exclusive file handles and SQLite
+3.55.0 linked statically. For offline builds add
+`sqlite-autoconf-3550000.tar.gz` from sqlite.org/2026 to the pinned
+JSON and YAML archives in `BIOSPHERE_ARCHIVES`. The system dependency
+option instead requires SQLite 3.38+ with JSON support. The coordinator selects and probes the installed
 CPU worker, saves an execution lock and indexes each attempt. It supports
 batch external executables at adapter level 1. The live socket adapters,
 Python project scheduler, Studio and GPU workers remain open on Windows.
@@ -150,8 +153,7 @@ $cli = "./worker-install/bin/biosphere.exe"
 & $cli report "life continuation"
 ```
 
-`BIOSPHERE_CAMPAIGN_CLI=ON` also enables this build on POSIX with SQLite
-3.38+. The [process tests](../tests/contract/check.py) cover a busy lease,
+`BIOSPHERE_CAMPAIGN_CLI=ON` also enables this build on POSIX. The [process tests](../tests/contract/check.py) cover a busy lease,
 interruption, timeout, invalid outputs and retry. The Windows fixture
 simulates a fatal exception exit code to avoid opening a crash dialog.
 

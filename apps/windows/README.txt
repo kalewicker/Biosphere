@@ -25,8 +25,8 @@ Component support
   Trace         Diagnostic CPU causal recording
   Analysis      C reader, import library and Python measurement client
 
-Run a campaign with the matching worker installed. The CLI uses system
-SQLite with JSON support. Choose new output directories outside the kit.
+Run a campaign with the matching worker installed. The CLI includes
+SQLite 3.55.0. Choose new output directories outside the kit.
 
 ./bin/biosphere.exe run share/biosphere/examples/life.yaml "$HOME/Life campaign"
 ./bin/biosphere.exe query "$HOME/Life campaign" 0 4 --selected

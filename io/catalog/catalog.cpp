@@ -1,10 +1,6 @@
 #include "io/catalog/catalog.hpp"
 #include <memory>
-#ifdef _WIN32
-#include <winsqlite3.h>
-#else
 #include <sqlite3.h>
-#endif
 
 namespace biosphere {
 void index(const fs::path &path, const Json &summary, IndexHook hook) {

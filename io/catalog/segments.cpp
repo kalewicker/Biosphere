@@ -2,11 +2,7 @@
 #include "io/checkpoint/publication.hpp"
 #include <algorithm>
 #include <memory>
-#ifdef _WIN32
-#include <winsqlite3.h>
-#else
 #include <sqlite3.h>
-#endif
 
 namespace biosphere {
 namespace {
