@@ -1,6 +1,7 @@
 #include "io/catalog/catalog.hpp"
 #include "io/checkpoint/publication.hpp"
 #include <algorithm>
+#include <future>
 #include <memory>
 #include <sqlite3.h>
 
@@ -71,15 +72,28 @@ void segment_evidence(const fs::path &root, const Json &lock, Json &summary) {
         });
         int first = lock.contains("restore") ? lock.at("restore").at("tick").get<int>() : 0;
         int inherited = 0;
-        Json values = Json::array();
+        const Json empty = Json::array();
+        const Json *samples = &empty;
         if (it != streams.end() && a.at("state") != "failed") {
             first = it->at("first");
             inherited = it->at("inherited");
-            values = it->at("values");
+            samples = &it->at("values");
         }
+        const auto &values = *samples;
         if (lock.at("profile") == "field") {
+            // Independent content-addressed pages. Use at most one helper for
+            // long streams and merge only after both series pass readback.
+            auto policy = horizon - first >= 128 ? std::launch::async | std::launch::deferred
+                                                : std::launch::deferred;
+            auto second = std::async(policy, [&] {
+                auto pages = Json::array();
+                emit(root, pages, a, values, "center_v", 1, first, horizon, inherited);
+                return pages;
+            });
             emit(root, segments, a, values, "center_u", 0, first, horizon, inherited);
-            emit(root, segments, a, values, "center_v", 1, first, horizon, inherited);
+            auto pages = second.get();
+            for (auto &page : pages)
+                segments.push_back(std::move(page));
         } else {
             emit(root, segments, a, values, lock.at("profile") == "life" ? "live_cells" : "live_edges",
                  -1, first, horizon, inherited);

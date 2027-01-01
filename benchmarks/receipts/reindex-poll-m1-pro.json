@@ -1,0 +1,352 @@
+{
+  "schema": "biosphere.reindex-compare.v1",
+  "cpu": "Apple M1 Pro",
+  "machine": "arm64",
+  "os": "macOS-15.8.3-arm64-arm-64bit",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life-metal.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-life-metal.dir/compute/metal/life.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-field-metal.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-field-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-hypergraph-metal.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-hypergraph-metal.dir/compute/metal/hypergraph.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc"
+  },
+  "accelerator": null,
+  "started": "2027-01-01T20:39:57Z",
+  "before": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "status": "complete",
+  "binaries": {
+    "baseline": "a44980253155edac522957ea8389e6dcb356407fa159a6a504150536c108e567",
+    "candidate": "e0d4a822ca802d7cb58f19afa9b47ea9ba6fe7fa8074c5c666de0116b929156d"
+  },
+  "pairs": [
+    {
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "ns": 343888209,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "candidate": {
+        "ns": 129447500,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "ns": 128317292,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "baseline": {
+        "ns": 178078584,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "ns": 174009875,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "candidate": {
+        "ns": 128535166,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "ns": 128809083,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "baseline": {
+        "ns": 129775542,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "ns": 129112292,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "candidate": {
+        "ns": 127972958,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "ns": 125853834,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "baseline": {
+        "ns": 129881250,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "ns": 127533958,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "candidate": {
+        "ns": 130958334,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "ns": 131910750,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "baseline": {
+        "ns": 127836500,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "ns": 129820625,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "candidate": {
+        "ns": 132501334,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "ns": 132577625,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "baseline": {
+        "ns": 132382125,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "ns": 121729584,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "candidate": {
+        "ns": 125254125,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "ns": 127697166,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "baseline": {
+        "ns": 125050791,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "baseline": {
+        "ns": 129720041,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "candidate": {
+        "ns": 131374458,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "candidate": {
+        "ns": 131621500,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      },
+      "baseline": {
+        "ns": 132169917,
+        "sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923"
+      }
+    }
+  ],
+  "recipe": {
+    "execution": {
+      "backend": "cpu",
+      "budget_per_run": {
+        "device_mib": 64,
+        "host_mib": 64,
+        "wall_seconds": 30
+      },
+      "max_workers": 1,
+      "numeric_mode": "reference",
+      "placement": "require",
+      "stop": {
+        "at": 4096,
+        "clock": "step"
+      }
+    },
+    "model": {
+      "engine": "biosphere.field.gray_scott",
+      "initial": {
+        "cells": [
+          {
+            "u": 0.5,
+            "v": 0.25,
+            "x": 176,
+            "y": 176
+          }
+        ]
+      },
+      "parameters": {
+        "boundary": "periodic",
+        "diffusion_u": 0.16,
+        "diffusion_v": 0.08,
+        "dt": 1,
+        "dx": 1,
+        "feed": 0.035,
+        "height": 352,
+        "kill": 0.065,
+        "width": 352
+      },
+      "version": "0.1.0"
+    },
+    "record": {
+      "checkpoint_every": 4096,
+      "snapshot_every": 4096
+    },
+    "replication": {
+      "pairing": "by_seed",
+      "seeds": [
+        17
+      ]
+    },
+    "schema_version": 1,
+    "study": {
+      "id": "gray_scott_f1",
+      "mode": "diagnostic",
+      "primary_endpoint": "final_center_v",
+      "question": "How does a central perturbation diffuse over 4096 steps?"
+    },
+    "treatments": [
+      {
+        "id": "periodic",
+        "set": {}
+      }
+    ]
+  },
+  "expected_sha256": "7d68eabf270d0bc1a5844bd342097f394d60fbb48850f93aff20fde5894c8923",
+  "summary": {
+    "baseline_ms": {
+      "median": 129.7477915,
+      "minimum": 121.729584,
+      "maximum": 174.009875
+    },
+    "candidate_ms": {
+      "median": 129.8837085,
+      "minimum": 125.254125,
+      "maximum": 132.577625
+    },
+    "change_pct": {
+      "median": 0.7115267844397644,
+      "minimum": -26.133407083937044,
+      "maximum": 3.1870788076957757
+    }
+  },
+  "wall_ns": 7396083875,
+  "after": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  }
+}

@@ -143,6 +143,28 @@ with tempfile.TemporaryDirectory() as folder:
         call("reindex", field)
         assert path.read_bytes() == saved
 
+    # A restored field must keep inherited samples and channel order
+    # across independent channel writers, including the final one-row pages.
+    restored_field = tmp / "restored-field"
+    call("restore", field, 64, restored_field)
+    report_file = restored_field / "reports/summary.json"
+    raw = report_file.read_bytes()
+    report = json.loads(raw)
+    assert len(report["sample_streams"]) == len(report["field"]) == 1
+    assert [(p["attempt_id"], p["series"], p["first"]) for p in report["segments"]] == [
+        (a["attempt_id"], series, first)
+        for a in report["attempts"]
+        for series in ("center_u", "center_v")
+        for first in (0, 64, 128)
+    ]
+    restored_rows = verify(restored_field)
+    assert len(restored_rows) == 258
+    assert all(r["inherited"] == int(r["step"] < 64) for r in restored_rows)
+    shutil.rmtree(restored_field / "segments")
+    call("reindex", restored_field)
+    assert report_file.read_bytes() == raw
+    assert verify(restored_field) == restored_rows
+
     life = tmp / "life"
     call("run", EX / "life.yaml", life)
     rows = verify(life)

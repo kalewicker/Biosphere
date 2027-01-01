@@ -129,7 +129,12 @@ const char *suffix(Format format) {
     return format == Format::life ? ".life" : format == Format::field ? ".field" : ".hg";
 }
 
-void validate(Format format, const Json &model, uint32_t step, const std::string &bytes) {
+// Sample boundary verification decodes the full snapshot. H2 manifests
+// also decode the frontier. Only legacy generations need another decode.
+void validate_legacy(Format format, const Json &job, uint32_t step, const std::string &bytes) {
+    if (job.contains("sample_protocol") || (format == Format::graph && job.contains("birth_protocol")))
+        return;
+    const auto &model = job.at("model");
     if (format == Format::life)
         life::decode(life::grid_of(model), step, bytes);
     else if (format == Format::field)
@@ -212,9 +217,7 @@ std::string commit(const fs::path &output, const Json &job, Format format, uint3
         if (fs::exists(fs::symlink_status(path)))
             throw std::runtime_error("cannot publish existing checkpoint " + path.string());
     }
-    // Protocol 2 reconstructs and validates the frontier in manifest().
-    if (format != Format::graph || !job.contains("birth_protocol"))
-        validate(format, job.at("model"), step, bytes);
+    validate_legacy(format, job, step, bytes);
     auto entry = manifest(job, format, step, bytes);
     attach_samples(entry, job, format, step, samples, bytes);
     if (births && entry.at("birth_ids") != *births)
@@ -269,8 +272,7 @@ Generation load(const fs::path &output, const Json &job, Format format, uint32_t
         entry["protective"] = true;
     if (raw != entry.dump() + "\n")
         throw std::runtime_error("checkpoint manifest mismatch");
-    if (format != Format::graph || !job.contains("birth_protocol"))
-        validate(format, job.at("model"), step, bytes);
+    validate_legacy(format, job, step, bytes);
     entry["manifest_sha256"] = digest(raw);
     return {std::move(entry), std::move(bytes)};
 }
@@ -324,6 +326,7 @@ Json verified(const fs::path &output, const Json &job, Format format) {
 
 void catalog(const fs::path &root, Json &summary, Format format) {
     auto &entries = summary["checkpoints"] = Json::array();
+    size_t selected = 0;
     for (const auto &attempt : summary.at("attempts")) {
         auto dir = root / attempt.at("path").get<std::string>();
         auto job = parse_json(read(dir / "input.json", 8 * 1024 * 1024));
@@ -333,8 +336,12 @@ void catalog(const fs::path &root, Json &summary, Format format) {
             entries.push_back(entry);
             steps.push_back(entry.at("step"));
         }
-        if (attempt.at("selected") == true && steps != evidence(dir, attempt).at("checkpoints"))
-            throw std::runtime_error("invalid checkpoint manifest");
+        if (attempt.at("selected") == true) {
+            // Grid summarization already authenticated each trace in attempt order.
+            const auto &trace = summary.at(format == Format::field ? "field" : "life").at(selected++);
+            if (trace.at("run_id") != attempt.at("run_id") || steps != trace.at("checkpoints"))
+                throw std::runtime_error("invalid checkpoint manifest");
+        }
     }
 }
 } // namespace biosphere::checkpoint

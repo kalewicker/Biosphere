@@ -116,9 +116,17 @@ void index(const fs::path &path, const Json &summary, IndexHook hook) {
     stage("checkpoints");
     if (summary.contains("sample_streams")) {
         auto &streams = summary.at("sample_streams");
+        // Keep dense observations out of the metadata query. The prepared
+        // statement below inserts each value once at full JSON precision.
+        auto headers = Json::array();
+        for (const auto &stream : streams) {
+            auto &header = headers.emplace_back(Json::object());
+            for (auto key : {"attempt_id", "series", "first", "last", "inherited", "manifest_sha256"})
+                header[key] = stream.at(key);
+        }
         load(R"sql(INSERT INTO sample_streams SELECT value->>'attempt_id',value->>'series',
              value->>'first',value->>'last',value->>'inherited',value->>'manifest_sha256'
-             FROM json_each(?))sql", streams);
+             FROM json_each(?))sql", headers);
         stage("watermarks");
         // json_each + json_quote round-trips reals through SQLite's decimal
         // formatter, which can lose precision and the sign of zero. Store

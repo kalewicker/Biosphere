@@ -381,6 +381,8 @@ bool agrees(const Json &lock, const Json &trace, const Json &entry) {
     const auto &values = trace.at(sample_series(lock));
     if (length <= 0 || static_cast<size_t>(length) > values.size())
         return false;
+    if (static_cast<size_t>(length) == values.size())
+        return digest(values.dump()) == entry.at("sample_sha256").get<std::string>();
     return digest(Json(values.begin(), values.begin() + length).dump()) ==
            entry.at("sample_sha256").get<std::string>();
 }
@@ -388,16 +390,24 @@ bool agrees(const Json &lock, const Json &trace, const Json &entry) {
 void measure(const fs::path &root, const Json &lock, Json &summary) {
     auto &streams = summary["sample_streams"] = Json::array();
     const auto *series = sample_series(lock);
+    size_t selected = 0;
     for (const auto &attempt : summary.at("attempts")) {
         auto dir = root / attempt.at("path").get<std::string>();
-        Json trace;
-        if (attempt.at("state") == "completed" || attempt.at("state") == "stopped")
-            trace = evidence(dir, attempt);
+        Json other;
+        const Json *trace = nullptr;
+        if (attempt.at("selected") == true && lock.at("profile") != "hypergraph") {
+            trace = &summary.at(lock.at("profile").get<std::string>()).at(selected++);
+            if (trace->at("run_id") != attempt.at("run_id"))
+                throw std::runtime_error("measurement trace identity mismatch");
+        } else if (attempt.at("state") == "completed" || attempt.at("state") == "stopped") {
+            other = evidence(dir, attempt);
+            trace = &other;
+        }
         const Json *latest = nullptr;
         for (const auto &entry : summary.at("checkpoints")) {
             if (entry.at("attempt_id") != attempt.at("attempt_id"))
                 continue;
-            if (!trace.is_null() && !agrees(lock, trace, entry))
+            if (trace && !agrees(lock, *trace, entry))
                 throw std::runtime_error("committed observations disagree with evidence");
             if (!latest || position(entry) > position(*latest))
                 latest = &entry;
@@ -405,18 +415,22 @@ void measure(const fs::path &root, const Json &lock, Json &summary) {
         if (!latest)
             continue;
         auto local = local_samples(dir, *latest);
-        if (!trace.is_null() && trace.at(series) != local)
+        if (trace && trace->at(series) != local)
             throw std::runtime_error("incomplete committed observations");
         auto values = inherited(lock, attempt.at("run_id").get<std::string>());
         const auto split = values.size();
-        values.insert(values.end(), local.begin(), local.end());
+        if (!split)
+            values = std::move(local);
+        else
+            values.insert(values.end(), local.begin(), local.end());
         int last = position(*latest);
         if (values.size() > static_cast<size_t>(last + 1))
             throw std::runtime_error("overlapping measurement prefix");
         streams.push_back({{"attempt_id", attempt.at("attempt_id")}, {"series", series},
                            {"first", last + 1 - static_cast<int>(values.size())}, {"last", last},
                            {"inherited", split}, {"manifest_sha256", latest->at("manifest_sha256")},
-                           {"values", std::move(values)}});
+                           {"values", nullptr}});
+        streams.back()["values"] = std::move(values);
     }
 }
 

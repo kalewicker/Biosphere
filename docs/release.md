@@ -525,6 +525,48 @@ python3 -B benchmarks/reindex_compare.py build/baseline build/macos-metal build/
 python3 -B benchmarks/overhead.py build/macos-metal build/field-rerun.json --accelerator metal --long-field
 ```
 
+### Field reconstruction and timing correction
+
+A second comparison used `acfb195` as the baseline. Grid indexing now
+reuses the traces verified during summarization, checks their run IDs
+and compares checkpoint lists and sample commitments against those traces.
+The sample boundary check already decodes the full checkpoint, so only
+legacy formats without a validating decoder need a separate pass. SQLite
+receives stream headers separately from the full-precision sample rows.
+For long fields, at most one helper writes the second channel while the
+first is published. Descriptors retain U then V order. Both channels
+require readback before indexing.
+
+The [first comparison](../benchmarks/receipts/reindex-poll-m1-pro.json)
+returned a paired median change of +0.71%. The timed Python wait with
+stdout discarded polled for exit with delays up to 50 ms. Both arms
+clustered near 129 ms. This limits the precision of that run and of the
+earlier 28.99% reconstruction estimate. The v2 harness drains a pipe
+through EOF before waiting for exit. The timeout, alternating order,
+first pair and warm-up exclusions are unchanged. Each comparison starts
+from its own recorded campaign.
+
+With the same two CLI binaries, the [v2 comparison](../benchmarks/receipts/reindex-pipe-m1-pro.json)
+measured 117.38 ms baseline and 81.16 ms updated medians across 12 pairs
+on the M1 Pro. The paired median reduction was **30.24%** (25.78–39.90%).
+All 28 reconstructions matched the recorded reports and 260 segment files
+byte for byte. Each also matched the SQLite schema and ordered table
+contents and passed foreign key checks. Validation ran outside the timed
+interval. The digest excludes physical SQLite page and WAL layout.
+
+The separate [4,096-step campaign rerun](../benchmarks/receipts/long-field-rebuild-m1-pro.json)
+matched the original endpoints. Paired overhead medians were **11.52%**
+on CPU (10.72–15.65%) and **11.20%** on Metal (−14.86–50.66%).
+Both exceed the 5% target. These measurements compare each campaign
+with its adjacent minimal loop. They cannot attribute a change in
+end-to-end performance to a particular revision.
+
+```sh
+python3 -B benchmarks/reindex_compare.py build/baseline build/macos-metal build/reindex-v2.json
+python3 -B benchmarks/overhead.py --verify benchmarks/receipts/long-field-rebuild-m1-pro.json
+ctest --preset macos-metal -R '^(indexed_segments|campaign_overhead|checkpoint_grids|long_field_metal)$' --output-on-failure
+```
+
 ### Gray–Scott validation cost
 
 The M1 Pro [worker comparison](../benchmarks/receipts/field-compare-m1-pro.json)

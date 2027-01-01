@@ -4,9 +4,11 @@ import argparse
 import hashlib
 import json
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 import time
+from contextlib import closing
 from pathlib import Path
 
 from grids import conditions, metadata, spread
@@ -27,7 +29,33 @@ def fingerprint(root):
     return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
 
 
+def catalog_digest(root):
+    # Compare logical contents, including original sample JSON, independently
+    # of SQLite page allocation, WAL salts and checkpoint timing.
+    h = hashlib.sha256()
+    with closing(sqlite3.connect((root / "catalog.sqlite").as_uri() + "?mode=ro", uri=True)) as db:
+        if db.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("invalid catalog references")
+        schema = db.execute("SELECT type,name,sql FROM sqlite_schema ORDER BY type,name").fetchall()
+        h.update(json.dumps(schema).encode())
+        for kind, name, _ in schema:
+            if kind == "table":
+                quoted = name.replace('"', '""')
+                h.update(json.dumps(name).encode())
+                for row in db.execute(f'SELECT * FROM "{quoted}" ORDER BY rowid'):
+                    h.update(json.dumps(row, allow_nan=False).encode())
+    return h.hexdigest()
+
+
 def summarize(report):
+    version = report["schema"]
+    if version not in ("biosphere.reindex-compare.v1", "biosphere.reindex-compare.v2"):
+        raise ValueError("unknown reconstruction protocol")
+    catalog = version.endswith(".v2")
+    if catalog and (
+        report.get("wait") != "pipe-eof" or len(report.get("catalog_sha256", "")) != 64
+    ):
+        raise ValueError("missing catalog or timing protocol")
     pairs = report["pairs"]
     if len(pairs) != 14:
         raise ValueError("incomplete comparison")
@@ -35,6 +63,8 @@ def summarize(report):
         if pair["order"] != (ARMS[::-1] if i % 2 else ARMS):
             raise ValueError("invalid order")
         for arm in ARMS:
+            if catalog and pair[arm].get("catalog_sha256") != report["catalog_sha256"]:
+                raise ValueError("mismatched catalog")
             if pair[arm]["ns"] <= 0 or pair[arm]["sha256"] != report["expected_sha256"]:
                 raise ValueError("mismatched reconstruction")
     return {
@@ -51,7 +81,8 @@ def main():
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
     current = args.candidate.resolve()
-    report = metadata(current, None, "biosphere.reindex-compare.v1")
+    report = metadata(current, None, "biosphere.reindex-compare.v2")
+    report["wait"] = "pipe-eof"
     old = metadata(args.baseline, None, report["schema"])
     if any(old[k] != report[k] for k in ("build", "flags")):
         raise ValueError("build configuration mismatch")
@@ -68,6 +99,7 @@ def main():
             study.write_text(json.dumps(report["recipe"]))
             subprocess.run([cli["candidate"], "run", study, base], check=True, timeout=180)
             report["expected_sha256"] = fingerprint(base)
+            report["catalog_sha256"] = catalog_digest(base)
             for i in range(14):
                 pair = {"order": ARMS[::-1] if i % 2 else ARMS}
                 for arm in pair["order"]:
@@ -80,11 +112,17 @@ def main():
                         subprocess.run(
                             [cli[arm], "reindex", root],
                             check=True,
-                            stdout=subprocess.DEVNULL,
+                            # Drain through EOF. With DEVNULL a timed wait can
+                            # spend up to 50 ms asleep after the process exits.
+                            stdout=subprocess.PIPE,
                             timeout=60,
                         )
                         elapsed = time.perf_counter_ns() - then
-                        pair[arm] = {"ns": elapsed, "sha256": fingerprint(root)}
+                        pair[arm] = {
+                            "ns": elapsed,
+                            "sha256": fingerprint(root),
+                            "catalog_sha256": catalog_digest(root),
+                        }
                 report["pairs"].append(pair)
             report["summary"] = summarize(report)
             report["status"] = "complete"

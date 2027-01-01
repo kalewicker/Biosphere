@@ -208,8 +208,8 @@ void summarize(const fs::path &root, Json &summary) {
                 throw std::runtime_error("field center differs from snapshot");
         }
         trace["run_id"] = a.at("run_id");
-        traces.push_back(trace);
+        traces.push_back(std::move(trace));
     }
-    summary["field"] = traces;
+    summary["field"] = std::move(traces);
 }
 } // namespace biosphere::field

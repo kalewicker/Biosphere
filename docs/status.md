@@ -10,7 +10,7 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 [SYS28 first-use reviews](walkthroughs.md#record-a-review-locally) now check saved artifacts for all four tasks in an installed package. The rehearsal used synthetic outcomes. Fresh-user observations remain outstanding.
 
-[Field timing and report reconstruction](release.md#field-timing-and-report-reconstruction) measured a 28.99% paired median reduction in rebuild time with byte-identical reports and segments. Updated long field overhead was 13.72% on CPU and 20.15% on Metal. The 5% target remains open.
+[Field reconstruction and timing correction](release.md#field-reconstruction-and-timing-correction) measured a 30.24% paired median reduction against `acfb195` with matching reports, segments and SQLite contents. Long field overhead was 11.52% on CPU and 11.20% on Metal. The 5% target remains open.
 
 [Long Gray–Scott campaigns](release.md#long-grayscott-campaigns) support 4,096 steps with bounded writes and full center histories. M1 Pro paired process overhead was 17.22% on CPU and 18.17% on Metal. The 5% target remains open.
 

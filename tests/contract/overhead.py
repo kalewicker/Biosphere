@@ -101,7 +101,7 @@ timed = overhead.pair(directory, "field", "cpu", doc, True, True, timing=True)
 assert "phases" not in ordinary and ordinary["outputs"] == timed["outputs"]
 assert sum(timed["phases"].values()) == timed["campaign_ns"]
 original = json.loads((bench / "receipts/long-field-m1-pro.json").read_bytes())
-for name in ("field-timing-m1-pro", "long-field-segments-m1-pro"):
+for name in ("field-timing-m1-pro", "long-field-segments-m1-pro", "long-field-rebuild-m1-pro"):
     data = json.loads((bench / "receipts" / (name + ".json")).read_bytes())
     overhead.verify(data)
     assert len(data["points"]) == len(original["points"])
@@ -145,3 +145,26 @@ for case in ("order", "partial", "different"):
     except ValueError:
         continue
     raise AssertionError(case)
+
+for name in ("reindex-poll-m1-pro", "reindex-pipe-m1-pro"):
+    row = json.loads((bench / "receipts" / (name + ".json")).read_bytes())
+    assert row["status"] == "complete" and row["recipe"] == rebuild["recipe"]
+    assert row["summary"] == reindex_compare.summarize(row)
+    if name == "reindex-poll-m1-pro":
+        assert row["schema"] == "biosphere.reindex-compare.v1"
+        binaries = row["binaries"]
+    else:
+        assert row["schema"] == "biosphere.reindex-compare.v2" and row["binaries"] == binaries
+        for case in ("timing", "missing", "different"):
+            bad = deepcopy(row)
+            if case == "timing":
+                bad["wait"] = "poll"
+            elif case == "missing":
+                bad["pairs"][0]["baseline"].pop("catalog_sha256")
+            else:
+                bad["pairs"][-1]["candidate"]["catalog_sha256"] = "0" * 64
+            try:
+                reindex_compare.summarize(bad)
+            except ValueError:
+                continue
+            raise AssertionError(case)
