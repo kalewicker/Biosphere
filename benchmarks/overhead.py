@@ -1,0 +1,216 @@
+"""Compare serial headless campaigns with minimal loops on the same build."""
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "benchmarks"))
+from grids import conditions, metadata, spread
+
+WIDTH = {"life": 496, "field": 352}
+TREATMENTS = {"life": ["torus", "wall"], "field": ["periodic"]}
+
+
+def recipe(directory, engine, backend, smoke):
+    example = "life.yaml" if engine == "life" else "gray-scott.yaml"
+    doc = json.loads(
+        subprocess.check_output([directory / "biosphere", "plan", ROOT / "examples" / example])
+    )["recipe"]
+    width = 16 if smoke else WIDTH[engine]
+    steps = 8 if smoke else 256
+    doc["model"]["parameters"].update(width=width, height=width)
+    doc["execution"]["backend"] = backend
+    doc["execution"]["stop"]["at"] = steps
+    doc["record"]["checkpoint_every"] = steps
+    if engine == "life":
+        doc["record"]["observations"][1]["every"] = steps
+        doc["analysis"]["endpoints"][0]["at"] = steps
+    else:
+        doc["model"]["initial"]["cells"][0].update(x=width // 2, y=width // 2)
+        doc["record"]["snapshot_every"] = steps
+    return doc
+
+
+def pair(directory, engine, backend, doc, reverse, smoke=False):
+    steps = doc["execution"]["stop"]["at"]
+    suffix = "" if backend == "cpu" else "-" + backend
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "campaign"
+        study = Path(tmp) / "study.yaml"
+        study.write_text(json.dumps(doc))
+        commands = {
+            "minimal": [directory / ("minimal-" + engine + suffix)]
+            + (["--smoke"] if smoke else []),
+            "campaign": [directory / "biosphere", "run", study, root],
+        }
+        result = {"order": list(commands)[::-1] if reverse else list(commands)}
+        for key in result["order"]:
+            start = time.perf_counter_ns()
+            raw = subprocess.check_output(commands[key], timeout=180)
+            result[key + "_ns"] = time.perf_counter_ns() - start
+            if key == "minimal":
+                result["loops"] = json.loads(raw)
+        summary = json.loads((root / "reports/summary.json").read_bytes())
+        traces = {t["run_id"]: t for t in summary[engine]}
+        if (
+            len(traces) != len(TREATMENTS[engine])
+            or len(summary[engine]) != len(traces)
+            or len(summary["runs"]) != len(traces)
+            or {run["run_id"] for run in summary["runs"]} != set(traces)
+        ):
+            raise ValueError("campaign run set mismatch")
+        actual = {}
+        for run in summary["runs"]:
+            t = traces[run["run_id"]]
+            snapshot = root / run["source"] / "output" / f"{steps}.{engine}"
+            digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
+            if digest != t["sha256"][str(steps)] or t["dispatches"] != steps:
+                raise ValueError("campaign snapshot or dispatch mismatch")
+            actual[run["treatment"]] = {
+                "device": t["placement"]["device"],
+                "backend": t["backend"],
+                "sha256": digest,
+            }
+        result["outputs"] = actual
+        validate(result, engine, backend, steps)
+        return result
+
+
+def validate(row, engine, backend, steps):
+    if [r["treatment"] for r in row["loops"]] != TREATMENTS[engine] or set(row["outputs"]) != set(
+        TREATMENTS[engine]
+    ):
+        raise ValueError("incomplete treatment set")
+    for run in row["loops"]:
+        if (
+            run["steps"] != steps
+            or run["backend"] != backend
+            or not run["device"]
+            or not re.fullmatch("[0-9a-f]{64}", run["sha256"])
+            or row["outputs"][run["treatment"]]
+            != {k: run[k] for k in ("device", "backend", "sha256")}
+        ):
+            raise ValueError("unmatched work or endpoint")
+    times = [row["campaign_ns"], row["minimal_ns"], *[r["kernel_ns"] for r in row["loops"]]]
+    if any(type(x) != int or x <= 0 for x in times) or sum(times[2:]) > times[1]:
+        raise ValueError("invalid timing")
+    return sum(times[2:])
+
+
+def summarize(point):
+    engine = point["engine"]
+    if len(point["trials"]) != 6 or point["width"] != WIDTH[engine] or point["steps"] != 256:
+        raise ValueError("incomplete workload")
+    walls, loops = [], []
+    orders = (["minimal", "campaign"], ["campaign", "minimal"])
+    for i, row in enumerate([point["cold"], point["warmup"], *point["trials"]]):
+        kernel = validate(row, engine, point["backend"], 256)
+        if row["outputs"] != point["cold"]["outputs"] or row["order"] != orders[i % 2]:
+            raise ValueError("device, result or pair order changed")
+        if i >= 2:
+            walls.append(100 * (row["campaign_ns"] / row["minimal_ns"] - 1))
+            loops.append(100 * (row["campaign_ns"] / kernel - 1))
+    return {
+        "overhead_pct": spread(walls),
+        "vs_loop_pct": spread(loops),
+        "below_5_pct": spread(walls)["median"] < 5,
+    }
+
+
+def verify(report):
+    accelerator = report["accelerator"]
+    expected = [(engine, b) for engine in WIDTH for b in filter(None, ["cpu", accelerator])]
+    if (
+        report["schema"] != "biosphere.overhead.v1"
+        or report["status"] != "complete"
+        or report["build"]["build_type"] != "Release"
+        or (accelerator and accelerator != report["build"]["probe"])
+        or [(p["engine"], p["backend"]) for p in report["points"]] != expected
+    ):
+        raise ValueError("invalid overhead matrix")
+    life = None
+    for point in report["points"]:
+        doc = point["recipe"]
+        params = doc["model"]["parameters"]
+        if (
+            doc["execution"]["backend"] != point["backend"]
+            or doc["execution"]["stop"]["at"] != 256
+            or doc["record"]["checkpoint_every"] != 256
+            or params["width"] != point["width"]
+            or params["height"] != point["width"]
+            or point["summary"] != summarize(point)
+        ):
+            raise ValueError("workload or summary mismatch")
+        if point["engine"] == "life":
+            hashes = {k: v["sha256"] for k, v in point["cold"]["outputs"].items()}
+            if life is not None and hashes != life:
+                raise ValueError("Life endpoints differ across devices")
+            life = hashes
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("output", type=Path, nargs="?")
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="verify an existing receipt in place of a build directory",
+    )
+    parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
+    args = parser.parse_args()
+    if args.verify:
+        if args.output or args.accelerator:
+            parser.error("verification takes a single receipt")
+        report = json.loads(args.directory.read_bytes())
+        verify(report)
+        for point in report["points"]:
+            print(point["engine"], point["backend"], point["summary"])
+        return
+    if not args.output:
+        parser.error("output path required")
+    directory = args.directory.resolve()
+    report = metadata(directory, args.accelerator, "biosphere.overhead.v1")
+    start = time.perf_counter_ns()
+    with args.output.open("x") as out:
+        try:
+            for engine, width in WIDTH.items():
+                for backend in filter(None, ["cpu", args.accelerator]):
+                    doc = recipe(directory, engine, backend, False)
+                    point = {
+                        "engine": engine,
+                        "backend": backend,
+                        "width": width,
+                        "steps": 256,
+                        "trials": [],
+                        "recipe": doc,
+                    }
+                    report["points"].append(point)
+                    for i in range(8):
+                        row = pair(directory, engine, backend, doc, i % 2)
+                        if i < 2:
+                            point[["cold", "warmup"][i]] = row
+                        else:
+                            point["trials"].append(row)
+                    point["summary"] = summarize(point)
+                    print(engine, backend, point["summary"], flush=True)
+            report["status"] = "complete"
+            verify(report)
+        except BaseException:
+            report["status"] = "incomplete"
+            raise
+        finally:
+            report.update(wall_ns=time.perf_counter_ns() - start, after=conditions())
+            json.dump(report, out, indent=2, allow_nan=False)
+            out.write("\n")
+
+
+if __name__ == "__main__":
+    main()

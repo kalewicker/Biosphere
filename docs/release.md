@@ -165,11 +165,71 @@ has no matched performance baseline. Use the individual comparisons below
 for subsequent runs on the same hardware.
 
 The [Linux workflow](../.github/workflows/cost.yml) runs on demand and
-when its definition or suite runner changes on main. Its viewer uses Xvfb
+when its definition, suite runner or overhead benchmark changes on main. Its viewer uses Xvfb
 and software OpenGL. Virtual presentation measures that environment only.
 Shared runner load and unknown power state limit timing comparisons.
 The separate E13 pilot exercises CPU recovery and short endurance.
 Neither exercise supplies a physical GPU receipt.
+
+### Linux x86_64 CPU evidence
+
+[Run 53029181739](https://github.com/kalewicker/Biosphere/actions/runs/53029181739)
+built commit `2feda3f` with GNU 13.3.0 on an AMD EPYC 9V45 runner.
+The [cost index](../benchmarks/receipts/linux-x86_64/cost.json) covers
+145.71 seconds across B01–B08. The relocated [E13 pilot](../benchmarks/receipts/linux-x86_64/pilot.json)
+restored 20 frames and reconciled four attempts. Its two 60-second
+windows recorded 4,841,728 Life steps and 582 mixed cycles (1,746 campaigns).
+Peak sampled RSS rose by 139,264 bytes. The contract checks that the installed
+Life worker matches the executable measured in B05 and B06 and rejects
+the pilot for both release durations.
+
+```sh
+python3 -B benchmarks/sys27.py benchmarks/receipts/linux-x86_64 --display virtual
+python3 -B benchmarks/e13_verify.py benchmarks/receipts/linux-x86_64/pilot.json
+```
+
+## Campaign overhead
+
+The original §17.4 target is under 5% median runtime overhead on long
+runs with instrumentation disabled. **Open.** All four bounded comparisons
+exceeded 5% on the M1 Pro. The 256-step limit keeps even the slowest
+median below one second. These measurements include startup and cannot
+predict steady-state overhead for long runs.
+
+| Workload | Minimal ms | Campaign ms | Paired overhead median (range) | Against step loop only |
+|---|---:|---:|---:|---:|
+| Life CPU | 614.15 | 670.01 | 8.93% (8.11–11.54%) | 10.00% |
+| Life Metal | 304.79 | 440.18 | 48.09% (36.50–94.24%) | 96.77% |
+| Gray–Scott CPU | 107.04 | 174.79 | 63.41% (59.66–66.28%) | 77.14% |
+| Gray–Scott Metal | 154.92 | 276.15 | 79.28% (72.56–88.04%) | 243.04% |
+
+[Raw pairs and recipes](../benchmarks/receipts/overhead-m1-pro.json)
+cover two serial 496² Life grids (periodic and fixed zero) and one
+352² periodic FP32 field. Both processes use the same backend factories.
+The minimal process initializes the grids, advances them and hashes final
+snapshots. Its inner timer covers synchronous steps and final access.
+The campaign includes planning, worker launch, mandatory counts or field
+checks and sampling, initial and final persistence, and reporting. Preview,
+causal tracing and intermediate snapshots and checkpoints are off.
+
+Each point records the first pair separately, warms up once, then alternates
+order over six timed pairs. First launch does not imply cold OS caches.
+Each percentage uses the median of individual campaign / baseline ratios
+minus one. The first two columns give independent process medians.
+All 48 treatment endpoints including warm-ups and first launches matched
+the corresponding minimal snapshot byte hashes on the same device.
+Life also matched across devices. No cross-device FP32 equality is required.
+
+Build Release with testing enabled. Omit the accelerator for CPU only.
+The output must be new. Linux CI archives the CPU comparison separately as
+`linux-cpu-overhead`. The contract runs small CPU campaigns and checks
+the archived ratios, pair order, treatment sets and endpoint agreement.
+
+```sh
+python3 -B benchmarks/overhead.py build/macos-metal build/overhead.json --accelerator metal
+python3 -B benchmarks/overhead.py --verify benchmarks/receipts/overhead-m1-pro.json
+ctest --preset macos-metal -R '^campaign_overhead$' --output-on-failure
+```
 
 ## SYS27 grid benchmarks
 

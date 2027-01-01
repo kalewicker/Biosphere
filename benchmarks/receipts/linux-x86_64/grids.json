@@ -1,0 +1,1437 @@
+{
+  "schema": "biosphere.grids.v1",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "machine": "x86_64",
+  "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "GNU 13.3.0",
+    "cmake": "3.31.6",
+    "platform": "Linux",
+    "processor": "x86_64",
+    "build_type": "Release",
+    "probe": "",
+    "sqlite": "3.45.1",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.0.13"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror"
+  },
+  "accelerator": null,
+  "started": "2026-12-31T19:58:37Z",
+  "before": {
+    "power": "unknown",
+    "thermal": "unknown"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "backend": "cpu",
+      "cold": {
+        "buffer_bytes": 33274,
+        "device": "host CPU",
+        "dispatch_ns": [
+          113882
+        ],
+        "elapsed_ns": 113942,
+        "group_width": 1,
+        "live": 4512,
+        "preview_bytes": 0,
+        "runtime": "C++20",
+        "setup_ns": 19960
+      },
+      "height": 131,
+      "id": "B01",
+      "precision": "uint8",
+      "steps": 8,
+      "trials": [
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            104518,
+            81243,
+            76305,
+            76666,
+            74823,
+            74723,
+            72810,
+            100402
+          ],
+          "elapsed_ns": 661680,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 0,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2294
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            102315,
+            80832,
+            76827,
+            77247,
+            75053,
+            75264,
+            73451,
+            72580
+          ],
+          "elapsed_ns": 634479,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 0,
+          "preview_bytes": 133096,
+          "runtime": "C++20",
+          "setup_ns": 2113
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            100532,
+            80181,
+            76105,
+            77587,
+            74703,
+            74854,
+            73140,
+            72550
+          ],
+          "elapsed_ns": 630553,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 1,
+          "preview_bytes": 133096,
+          "runtime": "C++20",
+          "setup_ns": 2103
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            112020,
+            82965,
+            85740,
+            85509,
+            77297,
+            75895,
+            74242,
+            73341
+          ],
+          "elapsed_ns": 667189,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 1,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2223
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            107382,
+            86150,
+            78919,
+            93983,
+            77847,
+            77207,
+            74092,
+            73161
+          ],
+          "elapsed_ns": 668932,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 2,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2193
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            102105,
+            83186,
+            80191,
+            78208,
+            74903,
+            74543,
+            72900,
+            88354
+          ],
+          "elapsed_ns": 655261,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 2,
+          "preview_bytes": 133096,
+          "runtime": "C++20",
+          "setup_ns": 2123
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            103877,
+            83146,
+            79099,
+            79490,
+            77968,
+            78609,
+            75875,
+            75905
+          ],
+          "elapsed_ns": 654860,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 3,
+          "preview_bytes": 133096,
+          "runtime": "C++20",
+          "setup_ns": 2123
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            104819,
+            83195,
+            80933,
+            79620,
+            79030,
+            80321,
+            75685,
+            75464
+          ],
+          "elapsed_ns": 659267,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 3,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2474
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            115915,
+            85479,
+            78829,
+            81293,
+            80652,
+            76846,
+            76606,
+            76987
+          ],
+          "elapsed_ns": 672817,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 4,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2454
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            106852,
+            89625,
+            91819,
+            83266,
+            78919,
+            82064,
+            80341,
+            78319
+          ],
+          "elapsed_ns": 692497,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 4,
+          "preview_bytes": 133096,
+          "runtime": "C++20",
+          "setup_ns": 8072
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            103927,
+            84749,
+            82424,
+            95073,
+            78668,
+            80461,
+            82614,
+            78939
+          ],
+          "elapsed_ns": 687960,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 5,
+          "preview_bytes": 133096,
+          "runtime": "C++20",
+          "setup_ns": 2113
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            108794,
+            85390,
+            86350,
+            83006,
+            89475,
+            78999,
+            78269,
+            74843
+          ],
+          "elapsed_ns": 685326,
+          "group_width": 1,
+          "live": 3499,
+          "pair": 5,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2404
+        }
+      ],
+      "warmup": [
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            107623,
+            87542,
+            82545,
+            97998,
+            83196,
+            80261,
+            78609,
+            77647
+          ],
+          "elapsed_ns": 695821,
+          "group_width": 1,
+          "live": 3499,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2283
+        },
+        {
+          "buffer_bytes": 33274,
+          "device": "host CPU",
+          "dispatch_ns": [
+            103186,
+            83636,
+            81113,
+            81904,
+            79160,
+            78929,
+            106041,
+            74532
+          ],
+          "elapsed_ns": 689483,
+          "group_width": 1,
+          "live": 3499,
+          "preview_bytes": 133096,
+          "runtime": "C++20",
+          "setup_ns": 12379
+        }
+      ],
+      "width": 127,
+      "process_ns": 15191927,
+      "worker_sha256": "7e7fca49a6c8b1ae7b22454d1cbcca40178772f430902d01aa9d1fecc382a777",
+      "summary": {
+        "updates_s": {
+          "median": 199227804.21890098,
+          "minimum": 194208303.78535178,
+          "maximum": 201884820.56587088
+        },
+        "dispatch_ns": {
+          "median": 79325.0,
+          "minimum": 72810,
+          "maximum": 115915
+        },
+        "preview_overhead_pct": {
+          "median": -1.3560875839767783,
+          "minimum": -5.491097724932514,
+          "maximum": 2.925015271611753
+        },
+        "preview_updates_s": {
+          "median": 203181251.91334432,
+          "minimum": 192197222.51504338,
+          "maximum": 211078212.29936263
+        }
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "buffer_bytes": 2097152,
+        "device": "host CPU",
+        "dispatch_ns": [
+          3534833
+        ],
+        "elapsed_ns": 3534884,
+        "group_width": 1,
+        "live": 296960,
+        "preview_bytes": 0,
+        "runtime": "C++20",
+        "setup_ns": 908293
+      },
+      "height": 1024,
+      "id": "B01",
+      "precision": "uint8",
+      "steps": 8,
+      "trials": [
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3117983,
+            3206027,
+            3140969,
+            3145735,
+            3271907,
+            3175280,
+            3262271,
+            3122640
+          ],
+          "elapsed_ns": 25443615,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 0,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 151839
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3222752,
+            3217014,
+            3247780,
+            3136692,
+            3303674,
+            3394161,
+            3302212,
+            3184914
+          ],
+          "elapsed_ns": 26217384,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 0,
+          "preview_bytes": 8388608,
+          "runtime": "C++20",
+          "setup_ns": 620809
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3096200,
+            3219858,
+            3243042,
+            3191364,
+            3248852,
+            3168771,
+            3247920,
+            3136681
+          ],
+          "elapsed_ns": 25763508,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 1,
+          "preview_bytes": 8388608,
+          "runtime": "C++20",
+          "setup_ns": 164538
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3139987,
+            3262442,
+            3163313,
+            3145675,
+            3248131,
+            3214650,
+            3202171,
+            3267940
+          ],
+          "elapsed_ns": 25644979,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 1,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 150558
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3137333,
+            3189132,
+            3245005,
+            3077894,
+            3153257,
+            3154779,
+            3194209,
+            3292628
+          ],
+          "elapsed_ns": 25444577,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 2,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 141775
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3196212,
+            3197323,
+            3287240,
+            3102129,
+            3269854,
+            3151094,
+            3202452,
+            3201420
+          ],
+          "elapsed_ns": 25795286,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 2,
+          "preview_bytes": 8388608,
+          "runtime": "C++20",
+          "setup_ns": 165610
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3089160,
+            3194099,
+            3180128,
+            3094548,
+            3260890,
+            3226097,
+            3241681,
+            3213218
+          ],
+          "elapsed_ns": 25715907,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 3,
+          "preview_bytes": 8388608,
+          "runtime": "C++20",
+          "setup_ns": 172992
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3170122,
+            3289063,
+            3155009,
+            3093477,
+            3191375,
+            3230564,
+            3168360,
+            3141169
+          ],
+          "elapsed_ns": 25440059,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 3,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 167684
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3203142,
+            3213238,
+            3143302,
+            3148850,
+            3247740,
+            3297425,
+            4377418,
+            3700965
+          ],
+          "elapsed_ns": 27332781,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 4,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 146862
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3217294,
+            3232557,
+            3135741,
+            3936611,
+            4998617,
+            3413530,
+            3206628,
+            3198596
+          ],
+          "elapsed_ns": 28606807,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 4,
+          "preview_bytes": 8388608,
+          "runtime": "C++20",
+          "setup_ns": 166512
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3133167,
+            3194279,
+            3177865,
+            3116401,
+            3639402,
+            3230173,
+            3235692,
+            3199016
+          ],
+          "elapsed_ns": 26173028,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 5,
+          "preview_bytes": 8388608,
+          "runtime": "C++20",
+          "setup_ns": 171649
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3122550,
+            3204235,
+            3205526,
+            3145855,
+            3310345,
+            3204805,
+            3301681,
+            3128600
+          ],
+          "elapsed_ns": 25624268,
+          "group_width": 1,
+          "live": 270336,
+          "pair": 5,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 153532
+        }
+      ],
+      "warmup": [
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3313149,
+            3223914,
+            3238065,
+            3357706,
+            3218656,
+            3237304,
+            3264015,
+            3284155
+          ],
+          "elapsed_ns": 26138075,
+          "group_width": 1,
+          "live": 270336,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 831066
+        },
+        {
+          "buffer_bytes": 2097152,
+          "device": "host CPU",
+          "dispatch_ns": [
+            3108760,
+            3285347,
+            3157223,
+            3093427,
+            3326759,
+            3207459,
+            3250154,
+            3298606
+          ],
+          "elapsed_ns": 25957261,
+          "group_width": 1,
+          "live": 270336,
+          "preview_bytes": 8388608,
+          "runtime": "C++20",
+          "setup_ns": 897256
+        }
+      ],
+      "width": 1024,
+      "process_ns": 527318906,
+      "worker_sha256": "7e7fca49a6c8b1ae7b22454d1cbcca40178772f430902d01aa9d1fecc382a777",
+      "summary": {
+        "updates_s": {
+          "median": 328525615.06021667,
+          "minimum": 306906494.4397718,
+          "maximum": 329740115.7756749
+        },
+        "dispatch_ns": {
+          "median": 3192792.0,
+          "minimum": 3077894,
+          "maximum": 4377418
+        },
+        "preview_overhead_pct": {
+          "median": 1.7599443742477239,
+          "minimum": 0.46219183880009673,
+          "maximum": 4.661164921344807
+        },
+        "preview_updates_s": {
+          "median": 322852545.3772799,
+          "minimum": 293238179.2906842,
+          "maximum": 326203077.34041816
+        }
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "buffer_bytes": 33554432,
+        "device": "host CPU",
+        "dispatch_ns": [
+          48597338
+        ],
+        "elapsed_ns": 48597498,
+        "group_width": 1,
+        "live": 4751360,
+        "preview_bytes": 0,
+        "runtime": "C++20",
+        "setup_ns": 13281118
+      },
+      "height": 4096,
+      "id": "B01",
+      "precision": "uint8",
+      "steps": 8,
+      "trials": [
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            48804091,
+            49030132,
+            49111305,
+            48304706,
+            49518691,
+            49485581,
+            49733956,
+            48685352
+          ],
+          "elapsed_ns": 392675365,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 0,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2948277
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            47616826,
+            49114710,
+            48748727,
+            47984382,
+            49191346,
+            49238133,
+            49160636,
+            48377032
+          ],
+          "elapsed_ns": 395781301,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 0,
+          "preview_bytes": 134217728,
+          "runtime": "C++20",
+          "setup_ns": 8169491
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            47656242,
+            49864340,
+            50520061,
+            48076467,
+            49047996,
+            49004259,
+            49227236,
+            48297411
+          ],
+          "elapsed_ns": 398132205,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 1,
+          "preview_bytes": 134217728,
+          "runtime": "C++20",
+          "setup_ns": 2881776
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            48050999,
+            49011480,
+            49307028,
+            49223210,
+            49385676,
+            51729750,
+            51553994,
+            51317036
+          ],
+          "elapsed_ns": 399580675,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 1,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2852653
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            51141300,
+            50815818,
+            51260099,
+            49877520,
+            51014238,
+            51387963,
+            51631251,
+            50817581
+          ],
+          "elapsed_ns": 407947332,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 2,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2995559
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            50048819,
+            50818252,
+            50799583,
+            50225926,
+            51036021,
+            49837690,
+            49665830,
+            48810286
+          ],
+          "elapsed_ns": 407774221,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 2,
+          "preview_bytes": 134217728,
+          "runtime": "C++20",
+          "setup_ns": 3043792
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            47846560,
+            49123881,
+            48818780,
+            47935203,
+            49540060,
+            49224051,
+            49683556,
+            48847663
+          ],
+          "elapsed_ns": 397935158,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 3,
+          "preview_bytes": 134217728,
+          "runtime": "C++20",
+          "setup_ns": 2947095
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            48230500,
+            49312125,
+            49329661,
+            48752789,
+            49877139,
+            49418646,
+            49646140,
+            49443473
+          ],
+          "elapsed_ns": 394012528,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 3,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2914636
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            49428160,
+            49198684,
+            49949899,
+            49109579,
+            49870720,
+            49447850,
+            49679090,
+            49725280
+          ],
+          "elapsed_ns": 396410643,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 4,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2951913
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            48076276,
+            48803005,
+            49068186,
+            48015666,
+            49270181,
+            49667161,
+            49759191,
+            49116780
+          ],
+          "elapsed_ns": 398277675,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 4,
+          "preview_bytes": 134217728,
+          "runtime": "C++20",
+          "setup_ns": 2973806
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            48709244,
+            49640101,
+            48823847,
+            48096728,
+            49762887,
+            50237634,
+            49402151,
+            49205864
+          ],
+          "elapsed_ns": 400405412,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 5,
+          "preview_bytes": 134217728,
+          "runtime": "C++20",
+          "setup_ns": 2953595
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            47787720,
+            49469192,
+            49442382,
+            48787602,
+            50023110,
+            49946674,
+            50011092,
+            49194718
+          ],
+          "elapsed_ns": 394664292,
+          "group_width": 1,
+          "live": 4325376,
+          "pair": 5,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 2948106
+        }
+      ],
+      "warmup": [
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            50008772,
+            51735352,
+            52015536,
+            48867737,
+            49151576,
+            49157525,
+            49545171,
+            49684272
+          ],
+          "elapsed_ns": 400167983,
+          "group_width": 1,
+          "live": 4325376,
+          "preview_bytes": 0,
+          "runtime": "C++20",
+          "setup_ns": 13713391
+        },
+        {
+          "buffer_bytes": 33554432,
+          "device": "host CPU",
+          "dispatch_ns": [
+            47808265,
+            49537930,
+            49792475,
+            48242772,
+            50070255,
+            49438180,
+            49590259,
+            48836720
+          ],
+          "elapsed_ns": 399818394,
+          "group_width": 1,
+          "live": 4325376,
+          "preview_bytes": 134217728,
+          "runtime": "C++20",
+          "setup_ns": 12948175
+        }
+      ],
+      "width": 4096,
+      "process_ns": 8130714858,
+      "worker_sha256": "7e7fca49a6c8b1ae7b22454d1cbcca40178772f430902d01aa9d1fecc382a777",
+      "summary": {
+        "updates_s": {
+          "median": 339331651.5419313,
+          "minimum": 329007490.60420376,
+          "maximum": 341803280.6819954
+        },
+        "dispatch_ns": {
+          "median": 49458521.0,
+          "minimum": 47787720,
+          "maximum": 51729750
+        },
+        "preview_overhead_pct": {
+          "median": 0.6309761023640448,
+          "minimum": -0.3624975106716555,
+          "maximum": 1.4546844283546134
+        },
+        "preview_updates_s": {
+          "median": 337056924.7031287,
+          "minimum": 329147163.0326528,
+          "maximum": 339120942.9573329
+        }
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "device": "host CPU",
+        "elapsed_ns": 1764657,
+        "group_width": 1,
+        "max_abs": 5.006790160244634e-08,
+        "max_fraction": 0.003354633273195735,
+        "rms": 6.803258805337982e-09,
+        "runtime": "C++20",
+        "setup_ns": 1325794
+      },
+      "grid_buffer_bytes": 4194304,
+      "height": 512,
+      "id": "B02",
+      "precision": "float32x2",
+      "staging_bytes": 0,
+      "steps": 8,
+      "trials": [
+        {
+          "device": "host CPU",
+          "elapsed_ns": 14061036,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 0,
+          "rms": 2.4790368825936566e-08,
+          "runtime": "C++20",
+          "setup_ns": 1230420
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 14051151,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 1,
+          "rms": 2.4790368825936566e-08,
+          "runtime": "C++20",
+          "setup_ns": 1210499
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 14078792,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 2,
+          "rms": 2.4790368825936566e-08,
+          "runtime": "C++20",
+          "setup_ns": 1255348
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 14057340,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 3,
+          "rms": 2.4790368825936566e-08,
+          "runtime": "C++20",
+          "setup_ns": 1260585
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 14083811,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 4,
+          "rms": 2.4790368825936566e-08,
+          "runtime": "C++20",
+          "setup_ns": 1235989
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 14081457,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 5,
+          "rms": 2.4790368825936566e-08,
+          "runtime": "C++20",
+          "setup_ns": 1268157
+        }
+      ],
+      "warmup": [
+        {
+          "device": "host CPU",
+          "elapsed_ns": 14075187,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "rms": 2.4790368825936566e-08,
+          "runtime": "C++20",
+          "setup_ns": 1253134
+        }
+      ],
+      "width": 512,
+      "process_ns": 122993248,
+      "worker_sha256": "a83d391b5e04b70e0f38fde903f4b63ae8fff125fab07074f4c70b9c6bdf72bf",
+      "summary": {
+        "updates_s": {
+          "median": 149052285.2508338,
+          "minimum": 148905150.7436446,
+          "maximum": 149251260.62626472
+        },
+        "effective_GB_s": {
+          "median": 2.384836564013341,
+          "minimum": 2.3824824118983137,
+          "maximum": 2.3880201700202357
+        },
+        "peak_backend_bytes": 4194304,
+        "max_abs": 1.0079783863137237e-07,
+        "max_fraction": 0.01209205626985796
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "device": "host CPU",
+        "elapsed_ns": 28455366,
+        "group_width": 1,
+        "max_abs": 5.006790160244634e-08,
+        "max_fraction": 0.003354633273195735,
+        "rms": 6.803258805282204e-09,
+        "runtime": "C++20",
+        "setup_ns": 24619618
+      },
+      "grid_buffer_bytes": 67108864,
+      "height": 2048,
+      "id": "B02",
+      "precision": "float32x2",
+      "staging_bytes": 0,
+      "steps": 8,
+      "trials": [
+        {
+          "device": "host CPU",
+          "elapsed_ns": 229684183,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 0,
+          "rms": 2.479036882587719e-08,
+          "runtime": "C++20",
+          "setup_ns": 23339202
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 232189761,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 1,
+          "rms": 2.479036882587719e-08,
+          "runtime": "C++20",
+          "setup_ns": 22816822
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 230457062,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 2,
+          "rms": 2.479036882587719e-08,
+          "runtime": "C++20",
+          "setup_ns": 23206642
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 230146662,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 3,
+          "rms": 2.479036882587719e-08,
+          "runtime": "C++20",
+          "setup_ns": 22994230
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 230787501,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 4,
+          "rms": 2.479036882587719e-08,
+          "runtime": "C++20",
+          "setup_ns": 22974510
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 230573162,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 5,
+          "rms": 2.479036882587719e-08,
+          "runtime": "C++20",
+          "setup_ns": 22786607
+        }
+      ],
+      "warmup": [
+        {
+          "device": "host CPU",
+          "elapsed_ns": 231570074,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "rms": 2.479036882587719e-08,
+          "runtime": "C++20",
+          "setup_ns": 23350249
+        }
+      ],
+      "width": 2048,
+      "process_ns": 2000629448,
+      "worker_sha256": "a83d391b5e04b70e0f38fde903f4b63ae8fff125fab07074f4c70b9c6bdf72bf",
+      "summary": {
+        "updates_s": {
+          "median": 145562838.9687584,
+          "minimum": 144512970.14772326,
+          "maximum": 146089432.72336695
+        },
+        "effective_GB_s": {
+          "median": 2.329005423500134,
+          "minimum": 2.3122075223635723,
+          "maximum": 2.337430923573871
+        },
+        "peak_backend_bytes": 67108864,
+        "max_abs": 1.0079783863137237e-07,
+        "max_fraction": 0.01209205626985796
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "device": "host CPU",
+        "elapsed_ns": 112576844,
+        "group_width": 1,
+        "max_abs": 5.006790160244634e-08,
+        "max_fraction": 0.003354633273195735,
+        "rms": 6.803258805620092e-09,
+        "runtime": "C++20",
+        "setup_ns": 92800750
+      },
+      "grid_buffer_bytes": 268435456,
+      "height": 4096,
+      "id": "B02",
+      "precision": "float32x2",
+      "staging_bytes": 0,
+      "steps": 8,
+      "trials": [
+        {
+          "device": "host CPU",
+          "elapsed_ns": 899284330,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 0,
+          "rms": 2.479036882581008e-08,
+          "runtime": "C++20",
+          "setup_ns": 89681557
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 898460725,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 1,
+          "rms": 2.479036882581008e-08,
+          "runtime": "C++20",
+          "setup_ns": 90066268
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 898915652,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 2,
+          "rms": 2.479036882581008e-08,
+          "runtime": "C++20",
+          "setup_ns": 89632683
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 898352702,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 3,
+          "rms": 2.479036882581008e-08,
+          "runtime": "C++20",
+          "setup_ns": 90241864
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 903786904,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 4,
+          "rms": 2.479036882581008e-08,
+          "runtime": "C++20",
+          "setup_ns": 90489257
+        },
+        {
+          "device": "host CPU",
+          "elapsed_ns": 899015776,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "pair": 5,
+          "rms": 2.479036882581008e-08,
+          "runtime": "C++20",
+          "setup_ns": 91548679
+        }
+      ],
+      "warmup": [
+        {
+          "device": "host CPU",
+          "elapsed_ns": 906298448,
+          "group_width": 1,
+          "max_abs": 1.0079783863137237e-07,
+          "max_fraction": 0.01209205626985796,
+          "rms": 2.479036882581008e-08,
+          "runtime": "C++20",
+          "setup_ns": 90326392
+        }
+      ],
+      "width": 4096,
+      "process_ns": 7788092487,
+      "worker_sha256": "a83d391b5e04b70e0f38fde903f4b63ae8fff125fab07074f4c70b9c6bdf72bf",
+      "summary": {
+        "updates_s": {
+          "median": 149302388.6517616,
+          "minimum": 148505944.71548128,
+          "maximum": 149404268.1690515
+        },
+        "effective_GB_s": {
+          "median": 2.3888382184281856,
+          "minimum": 2.3760951154477006,
+          "maximum": 2.390468290704824
+        },
+        "peak_backend_bytes": 268435456,
+        "max_abs": 1.0079783863137237e-07,
+        "max_fraction": 0.01209205626985796
+      }
+    }
+  ],
+  "status": "complete",
+  "comparison": [],
+  "investigate": null,
+  "wall_ns": 18593236534,
+  "after": {
+    "power": "unknown",
+    "thermal": "unknown"
+  }
+}

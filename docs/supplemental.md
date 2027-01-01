@@ -93,6 +93,10 @@ missing device runs. The counts measure rows, not effort.
    restart between participant credits. [SUB08, SUB09 and EVO06](substrates.md)
    cover bounded copying, sparse learning and structural replay.
    [B08](release.md#sys27-uneven-workloads) measures uneven CPU populations.
+   [Linux CPU](release.md#linux-x86_64-cpu-evidence) adds B01–B08 with
+   virtual presentation and short recovery and endurance evidence.
+   [Campaign overhead](release.md#campaign-overhead) exceeded the 5% target
+   in all four bounded M1 Pro comparisons.
    [E13 v2](release.md#verify-an-endurance-attempt) records the sampling
    intervals and mixed cycles for separate duration checks.
    [SYS28](walkthroughs.md) ships four first-use exercises with the application.

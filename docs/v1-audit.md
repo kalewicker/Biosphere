@@ -352,6 +352,9 @@ does not require porting every legacy simulator to declare v1.0.
   five or more synchronized repetitions, raw times, median, spread, errors,
   bytes, hardware, power and toolchain. Investigate repeatable regressions
   over 10% and measure the under-5% median runtime overhead target.
+  Later [SYS27 evidence](release.md#campaign-overhead) covers B01–B08
+  and a separate paired comparison. All four bounded campaign overhead
+  medians exceeded the target. Longer workloads remain outstanding.
 - **Product trials.** Time a fresh two-arm study under 15 minutes, a new
   count observer under 30 minutes, a four-target rule under one hour and
   an unfamiliar external adapter within one working day. Verify failure

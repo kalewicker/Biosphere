@@ -1,0 +1,1529 @@
+{
+  "schema": "biosphere.overhead.v1",
+  "cpu": "Apple M1 Pro",
+  "machine": "arm64",
+  "os": "macOS-15.8.3-arm64-arm-64bit",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life-metal.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-life-metal.dir/compute/metal/life.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-field-metal.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-field-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-hypergraph-metal.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-hypergraph-metal.dir/compute/metal/hypergraph.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc"
+  },
+  "accelerator": "metal",
+  "started": "2026-12-31T19:59:46Z",
+  "before": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "engine": "life",
+      "backend": "cpu",
+      "width": 496,
+      "steps": 256,
+      "trials": [
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 616730833,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 305323250,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 305211958,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 668304541,
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 678907625,
+          "minimal_ns": 608685500,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 304710333,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 297815166,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 615763000,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 304585625,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 305137542,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 666422125,
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 670759625,
+          "minimal_ns": 612529500,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 305145875,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 301636875,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 612173959,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 304978958,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 301344000,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 678157334,
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 669255250,
+          "minimal_ns": 619034916,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 304712375,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 308168250,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        }
+      ],
+      "recipe": {
+        "analysis": {
+          "compare": [
+            "torus",
+            "wall"
+          ],
+          "endpoints": [
+            {
+              "at": 256,
+              "id": "final_live_count",
+              "series": "live_count"
+            }
+          ],
+          "outputs": [
+            "markdown",
+            "parquet",
+            "csv"
+          ]
+        },
+        "execution": {
+          "backend": "cpu",
+          "budget_per_run": {
+            "device_mib": 128,
+            "host_mib": 512,
+            "wall_seconds": 120
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "tick"
+          }
+        },
+        "model": {
+          "engine": "biosphere.lattice.life",
+          "initial": {
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "kind": "live_cells_xy"
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "height": 496,
+            "width": 496
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "initial": true,
+          "keep": [
+            "initial",
+            "latest",
+            "pinned"
+          ],
+          "observations": [
+            {
+              "every": 1,
+              "id": "live_count",
+              "reducer": "sum_u32",
+              "source": "observe.grid_u8"
+            },
+            {
+              "every": 256,
+              "id": "state",
+              "reducer": "snapshot",
+              "source": "observe.grid_u8"
+            }
+          ]
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "life_boundary_probe",
+          "mode": "confirmatory",
+          "primary_endpoint": "final_live_count",
+          "question": "Does passage across the boundary preserve the glider?"
+        },
+        "treatments": [
+          {
+            "id": "torus",
+            "set": {
+              "/model/parameters/boundary": "periodic"
+            }
+          },
+          {
+            "id": "wall",
+            "set": {
+              "/model/parameters/boundary": "fixed_zero"
+            }
+          }
+        ]
+      },
+      "cold": {
+        "order": [
+          "minimal",
+          "campaign"
+        ],
+        "minimal_ns": 606074959,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 302401583,
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+            "steps": 256,
+            "treatment": "torus"
+          },
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 298437917,
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+            "steps": 256,
+            "treatment": "wall"
+          }
+        ],
+        "campaign_ns": 673111208,
+        "outputs": {
+          "torus": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+          },
+          "wall": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+          }
+        }
+      },
+      "warmup": {
+        "order": [
+          "campaign",
+          "minimal"
+        ],
+        "campaign_ns": 685681208,
+        "minimal_ns": 614297209,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 307228917,
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+            "steps": 256,
+            "treatment": "torus"
+          },
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 301218792,
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+            "steps": 256,
+            "treatment": "wall"
+          }
+        ],
+        "outputs": {
+          "torus": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+          },
+          "wall": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+          }
+        }
+      },
+      "summary": {
+        "overhead_pct": {
+          "median": 8.934467589451845,
+          "minimum": 8.112681967037872,
+          "maximum": 11.53668437970019
+        },
+        "vs_loop_pct": {
+          "median": 10.00285088876225,
+          "minimum": 9.19830431905071,
+          "maximum": 12.67699477063957
+        },
+        "below_5_pct": false
+      }
+    },
+    {
+      "engine": "life",
+      "backend": "metal",
+      "width": 496,
+      "steps": 256,
+      "trials": [
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 277787041,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 101834916,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 108721792,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 433509792,
+          "outputs": {
+            "torus": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 446852541,
+          "minimal_ns": 310393459,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 126815000,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 122911666,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 313668000,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 120578292,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 124894833,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 428172375,
+          "outputs": {
+            "torus": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 503156916,
+          "minimal_ns": 259040416,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 78595292,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 101938583,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 299190209,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 103725458,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 109393916,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "campaign_ns": 455434416,
+          "outputs": {
+            "torus": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 425869750,
+          "minimal_ns": 310610333,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 103353041,
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+              "steps": 256,
+              "treatment": "torus"
+            },
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 123593875,
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+              "steps": 256,
+              "treatment": "wall"
+            }
+          ],
+          "outputs": {
+            "torus": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+            },
+            "wall": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+            }
+          }
+        }
+      ],
+      "recipe": {
+        "analysis": {
+          "compare": [
+            "torus",
+            "wall"
+          ],
+          "endpoints": [
+            {
+              "at": 256,
+              "id": "final_live_count",
+              "series": "live_count"
+            }
+          ],
+          "outputs": [
+            "markdown",
+            "parquet",
+            "csv"
+          ]
+        },
+        "execution": {
+          "backend": "metal",
+          "budget_per_run": {
+            "device_mib": 128,
+            "host_mib": 512,
+            "wall_seconds": 120
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "tick"
+          }
+        },
+        "model": {
+          "engine": "biosphere.lattice.life",
+          "initial": {
+            "cells": [
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "kind": "live_cells_xy"
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "height": 496,
+            "width": 496
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "initial": true,
+          "keep": [
+            "initial",
+            "latest",
+            "pinned"
+          ],
+          "observations": [
+            {
+              "every": 1,
+              "id": "live_count",
+              "reducer": "sum_u32",
+              "source": "observe.grid_u8"
+            },
+            {
+              "every": 256,
+              "id": "state",
+              "reducer": "snapshot",
+              "source": "observe.grid_u8"
+            }
+          ]
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "life_boundary_probe",
+          "mode": "confirmatory",
+          "primary_endpoint": "final_live_count",
+          "question": "Does passage across the boundary preserve the glider?"
+        },
+        "treatments": [
+          {
+            "id": "torus",
+            "set": {
+              "/model/parameters/boundary": "periodic"
+            }
+          },
+          {
+            "id": "wall",
+            "set": {
+              "/model/parameters/boundary": "fixed_zero"
+            }
+          }
+        ]
+      },
+      "cold": {
+        "order": [
+          "minimal",
+          "campaign"
+        ],
+        "minimal_ns": 477743791,
+        "loops": [
+          {
+            "backend": "metal",
+            "device": "Apple M1 Pro",
+            "kernel_ns": 109407291,
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+            "steps": 256,
+            "treatment": "torus"
+          },
+          {
+            "backend": "metal",
+            "device": "Apple M1 Pro",
+            "kernel_ns": 124402084,
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+            "steps": 256,
+            "treatment": "wall"
+          }
+        ],
+        "campaign_ns": 472984625,
+        "outputs": {
+          "torus": {
+            "device": "Apple M1 Pro",
+            "backend": "metal",
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+          },
+          "wall": {
+            "device": "Apple M1 Pro",
+            "backend": "metal",
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+          }
+        }
+      },
+      "warmup": {
+        "order": [
+          "campaign",
+          "minimal"
+        ],
+        "campaign_ns": 406676250,
+        "minimal_ns": 272659042,
+        "loops": [
+          {
+            "backend": "metal",
+            "device": "Apple M1 Pro",
+            "kernel_ns": 105108167,
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350",
+            "steps": 256,
+            "treatment": "torus"
+          },
+          {
+            "backend": "metal",
+            "device": "Apple M1 Pro",
+            "kernel_ns": 107635000,
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542",
+            "steps": 256,
+            "treatment": "wall"
+          }
+        ],
+        "outputs": {
+          "torus": {
+            "device": "Apple M1 Pro",
+            "backend": "metal",
+            "sha256": "4340173eb5ca9b19687aae4a07a31077ae2b14a74ea81384a28a95f4c0f00350"
+          },
+          "wall": {
+            "device": "Apple M1 Pro",
+            "backend": "metal",
+            "sha256": "4a7c5560afebbc9df65f91ccb2be8f328a4db6872f9a71872c13081fe467e542"
+          }
+        }
+      },
+      "summary": {
+        "overhead_pct": {
+          "median": 48.092812944406106,
+          "minimum": 36.504959064998665,
+          "maximum": 94.23876928919077
+        },
+        "vs_loop_pct": {
+          "median": 96.76956522409374,
+          "minimum": 74.42739403753467,
+          "maximum": 178.70498874518702
+        },
+        "below_5_pct": false
+      }
+    },
+    {
+      "engine": "field",
+      "backend": "cpu",
+      "width": 352,
+      "steps": 256,
+      "trials": [
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 105799500,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 97635875,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 175921791,
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 173652500,
+          "minimal_ns": 108763709,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 99988042,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 107661125,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 98494500,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 172656042,
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 171166666,
+          "minimal_ns": 106034417,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 97914958,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 110819500,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 102410500,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 183296875,
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 176333417,
+          "minimal_ns": 106424917,
+          "loops": [
+            {
+              "backend": "cpu",
+              "device": "host CPU",
+              "kernel_ns": 97930125,
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "host CPU",
+              "backend": "cpu",
+              "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+            }
+          }
+        }
+      ],
+      "recipe": {
+        "execution": {
+          "backend": "cpu",
+          "budget_per_run": {
+            "device_mib": 64,
+            "host_mib": 64,
+            "wall_seconds": 30
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "step"
+          }
+        },
+        "model": {
+          "engine": "biosphere.field.gray_scott",
+          "initial": {
+            "cells": [
+              {
+                "u": 0.5,
+                "v": 0.25,
+                "x": 176,
+                "y": 176
+              }
+            ]
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "diffusion_u": 0.16,
+            "diffusion_v": 0.08,
+            "dt": 1,
+            "dx": 1,
+            "feed": 0.035,
+            "height": 352,
+            "kill": 0.065,
+            "width": 352
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "snapshot_every": 256
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "gray_scott_f1",
+          "mode": "diagnostic",
+          "primary_endpoint": "final_center_v",
+          "question": "How does a central perturbation diffuse over 16 steps?"
+        },
+        "treatments": [
+          {
+            "id": "periodic",
+            "set": {}
+          }
+        ]
+      },
+      "cold": {
+        "order": [
+          "minimal",
+          "campaign"
+        ],
+        "minimal_ns": 109137125,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 100333791,
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+            "steps": 256,
+            "treatment": "periodic"
+          }
+        ],
+        "campaign_ns": 175995584,
+        "outputs": {
+          "periodic": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+          }
+        }
+      },
+      "warmup": {
+        "order": [
+          "campaign",
+          "minimal"
+        ],
+        "campaign_ns": 173735792,
+        "minimal_ns": 105541292,
+        "loops": [
+          {
+            "backend": "cpu",
+            "device": "host CPU",
+            "kernel_ns": 97264834,
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b",
+            "steps": 256,
+            "treatment": "periodic"
+          }
+        ],
+        "outputs": {
+          "periodic": {
+            "device": "host CPU",
+            "backend": "cpu",
+            "sha256": "af319baaf8c908e6fffd8a6d3b4738400a24860206ff2255026bbb0cdff1993b"
+          }
+        }
+      },
+      "summary": {
+        "overhead_pct": {
+          "median": 63.41342845189679,
+          "minimum": 59.6603330252373,
+          "maximum": 66.27847107027915
+        },
+        "vs_loop_pct": {
+          "median": 77.13880583674072,
+          "minimum": 73.67326784936942,
+          "maximum": 80.18150705363168
+        },
+        "below_5_pct": false
+      }
+    },
+    {
+      "engine": "field",
+      "backend": "metal",
+      "width": 352,
+      "steps": 256,
+      "trials": [
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 160318417,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 81139209,
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 287097667,
+          "outputs": {
+            "periodic": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 278177042,
+          "minimal_ns": 159918458,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 81030000,
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 138321334,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 79256917,
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 248266000,
+          "outputs": {
+            "periodic": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 270712708,
+          "minimal_ns": 143964750,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 75386834,
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+            }
+          }
+        },
+        {
+          "order": [
+            "minimal",
+            "campaign"
+          ],
+          "minimal_ns": 158852000,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 89392917,
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "campaign_ns": 274118750,
+          "outputs": {
+            "periodic": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+            }
+          }
+        },
+        {
+          "order": [
+            "campaign",
+            "minimal"
+          ],
+          "campaign_ns": 279012292,
+          "minimal_ns": 150990417,
+          "loops": [
+            {
+              "backend": "metal",
+              "device": "Apple M1 Pro",
+              "kernel_ns": 81397125,
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+              "steps": 256,
+              "treatment": "periodic"
+            }
+          ],
+          "outputs": {
+            "periodic": {
+              "device": "Apple M1 Pro",
+              "backend": "metal",
+              "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+            }
+          }
+        }
+      ],
+      "recipe": {
+        "execution": {
+          "backend": "metal",
+          "budget_per_run": {
+            "device_mib": 64,
+            "host_mib": 64,
+            "wall_seconds": 30
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 256,
+            "clock": "step"
+          }
+        },
+        "model": {
+          "engine": "biosphere.field.gray_scott",
+          "initial": {
+            "cells": [
+              {
+                "u": 0.5,
+                "v": 0.25,
+                "x": 176,
+                "y": 176
+              }
+            ]
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "diffusion_u": 0.16,
+            "diffusion_v": 0.08,
+            "dt": 1,
+            "dx": 1,
+            "feed": 0.035,
+            "height": 352,
+            "kill": 0.065,
+            "width": 352
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 256,
+          "snapshot_every": 256
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "gray_scott_f1",
+          "mode": "diagnostic",
+          "primary_endpoint": "final_center_v",
+          "question": "How does a central perturbation diffuse over 16 steps?"
+        },
+        "treatments": [
+          {
+            "id": "periodic",
+            "set": {}
+          }
+        ]
+      },
+      "cold": {
+        "order": [
+          "minimal",
+          "campaign"
+        ],
+        "minimal_ns": 337449875,
+        "loops": [
+          {
+            "backend": "metal",
+            "device": "Apple M1 Pro",
+            "kernel_ns": 90459875,
+            "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+            "steps": 256,
+            "treatment": "periodic"
+          }
+        ],
+        "campaign_ns": 287507917,
+        "outputs": {
+          "periodic": {
+            "device": "Apple M1 Pro",
+            "backend": "metal",
+            "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+          }
+        }
+      },
+      "warmup": {
+        "order": [
+          "campaign",
+          "minimal"
+        ],
+        "campaign_ns": 291162417,
+        "minimal_ns": 156205625,
+        "loops": [
+          {
+            "backend": "metal",
+            "device": "Apple M1 Pro",
+            "kernel_ns": 78649666,
+            "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee",
+            "steps": 256,
+            "treatment": "periodic"
+          }
+        ],
+        "outputs": {
+          "periodic": {
+            "device": "Apple M1 Pro",
+            "backend": "metal",
+            "sha256": "7bb8aadd7594f738836c0d74b6c082e7b11f09c831f0f5161ddbb000ab5813ee"
+          }
+        }
+      },
+      "summary": {
+        "overhead_pct": {
+          "median": 79.2823104206297,
+          "minimum": 72.56235363734798,
+          "maximum": 88.040966972818
+        },
+        "vs_loop_pct": {
+          "median": 243.04017426372693,
+          "minimum": 206.64482064054357,
+          "maximum": 259.09812580801577
+        },
+        "below_5_pct": false
+      }
+    }
+  ],
+  "status": "complete",
+  "wall_ns": 22500223500,
+  "after": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  }
+}

@@ -8,6 +8,10 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Linux x86_64 CPU evidence](release.md#linux-x86_64-cpu-evidence) covers B01–B08 with virtual presentation and two one-minute E13 pilot windows. The installed worker hash matches the cost suite.
+
+[Campaign overhead](release.md#campaign-overhead) exceeded 5% in all four 256-step M1 Pro comparisons. The matched minimal loops reproduced all 48 endpoints. Long-run qualification remains open.
+
 [SYS27 mixed throughput](release.md#mixed-throughput-investigation) reproduced a 10.64% median paired slowdown against c890e63 on M1 Pro. Waking on child exit reduced the gap to 4.59%. All frame hashes agreed across both comparisons.
 
 [SYS27 endurance evidence](release.md#verify-an-endurance-attempt) now includes per-sample RSS and step counts, mixed-cycle frame digests and separate checks for the 24-hour and 72-hour windows. A short pilot cannot satisfy either gate.

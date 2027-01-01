@@ -7,6 +7,7 @@ from pathlib import Path
 
 bench = Path(__file__).resolve().parents[2] / "benchmarks"
 sys.path.insert(0, str(bench))
+import e13_verify
 import sys27
 
 reports = {
@@ -47,3 +48,20 @@ for name, r in cpu.items():
     if "comparison" in r:
         r["comparison"] = []
 sys27.verify(cpu)
+
+linux = bench / "receipts/linux-x86_64"
+recorded = json.loads((linux / "cost.json").read_bytes())
+assert recorded == sys27.index(linux, "virtual")
+assert recorded["accelerator"] is None
+assert recorded["build"]["platform"] == "Linux" and recorded["build"]["processor"] == "x86_64"
+pilot = json.loads((linux / "pilot.json").read_bytes())
+assert pilot["backend"] == "cpu" and pilot["build"] == recorded["build"]
+worker = json.loads((linux / "batch.json").read_bytes())["binaries"]["biosphere-life"]
+assert pilot["worker_sha256"] == worker
+e13_verify.verify(pilot, linux / "pilot.jsonl", "smoke")
+for target in ("day", "mixed"):
+    try:
+        e13_verify.verify(pilot, linux / "pilot.jsonl", target)
+    except ValueError:
+        continue
+    raise AssertionError("CPU pilot accepted for release endurance")

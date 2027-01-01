@@ -1,0 +1,45 @@
+"""Run both CPU comparisons and independently recheck the archived timing matrix."""
+
+import json
+import sys
+from copy import deepcopy
+from pathlib import Path
+
+bench = Path(__file__).resolve().parents[2] / "benchmarks"
+sys.path.insert(0, str(bench))
+import overhead
+
+directory = Path(sys.argv[1]).resolve()
+for engine in overhead.WIDTH:
+    doc = overhead.recipe(directory, engine, "cpu", True)
+    overhead.pair(directory, engine, "cpu", doc, False, True)
+
+report = json.loads((bench / "receipts/overhead-m1-pro.json").read_bytes())
+overhead.verify(report)
+for point in report["points"]:
+    assert point["recipe"] == overhead.recipe(directory, point["engine"], point["backend"], False)
+for case in ("missing", "partial", "order", "endpoint", "backend", "timing", "threshold", "steps"):
+    bad = deepcopy(report)
+    point = bad["points"][0]
+    row = point["trials"][0]
+    if case == "missing":
+        bad["points"].pop()
+    elif case == "partial":
+        point["trials"].pop()
+    elif case == "order":
+        row["order"].reverse()
+    elif case == "endpoint":
+        row["outputs"]["wall"]["sha256"] = "0" * 64
+    elif case == "backend":
+        row["loops"][0]["backend"] = "metal"
+    elif case == "timing":
+        row["loops"][0]["kernel_ns"] = 0
+    elif case == "steps":
+        point["recipe"]["execution"]["stop"]["at"] -= 1
+    else:
+        point["summary"]["below_5_pct"] = not point["summary"]["below_5_pct"]
+    try:
+        overhead.verify(bad)
+    except ValueError:
+        continue
+    raise AssertionError(case)

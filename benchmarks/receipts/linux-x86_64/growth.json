@@ -1,0 +1,910 @@
+{
+  "schema": "biosphere.growth.v1",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "machine": "x86_64",
+  "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "GNU 13.3.0",
+    "cmake": "3.31.6",
+    "platform": "Linux",
+    "processor": "x86_64",
+    "build_type": "Release",
+    "probe": "",
+    "sqlite": "3.45.1",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.0.13"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror"
+  },
+  "accelerator": null,
+  "started": "2026-12-31T19:58:58Z",
+  "before": {
+    "power": "unknown",
+    "thermal": "unknown"
+  },
+  "clock": "process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "kind": "doubling",
+      "backend": "cpu",
+      "cap": 20,
+      "child_cap": 32,
+      "device": "host CPU",
+      "forecast": {
+        "checkpoint_bytes": 284,
+        "edges": 16,
+        "generation": 4,
+        "peak_live_bytes": 768,
+        "stop_reason": "edge_capacity"
+      },
+      "cold": {
+        "preflight_ns": 6697755,
+        "growth_ns": 20213989,
+        "recovery_ns": 19731919,
+        "live": 16,
+        "checkpoint_bytes": 284,
+        "peak_live_bytes": 768,
+        "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+        "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+      },
+      "warmup": {
+        "preflight_ns": 6592957,
+        "growth_ns": 19911982,
+        "recovery_ns": 19730898,
+        "live": 16,
+        "checkpoint_bytes": 284,
+        "peak_live_bytes": 768,
+        "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+        "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+      },
+      "trials": [
+        {
+          "preflight_ns": 6047782,
+          "growth_ns": 19911591,
+          "recovery_ns": 19821816,
+          "live": 16,
+          "checkpoint_bytes": 284,
+          "peak_live_bytes": 768,
+          "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+          "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+        },
+        {
+          "preflight_ns": 6270900,
+          "growth_ns": 20001557,
+          "recovery_ns": 19891351,
+          "live": 16,
+          "checkpoint_bytes": 284,
+          "peak_live_bytes": 768,
+          "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+          "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+        },
+        {
+          "preflight_ns": 6249107,
+          "growth_ns": 19920295,
+          "recovery_ns": 19557937,
+          "live": 16,
+          "checkpoint_bytes": 284,
+          "peak_live_bytes": 768,
+          "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+          "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+        },
+        {
+          "preflight_ns": 6333855,
+          "growth_ns": 19848205,
+          "recovery_ns": 19826292,
+          "live": 16,
+          "checkpoint_bytes": 284,
+          "peak_live_bytes": 768,
+          "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+          "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+        },
+        {
+          "preflight_ns": 6365893,
+          "growth_ns": 19922698,
+          "recovery_ns": 19965853,
+          "live": 16,
+          "checkpoint_bytes": 284,
+          "peak_live_bytes": 768,
+          "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+          "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+        },
+        {
+          "preflight_ns": 6467908,
+          "growth_ns": 20406139,
+          "recovery_ns": 20104162,
+          "live": 16,
+          "checkpoint_bytes": 284,
+          "peak_live_bytes": 768,
+          "parent_sha256": "652787962dda355db96e775b99cf665213374491c33d254a7ed6dd9dbabd7e43",
+          "child_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef"
+        }
+      ],
+      "uninterrupted_sha256": "df47ab6e6b69c5c681b40a3cbdfe2bc2da10bda077f92c4afcb83c9efa45bbef",
+      "summary": {
+        "preflight_ns": {
+          "median": 6302377.5,
+          "minimum": 6047782,
+          "maximum": 6467908
+        },
+        "growth_ns": {
+          "median": 19921496.5,
+          "minimum": 19848205,
+          "maximum": 20406139
+        },
+        "recovery_ns": {
+          "median": 19858821.5,
+          "minimum": 19557937,
+          "maximum": 20104162
+        }
+      }
+    },
+    {
+      "kind": "doubling",
+      "backend": "cpu",
+      "cap": 300,
+      "child_cap": 512,
+      "device": "host CPU",
+      "forecast": {
+        "checkpoint_bytes": 4124,
+        "edges": 256,
+        "generation": 8,
+        "peak_live_bytes": 12288,
+        "stop_reason": "edge_capacity"
+      },
+      "cold": {
+        "preflight_ns": 7125922,
+        "growth_ns": 32300530,
+        "recovery_ns": 38483547,
+        "live": 256,
+        "checkpoint_bytes": 4124,
+        "peak_live_bytes": 12288,
+        "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+        "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+      },
+      "warmup": {
+        "preflight_ns": 6529241,
+        "growth_ns": 35358142,
+        "recovery_ns": 40666276,
+        "live": 256,
+        "checkpoint_bytes": 4124,
+        "peak_live_bytes": 12288,
+        "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+        "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+      },
+      "trials": [
+        {
+          "preflight_ns": 6702292,
+          "growth_ns": 32556337,
+          "recovery_ns": 39372361,
+          "live": 256,
+          "checkpoint_bytes": 4124,
+          "peak_live_bytes": 12288,
+          "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+          "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+        },
+        {
+          "preflight_ns": 6387086,
+          "growth_ns": 30432095,
+          "recovery_ns": 36826482,
+          "live": 256,
+          "checkpoint_bytes": 4124,
+          "peak_live_bytes": 12288,
+          "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+          "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+        },
+        {
+          "preflight_ns": 5847610,
+          "growth_ns": 31591238,
+          "recovery_ns": 39678684,
+          "live": 256,
+          "checkpoint_bytes": 4124,
+          "peak_live_bytes": 12288,
+          "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+          "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+        },
+        {
+          "preflight_ns": 6465925,
+          "growth_ns": 31403604,
+          "recovery_ns": 39140531,
+          "live": 256,
+          "checkpoint_bytes": 4124,
+          "peak_live_bytes": 12288,
+          "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+          "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+        },
+        {
+          "preflight_ns": 6074182,
+          "growth_ns": 31174368,
+          "recovery_ns": 39304598,
+          "live": 256,
+          "checkpoint_bytes": 4124,
+          "peak_live_bytes": 12288,
+          "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+          "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+        },
+        {
+          "preflight_ns": 6503742,
+          "growth_ns": 30686921,
+          "recovery_ns": 38130533,
+          "live": 256,
+          "checkpoint_bytes": 4124,
+          "peak_live_bytes": 12288,
+          "parent_sha256": "0301a824ef0385fb771ab00ef016c27beec4da0a0930f2cf92e9d1458d6cea7c",
+          "child_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412"
+        }
+      ],
+      "uninterrupted_sha256": "e7ba16b3b4bfaa387e80377676d7c209876bcca5016901fa25f9736549d8b412",
+      "summary": {
+        "preflight_ns": {
+          "median": 6426505.5,
+          "minimum": 5847610,
+          "maximum": 6702292
+        },
+        "growth_ns": {
+          "median": 31288986.0,
+          "minimum": 30432095,
+          "maximum": 32556337
+        },
+        "recovery_ns": {
+          "median": 39222564.5,
+          "minimum": 36826482,
+          "maximum": 39678684
+        }
+      }
+    },
+    {
+      "kind": "doubling",
+      "backend": "cpu",
+      "cap": 2048,
+      "child_cap": 4096,
+      "device": "host CPU",
+      "forecast": {
+        "checkpoint_bytes": 32796,
+        "edges": 2048,
+        "generation": 11,
+        "peak_live_bytes": 98304,
+        "stop_reason": "edge_capacity"
+      },
+      "cold": {
+        "preflight_ns": 6932510,
+        "growth_ns": 90233740,
+        "recovery_ns": 173999493,
+        "live": 2048,
+        "checkpoint_bytes": 32796,
+        "peak_live_bytes": 98304,
+        "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+        "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+      },
+      "warmup": {
+        "preflight_ns": 6668091,
+        "growth_ns": 90213089,
+        "recovery_ns": 176035680,
+        "live": 2048,
+        "checkpoint_bytes": 32796,
+        "peak_live_bytes": 98304,
+        "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+        "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+      },
+      "trials": [
+        {
+          "preflight_ns": 6298782,
+          "growth_ns": 89932314,
+          "recovery_ns": 174807263,
+          "live": 2048,
+          "checkpoint_bytes": 32796,
+          "peak_live_bytes": 98304,
+          "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+          "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+        },
+        {
+          "preflight_ns": 6085289,
+          "growth_ns": 89608245,
+          "recovery_ns": 179392836,
+          "live": 2048,
+          "checkpoint_bytes": 32796,
+          "peak_live_bytes": 98304,
+          "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+          "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+        },
+        {
+          "preflight_ns": 6391402,
+          "growth_ns": 89264074,
+          "recovery_ns": 173270660,
+          "live": 2048,
+          "checkpoint_bytes": 32796,
+          "peak_live_bytes": 98304,
+          "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+          "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+        },
+        {
+          "preflight_ns": 6217209,
+          "growth_ns": 89553341,
+          "recovery_ns": 175644069,
+          "live": 2048,
+          "checkpoint_bytes": 32796,
+          "peak_live_bytes": 98304,
+          "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+          "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+        },
+        {
+          "preflight_ns": 6479395,
+          "growth_ns": 93242980,
+          "recovery_ns": 178869445,
+          "live": 2048,
+          "checkpoint_bytes": 32796,
+          "peak_live_bytes": 98304,
+          "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+          "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+        },
+        {
+          "preflight_ns": 6003076,
+          "growth_ns": 90384268,
+          "recovery_ns": 177236927,
+          "live": 2048,
+          "checkpoint_bytes": 32796,
+          "peak_live_bytes": 98304,
+          "parent_sha256": "9f6c64eb8ba56825fa3ca1f267daad39b779d04c2f798e2c33fc1d057458ad55",
+          "child_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2"
+        }
+      ],
+      "uninterrupted_sha256": "78ec9df73a83d1b495318adec366568f3fd90f152fa198d18dc31bcd8c2c2be2",
+      "summary": {
+        "preflight_ns": {
+          "median": 6257995.5,
+          "minimum": 6003076,
+          "maximum": 6479395
+        },
+        "growth_ns": {
+          "median": 89770279.5,
+          "minimum": 89264074,
+          "maximum": 93242980
+        },
+        "recovery_ns": {
+          "median": 176440498.0,
+          "minimum": 173270660,
+          "maximum": 179392836
+        }
+      }
+    },
+    {
+      "kind": "recursive",
+      "backend": "cpu",
+      "cap": 20,
+      "child_cap": 33,
+      "device": "host CPU",
+      "forecast": {
+        "attempts": [
+          {
+            "admitted": true,
+            "checkpoint_bytes": 112,
+            "frontier": 2,
+            "nodes": 5,
+            "workspace_bytes": 256
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 192,
+            "frontier": 4,
+            "nodes": 9,
+            "workspace_bytes": 448
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 352,
+            "frontier": 8,
+            "nodes": 17,
+            "workspace_bytes": 832
+          },
+          {
+            "admitted": false,
+            "checkpoint_bytes": 672,
+            "frontier": 16,
+            "nodes": 33,
+            "workspace_bytes": 1600
+          }
+        ],
+        "checkpoint_bytes": 352,
+        "generation": 3,
+        "nodes": 17,
+        "peak_live_bytes": 544,
+        "stop_reason": "node_cap"
+      },
+      "cold": {
+        "preflight_ns": 2290913,
+        "growth_ns": 2498718,
+        "recovery_ns": 2401861,
+        "live": 17,
+        "checkpoint_bytes": 352,
+        "peak_live_bytes": 544,
+        "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+        "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+      },
+      "warmup": {
+        "preflight_ns": 1494740,
+        "growth_ns": 2349993,
+        "recovery_ns": 2388681,
+        "live": 17,
+        "checkpoint_bytes": 352,
+        "peak_live_bytes": 544,
+        "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+        "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+      },
+      "trials": [
+        {
+          "preflight_ns": 1462321,
+          "growth_ns": 3343625,
+          "recovery_ns": 2351655,
+          "live": 17,
+          "checkpoint_bytes": 352,
+          "peak_live_bytes": 544,
+          "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+          "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+        },
+        {
+          "preflight_ns": 1407818,
+          "growth_ns": 2295229,
+          "recovery_ns": 2298875,
+          "live": 17,
+          "checkpoint_bytes": 352,
+          "peak_live_bytes": 544,
+          "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+          "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+        },
+        {
+          "preflight_ns": 1445345,
+          "growth_ns": 2224373,
+          "recovery_ns": 2321459,
+          "live": 17,
+          "checkpoint_bytes": 352,
+          "peak_live_bytes": 544,
+          "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+          "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+        },
+        {
+          "preflight_ns": 1415230,
+          "growth_ns": 2267318,
+          "recovery_ns": 2283753,
+          "live": 17,
+          "checkpoint_bytes": 352,
+          "peak_live_bytes": 544,
+          "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+          "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+        },
+        {
+          "preflight_ns": 1456252,
+          "growth_ns": 2244483,
+          "recovery_ns": 2331615,
+          "live": 17,
+          "checkpoint_bytes": 352,
+          "peak_live_bytes": 544,
+          "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+          "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+        },
+        {
+          "preflight_ns": 1419246,
+          "growth_ns": 2261188,
+          "recovery_ns": 2322932,
+          "live": 17,
+          "checkpoint_bytes": 352,
+          "peak_live_bytes": 544,
+          "parent_sha256": "b50f4652edb5fc43c87ef5fa76dc06ff2948db2c1df2d39a1639054c06ad5e2f",
+          "child_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f"
+        }
+      ],
+      "uninterrupted_sha256": "184e5073f0b8d7e95bca1a1d3af87772ec6c900b21d0a81a16ce37c23113d22f",
+      "summary": {
+        "preflight_ns": {
+          "median": 1432295.5,
+          "minimum": 1407818,
+          "maximum": 1462321
+        },
+        "growth_ns": {
+          "median": 2264253.0,
+          "minimum": 2224373,
+          "maximum": 3343625
+        },
+        "recovery_ns": {
+          "median": 2322195.5,
+          "minimum": 2283753,
+          "maximum": 2351655
+        }
+      }
+    },
+    {
+      "kind": "recursive",
+      "backend": "cpu",
+      "cap": 300,
+      "child_cap": 513,
+      "device": "host CPU",
+      "forecast": {
+        "attempts": [
+          {
+            "admitted": true,
+            "checkpoint_bytes": 112,
+            "frontier": 2,
+            "nodes": 5,
+            "workspace_bytes": 256
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 192,
+            "frontier": 4,
+            "nodes": 9,
+            "workspace_bytes": 448
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 352,
+            "frontier": 8,
+            "nodes": 17,
+            "workspace_bytes": 832
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 672,
+            "frontier": 16,
+            "nodes": 33,
+            "workspace_bytes": 1600
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 1312,
+            "frontier": 32,
+            "nodes": 65,
+            "workspace_bytes": 3136
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 2592,
+            "frontier": 64,
+            "nodes": 129,
+            "workspace_bytes": 6208
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 5152,
+            "frontier": 128,
+            "nodes": 257,
+            "workspace_bytes": 12352
+          },
+          {
+            "admitted": false,
+            "checkpoint_bytes": 10272,
+            "frontier": 256,
+            "nodes": 513,
+            "workspace_bytes": 24640
+          }
+        ],
+        "checkpoint_bytes": 5152,
+        "generation": 7,
+        "nodes": 257,
+        "peak_live_bytes": 8224,
+        "stop_reason": "node_cap"
+      },
+      "cold": {
+        "preflight_ns": 1475781,
+        "growth_ns": 2271183,
+        "recovery_ns": 2370814,
+        "live": 257,
+        "checkpoint_bytes": 5152,
+        "peak_live_bytes": 8224,
+        "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+        "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+      },
+      "warmup": {
+        "preflight_ns": 1420107,
+        "growth_ns": 2272795,
+        "recovery_ns": 2365577,
+        "live": 257,
+        "checkpoint_bytes": 5152,
+        "peak_live_bytes": 8224,
+        "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+        "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+      },
+      "trials": [
+        {
+          "preflight_ns": 1413687,
+          "growth_ns": 2230723,
+          "recovery_ns": 2317253,
+          "live": 257,
+          "checkpoint_bytes": 5152,
+          "peak_live_bytes": 8224,
+          "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+          "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+        },
+        {
+          "preflight_ns": 1387888,
+          "growth_ns": 2339717,
+          "recovery_ns": 2384605,
+          "live": 257,
+          "checkpoint_bytes": 5152,
+          "peak_live_bytes": 8224,
+          "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+          "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+        },
+        {
+          "preflight_ns": 1388529,
+          "growth_ns": 3330154,
+          "recovery_ns": 2322401,
+          "live": 257,
+          "checkpoint_bytes": 5152,
+          "peak_live_bytes": 8224,
+          "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+          "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+        },
+        {
+          "preflight_ns": 1405745,
+          "growth_ns": 2245124,
+          "recovery_ns": 2352677,
+          "live": 257,
+          "checkpoint_bytes": 5152,
+          "peak_live_bytes": 8224,
+          "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+          "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+        },
+        {
+          "preflight_ns": 1420568,
+          "growth_ns": 2232966,
+          "recovery_ns": 2329552,
+          "live": 257,
+          "checkpoint_bytes": 5152,
+          "peak_live_bytes": 8224,
+          "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+          "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+        },
+        {
+          "preflight_ns": 1575171,
+          "growth_ns": 2425277,
+          "recovery_ns": 2527241,
+          "live": 257,
+          "checkpoint_bytes": 5152,
+          "peak_live_bytes": 8224,
+          "parent_sha256": "5577697066f644f0584debd9d8f6f404fe5d985eaf1b278a3b46042856524dae",
+          "child_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4"
+        }
+      ],
+      "uninterrupted_sha256": "6c701153138d6e9bd2e9ce6a6fc60d4f49d6ffcffff7b10304f6ce07aec4c6f4",
+      "summary": {
+        "preflight_ns": {
+          "median": 1409716.0,
+          "minimum": 1387888,
+          "maximum": 1575171
+        },
+        "growth_ns": {
+          "median": 2292420.5,
+          "minimum": 2230723,
+          "maximum": 3330154
+        },
+        "recovery_ns": {
+          "median": 2341114.5,
+          "minimum": 2317253,
+          "maximum": 2527241
+        }
+      }
+    },
+    {
+      "kind": "recursive",
+      "backend": "cpu",
+      "cap": 2048,
+      "child_cap": 2049,
+      "device": "host CPU",
+      "forecast": {
+        "attempts": [
+          {
+            "admitted": true,
+            "checkpoint_bytes": 112,
+            "frontier": 2,
+            "nodes": 5,
+            "workspace_bytes": 256
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 192,
+            "frontier": 4,
+            "nodes": 9,
+            "workspace_bytes": 448
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 352,
+            "frontier": 8,
+            "nodes": 17,
+            "workspace_bytes": 832
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 672,
+            "frontier": 16,
+            "nodes": 33,
+            "workspace_bytes": 1600
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 1312,
+            "frontier": 32,
+            "nodes": 65,
+            "workspace_bytes": 3136
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 2592,
+            "frontier": 64,
+            "nodes": 129,
+            "workspace_bytes": 6208
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 5152,
+            "frontier": 128,
+            "nodes": 257,
+            "workspace_bytes": 12352
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 10272,
+            "frontier": 256,
+            "nodes": 513,
+            "workspace_bytes": 24640
+          },
+          {
+            "admitted": true,
+            "checkpoint_bytes": 20512,
+            "frontier": 512,
+            "nodes": 1025,
+            "workspace_bytes": 49216
+          },
+          {
+            "admitted": false,
+            "checkpoint_bytes": 40992,
+            "frontier": 1024,
+            "nodes": 2049,
+            "workspace_bytes": 98368
+          }
+        ],
+        "checkpoint_bytes": 20512,
+        "generation": 9,
+        "nodes": 1025,
+        "peak_live_bytes": 32800,
+        "stop_reason": "node_cap"
+      },
+      "cold": {
+        "preflight_ns": 1754342,
+        "growth_ns": 2556555,
+        "recovery_ns": 2661363,
+        "live": 1025,
+        "checkpoint_bytes": 20512,
+        "peak_live_bytes": 32800,
+        "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+        "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+      },
+      "warmup": {
+        "preflight_ns": 1549893,
+        "growth_ns": 2453349,
+        "recovery_ns": 2595995,
+        "live": 1025,
+        "checkpoint_bytes": 20512,
+        "peak_live_bytes": 32800,
+        "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+        "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+      },
+      "trials": [
+        {
+          "preflight_ns": 2639851,
+          "growth_ns": 2498898,
+          "recovery_ns": 2816818,
+          "live": 1025,
+          "checkpoint_bytes": 20512,
+          "peak_live_bytes": 32800,
+          "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+          "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+        },
+        {
+          "preflight_ns": 1612969,
+          "growth_ns": 2419148,
+          "recovery_ns": 2555744,
+          "live": 1025,
+          "checkpoint_bytes": 20512,
+          "peak_live_bytes": 32800,
+          "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+          "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+        },
+        {
+          "preflight_ns": 1531415,
+          "growth_ns": 2365776,
+          "recovery_ns": 2566219,
+          "live": 1025,
+          "checkpoint_bytes": 20512,
+          "peak_live_bytes": 32800,
+          "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+          "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+        },
+        {
+          "preflight_ns": 1445756,
+          "growth_ns": 2401130,
+          "recovery_ns": 2585579,
+          "live": 1025,
+          "checkpoint_bytes": 20512,
+          "peak_live_bytes": 32800,
+          "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+          "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+        },
+        {
+          "preflight_ns": 1484273,
+          "growth_ns": 2426007,
+          "recovery_ns": 2555783,
+          "live": 1025,
+          "checkpoint_bytes": 20512,
+          "peak_live_bytes": 32800,
+          "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+          "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+        },
+        {
+          "preflight_ns": 1524465,
+          "growth_ns": 2360188,
+          "recovery_ns": 2479539,
+          "live": 1025,
+          "checkpoint_bytes": 20512,
+          "peak_live_bytes": 32800,
+          "parent_sha256": "f65d9c8a3525581f04389b877ea124e1ce0e1a8e4d43cbf7c58a5de320c83427",
+          "child_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289"
+        }
+      ],
+      "uninterrupted_sha256": "bde1dddb0be00d94faaa20752221d3f4d91482462629464e064be461a2b14289",
+      "summary": {
+        "preflight_ns": {
+          "median": 1527940.0,
+          "minimum": 1445756,
+          "maximum": 2639851
+        },
+        "growth_ns": {
+          "median": 2410139.0,
+          "minimum": 2360188,
+          "maximum": 2498898
+        },
+        "recovery_ns": {
+          "median": 2561001.0,
+          "minimum": 2479539,
+          "maximum": 2816818
+        }
+      }
+    }
+  ],
+  "status": "complete",
+  "binaries": {
+    "biosphere": "4a9344f86b52845154d1d04469a949c3093bf8b6fee7bad57e269bcb695ef585",
+    "biosphere-hypergraph": "3f1a0becd1882c0ef6a9d796e67642bebc5df10e400060f83d13cd863e1d3ebb"
+  },
+  "investigate": null,
+  "wall_ns": 3698454318,
+  "after": {
+    "power": "unknown",
+    "thermal": "unknown"
+  }
+}

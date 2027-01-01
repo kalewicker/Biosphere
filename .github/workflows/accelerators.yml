@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/accelerators.yml'
       - 'cmake/Probe.cmake'
+      - 'benchmarks/minimal.cpp'
       - 'apps/cli/life_worker.cpp'
       - 'apps/cli/endurance.hpp'
       - 'apps/cli/grid_benchmark.hpp'
@@ -66,5 +67,7 @@ jobs:
       - name: Compile the native probe and all accelerator workers without GPU access
         run: |
           export PATH="/opt/rocm/llvm/bin:/opt/rocm/bin:$PATH"
-          cmake --preset linux-${{ matrix.backend }} ${{ matrix.arch }} -DBUILD_TESTING=OFF
-          cmake --build --preset linux-${{ matrix.backend }} --parallel 3 --target biosphere biosphere-probe-${{ matrix.backend }}
+          cmake --preset linux-${{ matrix.backend }} ${{ matrix.arch }} -DBUILD_TESTING=ON
+          cmake --build --preset linux-${{ matrix.backend }} --parallel 3 --target \
+            biosphere biosphere-probe-${{ matrix.backend }} \
+            minimal-life-${{ matrix.backend }} minimal-field-${{ matrix.backend }}

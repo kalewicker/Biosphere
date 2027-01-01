@@ -1,0 +1,31 @@
+{
+  "schema": "biosphere.sys27-cost.v1",
+  "display": "virtual",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "accelerator": null,
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "GNU 13.3.0",
+    "cmake": "3.31.6",
+    "platform": "Linux",
+    "processor": "x86_64",
+    "build_type": "Release",
+    "probe": "",
+    "sqlite": "3.45.1",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.0.13"
+  },
+  "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "wall_ns": 145712641044,
+  "sha256": {
+    "grids": "30ac055f4f50509cf0fc4236ea2987686bb82dd612e9753219a253753b948b54",
+    "rewrites": "ab142544361d363d977a0d019b6688f5b9dcbdd6f14604301e72eb2b34e40711",
+    "growth": "8ef2ed1fd0ff981c439ee27ba84f660fa074dc86cf2b9da1f830fbcbc745a04f",
+    "batch": "a2cb30f3eaecb1c74ee6015f72184b254de87c59b86a84dbbb4ae394ef147350",
+    "cadence": "3f03d6cc47dc5389cb85b710595f6e97c6dbd0a40cf48bfae46cdef65ce339da",
+    "coupled": "d2ff475482a21ad1e2fc0540a26a895f07bf0851c9e8b9157f3d9583b08494fb",
+    "uneven": "4d17242bc5adce83037ea381b950d507b3e800d20ec6092f54b7523695356398"
+  },
+  "investigate": {}
+}

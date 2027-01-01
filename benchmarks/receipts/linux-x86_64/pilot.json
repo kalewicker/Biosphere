@@ -1,0 +1,56 @@
+{
+  "archive_sha256": "fb1f7358a5ba1355f8fb910d8c03804c51a2aa09db09ab8d4df0bfe35b4f73dd",
+  "backend": "cpu",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "build_type": "Release",
+    "cmake": "3.31.6",
+    "compiler": "GNU 13.3.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "openssl": "3.0.13",
+    "platform": "Linux",
+    "probe": "",
+    "processor": "x86_64",
+    "sqlite": "3.45.1",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
+  },
+  "endurance": {
+    "backend": "cpu",
+    "baseline_bytes": 5615616,
+    "buffer_bytes": 8192,
+    "device": "host CPU",
+    "final_bytes": 5754880,
+    "kernel": "cpu_life",
+    "measured_steps": 4841728,
+    "peak_sample_bytes": 5754880,
+    "rss_samples": 61,
+    "runtime": "C++20",
+    "seconds": 60.000037742,
+    "warmup_steps": 256
+  },
+  "file_limit_bytes": 128,
+  "history_sha256": "c1fe60a17be202c06f3144dab6708102c17452808a341c4e91d07637290b4a85",
+  "journal_sha256": "e08644a898b2c947858405d7048c15e2528a1592068752d05931116d05b36d7a",
+  "machine": "x86_64",
+  "mixed": {
+    "backends": [
+      "cpu"
+    ],
+    "campaigns": 1746,
+    "cycles": 582,
+    "requested_seconds": 60,
+    "seconds": 60.030205747
+  },
+  "mixed_frames_sha256": "3f1ab86049ddac4b162af824a1d0b990c8d31a5c79a397ae126cbd56e5491805",
+  "payload_sha256": "a83aa3f167d20526f28b19ab563b03f9b36aacee8b09007c9477f81e28bf906c",
+  "protocol": "E13-v2",
+  "reconciled_attempts": 4,
+  "release_qualified": false,
+  "requested_seconds": 60,
+  "restored_frames": 20,
+  "stage": "complete",
+  "status": "passed",
+  "system": "Linux",
+  "version": "Biosphere 0.1.0-dev",
+  "worker_sha256": "7e7fca49a6c8b1ae7b22454d1cbcca40178772f430902d01aa9d1fecc382a777"
+}

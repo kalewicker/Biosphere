@@ -1,0 +1,795 @@
+{
+  "schema": "biosphere.rewrites.v1",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "machine": "x86_64",
+  "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "GNU 13.3.0",
+    "cmake": "3.31.6",
+    "platform": "Linux",
+    "processor": "x86_64",
+    "build_type": "Release",
+    "probe": "",
+    "sqlite": "3.45.1",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.0.13"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror"
+  },
+  "accelerator": null,
+  "started": "2026-12-31T19:58:55Z",
+  "before": {
+    "power": "unknown",
+    "thermal": "unknown"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 10000,
+        "committed": 5000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 1302459,
+        "group_width": 1,
+        "peak_payload_bytes": 290000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 551
+      },
+      "edges": 10000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1209268,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 60
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1183569,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1191061,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 40
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1200405,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1188527,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        },
+        {
+          "candidates": 10000,
+          "committed": 5000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 1242779,
+          "group_width": 1,
+          "peak_payload_bytes": 290000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        }
+      ],
+      "warmup": {
+        "candidates": 10000,
+        "committed": 5000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 1304021,
+        "group_width": 1,
+        "peak_payload_bytes": 290000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 60
+      },
+      "process_ns": 12013792,
+      "worker_sha256": "3f1a0becd1882c0ef6a9d796e67642bebc5df10e400060f83d13cd863e1d3ebb",
+      "summary": {
+        "candidates_s": {
+          "median": 8363198.696148571,
+          "minimum": 8046482.92254697,
+          "maximum": 8449021.56105812
+        },
+        "committed_s": {
+          "median": 4181599.3480742853,
+          "minimum": 4023241.461273485,
+          "maximum": 4224510.78052906
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 29.0,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 100000,
+        "committed": 50000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 13965892,
+        "group_width": 1,
+        "peak_payload_bytes": 2900000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 400
+      },
+      "edges": 100000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 12590754,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 191
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 12590573,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 181
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 12601551,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 120
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 12618856,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 220
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 12654030,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 160
+        },
+        {
+          "candidates": 100000,
+          "committed": 50000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 13094876,
+          "group_width": 1,
+          "peak_payload_bytes": 2900000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 240
+        }
+      ],
+      "warmup": {
+        "candidates": 100000,
+        "committed": 50000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 13351695,
+        "group_width": 1,
+        "peak_payload_bytes": 2900000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 200
+      },
+      "process_ns": 108173300,
+      "worker_sha256": "3f1a0becd1882c0ef6a9d796e67642bebc5df10e400060f83d13cd863e1d3ebb",
+      "summary": {
+        "candidates_s": {
+          "median": 7930089.873672612,
+          "minimum": 7636574.794599048,
+          "maximum": 7942450.276091485
+        },
+        "committed_s": {
+          "median": 3965044.936836306,
+          "minimum": 3818287.397299524,
+          "maximum": 3971225.1380457426
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 29.0,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 1000000,
+        "committed": 500000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 156466396,
+        "group_width": 1,
+        "peak_payload_bytes": 29000000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 3806
+      },
+      "edges": 1000000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "regular",
+      "trials": [
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 147298728,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 190
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 149762783,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 421
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 146487562,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 421
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 147713234,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 261
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 148063644,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 341
+        },
+        {
+          "candidates": 1000000,
+          "committed": 500000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 153608195,
+          "group_width": 1,
+          "peak_payload_bytes": 29000000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 210
+        }
+      ],
+      "warmup": {
+        "candidates": 1000000,
+        "committed": 500000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 153160971,
+        "group_width": 1,
+        "peak_payload_bytes": 29000000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 330
+      },
+      "process_ns": 1232325899,
+      "worker_sha256": "3f1a0becd1882c0ef6a9d796e67642bebc5df10e400060f83d13cd863e1d3ebb",
+      "summary": {
+        "candidates_s": {
+          "median": 6761863.268711321,
+          "minimum": 6510069.335818965,
+          "maximum": 6826518.144933015
+        },
+        "committed_s": {
+          "median": 3380931.6343556605,
+          "minimum": 3255034.6679094825,
+          "maximum": 3413259.0724665076
+        },
+        "conflict_fraction": 0.5,
+        "peak_bytes_per_edge": 29.0,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 9900,
+        "committed": 1900,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 941182,
+        "group_width": 1,
+        "peak_payload_bytes": 288800,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 471
+      },
+      "edges": 10000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 851488,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 60
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 857487,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 60
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 847511,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 851988,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 842624,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        },
+        {
+          "candidates": 9900,
+          "committed": 1900,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 842303,
+          "group_width": 1,
+          "peak_payload_bytes": 288800,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 50
+        }
+      ],
+      "warmup": {
+        "candidates": 9900,
+        "committed": 1900,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 904347,
+        "group_width": 1,
+        "peak_payload_bytes": 288800,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 60
+      },
+      "process_ns": 9474453,
+      "worker_sha256": "3f1a0becd1882c0ef6a9d796e67642bebc5df10e400060f83d13cd863e1d3ebb",
+      "summary": {
+        "candidates_s": {
+          "median": 11653984.782038428,
+          "minimum": 11545364.53613874,
+          "maximum": 11753490.133598005
+        },
+        "committed_s": {
+          "median": 2236623.3420073753,
+          "minimum": 2215777.032188243,
+          "maximum": 2255720.3286703243
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 28.88,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 99000,
+        "committed": 19000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 10258779,
+        "group_width": 1,
+        "peak_payload_bytes": 2888000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 480
+      },
+      "edges": 100000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 8876860,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 431
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 8879643,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 361
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 8853674,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 291
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 8927596,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 381
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 9204475,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 260
+        },
+        {
+          "candidates": 99000,
+          "committed": 19000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 8911833,
+          "group_width": 1,
+          "peak_payload_bytes": 2888000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 360
+        }
+      ],
+      "warmup": {
+        "candidates": 99000,
+        "committed": 19000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 9798143,
+        "group_width": 1,
+        "peak_payload_bytes": 2888000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 280
+      },
+      "process_ns": 78740916,
+      "worker_sha256": "3f1a0becd1882c0ef6a9d796e67642bebc5df10e400060f83d13cd863e1d3ebb",
+      "summary": {
+        "candidates_s": {
+          "median": 11128961.316281678,
+          "minimum": 10755637.882660337,
+          "maximum": 11181798.652175358
+        },
+        "committed_s": {
+          "median": 2135861.2627207264,
+          "minimum": 2064213.3310156201,
+          "maximum": 2146001.7615286037
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 28.88,
+        "scratch_bytes_per_edge": 4
+      }
+    },
+    {
+      "backend": "cpu",
+      "cold": {
+        "candidates": 990000,
+        "committed": 190000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 140825201,
+        "group_width": 1,
+        "peak_payload_bytes": 28880000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 611
+      },
+      "edges": 1000000,
+      "id": "B03",
+      "precision": "uint32",
+      "shape": "skewed",
+      "trials": [
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 128438375,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 400
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 125580225,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 260
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 127168236,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 160
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 125992418,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 241
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 128152803,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 191
+        },
+        {
+          "candidates": 990000,
+          "committed": 190000,
+          "device": "host CPU",
+          "dispatches": 1,
+          "elapsed_ns": 129102951,
+          "group_width": 1,
+          "peak_payload_bytes": 28880000,
+          "rounds": 0,
+          "runtime": "C++20",
+          "setup_ns": 250
+        }
+      ],
+      "warmup": {
+        "candidates": 990000,
+        "committed": 190000,
+        "device": "host CPU",
+        "dispatches": 1,
+        "elapsed_ns": 136330366,
+        "group_width": 1,
+        "peak_payload_bytes": 28880000,
+        "rounds": 0,
+        "runtime": "C++20",
+        "setup_ns": 501
+      },
+      "process_ns": 1072837663,
+      "worker_sha256": "3f1a0becd1882c0ef6a9d796e67642bebc5df10e400060f83d13cd863e1d3ebb",
+      "summary": {
+        "candidates_s": {
+          "median": 7755057.911502884,
+          "minimum": 7668298.767237319,
+          "maximum": 7883406.80230506
+        },
+        "committed_s": {
+          "median": 1488344.4476621696,
+          "minimum": 1471693.7028031219,
+          "maximum": 1512977.0630686479
+        },
+        "conflict_fraction": 0.8080808080808081,
+        "peak_bytes_per_edge": 28.88,
+        "scratch_bytes_per_edge": 4
+      }
+    }
+  ],
+  "status": "complete",
+  "comparison": [],
+  "investigate": null,
+  "wall_ns": 2520840931,
+  "after": {
+    "power": "unknown",
+    "thermal": "unknown"
+  }
+}

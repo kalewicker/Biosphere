@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/cost.yml'
       - 'benchmarks/sys27.py'
+      - 'benchmarks/minimal.cpp'
+      - 'benchmarks/overhead.py'
 permissions:
   contents: read
 jobs:
@@ -22,7 +24,7 @@ jobs:
           sudo apt-get install -y ninja-build libssl-dev libsqlite3-dev libsdl2-dev libgl1-mesa-dri xvfb xauth
           cmake --preset cpu-release -DBUILD_TESTING=ON
           cmake --build --preset cpu-release --parallel 3
-          ctest --preset cpu-release -R '^(sys27_cost|coupled_benchmark|uneven_benchmark|e13_comparison)$' --no-tests=error --output-on-failure
+          ctest --preset cpu-release -R '^(sys27_cost|campaign_overhead|coupled_benchmark|uneven_benchmark|e13_comparison)$' --no-tests=error --output-on-failure
       - name: Run B01 through B08 serially on one runner
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -47,4 +49,14 @@ jobs:
             pilot.json
             pilot.jsonl
             pilot.md
+          retention-days: 30
+      - name: Compare CPU campaigns with minimal loops
+        run: |
+          python3 -B benchmarks/overhead.py build/cpu-release overhead.json
+          python3 -B benchmarks/overhead.py --verify overhead.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: linux-cpu-overhead
+          path: overhead.json
           retention-days: 30
