@@ -1,0 +1,59 @@
+{
+  "operation": "neuro.circuit.v1",
+  "implementation": "CPU FP64",
+  "fixture_sha256": "9b49bd64833029fdc16512ee2f12211bba9ba4dbe2700a7d7635b367c897d942",
+  "legacy_checkpoint": "c05c910a3a85bd8a074ea84c59e65dfbbaa2e603fd8ea17f3a639011f3e99667",
+  "spike": {
+    "cell": 0,
+    "crossing_us": 27725.887222397705,
+    "emission_us": 27750
+  },
+  "receiver_charge_fC": 234.3557409945579,
+  "pending": [
+    {
+      "arrival_us": 28750,
+      "contact": 10,
+      "generation": 1
+    }
+  ],
+  "resume_us": 28000,
+  "branches": {
+    "control": {
+      "trace_sha256": "f605ffbd8fe457bdbf6a3a9a8ee6f09c54a0ed5e57b299a8c181b93b0f9e87fb",
+      "arrivals": [
+        {
+          "arrival_us": 28750,
+          "contact": 10,
+          "generation": 1
+        }
+      ],
+      "dropped": [],
+      "final_receiver_mV": -64.22880157214607
+    },
+    "sham": {
+      "trace_sha256": "f605ffbd8fe457bdbf6a3a9a8ee6f09c54a0ed5e57b299a8c181b93b0f9e87fb",
+      "arrivals": [
+        {
+          "arrival_us": 28750,
+          "contact": 10,
+          "generation": 1
+        }
+      ],
+      "dropped": [],
+      "final_receiver_mV": -64.22880157214607
+    },
+    "suppressed": {
+      "trace_sha256": "3c6666b6d3e606a058cdd198c8522a5873d144d33381d0146cf9aeb7b1236f34",
+      "arrivals": [],
+      "dropped": [
+        {
+          "arrival_us": 28750,
+          "contact": 10,
+          "generation": 1,
+          "reason": "suppress_delivery"
+        }
+      ],
+      "final_receiver_mV": -65.0
+    }
+  }
+}

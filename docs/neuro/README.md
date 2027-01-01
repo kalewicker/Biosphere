@@ -6,12 +6,16 @@ R00 is open. The baseline uses an isolated Git archive of `3fc39ff4ed196d0ebe7c9
 |---|---|---|
 | CORE01 | Implemented | [Inherited inventory](audit.csv) and [host results](../../benchmarks/receipts/neuro-r00-3fc39ff.json). Independent review outstanding. |
 | CORE02 | Implemented | CPU and Metal Release install, strict placement refusals and Apple E02 checks. Independent review outstanding. |
-| CORE03 | Planned | Add a versioned circuit reader. Test dimension and generation errors and preserve the sparse v1 fixture. |
+| CORE03 | Implemented | [Point circuit v1](point.md) resolves scoped identities, units, clocks and frame. The installed test pins the legacy sparse checkpoint. Independent review outstanding. |
 | MTL01 | Active | Installed runtime probe passes 257 words. Offline Metal toolchain unavailable on this host. Packaged library, full machine record, offsets, bounds and tail matrix outstanding. |
 
 Codex owns these baseline observations. No item has independent sign-off. In the inventory, demonstrated refers only to the named CTest fixture, partial narrows its interpretation, and unavailable means this build supplied no corresponding test. The [legacy register](../supplemental.csv) gives implementation and test locations by ID. Qt display behavior is outside the headless checks. The baseline records installed binaries without user plugins.
 
-## Reproduce
+## CPU circuit progress
+
+[Run the example](point.md) to pause with a delayed signal in flight, resume and compare the original, sham and suppressed traces. [CPU evidence](../../benchmarks/receipts/neuro-circuit-cpu-v1.json) covers the first point model and a single pending event intervention. CORE04, CORE05, CELL02 and SYN01 remain open. The CPU ordered queue has no device ring or cross-device restore. The first Metal population comparison, complete synapse family and Studio workflow are outstanding.
+
+## Reproduce the original baseline
 
 From a working copy containing this directory, choose a fresh working directory outside the source tree. Use CMake, Ninja, the macOS SDK and the dependencies in [the build guide](../clean.md). The original run supplied the two hash-checked archives via BIOSPHERE_ARCHIVES. Default configuration fetches the same pins.
 

@@ -1,5 +1,6 @@
 #pragma once
 #include "graph.hpp"
+#include "engines/neural/circuit.hpp"
 #include "engines/neural/sparse.hpp"
 #include "engines/particle/system.hpp"
 #include "engines/vm/machine.hpp"
@@ -276,6 +277,8 @@ inline Json particles(const Json &request, const Json &previous,
 
 inline Json run(const Json &request, const Json &previous) {
     auto kind = request.at("kind");
+    if (kind == "neuro.circuit.v1")
+        return neural::circuit(request, previous);
     if (kind == "graph") {
         require(previous.is_null());
         return graph::reduce(request);

@@ -1,0 +1,25 @@
+{
+  "kind": "neuro.circuit.v1",
+  "precision": "fp64",
+  "voltage_frame": "absolute_inside_minus_outside",
+  "clock": {"quantum_us": 1, "interval_us": 25, "horizon_us": 40000},
+  "population": {
+    "id": 7, "generation": 1, "count": 257,
+    "model": "lif.linear.v1",
+    "initial": [-65, "mV"], "capacitance": [200, "pF"],
+    "leak": [10, "nS"], "reversal": [-65, "mV"],
+    "threshold": [-50, "mV"], "reset": [-65, "mV"],
+    "refractory_us": 2000, "spike_bin": "ceiling"
+  },
+  "pulses": [
+    {"id": 1, "generation": 1, "target": [7, 1, 0], "start_us": 0,
+     "end_us": 40000, "current": [200, "pA"]}
+  ],
+  "contacts": [
+    {"id": 10, "generation": 1, "from": [7, 1, 0], "to": [7, 1, 256],
+     "model": "exp.current.v1", "delay_us": 1000, "tau_us": 3000,
+     "amplitude": [80, "pA"]}
+  ],
+  "observer": {"id": 1, "generation": 1, "cells": [[7, 1, 0], [7, 1, 256]]},
+  "until_us": 40000
+}
