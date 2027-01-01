@@ -121,7 +121,7 @@ with tempfile.TemporaryDirectory() as tmp:
     db.close()
     page = tmp / "fork.html"
     subprocess.run([sys.executable, VIEW, fork, page], check=True)
-    assert json.loads(page.read_text().split('type="application/json">')[1].split("</script>")[0])["fork"] == plan
+    assert json.loads(page.read_text(encoding="utf-8").split('type="application/json">')[1].split("</script>")[0])["fork"] == plan
     other = tmp / "other.json"
     last = dict(plan, x=10, y=8, expected=0, value=1)
     other.write_text(json.dumps(last))

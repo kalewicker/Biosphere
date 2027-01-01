@@ -115,7 +115,7 @@ def collect(root, lock, summary, cache=None):
 
 def render(data):
     payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
-    return TEMPLATE.read_text().replace("__DATA__", payload).encode("utf-8")
+    return TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", payload).encode("utf-8")
 
 
 def write_page(path, page):
