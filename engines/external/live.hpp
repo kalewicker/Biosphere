@@ -15,7 +15,7 @@ class Channel {
     Json hello, journal;
     fs::path file;
     std::string pending;
-    bool ready = false, pause_sent = false, pause_ack = false;
+    bool eof = false, ready = false, pause_sent = false, pause_ack = false;
     int level;
     Json restore, command;
     unsigned queries = 0, retries = 0;

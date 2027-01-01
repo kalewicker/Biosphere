@@ -18,6 +18,9 @@ WORKER = ROOT / "tests/fixtures/live_worker.py"
 
 def call(*args, code=0):
     p = subprocess.run([CLI, *args], text=True, capture_output=True, timeout=20, check=False)
+    if p.returncode != code and args[0] == "run":
+        for log in Path(args[2]).glob("runs/*/attempts/*/outcome.json"):
+            print(log.read_bytes(), (log.parent / "logs/stderr.log").read_bytes()[-512:])
     assert p.returncode == code, (args, p.returncode, p.stderr)
     return p.stderr if code == 2 else p.stdout
 

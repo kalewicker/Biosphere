@@ -336,6 +336,8 @@ void Channel::accept(const Json &message) {
         advance();
 }
 void Channel::pump(bool finished) {
+    if (eof)
+        return;
     // Bound work per poll so a noisy worker cannot starve waitpid or the deadline.
     for (unsigned reads = 0; finished || reads < 4; ++reads) {
         char buf[8192];
@@ -367,6 +369,7 @@ void Channel::pump(bool finished) {
         check(n >= 0);
         if (!n) {
             check(pending.empty());
+            eof = true;
             return;
         }
         pending.append(buf, n);

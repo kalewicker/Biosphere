@@ -146,7 +146,12 @@ with TemporaryDirectory() as temp:
     crashing.write_text(
         worker.read_text(encoding="utf-8").replace(
             'state["commands"][key] = patch',
-            'state["commands"][key] = patch\n            import os, signal\n            if os.name == "nt": os._exit(-1073741819)\n            os.kill(os.getpid(), signal.SIGKILL)',
+            """state["commands"][key] = patch
+            import os, signal
+            if os.name == "nt":
+                import ctypes
+                ctypes.windll.kernel32.ExitProcess(0xC0000005)
+            os.kill(os.getpid(), signal.SIGKILL)""",
         ),
         encoding="utf-8",
     )

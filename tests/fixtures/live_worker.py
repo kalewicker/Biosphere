@@ -61,8 +61,14 @@ with socket.socket(fileno=int(sys.argv[3])) as sock:
         if fault == "timeout":
             time.sleep(5)
         if fault == "retry" and job["ordinal"] == 1:
+            # A crash after an acknowledged write must preserve that receipt.
+            # sendall alone permits TCP to discard buffered bytes on abrupt exit.
+            while not (out.parent / "progress.json").exists():
+                time.sleep(0.01)
             if os.name == "nt":
-                os._exit(-1073741819)  # Simulate STATUS_ACCESS_VIOLATION without a dialog.
+                import ctypes
+
+                ctypes.windll.kernel32.ExitProcess(0xC0000005)
             os.kill(os.getpid(), signal.SIGKILL)
         changes = {
             "stale": {"attempt_id": "wrong"},
