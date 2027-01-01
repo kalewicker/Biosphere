@@ -1,0 +1,171 @@
+{
+  "probe": {
+    "counters": [
+      "GPUTimestamp"
+    ],
+    "device": "Apple M1 Pro",
+    "dispatches": 7,
+    "fallback": false,
+    "families": [
+      "Apple1",
+      "Apple2",
+      "Apple3",
+      "Apple4",
+      "Apple5",
+      "Apple6",
+      "Apple7"
+    ],
+    "host_compiler": "17.0.0 (clang-1700.6.4.2)",
+    "lengths": [
+      0,
+      1,
+      31,
+      32,
+      33,
+      127,
+      257,
+      4099
+    ],
+    "library_sha256": "7b8a709979b51b3c8ed53710beaacf5f5a5ae0169d2f6fee8125075e6c894d03",
+    "low_power_mode": false,
+    "math": "-fno-fast-math -ffp-contract=off",
+    "max_buffer_length": 8589934592,
+    "memory": 17179869184,
+    "offset_bytes": 256,
+    "os": "Version 15.8.3 (Build 24H241)",
+    "point_echo_v1": {
+      "max_threads": 1024,
+      "width": 32
+    },
+    "point_v1": {
+      "max_threads": 1024,
+      "width": 32
+    },
+    "recommended_working_set": 11453251584,
+    "rejected_length": 4100,
+    "sdk": 260200,
+    "shader_compiler": "metal version 32023.864",
+    "thermal_state": 0
+  },
+  "fixture_sha256": "9b49bd64833029fdc16512ee2f12211bba9ba4dbe2700a7d7635b367c897d942",
+  "placement": {
+    "backend": "metal",
+    "command_buffers": 1601,
+    "device": "Apple M1 Pro",
+    "dispatches": 1600,
+    "elapsed_ns": 470396797,
+    "fallback": false,
+    "groups_per_dispatch": 9,
+    "host_operations": [
+      "schedule",
+      "current",
+      "queue",
+      "trace"
+    ],
+    "host_read_bytes": 3289600,
+    "host_write_bytes": 8274240,
+    "kernel": "point_v1",
+    "layout_dispatches": 1,
+    "library_sha256": "7b8a709979b51b3c8ed53710beaacf5f5a5ae0169d2f6fee8125075e6c894d03",
+    "math": "-fno-fast-math -ffp-contract=off",
+    "max_threads": 1024,
+    "peak_buffer_bytes": 7200,
+    "precision": "fp32",
+    "role": "membrane",
+    "width": 32
+  },
+  "bounds": {
+    "voltage_mV": 0.005,
+    "crossing_us": 5.0
+  },
+  "full": {
+    "max_absolute_mV": 7.554866051862064e-05,
+    "max_relative_floor_1mV": 1.177789688356299e-06,
+    "max_crossing_us": 0.028284024814638542,
+    "observed_bins": [
+      27750
+    ]
+  },
+  "restores": {
+    "cpu/cpu": {
+      "max_absolute_mV": 0.0,
+      "max_relative_floor_1mV": 0.0,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "cpu/metal": {
+      "max_absolute_mV": 7.554866051862064e-05,
+      "max_relative_floor_1mV": 1.177789688356299e-06,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "metal/cpu": {
+      "max_absolute_mV": 0.0,
+      "max_relative_floor_1mV": 0.0,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "metal/metal": {
+      "max_absolute_mV": 7.554866051862064e-05,
+      "max_relative_floor_1mV": 1.177789688356299e-06,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    }
+  },
+  "tails": {
+    "1": {
+      "max_absolute_mV": 3.4788058940193878e-06,
+      "max_relative_floor_1mV": 5.357193254880033e-08,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "31": {
+      "max_absolute_mV": 3.4788058940193878e-06,
+      "max_relative_floor_1mV": 5.357193254880033e-08,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "32": {
+      "max_absolute_mV": 3.4788058940193878e-06,
+      "max_relative_floor_1mV": 5.357193254880033e-08,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "33": {
+      "max_absolute_mV": 3.4788058940193878e-06,
+      "max_relative_floor_1mV": 5.357193254880033e-08,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "127": {
+      "max_absolute_mV": 3.4788058940193878e-06,
+      "max_relative_floor_1mV": 5.357193254880033e-08,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "257": {
+      "max_absolute_mV": 3.4788058940193878e-06,
+      "max_relative_floor_1mV": 5.357193254880033e-08,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "4099": {
+      "max_absolute_mV": 3.4788058940193878e-06,
+      "max_relative_floor_1mV": 5.357193254880033e-08,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    }
+  },
+  "asymptote": {
+    "max_absolute_mV": 2.2295843123742998e-05,
+    "max_relative_floor_1mV": 3.6414417212896836e-07,
+    "max_crossing_us": 0,
+    "observed_bins": []
+  },
+  "ramp": {
+    "max_absolute_mV": 7.324218728399501e-06,
+    "max_relative_floor_1mV": 1.1280176695517485e-07,
+    "max_crossing_us": 0,
+    "observed_bins": []
+  }
+}

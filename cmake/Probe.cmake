@@ -146,3 +146,7 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
            --device ${BIOSPHERE_PROBE})
   set_tests_properties(families_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 240 LABELS hardware)
 endif()
+
+if(BIOSPHERE_PROBE STREQUAL "metal")
+  include(cmake/PointMetal.cmake)
+endif()

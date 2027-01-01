@@ -1,4 +1,5 @@
 #include "engines/neural/circuit.hpp"
+#include "compute/api/point.hpp"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -91,10 +92,11 @@ struct Circuit {
         return t;
     }
 
-    explicit Circuit(const Json &input) : plan(input) {
+    Circuit(const Json &input, bool device) : plan(input) {
         fields(plan, {"kind", "precision", "voltage_frame", "clock", "population",
                       "pulses", "contacts", "observer", "until_us"}, "");
-        check(plan.at("precision") == "fp64", "/precision", "fp64");
+        auto precision = device ? "fp32" : "fp64";
+        check(plan.at("precision") == precision, "/precision", precision);
         check(plan.at("voltage_frame") == "absolute_inside_minus_outside",
               "/voltage_frame", "absolute_inside_minus_outside");
         auto &clock = plan.at("clock");
@@ -215,6 +217,8 @@ struct State {
         : voltage(c.count, c.initial), currents(c.contacts.size()), held_until(c.count) {
         auto dynamics = c.plan;
         dynamics.erase("observer");
+        // Both providers exchange canonical FP64 state. Preserve v1 CPU fingerprints.
+        dynamics["precision"] = "fp64";
         fingerprint = digest(dynamics.dump());
         if (previous.is_null())
             return;
@@ -312,10 +316,10 @@ double integrate(const Circuit &c, double &v, double input, double ms) {
 }
 } // namespace
 
-Json circuit(const Json &request, const Json &previous) {
+Json circuit(const Json &request, const Json &previous, PointProvider *provider) {
     Json source = request;
     source.erase("branch");
-    Circuit c(source);
+    Circuit c(source, provider != nullptr);
     State s(c, previous);
     if (request.contains("branch")) {
         check(!previous.is_null(), "/branch", "previous checkpoint");
@@ -331,6 +335,11 @@ Json circuit(const Json &request, const Json &previous) {
         incoming[c.contacts[i].target].push_back(i);
     std::vector<double> charge(c.count);
     std::vector<bool> fired(c.count);
+    std::vector<Segment> segments;
+    std::vector<uint32_t> offsets(c.count + 1);
+    std::vector<double> crossing(c.count);
+    PointParameters params{c.leak, c.reversal, c.capacitance, c.threshold, c.reset, c.spiking};
+    check(!provider || s.now < c.until, "/until_us", "nonempty device interval");
     for (; s.now < c.until; s.now += c.step) {
         const Tick end = s.now + c.step;
         while (!s.pending.empty() && s.pending.begin()->first == s.now) {
@@ -353,6 +362,14 @@ Json circuit(const Json &request, const Json &previous) {
         std::fill(charge.begin(), charge.end(), 0);
         // Only split a cell at its own pulse edges. Unrelated discontinuities
         // must not change the numerical integration of a decaying contact.
+        auto emit = [&](size_t i, double offset_us) {
+            check(emissions.size() < max_events, "emissions", "event capacity");
+            fired[i] = true;
+            s.held_until[i] = end + c.refractory;
+            emissions.push_back({{"cell", i}, {"crossing_us", s.now + offset_us},
+                                 {"emission_us", end}});
+        };
+        segments.clear();
         std::vector<Tick> cuts;
         for (size_t i = 0; i < c.count; ++i) {
             cuts.clear();
@@ -383,16 +400,27 @@ Json circuit(const Json &request, const Json &previous) {
                 }
                 charge[i] = finite(charge[i] + ms * input, "injected charge");
                 if (s.held_until[i] <= a) {
-                    auto offset = integrate(c, s.voltage[i], input, ms);
-                    if (offset >= 0) {
-                        check(emissions.size() < max_events, "emissions", "event capacity");
-                        fired[i] = true;
-                        s.held_until[i] = end + c.refractory;
-                        emissions.push_back({{"cell", i}, {"crossing_us", a + 1000 * offset},
-                                             {"emission_us", end}});
+                    if (provider) {
+                        segments.push_back({input, uint32_t(a - s.now), uint32_t(b - a)});
+                    } else {
+                        auto offset = integrate(c, s.voltage[i], input, ms);
+                        if (offset >= 0)
+                            emit(i, double(a - s.now) + 1000 * offset);
                     }
                 }
                 a = b;
+            }
+            offsets[i + 1] = uint32_t(segments.size());
+        }
+        if (provider) {
+            provider->advance(params, offsets, segments, s.voltage, crossing);
+            for (size_t i = 0; i < c.count; ++i) {
+                check(!c.spiking || s.voltage[i] < c.threshold, "/voltage", "subthreshold output");
+                if (crossing[i] != -1) {
+                    check(c.spiking && crossing[i] >= 0 && crossing[i] <= c.step &&
+                          s.held_until[i] <= s.now, "/crossing", "valid device spike");
+                    emit(i, crossing[i]);
+                }
             }
         }
         for (size_t i = 0; i < c.contacts.size(); ++i) {
@@ -414,7 +442,8 @@ Json circuit(const Json &request, const Json &previous) {
             frames.push_back({{"time_us", end}, {"voltage_mV", std::move(v)},
                               {"injected_fC", std::move(q)}});
     }
-    return {{"kind", request.at("kind")}, {"placement", {{"backend", "cpu"}, {"role", "reference"}}},
+    Json placement = provider ? provider->placement() : Json{{"backend", "cpu"}, {"role", "reference"}};
+    return {{"kind", request.at("kind")}, {"placement", std::move(placement)},
             {"plan", c.plan}, {"start_us", start}, {"phase", "post_commit"},
             {"frames", std::move(frames)}, {"emissions", std::move(emissions)},
             {"arrivals", std::move(arrivals)}, {"dropped", std::move(dropped)}, {"checkpoint", s.snapshot(c)}};
