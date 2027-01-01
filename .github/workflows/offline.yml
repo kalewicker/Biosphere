@@ -33,6 +33,49 @@ jobs:
           name: linux-hardware
           path: linux-x86_64-cpu.json
           retention-days: 14
+      - name: Package headless and desktop Debian components
+        run: |
+          sudo apt-get install -y desktop-file-utils dpkg-dev
+          python3 -B scripts/linux_deb.py transfer/kit packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ubuntu-cpu-dev
+          path: packages/*.deb
+          retention-days: 1
+  debian-install:
+    needs: sender
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: ubuntu-cpu-dev
+      - name: Exercise the CLI before installing Studio
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ./biosphere_*.deb
+          test ! -e /usr/bin/biosphere-studio
+          biosphere version
+          biosphere run /opt/biosphere/share/biosphere/examples/life.yaml starter
+          python3 -c 'import json; assert [r["value"] for r in json.load(open("starter/reports/summary.json"))["runs"]] == [5, 4]'
+          sha256sum starter/reports/summary.json > before.sha256
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: contracts
+      - name: Start Studio on a virtual display and remove each package
+        run: |
+          sudo apt-get install -y ./biosphere-studio_*.deb xvfb xauth
+          /usr/bin/python3 -m venv studio-env
+          studio-env/bin/python3 -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
+          xvfb-run -a studio-env/bin/python3 -I -B contracts/tests/contract/linux_deb.py --installed
+          sudo apt-get remove -y biosphere-studio
+          test ! -e /usr/bin/biosphere-studio
+          biosphere version
+          sudo apt-get remove -y biosphere
+          test ! -L /usr/bin/biosphere
+          test ! -e /opt/biosphere/bin/biosphere
+          sha256sum --check before.sha256
   receiver:
     needs: sender
     runs-on: ubuntu-24.04

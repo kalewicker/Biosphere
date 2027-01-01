@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+envdir="$HOME/.local/share/biosphere/studio-env"
+if ! "$envdir/bin/python3" -I -B -c 'import PySide6, sys
+from PySide6 import QtWidgets
+sys.exit(PySide6.__version__ != "6.12.1")'; then
+    message="Biosphere Studio needs PySide6-Essentials 6.12.1 in $envdir. See /usr/share/doc/biosphere-studio/README."
+    printf '%s\n' "$message" >&2
+    if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+        /usr/bin/zenity --error --no-markup --text="$message" || :
+    fi
+    exit 1
+fi
+export PATH="$envdir/bin:/usr/bin:/bin"
+exec /usr/bin/biosphere studio "$@"

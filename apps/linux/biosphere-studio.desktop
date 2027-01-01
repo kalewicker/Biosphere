@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Biosphere Studio
+Comment=Build, run and inspect local simulation experiments
+Exec=/usr/bin/biosphere-studio
+TryExec=/usr/bin/biosphere-studio
+Terminal=false
+Categories=Education;Science;

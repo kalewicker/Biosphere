@@ -1,0 +1,14 @@
+Biosphere Studio development package
+
+As your desktop user, create the private environment once. Use a local
+wheelhouse with pip --no-index --find-links for an offline installation.
+
+    envdir="$HOME/.local/share/biosphere/studio-env"
+    python3 -m venv "$envdir"
+    "$envdir/bin/python3" -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
+
+Open Biosphere Studio from the application menu or run biosphere-studio.
+Use the same environment on PATH for CLI operations on the same project.
+Keep your projects outside /opt/biosphere. Finish running workers before
+upgrading or removing packages. Removing the desktop package leaves the
+CLI, projects, private library and Python environment in place.

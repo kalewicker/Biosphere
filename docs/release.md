@@ -41,6 +41,46 @@ environment, library, notes and projects stay in place. This build has no
 Developer ID signature or notarization. Distribution still requires the
 runtime and Qt licensing review.
 
+## Build Linux CPU and optional desktop packages
+
+On a native Debian-family amd64 or arm64 build host with a completed
+CPU Release build, install `dpkg-dev` and `desktop-file-utils`. Use a
+fresh kit and output directory. The packager checks the CPU kit and
+uses `dpkg-shlibdeps` to determine native dependencies on the build
+distribution. Install on a compatible host. These unsigned development
+packages exclude accelerator packs.
+
+```sh
+python3 -B scripts/offline.py pack build/cpu-release build/linux-kit
+python3 -B scripts/linux_deb.py build/linux-kit build/packages
+sudo apt-get install ./build/packages/biosphere_*.deb
+biosphere version
+biosphere run /opt/biosphere/share/biosphere/examples/life.yaml starter
+```
+
+The headless CLI and workers live in `/opt/biosphere` with the CLI
+linked into `/usr/bin`. To add the application menu entry and launcher,
+install the matching desktop package. Set up its private Qt environment
+as the desktop user. The [desktop instructions](../apps/linux/README)
+also cover offline wheels.
+
+```sh
+sudo apt-get install ./build/packages/biosphere-studio_*.deb
+envdir="$HOME/.local/share/biosphere/studio-env"
+python3 -m venv "$envdir"
+"$envdir/bin/python3" -m pip install --only-binary=:all: PySide6-Essentials==6.12.1
+biosphere-studio
+```
+
+Finish workers before upgrading or removing packages. Use
+`sudo apt-get remove biosphere-studio` to keep the CLI and
+`sudo apt-get remove biosphere` to remove the core. Apt leaves user
+environments, libraries and projects outside the installation intact.
+The [Ubuntu CI job](../.github/workflows/offline.yml) exercises a
+headless example, launches the optional client on a virtual display
+and checks the saved summary after removal. Physical desktop behavior
+and other distributions require separate qualification.
+
 ## Install and remove a development archive
 
 Follow the [build prerequisites](../README.md#build-and-run). Use the matching
