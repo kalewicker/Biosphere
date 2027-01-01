@@ -5,7 +5,12 @@
 #include <cstdlib>
 #include <iostream>
 #include <system_error>
+#ifdef _WIN32
+#include <windows.h>
+#include <psapi.h>
+#else
 #include <sys/resource.h>
+#endif
 
 namespace biosphere::storage {
 namespace {
@@ -25,8 +30,16 @@ int failure(const std::exception &error) {
     if (dynamic_cast<const Pressure *>(&error))
         return 75;
     auto sys = dynamic_cast<const std::system_error *>(&error);
-    if (sys && (sys->code().value() == ENOSPC || sys->code().value() == EDQUOT ||
-                sys->code().value() == EFBIG))
+#ifdef _WIN32
+    if (sys && sys->code().category() == std::system_category() &&
+        (sys->code().value() == ERROR_DISK_FULL || sys->code().value() == ERROR_HANDLE_DISK_FULL ||
+         sys->code().value() == ERROR_DISK_QUOTA_EXCEEDED || sys->code().value() == ERROR_FILE_TOO_LARGE))
+        return 74;
+#else
+    if (sys && sys->code().value() == EDQUOT)
+        return 74;
+#endif
+    if (sys && (sys->code() == std::errc::no_space_on_device || sys->code() == std::errc::file_too_large))
         return 74;
     return 1;
 }
@@ -150,8 +163,13 @@ void Writer::finish(bool stopped, const Meter *meter) {
                   {"warning", warned},
                   {"protective_stop", stopped}};
     if (meter) {
-        struct rusage usage {};
         Json rss;
+#ifdef _WIN32
+        PROCESS_MEMORY_COUNTERS usage{};
+        if (GetProcessMemoryInfo(GetCurrentProcess(), &usage, sizeof(usage)))
+            rss = usage.PeakWorkingSetSize;
+#else
+        struct rusage usage {};
         if (getrusage(RUSAGE_SELF, &usage) == 0) {
             uint64_t bytes = usage.ru_maxrss;
 #ifndef __APPLE__
@@ -159,6 +177,7 @@ void Writer::finish(bool stopped, const Meter *meter) {
 #endif
             rss = bytes;
         }
+#endif
         stats["meter"] = {{"version", 1},
                           {"host_elapsed_ns", Meter::since(meter->started)},
                           {"host_peak_rss_bytes", rss},

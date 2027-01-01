@@ -81,6 +81,47 @@ headless example, launches the optional client on a virtual display
 and checks the saved summary after removal. Physical desktop behavior
 and other distributions require separate qualification.
 
+## Windows x64 CPU workers
+
+The standalone Workers component includes the recipe compiler, Life,
+Gray–Scott, ordered hypergraph, trace, projection, rule and neural
+executables. Use Visual Studio with the C++ workload, CMake 3.25+ and
+a fresh installation prefix. In PowerShell run
+
+```powershell
+cmake -S . -B build/workers -A x64 -DBIOSPHERE_WORKERS_ONLY=ON
+cmake --build build/workers --config Release --parallel 4
+cmake --install build/workers --config Release --component Workers --prefix worker-install
+./worker-install/bin/biosphere-compile.exe ./worker-install/share/biosphere/examples/life.yaml
+```
+
+The compiler prints a recipe lock before device selection. An external
+host supplies protocol v1 job JSON and a fresh output directory to each
+grid or hypergraph worker. Keep these directories outside the prefix.
+To uninstall, stop the workers and remove the dedicated prefix.
+The [analysis SDK](instruments.md) installs separately. The full Windows
+campaign CLI, scheduler, Studio and selectable installer remain open.
+
+The [transfer contract](../tests/contract/worker_transfer.py) exports
+reference frames from a full CPU build. On the receiving host, it checks
+the installed executables against every frame, including zero-step
+restoration and continuation from the E02 exchange points. It also tests
+truncated inputs, manifests, traced execution and binary pipes. Run the
+first command on the sender and copy the resulting folder to the receiver.
+
+```sh
+python3 -I -B tests/contract/worker_transfer.py export build/cpu-release worker-frames
+```
+
+```powershell
+python -I -B tests/contract/worker_transfer.py verify worker-install worker-frames
+```
+
+Windows flushes the staged checkpoint file and uses a write-through
+move before publishing its manifest. Power-loss behavior, including
+directory entry retirement, requires separate filesystem qualification.
+These cross-host fixtures cover CPU execution only.
+
 ## Install and remove a development archive
 
 Follow the [build prerequisites](../README.md#build-and-run). Use the matching

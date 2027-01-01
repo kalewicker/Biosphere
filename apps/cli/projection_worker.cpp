@@ -7,6 +7,10 @@
 #include <cmath>
 #include <cstring>
 #include <iostream>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include <stdexcept>
 #include <string_view>
 #include <vector>
@@ -110,6 +114,10 @@ template <class Model> void run(unsigned steps) {
 } // namespace
 
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    if (_setmode(_fileno(stdin), _O_BINARY) == -1 || _setmode(_fileno(stdout), _O_BINARY) == -1)
+        return 1;
+#endif
     try {
         if (argc != 3)
             return 2;

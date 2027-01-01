@@ -10,6 +10,9 @@
 #include <mach/mach.h>
 #elif defined(__linux__)
 #include <unistd.h>
+#elif defined(_WIN32)
+#include <windows.h>
+#include <psapi.h>
 #endif
 
 namespace biosphere::life {
@@ -25,6 +28,10 @@ inline uint64_t resident_bytes() {
     auto page_size = sysconf(_SC_PAGESIZE);
     if (page_size > 0 && std::ifstream("/proc/self/statm") >> total >> pages)
         return pages * page_size;
+#elif defined(_WIN32)
+    PROCESS_MEMORY_COUNTERS usage{};
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &usage, sizeof(usage)))
+        return usage.WorkingSetSize;
 #endif
     throw std::runtime_error("resident memory unavailable");
 }

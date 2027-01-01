@@ -2,14 +2,18 @@
 #include <array>
 #include <charconv>
 #include <iostream>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include <stdexcept>
 #include <string_view>
 
 namespace {
 unsigned parse(std::string_view arg, unsigned limit) {
     unsigned value = 0;
-    auto [end, ec] = std::from_chars(arg.begin(), arg.end(), value);
-    if (ec != std::errc{} || end != arg.end() || value > limit)
+    auto [end, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), value);
+    if (ec != std::errc{} || end != arg.data() + arg.size() || value > limit)
         throw std::invalid_argument("invalid rule worker argument");
     return value;
 }
@@ -17,6 +21,10 @@ unsigned parse(std::string_view arg, unsigned limit) {
 
 // E07 binary transport: one 16x16 byte grid in, initial and all subsequent grids out.
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    if (_setmode(_fileno(stdin), _O_BINARY) == -1 || _setmode(_fileno(stdout), _O_BINARY) == -1)
+        return 1;
+#endif
     using namespace biosphere::life;
     try {
         if (argc != 4)
