@@ -1,5 +1,5 @@
 #pragma once
-#include "core/grid_threads.hpp"
+#include "core/cpu_threads.hpp"
 #include <chrono>
 #include <iostream>
 

@@ -25,12 +25,17 @@ def rewrite_summary(point):
         raise ValueError("invalid B03 workload")
     pairs, wins = (n, n // 2) if shape == "regular" else (99 * n // 100, 19 * n // 100)
     cpu = point["backend"] == "cpu"
+    threads = point.get("cpu_threads")
+    if threads is not None and (not cpu or type(threads) is not int or not 1 <= threads <= 32):
+        raise ValueError("invalid B03 CPU team")
     # CPU holds the result and a claimed byte per edge. Accelerators
     # hold two packed buffers as well as the returned edges and decisions.
     payload = 12 * pairs + 17 * n if cpu else 96 * n + 52 * pairs + 8
     for row in [point["cold"], point["warmup"], *point["trials"]]:
         if (
-            row["elapsed_ns"] <= 0
+            row.get("cpu_threads") != threads
+            or (threads is not None and type(row.get("cpu_threads")) is not int)
+            or row["elapsed_ns"] <= 0
             or row["device"] != point["cold"]["device"]
             or row["candidates"] != pairs
             or row["committed"] != wins
@@ -144,6 +149,7 @@ def regressions(report, baseline):
                     "height",
                     "steps",
                     "precision",
+                    "cpu_threads",
                     "shape",
                     "edges",
                 )
@@ -184,7 +190,7 @@ def conditions():
     return {"power": "unknown", "thermal": "unknown"}
 
 
-def run_point(directory, engine, width, backend):
+def run_point(directory, engine, width, backend, cpu_threads=None):
     shape = engine if engine in REWRITES else None
     if shape:
         engine = "hypergraph"
@@ -197,9 +203,15 @@ def run_point(directory, engine, width, backend):
     cmd = [binary, "--benchmark", backend, str(width)]
     if shape:
         cmd.append(shape)
+    if cpu_threads is not None:
+        if not shape or backend != "cpu":
+            raise ValueError("CPU threads require B03 CPU execution")
+        cmd.append(str(cpu_threads))
     output = subprocess.check_output(cmd, text=True)
     wall = time.perf_counter_ns() - start
     p = json.loads(output)
+    if p.get("cpu_threads") != cpu_threads:
+        raise ValueError("B03 CPU thread count mismatch")
     if shape:
         if (p["backend"], p["id"], p["edges"], p["shape"]) != (backend, "B03", width, shape):
             raise ValueError("unexpected B03 result")
@@ -269,8 +281,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
     parser.add_argument("--rewrites", action="store_true", help="run B03 ordered rewrites")
+    parser.add_argument("--cpu-threads", type=int, help="B03 CPU threads, 1 to 32")
     parser.add_argument("--baseline", type=Path)
     args = parser.parse_args()
+    if args.cpu_threads is not None and (not args.rewrites or not 1 <= args.cpu_threads <= 32):
+        parser.error("--cpu-threads requires --rewrites and a count from 1 to 32")
     directory = args.directory.resolve()
     schema = "biosphere.rewrites.v1" if args.rewrites else "biosphere.grids.v1"
     report = metadata(directory, args.accelerator, schema)
@@ -281,7 +296,8 @@ def main():
                 for width in widths:
                     for backend in ["cpu", args.accelerator] if args.accelerator else ["cpu"]:
                         print(engine, width, backend, flush=True)
-                        report["points"].append(run_point(directory, engine, width, backend))
+                        threads = args.cpu_threads if backend == "cpu" else None
+                        report["points"].append(run_point(directory, engine, width, backend, threads))
             report["comparison"] = comparison(report["points"])
             report["investigate"] = None
             if args.baseline:

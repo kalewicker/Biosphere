@@ -76,7 +76,19 @@ before swapping buffers. Life sums integer counts in row-range order.
 Gray–Scott keeps the same per-cell FP32 operation order and host checks
 before sample publication. Checkpoint bytes are independent of the thread
 count. The diagnostic event tracer stays scalar to preserve event order.
-The hypergraph and external study profiles do not accept this setting.
+
+### Ordered hypergraph rewrites
+
+The hypergraph and growth recipes accept the same CPU placement with
+`cpu_threads: 4`. Counts from 1 to 32 are valid even for a single seed
+edge. Threads with empty ranges wait for the next batch. H1 partitions
+matching by left edge and resolves conflicts in ascending edge ID order
+on one thread. H2 assigns two output slots per parent in that same order,
+preserving child IDs and birth records. Restore retains the pinned count.
+Capacity and ID limits still stop the batch before it changes state.
+External studies do not accept this setting.
+
+### Grid example
 
 ```sh
 awk '{print} /^  backend: cpu$/ {print "  cpu_threads: 4"}' examples/life.yaml > build/threaded-life.yaml

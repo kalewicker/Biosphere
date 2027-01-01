@@ -1,4 +1,4 @@
-#include "core/grid_threads.hpp"
+#include "core/cpu_threads.hpp"
 #include "core/interactive.hpp"
 #include "engines/field/field.hpp"
 #include "engines/field/finite.hpp"
@@ -69,7 +69,7 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
     auto backend = create(grid, initial);
     unsigned threads = 0;
     if (job.contains("cpu_threads"))
-        threads = configure_grid_threads(*backend, job.at("cpu_threads"), grid.height);
+        threads = configure_cpu_threads(*backend, job.at("cpu_threads"), grid.height);
     if (job.contains("device") && job.at("device") != backend->device)
         throw std::runtime_error("pinned device mismatch");
     if (backend->name != job.at("backend").get<std::string>())

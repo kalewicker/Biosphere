@@ -3,9 +3,11 @@
 #include "engines/hypergraph/hypergraph.hpp"
 
 namespace biosphere::hypergraph {
-inline int preflight(Factory &factory, const char *requested) {
+inline int preflight(Factory &factory, const char *requested, const char *threads = nullptr) {
     biosphere::Probe probe;
     auto backend = factory();
+    if (threads)
+        probe.cpu_threads = configure_cpu_threads(*backend, parse_json(threads));
     Edges test = {{10, 0, 1, 2}, {20, 2, 3, 4}, {30, 2, 5, 6}};
     if (backend->name != requested)
         return 1;

@@ -26,7 +26,7 @@ int main(int argc, char **argv) {
             initial[0] = {0.5f, 0.25f};
             auto backend = factory(grid, initial);
             if (argc == 6)
-                probe.cpu_threads = biosphere::configure_grid_threads(
+                probe.cpu_threads = biosphere::configure_cpu_threads(
                     *backend, biosphere::parse_json(argv[5]), grid.height);
             if (backend->name != argv[2])
                 return 1;

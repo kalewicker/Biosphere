@@ -1,3 +1,4 @@
+#include "core/cpu_threads.hpp"
 #include "core/interactive.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
 #include "io/storage/writer.hpp"
@@ -73,6 +74,9 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
             throw std::runtime_error("checkpoint past horizon");
     }
     auto backend = factory();
+    unsigned threads = 0;
+    if (job.contains("cpu_threads"))
+        threads = configure_cpu_threads(*backend, job.at("cpu_threads"));
     if (job.contains("device") && job.at("device") != backend->device)
         throw std::runtime_error("pinned device mismatch");
     if (backend->name != job.at("backend").get<std::string>())
@@ -189,6 +193,8 @@ void worker(const fs::path &input, const fs::path &output, Factory &factory,
                     {"group_width", backend->group_width},
                     {"dispatches", backend->dispatches},
                     {"kernel", s.grow ? "double_live" : "swap_middle"}}}};
+    if (threads)
+        trace["placement"]["cpu_threads"] = threads;
     if (backend->name != "cpu")
         trace["placement"]["buffer_bytes"] = backend->meter.device_peak_bytes;
     if (lineage) {
@@ -215,6 +221,10 @@ void summarize(const fs::path &root, Json &summary) {
             continue;
         auto &model = job.at("model");
         auto trace = evidence(dir, a);
+        if (summary.contains("placement") &&
+            trace.at("placement").value("cpu_threads", Json(nullptr)) !=
+                summary.at("placement").value("cpu_threads", Json(nullptr)))
+            throw std::runtime_error("CPU thread receipt mismatch");
         if (trace.at("backend") != summary.at("backend") ||
             trace.at("stop_reason") != a.at("reason"))
             throw std::runtime_error("inconsistent hypergraph evidence");

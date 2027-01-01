@@ -61,7 +61,7 @@ int main(int argc, char **argv) {
             cells[0] = cells[1] = cells[grid.width] = 1;
             auto backend = factory(grid, cells);
             if (argc == 6)
-                probe.cpu_threads = biosphere::configure_grid_threads(
+                probe.cpu_threads = biosphere::configure_cpu_threads(
                     *backend, biosphere::parse_json(argv[5]), grid.height);
             if (backend->name() != argv[2] || backend->count() != 3)
                 return 1;

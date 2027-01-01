@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Ordered hypergraph rewrites](devices.md#ordered-hypergraph-rewrites) now support pinned CPU thread counts. Scalar and threaded tests compare match decisions, checkpoints, birth IDs, resource stops and restored continuations. Four threads delivered 2.44× to 3.21× the single-thread median throughput across six M1 Pro sparse B03 workloads. Dense campaign speedups remain unmeasured.
+
 [Threaded CPU grids](devices.md#threaded-cpu-grids) support explicit CPU thread counts for Life and Gray–Scott. Four-thread M1 Pro campaigns matched scalar histories and snapshots with median speedups of 2.72× and 1.68× respectively. The overhead and accelerator gates remain open.
 
 [SYS28 first-use reviews](walkthroughs.md#record-a-review-locally) now check saved artifacts for all four tasks in an installed package. The rehearsal used synthetic outcomes. Fresh-user observations remain outstanding.

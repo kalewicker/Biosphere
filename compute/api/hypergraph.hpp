@@ -27,6 +27,7 @@ struct Backend {
     std::string name, device, runtime;
     uint32_t dispatches = 0, group_width = 1;
     virtual ~Backend() = default;
+    virtual unsigned configure_cpu(unsigned) { return 0; }
     // Input is sorted by stable edge ID. Rank i*n+j orders directed matches.
     virtual SparseBatch sparse(std::span<const Edge> input) = 0;
     virtual Batch apply(std::span<const Edge> input, bool grow, uint32_t next_id) = 0;

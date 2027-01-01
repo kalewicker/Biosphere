@@ -203,7 +203,7 @@ Json compile(const std::string &recipe, RecipeUse use, const Json &overrides) {
     if (execution.contains("cpu_threads")) {
         require(execution.at("backend") == "cpu" && execution.at("placement") == "require",
                 "cpu_threads requires pinned CPU placement");
-        require(execution.at("cpu_threads") <= doc.at("model").at("parameters").at("height"),
+        require(graph || execution.at("cpu_threads") <= doc.at("model").at("parameters").at("height"),
                 "cpu_threads exceeds grid height");
     }
     if (execution.contains("alternatives")) {

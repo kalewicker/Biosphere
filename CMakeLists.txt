@@ -129,6 +129,7 @@ if(BUILD_TESTING)
   add_executable(sparse-cpu tests/contract/sparse.cpp)
   target_link_libraries(sparse-cpu PRIVATE biosphere_core)
   add_test(NAME sparse_cpu COMMAND sparse-cpu)
+  add_test(NAME sparse_threaded_cpu COMMAND sparse-cpu --threaded)
   add_executable(graph-view-test tests/contract/graph_view.cpp)
   target_link_libraries(graph-view-test PRIVATE biosphere_core)
   add_test(NAME graph_view COMMAND graph-view-test)
@@ -616,6 +617,9 @@ if(BUILD_TESTING)
     set_tests_properties(experimental_correctness PROPERTIES TIMEOUT 90)
     add_test(NAME life_restore COMMAND ${Python3_EXECUTABLE}
              ${PROJECT_SOURCE_DIR}/tests/contract/life.py $<TARGET_FILE:biosphere> $<TARGET_FILE:biosphere-life>)
+    add_test(NAME threaded_rewrites COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/threaded_rewrites.py $<TARGET_FILE:biosphere>)
+    set_tests_properties(threaded_rewrites PROPERTIES TIMEOUT 120)
     add_test(NAME threaded_grids COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/threaded_grids.py $<TARGET_FILE:biosphere>)
     set_tests_properties(threaded_grids PROPERTIES TIMEOUT 120)

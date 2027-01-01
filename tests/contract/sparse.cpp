@@ -10,11 +10,13 @@ void check(bool ok) {
         throw std::runtime_error("sparse mismatch");
 }
 
-int main() {
+int main([[maybe_unused]] int argc, char **) {
 #ifdef BIOSPHERE_ACCELERATOR
     auto engine = accelerator();
 #else
     auto engine = cpu();
+    if (argc == 2)
+        check(engine->configure_cpu(7) == 7);
 #endif
     auto reference = cpu();
     auto compare = [&](Edges input) {

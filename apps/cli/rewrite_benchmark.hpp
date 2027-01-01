@@ -1,5 +1,6 @@
 #pragma once
 #include "compute/api/hypergraph.hpp"
+#include "core/cpu_threads.hpp"
 #include <chrono>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -7,7 +8,7 @@
 
 namespace biosphere::hypergraph {
 inline nlohmann::json benchmark(Factory &factory, std::string_view backend, std::string_view size,
-                                std::string_view shape) {
+                                std::string_view shape, const char *threads = nullptr) {
     using Clock = std::chrono::steady_clock;
     auto elapsed = [](auto start) {
         return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
@@ -37,9 +38,11 @@ inline nlohmann::json benchmark(Factory &factory, std::string_view backend, std:
             input.push_back({i + 1, source ? n + i : first, 2 * n + i, source ? first : n + i});
         }
     });
+    const auto requested = threads ? parse_json(threads) : Json(nullptr);
     auto trial = [&]() {
         auto start = Clock::now();
         auto engine = factory();
+        unsigned actual = threads ? configure_cpu_threads(*engine, requested) : 0;
         auto setup = elapsed(start);
         check(engine->name == backend);
         start = Clock::now();
@@ -64,7 +67,7 @@ inline nlohmann::json benchmark(Factory &factory, std::string_view backend, std:
             }
         });
         check(batch.pairs.size() == 2 * k && batch.marks.size() == k && engine->dispatches > 0);
-        return nlohmann::json{{"device", engine->device},
+        Json row = {{"device", engine->device},
                               {"runtime", engine->runtime},
                               {"group_width", engine->group_width},
                               {"dispatches", engine->dispatches},
@@ -74,12 +77,17 @@ inline nlohmann::json benchmark(Factory &factory, std::string_view backend, std:
                               {"peak_payload_bytes", batch.peak_bytes},
                               {"candidates", k},
                               {"committed", accepted_count}};
+        if (threads)
+            row["cpu_threads"] = actual;
+        return row;
     };
     nlohmann::json result = {{"id", "B03"},
                              {"edges", n},
                              {"backend", backend},
                              {"shape", shape},
                              {"precision", "uint32"}};
+    if (threads)
+        result["cpu_threads"] = requested;
     result["cold"] = trial();
     result["warmup"] = trial();
     for (unsigned i = 0; i < 6; ++i)

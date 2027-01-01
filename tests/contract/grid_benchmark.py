@@ -149,3 +149,37 @@ for p in points:
     assert p["summary"] == grids["summarize"](p)
     assert p["cold"]["device"] == ("Apple M1 Pro" if p["backend"] == "metal" else "host CPU")
     assert sum(t["elapsed_ns"] for t in p["trials"]) < p["process_ns"]
+
+receipts = Path(__file__).resolve().parents[2] / "benchmarks/receipts"
+workers = set()
+for mode, count in (("serial", 1), ("four", 4)):
+    report = json.loads((receipts / f"rewrites-{mode}-m1-pro.json").read_text())
+    assert report["status"] == "complete"
+    assert [(p["shape"], p["edges"]) for p in report["points"]] == [
+        (p["shape"], p["edges"]) for p in points if p["backend"] == "cpu"
+    ]
+    for p in report["points"]:
+        assert p["cpu_threads"] == count and p["summary"] == grids["summarize"](p)
+        workers.add(p["worker_sha256"])
+    if count == 1:
+        serial = report
+assert len(workers) == 1
+try:
+    grids["regressions"](report, serial)
+except ValueError:
+    pass
+else:
+    raise AssertionError("mixed thread counts accepted")
+
+live = grids["run_point"](directory, "skewed", 10000, "cpu", 4)
+assert live["cpu_threads"] == 4
+live["trials"][0]["cpu_threads"] = 1
+try:
+    grids["summarize"](live)
+except ValueError:
+    pass
+else:
+    raise AssertionError("mismatched trial accepted")
+
+current = json.loads((receipts / "rewrites-regression-m1-pro.json").read_text())
+assert grids["regressions"](current, rewrites) == current["investigate"] == []

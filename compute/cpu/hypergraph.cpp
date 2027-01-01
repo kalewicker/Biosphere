@@ -2,6 +2,7 @@
 #include "compute/api/adjacency.hpp"
 #include "compute/common/sparse.hpp"
 #include "compute/cpu/trace.hpp"
+#include "compute/cpu/row_team.hpp"
 #include <algorithm>
 #include <array>
 namespace biosphere::hypergraph {
@@ -14,23 +15,44 @@ bool matches(Edge left, Edge right) {
     return std::adjacent_find(nodes.begin(), nodes.end()) == nodes.end();
 }
 class Cpu final : public Backend {
+    std::unique_ptr<RowTeam> team;
+
   public:
     Cpu() {
         name = "cpu";
         device = "host CPU";
         runtime = "C++20";
     }
+    unsigned configure_cpu(unsigned threads) override {
+#ifdef BIOSPHERE_TRACE
+        if (threads != 1)
+            throw std::invalid_argument("tracing requires scalar execution");
+#endif
+        if (threads == 1)
+            team.reset();
+        else
+            team = std::make_unique<RowTeam>(threads, threads);
+        return team ? team->size() : 1;
+    }
     SparseBatch sparse(std::span<const Edge> input) override {
-        auto batch = join(input);
+        auto batch = team ? join_rows(input, [&](unsigned rows, auto visit) {
+            team->dispatch(rows, visit);
+        }) : join(input);
         ++dispatches;
         const auto m = batch.pairs.size() / 2;
         batch.marks.resize(m);
         batch.output.assign(input.begin(), input.end());
         std::vector<uint8_t> claimed(input.size());
         batch.peak_bytes = 12 * m + 17 * input.size();
+        if (team)
+            team->dispatch(m, [&](unsigned, unsigned begin, unsigned end) noexcept {
+                for (unsigned k = begin; k < end; ++k)
+                    if (matches(input[batch.pairs[2 * k]], input[batch.pairs[2 * k + 1]]))
+                        batch.marks[k] = pending;
+            });
         for (size_t k = 0; k < m; ++k) {
             auto i = batch.pairs[2 * k], j = batch.pairs[2 * k + 1];
-            if (!matches(input[i], input[j]))
+            if (team ? batch.marks[k] != pending : !matches(input[i], input[j]))
                 continue;
             if (claimed[i] || claimed[j]) {
                 batch.marks[k] = rejected;
@@ -46,6 +68,19 @@ class Cpu final : public Backend {
         ++dispatches;
         Batch batch;
         if (grow) {
+            if (team) {
+                if (old.size() > (UINT32_MAX - next) / 2)
+                    throw std::length_error("growth ID exhaustion");
+                batch.output.resize(2 * old.size());
+                team->dispatch(old.size(), [&](unsigned, unsigned begin, unsigned end) noexcept {
+                    for (unsigned i = begin; i < end; ++i)
+                        for (unsigned slot : {2 * i, 2 * i + 1}) {
+                            batch.output[slot] = old[i];
+                            batch.output[slot].id = next + slot;
+                        }
+                });
+                return batch;
+            }
             for (auto edge : old) {
 #ifdef BIOSPHERE_TRACE
                 trace::record("split", edge.id, next, next + 1, edge.a, edge.b, edge.c);
@@ -65,10 +100,19 @@ class Cpu final : public Backend {
         Adjacency adjacency;
         for (size_t j = 0; j < n; ++j)
             adjacency.add(old[j].a, j);
+        // Only the immutable match predicate runs concurrently. Claims
+        // consume its marks in exactly the scalar (left ID, right ID) order.
+        if (team)
+            team->dispatch(n, [&](unsigned, unsigned begin, unsigned end) noexcept {
+                for (unsigned i = begin; i < end; ++i)
+                    for (auto j : adjacency.outgoing(old[i].c))
+                        if (matches(old[i], old[j]))
+                            batch.marks[i * n + j] = pending;
+            });
         std::vector<bool> claimed(n);
         for (size_t i = 0; i < n; ++i) {
             for (auto j : adjacency.outgoing(old[i].c)) {
-                if (!matches(old[i], old[j])) {
+                if (team ? batch.marks[i * n + j] != pending : !matches(old[i], old[j])) {
 #ifdef BIOSPHERE_TRACE
                     trace::record("miss", old[i].id, old[j].id);
 #endif

@@ -698,6 +698,27 @@ python3 benchmarks/grids.py build/macos-metal build/rewrites-repeat.json \
   --accelerator metal --rewrites --baseline benchmarks/receipts/rewrites-m1-pro.json
 ```
 
+A [repeat on the same M1 Pro](../benchmarks/receipts/rewrites-regression-m1-pro.json)
+raised no 10% regression alerts across the 12 scalar and Metal points.
+Separate [one-thread](../benchmarks/receipts/rewrites-serial-m1-pro.json)
+and [four-thread](../benchmarks/receipts/rewrites-four-m1-pro.json) CPU runs
+used the same executable. Median committed rewrites per second increased
+by the following factors.
+
+| Join pattern | 10,000 edges | 100,000 edges | 1,000,000 edges |
+|---|---:|---:|---:|
+| Regular | 3.21× | 2.89× | 3.06× |
+| Skewed | 2.44× | 2.78× | 3.03× |
+
+The single-thread sweep ran first. These ratios cover sparse batches only.
+They exclude team creation and do not estimate dense campaign or H2 growth
+speedups. Baseline checks require matching thread settings.
+
+```sh
+python3 benchmarks/grids.py build/macos-metal build/one.json --rewrites --cpu-threads 1
+python3 benchmarks/grids.py build/macos-metal build/four.json --rewrites --cpu-threads 4
+```
+
 Each [fixture](../apps/cli/rewrite_benchmark.hpp) uses independent
 100-edge blocks. Regular blocks have 25 groups of two incoming
 and two outgoing edges. Skewed blocks have one 1-by-63 hub and

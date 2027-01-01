@@ -1,13 +1,15 @@
 #pragma once
 #include "compute/api/hypergraph.hpp"
 #include <algorithm>
+#include <array>
 #include <numeric>
 #include <stdexcept>
 
 namespace biosphere::hypergraph {
 // Sort by (source, row) so each source bucket preserves stable edge order.
 // Count first. A hub can otherwise exhaust memory before any claim is made.
-inline SparseBatch join(std::span<const Edge> input) {
+template <class Dispatch>
+SparseBatch join_rows(std::span<const Edge> input, Dispatch dispatch) {
     if (input.empty() || input.size() > 1000000)
         throw std::length_error("sparse edge limit");
     const uint32_t n = input.size();
@@ -20,30 +22,49 @@ inline SparseBatch join(std::span<const Edge> input) {
         return input[a].a != input[b].a ? input[a].a < input[b].a : a < b;
     });
     SparseBatch result;
-    uint64_t total = 0;
+    // Each lane owns a contiguous range of left rows on both passes.
+    // Prefix sums assign disjoint output slots in rank order without atomics.
+    std::array<uint64_t, 32> offsets{};
     for (unsigned pass = 0; pass < 2; ++pass) {
-        if (pass)
+        dispatch(n, [&](unsigned lane, unsigned begin, unsigned end) noexcept {
+            uint64_t k = offsets[lane];
+            for (uint32_t i = begin; i < end; ++i) {
+                auto node = input[i].c;
+                auto first = std::lower_bound(order.begin(), order.end(), node,
+                                               [&](auto j, auto value) { return input[j].a < value; });
+                auto last = std::upper_bound(first, order.end(), node,
+                                              [&](auto value, auto j) { return value < input[j].a; });
+                if (!pass) {
+                    k += last - first;
+                    if (k > 8000000)
+                        break;
+                } else
+                    for (auto it = first; it != last; ++it) {
+                        result.pairs[2 * k] = i;
+                        result.pairs[2 * k + 1] = *it;
+                        ++k;
+                    }
+            }
+            offsets[lane] = k;
+        });
+        if (!pass) {
+            uint64_t total = 0;
+            for (auto &count : offsets) {
+                auto start = total;
+                total += count;
+                count = start;
+            }
+            if (total > 8000000)
+                throw std::length_error("sparse join limit");
             result.pairs.resize(2 * total);
-        uint32_t k = 0;
-        for (uint32_t i = 0; i < n; ++i) {
-            auto node = input[i].c;
-            auto first = std::lower_bound(order.begin(), order.end(), node,
-                                          [&](auto j, auto value) { return input[j].a < value; });
-            auto last = std::upper_bound(first, order.end(), node,
-                                         [&](auto value, auto j) { return value < input[j].a; });
-            if (!pass) {
-                total += last - first;
-                if (total > 8000000)
-                    throw std::length_error("sparse join limit");
-            } else
-                for (auto it = first; it != last; ++it) {
-                    result.pairs[k++] = i;
-                    result.pairs[k++] = *it;
-                }
         }
     }
     result.peak_bytes = 4ULL * (order.size() + result.pairs.size());
     return result;
+}
+
+inline SparseBatch join(std::span<const Edge> input) {
+    return join_rows(input, [](unsigned n, auto visit) { visit(0, 0, n); });
 }
 
 // Packed device words: input, output, pairs, marks, preferred pair per edge,

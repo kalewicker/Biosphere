@@ -69,6 +69,12 @@ class RowTeam {
     ~RowTeam() { stop(); }
     unsigned size() const { return width; }
 
+    // Dynamic batches (e.g. growing frontiers) may have fewer rows than lanes.
+    template <class F> void dispatch(unsigned rows, const F &fn) {
+        height = rows;
+        dispatch(fn);
+    }
+
     template <class F> void dispatch(const F &fn) {
         static_assert(std::is_nothrow_invocable_v<const F &, unsigned, unsigned, unsigned>);
         // Park helpers between dispatches even if the host has fewer cores

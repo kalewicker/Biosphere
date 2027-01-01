@@ -1,4 +1,4 @@
-#include "core/grid_threads.hpp"
+#include "core/cpu_threads.hpp"
 #include "core/interactive.hpp"
 #include "engines/lattice/life.hpp"
 #include "engines/lattice/fork.hpp"
@@ -130,7 +130,7 @@ void worker(const fs::path &input, const fs::path &output, Factory &create, chec
     auto backend = create(grid, initial);
     unsigned threads = 0;
     if (job.contains("cpu_threads"))
-        threads = configure_grid_threads(*backend, job.at("cpu_threads"), grid.height);
+        threads = configure_cpu_threads(*backend, job.at("cpu_threads"), grid.height);
     std::vector<uint8_t>().swap(initial); // Free staging before checkpoint readback.
     if (job.contains("device") && job.at("device") != backend->receipt().device)
         throw std::runtime_error("pinned device mismatch");
