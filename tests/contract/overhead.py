@@ -9,6 +9,7 @@ bench = Path(__file__).resolve().parents[2] / "benchmarks"
 sys.path.insert(0, str(bench))
 import field_compare
 import overhead
+import reindex_compare
 
 directory = Path(sys.argv[1]).resolve()
 for engine in overhead.WIDTH:
@@ -93,3 +94,54 @@ for name, extended in (
         except ValueError:
             continue
         raise AssertionError("short loop accepted for long campaign")
+
+doc = overhead.recipe(directory, "field", "cpu", True)
+ordinary = overhead.pair(directory, "field", "cpu", doc, False, True)
+timed = overhead.pair(directory, "field", "cpu", doc, True, True, timing=True)
+assert "phases" not in ordinary and ordinary["outputs"] == timed["outputs"]
+assert sum(timed["phases"].values()) == timed["campaign_ns"]
+original = json.loads((bench / "receipts/long-field-m1-pro.json").read_bytes())
+for name in ("field-timing-m1-pro", "long-field-segments-m1-pro"):
+    data = json.loads((bench / "receipts" / (name + ".json")).read_bytes())
+    overhead.verify(data)
+    assert len(data["points"]) == len(original["points"])
+    for old, new in zip(original["points"], data["points"]):
+        assert old["recipe"] == new["recipe"]
+        assert old["cold"]["outputs"] == new["cold"]["outputs"]
+    if name.startswith("field-timing"):
+        assert data["schema"] == overhead.FIELD_TIMING
+        for case in ("missing", "negative", "sum", "profile"):
+            bad = deepcopy(data)
+            phases = bad["points"][0]["trials"][0]["phases"]
+            if case == "missing":
+                phases.pop("pressure_ns")
+            elif case == "negative":
+                phases["advance_ns"] += phases["observe_ns"] + 1
+                phases["observe_ns"] = -1
+            elif case == "sum":
+                phases["advance_ns"] += 1
+            else:
+                bad["schema"] = overhead.LONG_FIELD
+            try:
+                overhead.verify(bad)
+            except ValueError:
+                continue
+            raise AssertionError(case)
+
+rebuild = json.loads((bench / "receipts/reindex-field-m1-pro.json").read_bytes())
+assert rebuild["status"] == "complete" and rebuild["schema"] == "biosphere.reindex-compare.v1"
+assert rebuild["recipe"] == original["points"][0]["recipe"]
+assert rebuild["summary"] == reindex_compare.summarize(rebuild)
+for case in ("order", "partial", "different"):
+    bad = deepcopy(rebuild)
+    if case == "order":
+        bad["pairs"][2]["order"].reverse()
+    elif case == "partial":
+        bad["pairs"].pop()
+    else:
+        bad["pairs"][0]["candidate"]["sha256"] = "0" * 64
+    try:
+        reindex_compare.summarize(bad)
+    except ValueError:
+        continue
+    raise AssertionError(case)

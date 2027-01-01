@@ -60,22 +60,33 @@ Json table(const Json &summary, const Json &study) {
 }
 
 std::string csv(const Json &rows, std::span<const Column> fields = columns) {
-    std::ostringstream out;
-    for (auto &c : fields)
-        out << (&c == fields.data() ? "" : ",") << c.name;
-    out << '\n';
+    std::string out;
+    out.reserve(192 * rows.size() + 128);
+    for (auto &c : fields) {
+        if (&c != fields.data())
+            out += ',';
+        out += c.name;
+    }
+    out += '\n';
     for (const auto &row : rows) {
         for (auto &c : fields) {
             if (&c != fields.data())
-                out << ',';
-            if (!row.contains(c.name) || row.at(c.name).is_null())
+                out += ',';
+            auto it = row.find(c.name);
+            if (it == row.end() || it->is_null())
                 continue;
-            const auto &v = row.at(c.name);
-            out << (c.integer || c.floating ? v.dump() : v.get<std::string>());
+            if (it->is_number_unsigned())
+                out += std::to_string(it->get<uint64_t>());
+            else if (it->is_number_integer())
+                out += std::to_string(it->get<int64_t>());
+            else if (c.integer || c.floating)
+                out += it->dump();
+            else
+                out += it->get_ref<const std::string &>();
         }
-        out << '\n';
+        out += '\n';
     }
-    return out.str();
+    return out;
 }
 
 // Parquet v1, one row group, one uncompressed PLAIN page per column.
@@ -148,12 +159,13 @@ std::string parquet(const Json &rows, std::span<const Column> fields = columns,
         std::string values, body;
         Compact levels;
         for (const auto &row : rows) {
-            bool present = row.contains(c.name) && !row.at(c.name).is_null();
+            auto it = row.find(c.name);
+            bool present = it != row.end() && !it->is_null();
             levels.varint(2); // RLE run of one definition level, bit width one
             levels.bytes.push_back(present);
             if (!present)
                 continue;
-            const auto &v = row.at(c.name);
+            const auto &v = *it;
             if (c.wide || c.floating) {
                 auto bits = c.floating ? std::bit_cast<uint64_t>(v.get<double>())
                                        : std::bit_cast<uint64_t>(v.get<int64_t>());

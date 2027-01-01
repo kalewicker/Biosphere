@@ -293,6 +293,53 @@ python3 -B benchmarks/overhead.py --verify benchmarks/receipts/long-field-m1-pro
 ctest --preset macos-metal -R '^(campaign_overhead|checkpoint_grids|long_field_metal|hardware_receipts)$' --output-on-failure
 ```
 
+### Field timing and report reconstruction
+
+The [instrumented diagnostic](../benchmarks/receipts/field-timing-m1-pro.json)
+used the same 352², 4,096-step workload before the reporting changes.
+Setting `BIOSPHERE_FIELD_TIMING=1` adds worker timings to stderr. The
+benchmark reads that log and the writer meter. Each row below gives
+independent medians in milliseconds across six timed campaigns.
+
+| Backend | Advance | Finite checks | Sampling | Storage checks | Persistence | Other metered time | Outside meter |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CPU | 1571.84 | 60.91 | 0.74 | 12.54 | 13.74 | 1.03 | 185.04 |
+| Metal | 1038.96 | 77.87 | 0.85 | 15.85 | 14.60 | 51.27 | 255.34 |
+
+Advance includes synchronous device completion. Persistence covers the
+worker's snapshot and checkpoint branches. Other metered time includes
+backend initialization and timing overhead. Time outside the meter includes
+launch, final evidence publication, reconciliation, indexing and reports.
+The raw phase values are nanoseconds. The summary converts them to
+milliseconds. Instrumented trials receive no product pass/fail score.
+
+The catalog now discovers sparse checkpoint manifests in one bounded
+directory scan with a fallback to direct generation checks. It validates
+each candidate in generation order. Segment publication reuses 64 row
+objects and avoids repeated column lookups. Both formats are still
+published and read back.
+
+The [reconstruction comparison](../benchmarks/receipts/reindex-field-m1-pro.json)
+ran the CLI from `ed5de83` and the updated CLI on fresh copies of the same
+recorded study and runs. Only the reindex command was timed. All 28
+rebuilds reproduced all reports and 260 segment files byte for byte.
+After first use and warm-up, 12 alternating pairs gave median times of
+181.58 ms and 128.38 ms. The paired median reduction was 28.99% (range
+25.79–34.51%). The comparison ran on the same Mac, though the CPU model
+query returned unknown in this receipt.
+
+The [uninstrumented rerun](../benchmarks/receipts/long-field-segments-m1-pro.json)
+measured 13.72% CPU overhead (10.90–14.47%) and 20.15% Metal overhead
+(−11.94–40.94%). Endpoints matched the earlier run. Both remain above
+the 5% target. These separate runs cannot establish a change in Metal
+throughput. The paired reconstruction result applies only to reindexing.
+
+```sh
+python3 -B benchmarks/overhead.py build/macos-metal build/field-timing.json --accelerator metal --field-timing
+python3 -B benchmarks/reindex_compare.py build/baseline build/macos-metal build/reindex.json
+python3 -B benchmarks/overhead.py build/macos-metal build/field-rerun.json --accelerator metal --long-field
+```
+
 ### Gray–Scott validation cost
 
 The M1 Pro [worker comparison](../benchmarks/receipts/field-compare-m1-pro.json)

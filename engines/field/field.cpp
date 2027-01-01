@@ -3,6 +3,7 @@
 #include "engines/field/finite.hpp"
 #include "io/storage/writer.hpp"
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 
 namespace biosphere::field {
@@ -75,10 +76,20 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
     Interactive interactive(output, job);
     storage::Writer writer(output, frame, storage::policy());
     const auto manifest = storage::field_manifest_bytes(stop);
+    // Diagnostic only. Timings stay in the worker log, outside replay evidence.
+    const bool profile = std::getenv("BIOSPHERE_FIELD_TIMING") != nullptr;
+    uint64_t advance = 0, validate = 0, pressure = 0, persist = 0;
+    Meter::Clock::time_point before;
     for (uint32_t step = start; step <= stop; ++step) {
         if (step != start)
             backend->meter.attempted += grid.size();
+        if (profile)
+            before = Meter::Clock::now();
         auto cells = step == start ? std::span<const Cell>(initial) : backend->step();
+        if (profile) {
+            advance += Meter::since(before);
+            before = Meter::Clock::now();
+        }
         if (cells.size() != grid.size())
             throw std::runtime_error("incomplete field readback");
         if (!all_finite(cells)) {
@@ -94,6 +105,8 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                       << " channel=" << (!std::isfinite(bad->u) ? "u" : "v") << '\n';
             return 65;
         }
+        if (profile)
+            validate += Meter::since(before);
         if (step != start)
             backend->meter.commit(grid.size());
         backend->meter.observe([&] {
@@ -106,8 +119,14 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
             frames.push_back(step);
         if (save)
             checkpoints.push_back(step);
+        if (profile)
+            before = Meter::Clock::now();
         bool protect = step < stop && writer.pressure(frame, frame + 4096 + manifest);
+        if (profile)
+            pressure += Meter::since(before);
         if (sample || save || protect) {
+            if (profile)
+                before = Meter::Clock::now();
             auto bytes = snapshot(grid, step, cells);
             if (save || protect) {
                 writer.drain();
@@ -121,10 +140,19 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                 hashes[std::to_string(step)] = digest(bytes);
                 writer.enqueue(output / (std::to_string(step) + ".field"), std::move(bytes));
             }
+            if (profile)
+                persist += Meter::since(before);
         }
         interactive.boundary(step, step == stop, [&] { return snapshot(grid, step, cells); });
     }
     writer.finish(false, &backend->meter);
+    if (profile)
+        std::cerr << "field-timing "
+                  << Json{{"advance_ns", advance}, {"validate_ns", validate},
+                          {"pressure_ns", pressure}, {"persist_ns", persist},
+                          {"observe_ns", backend->meter.observer_ns}}
+                         .dump()
+                  << '\n';
     if (backend->completed != stop - start)
         throw std::runtime_error("incomplete field dispatch");
     Json trace = {{"protocol", 1},

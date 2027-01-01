@@ -20,23 +20,29 @@ void emit(const fs::path &root, Json &segments, const Json &attempt, const Json 
     if (first < 0 || first > last || last > checkpoint::max_grid_steps ||
         values.size() > static_cast<size_t>(last - first + 1) || (observed && values.empty()))
         throw std::runtime_error("invalid observation coverage");
-    Json rows = Json::array();
+    // Reuse the same 64 row objects and their invariant ID strings across pages.
+    const Json base = {{"run_id", attempt.at("run_id")}, {"attempt_id", attempt.at("attempt_id")},
+                       {"series", series}, {"selected", int(selected)}};
+    auto rows = Json::array();
     for (int step = first; step <= last; ++step) {
         auto i = static_cast<size_t>(step - first);
+        auto slot = i % 64;
+        if (slot == rows.size())
+            rows.push_back(base);
+        auto &row = rows.at(slot);
         bool valid = observed && i < values.size();
-        Json value;
-        if (valid)
-            value = channel < 0 ? values.at(i) : values.at(i).at(channel);
-        rows.push_back({{"run_id", attempt.at("run_id")}, {"attempt_id", attempt.at("attempt_id")},
-                        {"series", series}, {"step", step}, {"selected", int(selected)},
-                        {"inherited", int(step - first < inherited)}, {"valid", int(valid)},
-                        {"value", value}, {"missing_reason", valid ? Json(nullptr) : attempt.at("reason")}});
-        if (rows.size() == 64 || step == last) {
+        row["step"] = step;
+        row["inherited"] = int(step - first < inherited);
+        row["valid"] = int(valid);
+        row["value"] = valid ? (channel < 0 ? values.at(i) : values.at(i).at(channel)) : Json(nullptr);
+        row["missing_reason"] = valid ? Json(nullptr) : attempt.at("reason");
+        if (slot == 63 || step == last) {
+            if (slot + 1 < rows.size())
+                rows.erase(rows.begin() + slot + 1, rows.end());
             auto descriptor = write_segment(root, rows, channel >= 0);
             descriptor["sequence_first"] = rows.front().at("step").get<int>() - first;
             descriptor["sequence_last"] = step - first;
             segments.push_back(std::move(descriptor));
-            rows.clear();
         }
     }
 }

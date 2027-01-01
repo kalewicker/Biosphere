@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Field timing and report reconstruction](release.md#field-timing-and-report-reconstruction) measured a 28.99% paired median reduction in rebuild time with byte-identical reports and segments. Updated long field overhead was 13.72% on CPU and 20.15% on Metal. The 5% target remains open.
+
 [Long Gray–Scott campaigns](release.md#long-grayscott-campaigns) support 4,096 steps with bounded writes and full center histories. M1 Pro paired process overhead was 17.22% on CPU and 18.17% on Metal. The 5% target remains open.
 
 [Long Life campaigns](release.md#long-life-campaigns) support 4,096 ticks, pinned recovery and indexed count queries. The M1 Pro paired process overhead medians were 3.72% on CPU and 3.87% on Metal. The spread and the Metal inner-loop comparison leave qualification open.

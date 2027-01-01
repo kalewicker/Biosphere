@@ -4,7 +4,9 @@
 #include "engines/lattice/life.hpp"
 #include "io/storage/writer.hpp"
 #include <algorithm>
+#include <bitset>
 #include <cerrno>
+#include <charconv>
 #include <cmath>
 #include <fcntl.h>
 #include <system_error>
@@ -220,15 +222,35 @@ Json verified(const fs::path &output, const Json &job, Format format) {
     uint32_t first = job.contains("restore") ? job.at("restore").at("tick").get<uint32_t>() : 0;
     const auto stop = job.at("stop").get<uint32_t>();
     const auto period = job.at("record").at("checkpoint_every").get<uint32_t>();
-    if (!period || stop > max_step(format))
+    if (!period || first > stop || stop > max_step(format))
         throw std::runtime_error("invalid checkpoint range");
-    // Graph termination can produce an off-cadence final checkpoint.
+    // Include off-cadence protective and terminal checkpoints. Enumerate sparse
+    // output once, then validate canonical names in ascending generation order.
+    std::bitset<max_grid_steps + 1> candidates;
+    if (!fs::is_directory(output))
+        return entries;
+    size_t scanned = 0;
+    for (const auto &file : fs::directory_iterator(output)) {
+        // A cluttered directory must not make discovery unbounded. Fall back
+        // to testing each possible generation directly.
+        if (++scanned > 2 * (stop - first + 1) + 16) {
+            candidates.set();
+            break;
+        }
+        auto name = file.path().filename().string();
+        constexpr std::string_view suffix = ".manifest.json";
+        if (!name.ends_with(suffix))
+            continue;
+        uint32_t step;
+        auto end = name.data() + name.size() - suffix.size();
+        auto parsed = std::from_chars(name.data(), end, step);
+        if (parsed.ec == std::errc{} && parsed.ptr == end && step >= first && step <= stop)
+            candidates.set(step);
+    }
     for (uint32_t step = first; step <= stop; ++step) {
-        auto key = std::to_string(step);
-        auto path = output / (key + ".manifest.json");
+        if (!candidates.test(step))
+            continue;
         try {
-            if (!fs::is_regular_file(fs::symlink_status(path)))
-                continue;
             auto entry = load(output, job, format, step).entry;
             entry.erase("samples");
             entry.erase("birth_ids"); // Keep only the commitment in the catalog.

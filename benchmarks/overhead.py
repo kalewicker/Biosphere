@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,7 +17,18 @@ from grids import conditions, metadata, spread
 
 LONG = "biosphere.long-life-overhead.v1"
 LONG_FIELD = "biosphere.long-field-overhead.v1"
+FIELD_TIMING = "biosphere.field-timing.v1"
+PHASES = {
+    "advance_ns",
+    "validate_ns",
+    "pressure_ns",
+    "persist_ns",
+    "observe_ns",
+    "worker_other_ns",
+    "outside_worker_ns",
+}
 PROFILES = {
+    FIELD_TIMING: (["field"], 4096),
     "biosphere.overhead.v1": (["life", "field"], 256),
     LONG: (["life"], 4096),
     LONG_FIELD: (["field"], 4096),
@@ -47,7 +59,7 @@ def recipe(directory, engine, backend, smoke, extended=False):
     return doc
 
 
-def pair(directory, engine, backend, doc, reverse, smoke=False):
+def pair(directory, engine, backend, doc, reverse, smoke=False, timing=False):
     steps = doc["execution"]["stop"]["at"]
     suffix = "" if backend == "cpu" else "-" + backend
     with tempfile.TemporaryDirectory() as tmp:
@@ -60,9 +72,13 @@ def pair(directory, engine, backend, doc, reverse, smoke=False):
             "campaign": [directory / "biosphere", "run", study, root],
         }
         result = {"order": list(commands)[::-1] if reverse else list(commands)}
+        env = os.environ.copy()
+        env.pop("BIOSPHERE_FIELD_TIMING", None)
+        if timing:
+            env["BIOSPHERE_FIELD_TIMING"] = "1"
         for key in result["order"]:
             start = time.perf_counter_ns()
-            raw = subprocess.check_output(commands[key], timeout=180)
+            raw = subprocess.check_output(commands[key], timeout=180, env=env)
             result[key + "_ns"] = time.perf_counter_ns() - start
             if key == "minimal":
                 result["loops"] = json.loads(raw)
@@ -78,6 +94,17 @@ def pair(directory, engine, backend, doc, reverse, smoke=False):
         actual = {}
         for run in summary["runs"]:
             t = traces[run["run_id"]]
+            if timing:
+                attempt = root / run["source"]
+                lines = (attempt / "logs/stderr.log").read_text().splitlines()
+                (line,) = [line for line in lines if line.startswith("field-timing ")]
+                phases = json.loads(line.removeprefix("field-timing "))
+                meter = json.loads((attempt / "output/writer.json").read_bytes())["meter"]
+                if meter["steps"] != steps or phases["observe_ns"] != meter["observer_ns"]:
+                    raise ValueError("worker timing mismatch")
+                phases["worker_other_ns"] = meter["host_elapsed_ns"] - sum(phases.values())
+                phases["outside_worker_ns"] = result["campaign_ns"] - meter["host_elapsed_ns"]
+                result["phases"] = phases
             snapshot = root / run["source"] / "output" / f"{steps}.{engine}"
             digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
             if digest != t["sha256"][str(steps)] or t["dispatches"] != steps:
@@ -113,7 +140,7 @@ def validate(row, engine, backend, steps):
     return sum(times[2:])
 
 
-def summarize(point, steps=256):
+def summarize(point, steps=256, timing=False):
     engine = point["engine"]
     if len(point["trials"]) != 6 or point["width"] != WIDTH[engine] or point["steps"] != steps:
         raise ValueError("incomplete workload")
@@ -123,9 +150,28 @@ def summarize(point, steps=256):
         kernel = validate(row, engine, point["backend"], steps)
         if row["outputs"] != point["cold"]["outputs"] or row["order"] != orders[i % 2]:
             raise ValueError("device, result or pair order changed")
+        phases = row.get("phases", {})
+        if timing:
+            if (
+                set(phases) != PHASES
+                or any(type(x) != int or x < 0 for x in phases.values())
+                or sum(phases.values()) != row["campaign_ns"]
+                or not phases["advance_ns"]
+            ):
+                raise ValueError("invalid field timing breakdown")
+        elif "phases" in row:
+            raise ValueError("unexpected timing instrumentation")
         if i >= 2:
             walls.append(100 * (row["campaign_ns"] / row["minimal_ns"] - 1))
             loops.append(100 * (row["campaign_ns"] / kernel - 1))
+    if timing:
+        return {
+            "phase_ms": {
+                k: spread([row["phases"][k] / 1e6 for row in point["trials"]])
+                for k in sorted(PHASES)
+            },
+            "campaign_ms": spread([row["campaign_ns"] / 1e6 for row in point["trials"]]),
+        }
     return {
         "overhead_pct": spread(walls),
         "vs_loop_pct": spread(loops),
@@ -156,7 +202,7 @@ def verify(report):
             or doc["record"]["checkpoint_every"] != steps
             or params["width"] != point["width"]
             or params["height"] != point["width"]
-            or point["summary"] != summarize(point, steps)
+            or point["summary"] != summarize(point, steps, report["schema"] == FIELD_TIMING)
         ):
             raise ValueError("workload or summary mismatch")
         if point["engine"] == "life":
@@ -191,6 +237,13 @@ def main():
         const=LONG_FIELD,
         help="run 4096 Gray–Scott steps",
     )
+    profile.add_argument(
+        "--field-timing",
+        dest="profile",
+        action="store_const",
+        const=FIELD_TIMING,
+        help="profile 4096 field steps with worker timers enabled",
+    )
     args = parser.parse_args()
     if args.verify:
         if args.output or args.accelerator or args.profile:
@@ -222,12 +275,14 @@ def main():
                     }
                     report["points"].append(point)
                     for i in range(8):
-                        row = pair(directory, engine, backend, doc, i % 2)
+                        row = pair(
+                            directory, engine, backend, doc, i % 2, timing=schema == FIELD_TIMING
+                        )
                         if i < 2:
                             point[["cold", "warmup"][i]] = row
                         else:
                             point["trials"].append(row)
-                    point["summary"] = summarize(point, steps)
+                    point["summary"] = summarize(point, steps, schema == FIELD_TIMING)
                     print(engine, backend, point["summary"], flush=True)
             report["status"] = "complete"
             verify(report)

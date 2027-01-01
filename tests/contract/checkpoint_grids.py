@@ -64,6 +64,15 @@ def exercise(tmp, recipe, ext, period, stop):
     clean = tmp / "clean"
     invoke("run", recipe, clean)
     ref = outputs(clean)
+    # Force the bounded scan fallback with unrelated files and malformed names.
+    original = summary(clean)
+    for output in ref.values():
+        for i in range(2 * (stop + 1) + 18):
+            (output / f"unrelated-{i}").touch()
+        for name in ("999999999999999", "-1", "01", "1x", ""):
+            (output / f"{name}.manifest.json").write_text("{}")
+    invoke("reindex", clean)
+    assert summary(clean) == original
     target = 2 * period
     for phase in ("staged", "data", "before", "after", "pressure"):
         root = tmp / phase
