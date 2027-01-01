@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Gray–Scott validation](release.md#grayscott-validation-cost) reduced median paired campaign time by 7.58% on CPU and 7.29% on Metal on the M1 Pro. Both updated overhead medians remain above 5%.
+
 [Linux x86_64 CPU evidence](release.md#linux-x86_64-cpu-evidence) covers B01–B08 with virtual presentation and two one-minute E13 pilot windows. The installed worker hash matches the cost suite.
 
 [Campaign overhead](release.md#campaign-overhead) exceeded 5% in all four 256-step M1 Pro comparisons. The matched minimal loops reproduced all 48 endpoints. Long-run qualification remains open.

@@ -231,6 +231,39 @@ python3 -B benchmarks/overhead.py --verify benchmarks/receipts/overhead-m1-pro.j
 ctest --preset macos-metal -R '^campaign_overhead$' --output-on-failure
 ```
 
+### Gray–Scott validation cost
+
+The M1 Pro [worker comparison](../benchmarks/receipts/field-compare-m1-pro.json)
+holds the CLI, minimal loop, recipe and device fixed. It swaps the field
+worker from `3fc39ff` with the updated worker. Both validate every FP32
+channel at initialization and after every step. The new worker reduces
+the largest unsigned magnitude encoding across both channels. A nonfinite
+result triggers a row-major scan to locate the first failure before
+committing the step. No floating-point optimizations that assume finite
+inputs are needed.
+
+| Backend | Paired campaign time change, median (range) | Baseline overhead | Updated overhead |
+|---|---:|---:|---:|
+| CPU | −7.58% (−11.44% to −0.63%) | 65.47% | 51.05% |
+| Metal | −7.29% (−28.28% to −1.10%) | 90.33% | 70.61% |
+
+Each backend ran a first pair, a warm-up pair and 12 measured pairs
+at 352² for 256 steps. Worker order alternated each pair and the order
+of campaign versus minimal loop reversed every two pairs. All 56 campaign
+endpoints agreed with their corresponding minimal loops. The change column
+compares campaign times directly. The overhead columns use each campaign's
+adjacent minimal process as denominator. Individual ratios varied widely.
+Both medians remain above the product target. This comparison measures
+the worker change on this host only.
+
+Build both revisions with the same Release preset and testing enabled.
+Use the current script with the older build first.
+
+```sh
+python3 -B benchmarks/field_compare.py build/field-3fc39ff build/macos-metal build/field-comparison.json --accelerator metal
+ctest --preset macos-metal -R '^(field_finite|field_cpu|field_metal|campaign_overhead)$' --output-on-failure
+```
+
 ## SYS27 grid benchmarks
 
 The [B01 and B02 receipt](../benchmarks/receipts/grids-m1-pro.json)

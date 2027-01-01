@@ -1,5 +1,6 @@
 #include "core/interactive.hpp"
 #include "engines/field/field.hpp"
+#include "engines/field/finite.hpp"
 #include "io/storage/writer.hpp"
 #include <cmath>
 #include <iostream>
@@ -62,13 +63,18 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
         auto cells = step == start ? std::span<const Cell>(initial) : backend->step();
         if (cells.size() != grid.size())
             throw std::runtime_error("incomplete field readback");
-        for (size_t i = 0; i < cells.size(); ++i) {
-            if (!std::isfinite(cells[i].u) || !std::isfinite(cells[i].v)) {
-                std::cerr << "nonfinite field at step " << step << " x=" << i % grid.width
-                          << " y=" << i / grid.width
-                          << " channel=" << (!std::isfinite(cells[i].u) ? "u" : "v") << '\n';
-                return 65;
-            }
+        if (!all_finite(cells)) {
+            // Recover the first failing site in canonical row and channel order.
+            auto bad = std::find_if(cells.begin(), cells.end(), [](const Cell &c) {
+                return !std::isfinite(c.u) || !std::isfinite(c.v);
+            });
+            if (bad == cells.end())
+                throw std::runtime_error("inconsistent nonfinite field classification");
+            auto i = static_cast<size_t>(bad - cells.begin());
+            std::cerr << "nonfinite field at step " << step << " x=" << i % grid.width
+                      << " y=" << i / grid.width
+                      << " channel=" << (!std::isfinite(bad->u) ? "u" : "v") << '\n';
+            return 65;
         }
         if (step != start)
             backend->meter.commit(grid.size());

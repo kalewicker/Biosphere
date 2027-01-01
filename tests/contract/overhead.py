@@ -7,6 +7,7 @@ from pathlib import Path
 
 bench = Path(__file__).resolve().parents[2] / "benchmarks"
 sys.path.insert(0, str(bench))
+import field_compare
 import overhead
 
 directory = Path(sys.argv[1]).resolve()
@@ -43,3 +44,28 @@ for case in ("missing", "partial", "order", "endpoint", "backend", "timing", "th
     except ValueError:
         continue
     raise AssertionError(case)
+
+comparison = json.loads((bench / "receipts/field-compare-m1-pro.json").read_bytes())
+assert comparison["schema"] == field_compare.SCHEMA and comparison["status"] == "complete"
+assert [point["backend"] for point in comparison["points"]] == ["cpu", "metal"]
+previous = {p["backend"]: p["cold"]["outputs"] for p in report["points"] if p["engine"] == "field"}
+for point in comparison["points"]:
+    assert point["pairs"][0]["baseline"]["outputs"] == previous[point["backend"]]
+    assert point["recipe"] == overhead.recipe(directory, "field", point["backend"], False)
+    assert point["summary"] == field_compare.summarize(point)
+    assert point["workers"]["baseline"] != point["workers"]["candidate"]
+    for case in ("truncated", "order", "changed"):
+        bad = deepcopy(point)
+        if case == "truncated":
+            bad["pairs"].pop()
+        elif case == "order":
+            bad["pairs"][4]["order"].reverse()
+        else:
+            # Internally consistent endpoint that differs from the other arm.
+            run = bad["pairs"][2]["candidate"]
+            run["loops"][0]["sha256"] = run["outputs"]["periodic"]["sha256"] = "1" * 64
+        try:
+            field_compare.summarize(bad)
+        except ValueError:
+            continue
+        raise AssertionError(case)
