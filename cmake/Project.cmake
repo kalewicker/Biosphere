@@ -1,3 +1,4 @@
+install(FILES scripts/first_use.py DESTINATION share/biosphere)
 foreach(asset IN ITEMS examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml)
   configure_file("${asset}" "project-runtime/${asset}" COPYONLY)
 endforeach()

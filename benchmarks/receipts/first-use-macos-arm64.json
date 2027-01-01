@@ -1,0 +1,46 @@
+{
+  "review_checks": {
+    "recorder_sha256": "37c9955ef9dc9bed6b16a1b234bf1a43c0c787a8c0875304c268ad2d1e1986df",
+    "synthetic_outcomes": true,
+    "verified_tasks": [
+      "adapter",
+      "recovery",
+      "sdk",
+      "starter"
+    ],
+    "retained_noncompletions": [
+      "failed",
+      "unstarted"
+    ]
+  },
+  "schema": "biosphere.walkthrough-rehearsal.v1",
+  "mode": "automated",
+  "package_sha256": "923a59f34d60402856b8d3b51d71c90b2893c2c3968c842c0eea975f14f59300",
+  "guide_sha256": "f80b42130a7f820aa9bc549ec6e7f0078b32a18b6067f536f5de6f893e2c44d8",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "build_type": "Release",
+    "cmake": "4.3.1",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "openssl": "3.6.2",
+    "platform": "Darwin",
+    "probe": "metal",
+    "processor": "arm64",
+    "sqlite": "3.51.0",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16"
+  },
+  "blocks": 6,
+  "starter": [
+    5,
+    4
+  ],
+  "adapter": [
+    1,
+    4,
+    9
+  ],
+  "recovered_attempts": 4,
+  "restored_grids": 20,
+  "population_counts": 17
+}

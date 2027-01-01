@@ -806,6 +806,14 @@ identifies the offline file manifest. The offline transfer workflow also
 runs the installed blocks on the receiving host without checking out the
 repository.
 
+The [installed recorder](walkthroughs.md#record-a-review-locally) checks
+a session against the original package and saved task files. The
+[recorder rehearsal](../benchmarks/receipts/first-use-macos-arm64.json)
+uses synthetic worksheet responses and actual outputs from the installed
+guide. It checked all four tasks, including both SDK test reports and the
+20 pairs of Life frames. Negative cases covered changed evidence, missing
+tasks, invalid queue timing, inconsistent assistance and archive drift.
+
 **Human gate open.** Give first-time users the installed guide and use
 its worksheet. Retain anonymous outcomes for all four tasks, including
 where people needed help or stopped. Separately test the original

@@ -168,7 +168,7 @@ for plugin in torus count
 do
     cmake -S "$plugin" -B "$plugin/build" -DCMAKE_PREFIX_PATH="$prefix"
     cmake --build "$plugin/build"
-    ctest --test-dir "$plugin/build" --no-tests=error --output-on-failure
+    ctest --test-dir "$plugin/build" --no-tests=error --output-on-failure --output-junit "$work/$plugin/contract.xml"
 done
 biosphere sdk run torus/build count/build torus/rule.json cpu > counts.json
 python3 - <<'PY'
@@ -210,3 +210,55 @@ confusing step. Record assisted completions separately.
 A scripted rehearsal checks the instructions. It cannot establish how
 quickly a newcomer can design a new study, wrap an unfamiliar simulator
 or implement a metric independently.
+
+### Record a review locally
+
+A facilitator can use the installed recorder alongside the worksheet.
+Run these examples in a separate shell from the directory containing
+`application`. Before showing the participant the prompts, create a
+new sheet for this session. Use `first-use` only for a new participant,
+`returning` for someone with prior Biosphere experience or `automated`
+for a scripted rehearsal.
+
+```text
+recorder="$PWD/application/share/biosphere/first_use.py"
+python3 -I -B "$recorder" begin first-use session.json
+```
+
+The sheet has a random session code and identifies the package, guide,
+CLI, recorder and platform. Keep it outside the installation. For a
+tar installation without a manifest, add `--archive /path/to/package.tar.gz`
+before `begin` and before `check`. The recorder compares the installed CLI,
+guide and recorder with the named archive or offline manifest.
+
+Edit only the following entries in the sheet. Save after each task.
+
+- Enter elapsed whole seconds in `seconds`. For the starter enter
+  `queued_seconds` at the top level when a valid plan first reaches the
+  queue. Use `null` if no plan reached the queue.
+- Set `outcome` to `unaided`, `assisted` or `failed`. Set `help` to
+  `true` when the facilitator helped, including on a failed attempt.
+  Supplied guide commands are part of the exercise. Leave unstarted
+  tasks in place with their original values.
+- Code the first difficulty as `instructions`, `installation`, `command`,
+  `output`, `other` or `none`. Keep detailed anonymous notes separately.
+
+Before moving or removing the installation, substitute the actual working
+directory printed in part 1 and choose a new output file.
+
+```text
+python3 -I -B "$recorder" check session.json first-run.XXXXXXXX > review.json
+```
+
+The check reads saved artifacts and never runs participant programs.
+Exit 0 means the sheet is valid and every claimed completion has matching
+evidence. Failed and unstarted tasks remain visible even with exit 0.
+Exit 1 preserves a report with unverified claims. Exit 2 indicates a
+worksheet or package problem. Keep the original observations, including
+failed checks. A missing artifact cannot establish completion.
+
+The report contains codes, timings and digests. It excludes paths, logs
+and free text. Keep all files local unless the participant consents to
+sharing. The recorder cannot authenticate a person's identity, experience,
+elapsed time or degree of help. Have the facilitator attest to these
+separately. Never pool automated sessions with first-use observations.
