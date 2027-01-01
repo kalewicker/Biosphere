@@ -2,6 +2,7 @@
 #include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
 #include "engines/lattice/life.hpp"
+#include "io/storage/writer.hpp"
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
@@ -187,10 +188,14 @@ Generation load(const fs::path &output, const Json &job, Format format, uint32_t
     auto path = output / (key + ".manifest.json");
     if (!fs::is_regular_file(fs::symlink_status(path)))
         throw std::runtime_error("missing checkpoint manifest");
-    auto limit = format == Format::field ? 16384u : 4096u;
-    if (stop > 256)
-        limit += 9 * step; // Long Life population prefix.
-    auto raw = read(path, job.contains("birth_protocol") ? 4096 + 35 * 4096 : limit);
+    uint64_t limit = 4096;
+    if (format == Format::field)
+        limit = storage::field_manifest_bytes(step);
+    else if (format == Format::life)
+        limit = storage::life_manifest_bytes(stop);
+    else if (job.contains("birth_protocol"))
+        limit += 35 * 4096;
+    auto raw = read(path, limit);
     auto bytes = read(output / (key + suffix(format)),
                       format == Format::graph ? 28 + 16 * 4096 : 16 * 1024 * 1024 + 28);
     auto entry = manifest(job, format, step, bytes);

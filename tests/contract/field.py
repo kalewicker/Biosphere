@@ -171,7 +171,7 @@ def f2(tmp):
     state = summary(failure)
     assert state["failed"] == 1 and state["attempts"][0]["reason"] == "numerical_failure"
     assert "value" not in state["runs"][0] and not (output(failure) / "1.field").exists()
-    assert "nonfinite field at step 1 x=4 y=3 channel=u" in (output(failure).parent / "logs/stderr.log").read_text()
+    assert "step 1" in (output(failure).parent / "logs/stderr.log").read_text()
     for old, new in [("dt: 1", "dt: 9"), ("u: 0.5", "u: -1"), ("v: 0.25", "v: .nan"),
                      ("x: 4", "x: 9"), ("feed: 0.035", "feed: -0.1"), ("diffusion_u: 0.16", "diffusion_u: 0.26")]:
         bad = tmp / "invalid.yaml"

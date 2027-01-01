@@ -12,14 +12,32 @@ Grid grid_of(const Json &model) {
             p.at("height"),
             {p.at("diffusion_u"), p.at("diffusion_v"), p.at("feed"), p.at("kill")}};
 }
+namespace {
+bool within_budget(uint64_t sites, uint64_t stop, uint64_t every, uint64_t period) {
+    if (!stop || stop > checkpoint::max_grid_steps || !every || !period)
+        return false;
+    constexpr uint64_t frame_sites = 32ull << 20;
+    if (stop <= 256)
+        return sites * (stop + 1) <= frame_sites;
+    if (sites * (stop + 1) > 16 * frame_sites)
+        return false;
+    // Only the union of the two schedules is written, plus the final step.
+    unsigned frames = 0;
+    for (uint64_t step = 0; step <= stop; ++step)
+        if (step == stop || step % every == 0 || step % period == 0)
+            ++frames;
+    return frames <= 257 && sites * frames <= frame_sites;
+}
+} // namespace
 void preflight(const Json &lock) {
     const auto &recipe = lock.at("recipe");
     auto &execution = recipe.at("execution");
     auto grid = grid_of(recipe.at("model"));
     auto steps = execution.at("stop").at("at").get<uint64_t>();
+    const auto &record = recipe.at("record");
     auto budget = execution.at("budget_per_run").at("host_mib").get<uint64_t>() << 20;
     if (grid.size() > 1024 * 1024 || grid.size() * sizeof(Cell) * 8 > budget ||
-        grid.size() * (steps + 1) > 32 * 1024 * 1024)
+        !within_budget(grid.size(), steps, record.at("snapshot_every"), record.at("checkpoint_every")))
         throw std::runtime_error("field host buffer or work budget exceeded");
 }
 int worker(const fs::path &input, const fs::path &output, Factory &create, checkpoint::Hook hook) {
@@ -29,7 +47,7 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
     uint32_t start = 0, stop = job.at("stop"), every = job.at("record").at("snapshot_every"),
              period = job.at("record").at("checkpoint_every");
     if (grid.width < 3 || grid.height < 3 || grid.size() > 1024 * 1024 || !every || !period ||
-        !stop || stop > 256)
+        !stop || (stop > 256 && !within_budget(grid.size(), stop, every, period)))
         throw std::runtime_error("invalid field worker request");
     std::vector<Cell> initial;
     if (job.contains("restore")) {

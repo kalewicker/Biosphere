@@ -1,3 +1,4 @@
+#include "core/evidence.hpp"
 #include "engines/external/live.hpp"
 #include "engines/field/field.hpp"
 #include "engines/hypergraph/hypergraph.hpp"
@@ -299,7 +300,7 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         (lock.at("profile") == "hypergraph" && outcome.at("state") == "stopped")) {
         if (outcome.contains("evidence_sha256") &&
             outcome.at("evidence_sha256").get<std::string>() !=
-                digest(read(dir / "output/evidence.json", 65536)))
+                digest(read(dir / "output/evidence.json", evidence_limit(lock.at("profile") == "field"))))
             throw std::runtime_error("corrupt attempt evidence at " + dir.string());
         auto result = read(dir / "output/result.json", 65536);
         auto parsed = parse_json(result);
@@ -340,7 +341,10 @@ Json inherited(const Json &lock, const std::string &run) {
 
 Json local_samples(const fs::path &dir, const Json &entry) {
     auto marker = dir / "output" / (std::to_string(position(entry)) + ".manifest.json");
-    auto bytes = read(marker, 4096 + 35 * 4096);
+    auto limit = entry.at("schema") == "BSGRAY01"
+                     ? storage::field_manifest_bytes(checkpoint::max_grid_steps)
+                     : 4096 + 35 * 4096;
+    auto bytes = read(marker, limit);
     if (digest(bytes) != entry.at("manifest_sha256").get<std::string>())
         throw std::runtime_error("measurement manifest changed");
     return parse_json(bytes).at("samples");

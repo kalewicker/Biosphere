@@ -96,7 +96,8 @@ def observe(root):
             item.update(samples=[dict(time=lock.get("restore", {}).get("tick", 0))],
                         failure="no accepted evidence")
             continue
-        evidence = verified(output / "evidence.json", outcome["evidence_sha256"], 65536)
+        limit = 256 * 1024 if kind == "field" else 65536
+        evidence = verified(output / "evidence.json", outcome["evidence_sha256"], limit)
         trace = json.loads(evidence)
         item["provenance"].update(evidence_sha256=outcome["evidence_sha256"], backend=trace["backend"])
         record = lock["recipe"]["record"]

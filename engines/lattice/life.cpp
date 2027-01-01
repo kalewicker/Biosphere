@@ -21,7 +21,7 @@ int cadence(const Json &record, const std::string &reducer) {
 }
 std::string filename(int tick) { return std::to_string(tick) + ".life"; }
 bool within_work_budget(uint64_t cells, int stop, size_t jobs, const Json &record) {
-    if (stop < 1 || stop > checkpoint::max_life_ticks || jobs * (stop + 1) > 64 * 257)
+    if (stop < 1 || stop > checkpoint::max_grid_steps || jobs * (stop + 1) > 64 * 257)
         return false;
     constexpr uint64_t short_limit = 128ull << 20;
     const auto work = cells * (stop + 1) * jobs;

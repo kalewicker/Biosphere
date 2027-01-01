@@ -15,6 +15,12 @@ sys.path.insert(0, str(ROOT / "benchmarks"))
 from grids import conditions, metadata, spread
 
 LONG = "biosphere.long-life-overhead.v1"
+LONG_FIELD = "biosphere.long-field-overhead.v1"
+PROFILES = {
+    "biosphere.overhead.v1": (["life", "field"], 256),
+    LONG: (["life"], 4096),
+    LONG_FIELD: (["field"], 4096),
+}
 WIDTH = {"life": 496, "field": 352}
 TREATMENTS = {"life": ["torus", "wall"], "field": ["periodic"]}
 
@@ -34,6 +40,8 @@ def recipe(directory, engine, backend, smoke, extended=False):
         doc["record"]["observations"][1]["every"] = steps
         doc["analysis"]["endpoints"][0]["at"] = steps
     else:
+        if extended:
+            doc["study"]["question"] = "How does a central perturbation diffuse over 4096 steps?"
         doc["model"]["initial"]["cells"][0].update(x=width // 2, y=width // 2)
         doc["record"]["snapshot_every"] = steps
     return doc
@@ -127,13 +135,12 @@ def summarize(point, steps=256):
 
 def verify(report):
     accelerator = report["accelerator"]
-    extended = report["schema"] == LONG
-    steps = 4096 if extended else 256
-    engines = ["life"] if extended else WIDTH
+    if report["schema"] not in PROFILES:
+        raise ValueError("unknown overhead profile")
+    engines, steps = PROFILES[report["schema"]]
     expected = [(engine, b) for engine in engines for b in filter(None, ["cpu", accelerator])]
     if (
-        report["schema"] not in ("biosphere.overhead.v1", LONG)
-        or report["status"] != "complete"
+        report["status"] != "complete"
         or report["build"]["build_type"] != "Release"
         or (accelerator and accelerator != report["build"]["probe"])
         or [(p["engine"], p["backend"]) for p in report["points"]] != expected
@@ -169,12 +176,24 @@ def main():
         help="verify an existing receipt in place of a build directory",
     )
     parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
-    parser.add_argument(
-        "--long-life", action="store_true", help="run 4096 ticks per Life treatment"
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument(
+        "--long-life",
+        dest="profile",
+        action="store_const",
+        const=LONG,
+        help="run 4096 ticks per Life treatment",
+    )
+    profile.add_argument(
+        "--long-field",
+        dest="profile",
+        action="store_const",
+        const=LONG_FIELD,
+        help="run 4096 Gray–Scott steps",
     )
     args = parser.parse_args()
     if args.verify:
-        if args.output or args.accelerator or args.long_life:
+        if args.output or args.accelerator or args.profile:
             parser.error("verification takes a single receipt")
         report = json.loads(args.directory.read_bytes())
         verify(report)
@@ -184,16 +203,15 @@ def main():
     if not args.output:
         parser.error("output path required")
     directory = args.directory.resolve()
-    report = metadata(
-        directory, args.accelerator, LONG if args.long_life else "biosphere.overhead.v1"
-    )
-    steps = 4096 if args.long_life else 256
+    schema = args.profile or "biosphere.overhead.v1"
+    report = metadata(directory, args.accelerator, schema)
+    engines, steps = PROFILES[schema]
     start = time.perf_counter_ns()
     with args.output.open("x") as out:
         try:
-            for engine in ["life"] if args.long_life else WIDTH:
+            for engine in engines:
                 for backend in filter(None, ["cpu", args.accelerator]):
-                    doc = recipe(directory, engine, backend, False, args.long_life)
+                    doc = recipe(directory, engine, backend, False, steps == 4096)
                     point = {
                         "engine": engine,
                         "backend": backend,

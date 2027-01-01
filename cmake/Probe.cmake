@@ -137,6 +137,10 @@ foreach(engine IN ITEMS life field hypergraph graph particle agent token vm neur
 endforeach()
 
 if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME long_field_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
+           ${PROJECT_SOURCE_DIR}/tests/contract/checkpoint_grids.py $<TARGET_FILE:biosphere>
+           $<TARGET_FILE:e03-writer> ${BIOSPHERE_PROBE})
+  set_tests_properties(long_field_${BIOSPHERE_PROBE} PROPERTIES TIMEOUT 180 LABELS hardware)
   add_test(NAME families_${BIOSPHERE_PROBE} COMMAND ${Python3_EXECUTABLE}
            ${PROJECT_SOURCE_DIR}/tests/contract/families.py $<TARGET_FILE:biosphere>
            --device ${BIOSPHERE_PROBE})

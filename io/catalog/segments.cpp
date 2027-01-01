@@ -17,7 +17,7 @@ void emit(const fs::path &root, Json &segments, const Json &attempt, const Json 
     const bool selected = attempt.at("selected");
     const bool observed =
         selected || (attempt.at("state") == "stopped" && attempt.at("reason") != "paused");
-    if (first < 0 || first > last || last > checkpoint::max_life_ticks ||
+    if (first < 0 || first > last || last > checkpoint::max_grid_steps ||
         values.size() > static_cast<size_t>(last - first + 1) || (observed && values.empty()))
         throw std::runtime_error("invalid observation coverage");
     Json rows = Json::array();
@@ -126,7 +126,7 @@ Json query(const fs::path &root, int first, int last, const std::string &run,
         auto descriptor = parse_json(text(0));
         auto step = sqlite3_column_int64(stmt, 5);
         if (step < 0 || step > sqlite3_column_int64(stmt, 6) ||
-            sqlite3_column_int64(stmt, 6) > checkpoint::max_life_ticks ||
+            sqlite3_column_int64(stmt, 6) > checkpoint::max_grid_steps ||
             descriptor.at("first") != step ||
             descriptor.at("last") != sqlite3_column_int64(stmt, 6) ||
             descriptor.at("run_id") != text(1) || descriptor.at("attempt_id") != text(2) ||

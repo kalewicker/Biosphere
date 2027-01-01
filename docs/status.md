@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Long Gray–Scott campaigns](release.md#long-grayscott-campaigns) support 4,096 steps with bounded writes and full center histories. M1 Pro paired process overhead was 17.22% on CPU and 18.17% on Metal. The 5% target remains open.
+
 [Long Life campaigns](release.md#long-life-campaigns) support 4,096 ticks, pinned recovery and indexed count queries. The M1 Pro paired process overhead medians were 3.72% on CPU and 3.87% on Metal. The spread and the Metal inner-loop comparison leave qualification open.
 
 [Gray–Scott validation](release.md#grayscott-validation-cost) reduced median paired campaign time by 7.58% on CPU and 7.29% on Metal on the M1 Pro. Both updated overhead medians remain above 5%.

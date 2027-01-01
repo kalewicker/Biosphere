@@ -1,3 +1,4 @@
+#include "core/evidence.hpp"
 #include "core/child_wait.hpp"
 #include "core/api.hpp"
 #include "engines/external/live.hpp"
@@ -36,7 +37,7 @@ Json collect(const fs::path &dir, bool field) {
                         {"result_sha256", digest(data)}};
         auto evidence = dir / "output/evidence.json";
         if (fs::exists(evidence)) {
-            auto raw = read(evidence, 65536);
+            auto raw = read(evidence, evidence_limit(field));
             parse_json(raw);
             outcome["evidence_sha256"] = digest(raw);
         }

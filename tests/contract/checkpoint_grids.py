@@ -12,7 +12,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-CLI, WRITER = (Path(p).resolve() for p in sys.argv[1:])
+CLI, WRITER = (Path(p).resolve() for p in sys.argv[1:3])
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 
@@ -235,6 +235,80 @@ def long_life(tmp):
         assert "work budget exceeded" in invoke("plan", recipe, code=2)
 
 
+def long_field(tmp, backend):
+    recipe = tmp / "long-field.yaml"
+    doc = json.loads(invoke("plan", EXAMPLES / "gray-scott.yaml"))["recipe"]
+    doc["execution"]["backend"] = backend
+    doc["model"]["initial"]["cells"][0]["v"] = 1e20
+    recipe.write_text(json.dumps(doc))
+    overflow = tmp / "overflow"
+    invoke("run", recipe, overflow, code=1)
+    (out,) = outputs(overflow).values()
+    assert (
+        "nonfinite field at step 1 x=4 y=3 channel=u"
+        in (out.parent / "logs/stderr.log").read_text()
+    )
+
+    # Slowly varying numbers keep both center channels long enough to exercise
+    # the old 144 KiB catalog limit even on a small grid.
+    doc["model"]["parameters"].update(diffusion_u=0, diffusion_v=0, feed=0.00001, kill=0.0001)
+    doc["model"]["initial"]["cells"][0].update(u=0.637, v=0.001)
+    doc["execution"]["stop"]["at"] = 4096
+    doc["record"].update(checkpoint_every=4000, snapshot_every=4096)
+    recipe.write_text(json.dumps(doc))
+    storage = json.loads(invoke("plan", recipe))["storage"]
+    assert storage["manifest_bytes_upper_bound"] == 3 * (1024 + 56 * 4097)
+    clean = tmp / "field-clean"
+    invoke("run", recipe, clean)
+    ref = outputs(clean)
+    (out,) = ref.values()
+    assert (out / "4000.manifest.json").stat().st_size > 4096 + 35 * 4096
+    assert (out / "evidence.json").stat().st_size > 65536
+    assert summary(clean)["field"][0]["backend"] == backend
+
+    def values(root):
+        rows = json.loads(invoke("query", root, 0, 4096))["rows"]
+        assert len(rows) == 8194 and all(r["valid"] for r in rows)
+        return sorted((r["series"], r["step"], r["value"]) for r in rows)
+
+    sys.path.insert(0, str(EXAMPLES.parent))
+    from science.measurements.campaign import observe
+
+    (observations,) = observe(clean)
+    assert [s["time"] for s in observations["samples"]] == [0, 4096]
+    assert all("state" in s for s in observations["samples"])
+    expected = values(clean)
+    invoke("reindex", clean)
+    assert values(clean) == expected
+    child = tmp / "field-child"
+    if backend == "cpu":
+        broken = tmp / "field-broken"
+        invoke("run", recipe, broken, code=1, phase="pressure", step=4096)
+        invoke("restore", broken, "latest", child)
+        check_child(broken, child, 4000, ref, "field", 4096)
+    else:
+        invoke("restore", clean, 4000, child)
+        (resumed,) = outputs(child).values()
+        assert sha(resumed / "4096.field") == sha(out / "4096.field")
+    assert summary(child)["sample_streams"][0]["inherited"] == 4000
+    assert values(child) == expected
+
+    for key in ("work", "frames", "volume", "ticks"):
+        bad = json.loads(json.dumps(doc))
+        if key == "ticks":
+            bad["execution"]["stop"]["at"] = 4097
+        elif key == "work":
+            bad["model"]["parameters"].update(width=512, height=256)
+        elif key == "frames":
+            bad["record"].update(snapshot_every=16, checkpoint_every=17)
+        else:
+            bad["model"]["parameters"].update(width=511, height=256)
+            bad["record"].update(snapshot_every=16, checkpoint_every=16)
+        recipe.write_text(json.dumps(bad))
+        error = invoke("plan", recipe, code=2)
+        assert key == "ticks" or "work budget exceeded" in error
+
+
 def project(tmp):
     manifest = tmp / "queue.json"
     root = tmp / "project"
@@ -268,6 +342,9 @@ if not __debug__:
     raise RuntimeError("assertions required")
 with TemporaryDirectory() as folder:
     base = Path(folder)
+    if len(sys.argv) == 4:
+        long_field(base, sys.argv[3])
+        sys.exit(0)
     fault_cli = base / "biosphere"
     shutil.copy2(CLI, fault_cli)
     shutil.copytree(CLI.parent / "project-runtime", base / "project-runtime")
@@ -278,5 +355,6 @@ with TemporaryDirectory() as folder:
         shutil.copy2(WRITER, base / ("biosphere-" + ext))
         exercise(base / ext, EXAMPLES / recipe, ext, period, stop)
     long_life(base)
+    long_field(base, "cpu")
     rolling(base)
     project(base)

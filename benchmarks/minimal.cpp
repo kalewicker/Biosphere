@@ -21,11 +21,7 @@ static auto &create_backend = engine::cpu;
 
 int main(int argc, char **argv) {
     const bool smoke = argc == 2 && std::string_view(argv[1]) == "--smoke";
-#ifdef MINIMAL_LIFE
     const bool extended = argc == 2 && std::string_view(argv[1]) == "--long";
-#else
-    constexpr bool extended = false;
-#endif
     if (!smoke && !extended && argc != 1)
         return 2;
     const unsigned steps = smoke ? 8 : (extended ? 4096 : 256);

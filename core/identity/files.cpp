@@ -1,3 +1,4 @@
+#include "core/evidence.hpp"
 #include "core/api.hpp"
 #include <array>
 #include <cerrno>
@@ -96,9 +97,13 @@ Json parse_json(const std::string &data) {
     });
 }
 Json evidence(const fs::path &dir, const Json &outcome) {
-    auto raw = read(dir / "output/evidence.json", 65536);
+    auto raw = read(dir / "output/evidence.json", evidence_limit(true));
     if (digest(raw) != outcome.at("evidence_sha256").get<std::string>())
         throw std::runtime_error("attempt evidence digest mismatch");
-    return parse_json(raw);
+    auto trace = parse_json(raw);
+    if (raw.size() > evidence_limit(false) &&
+        trace.value("operation", "") != "field.gray_scott.step.v1")
+        throw std::runtime_error("oversized non-field evidence");
+    return trace;
 }
 } // namespace biosphere

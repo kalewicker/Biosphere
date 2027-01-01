@@ -265,6 +265,34 @@ python3 -B benchmarks/overhead.py --verify benchmarks/receipts/long-life-m1-pro.
 ctest --preset macos-metal -R '^(campaign_overhead|checkpoint_grids)$' --output-on-failure
 ```
 
+### Long Gray–Scott campaigns
+
+The [4,096-step measurement](../benchmarks/receipts/long-field-m1-pro.json)
+uses a 352² periodic field with the same central perturbation, rates,
+endpoint persistence and timing protocol as the 256-step comparison.
+The first attempt failed because the launcher applied a 64 KiB evidence
+limit to a full field trace. After increasing the [native field evidence
+budget](../protocols/gray-scott-v1.md), a new run completed all pairs.
+All 16 campaign endpoints, including first launch and warm-up, matched
+the minimal loop on their respective devices. This checks same-backend
+agreement. It does not establish FP32 accuracy over the full trajectory.
+
+| Backend | Minimal s | Campaign s | Paired overhead median (range) | Against step loop only |
+|---|---:|---:|---:|---:|
+| CPU | 1.584 | 1.855 | 17.22% (16.35% to 17.39%) | 17.87% |
+| Metal | 1.268 | 1.507 | 18.17% (−7.72% to 34.19%) | 24.88% |
+
+Both medians exceed 5%. The longer horizon alone leaves substantial
+overhead. The timings include mandatory finite checks, center sampling,
+storage pressure checks and reporting. They cannot attribute costs to
+individual operations. Metal timing varied widely.
+
+```sh
+python3 -B benchmarks/overhead.py build/macos-metal build/long-field.json --long-field --accelerator metal
+python3 -B benchmarks/overhead.py --verify benchmarks/receipts/long-field-m1-pro.json
+ctest --preset macos-metal -R '^(campaign_overhead|checkpoint_grids|long_field_metal|hardware_receipts)$' --output-on-failure
+```
+
 ### Gray–Scott validation cost
 
 The M1 Pro [worker comparison](../benchmarks/receipts/field-compare-m1-pro.json)
