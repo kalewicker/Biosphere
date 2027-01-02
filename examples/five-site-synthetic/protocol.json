@@ -1,0 +1,69 @@
+{
+  "model_revision": "demo-v1",
+  "source_sha256": "270c0d536da1e328c882cda409fc95a131d86851b817f538836313cad3b9ed03",
+  "gate_definitions_sha256": "68fc88688070d6bfdb9f8288af72ebd75ca0f4515e32db2aa73cb506625759a5",
+  "sites": [
+    {
+      "id": "parent",
+      "balance_pA": -2,
+      "initial_state_sha256": "955e60e128712156bc1c4beb4e51536b27f710d6b956c96cecbf3fd6223e7811"
+    },
+    {
+      "id": "branch_a",
+      "balance_pA": -1,
+      "initial_state_sha256": "3a6401fde006a5a9fd4b2b46fdd0148f4371b218c583b6d117b62a499946d63b"
+    },
+    {
+      "id": "branch_b",
+      "balance_pA": 0,
+      "initial_state_sha256": "1cb645cc232994ad5c5296f064af494b8cbd7d35d6573ad8204dbdbebc410ccc"
+    },
+    {
+      "id": "tip_a",
+      "balance_pA": 1,
+      "initial_state_sha256": "523c3ead996a24c8fcb5cbb46d11dbe6d7ea9b7abfa43d2d50a373bd87276d3b"
+    },
+    {
+      "id": "tip_b",
+      "balance_pA": 2,
+      "initial_state_sha256": "abe90435c62b1d7aa8226ae3a507a2499ce5efc751fbbbd01858765a73015a23"
+    }
+  ],
+  "parent": "parent",
+  "units": {
+    "time": "ms",
+    "voltage": "mV",
+    "balance": "pA",
+    "calcium": "mM",
+    "positive_calcium_integral": "mM*ms",
+    "signed_charge": "fC",
+    "weight": "1"
+  },
+  "observers": {
+    "parent_mean_ms": 20,
+    "positive_calcium_ms": 30
+  },
+  "quadrature": "left_rectangle",
+  "resting_mV": -76,
+  "voltage_clamp": false,
+  "reset": "each_copy_each_episode",
+  "levels": [
+    0.72,
+    0.73,
+    0.74,
+    0.75,
+    0.76,
+    0.77,
+    0.78,
+    0.79,
+    0.8,
+    0.81,
+    0.82,
+    0.83,
+    0.84,
+    0.85,
+    0.86,
+    0.87,
+    0.88
+  ]
+}

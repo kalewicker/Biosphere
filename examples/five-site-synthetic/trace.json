@@ -1,0 +1,255 @@
+{
+  "role": "synthetic",
+  "protocol_sha256": "a552af86fdd758efc3c02837624a3e69db2a94bfa9fd4a73d54b775fd4d89178",
+  "calibration_sha256": "0e30e48fef2c2e195fa2bdcd6084ec85d74c9823544b6e927f21e14828f7694b",
+  "site_order": [
+    "parent",
+    "branch_a",
+    "branch_b",
+    "tip_a",
+    "tip_b"
+  ],
+  "episode_id": "synthetic-001",
+  "copies": [
+    {
+      "id": "copy0",
+      "level_index": 8,
+      "schedule": [
+        {
+          "site": "branch_a",
+          "time_ms": 5,
+          "level_index": 8
+        }
+      ],
+      "samples": [
+        {
+          "time_ms": 0,
+          "voltage_mV": [
+            -76,
+            -76,
+            -76,
+            -76,
+            -76
+          ],
+          "calcium_mM": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_ms": 10,
+          "voltage_mV": [
+            -75,
+            -74,
+            -73,
+            -72,
+            -71
+          ],
+          "calcium_mM": [
+            0.001,
+            0.002,
+            0.003,
+            0.004,
+            0.005
+          ]
+        },
+        {
+          "time_ms": 20,
+          "voltage_mV": [
+            -76,
+            -76,
+            -76,
+            -76,
+            -76
+          ],
+          "calcium_mM": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_ms": 30,
+          "voltage_mV": [
+            -76,
+            -76,
+            -76,
+            -76,
+            -76
+          ],
+          "calcium_mM": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parent_mean_mV": -75.5,
+      "positive_calcium_mM_ms": [
+        0.01,
+        0.02,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "signed_HVA_fC": [
+        0,
+        -1,
+        -2,
+        -3,
+        -4
+      ],
+      "signed_LVA_fC": [
+        0,
+        -2,
+        -3,
+        -4,
+        -5
+      ],
+      "spike_count": 0,
+      "action_probability": 0.4,
+      "eligibility": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "weight": [
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "id": "copy1",
+      "level_index": 9,
+      "schedule": [
+        {
+          "site": "branch_b",
+          "time_ms": 5,
+          "level_index": 9
+        }
+      ],
+      "samples": [
+        {
+          "time_ms": 0,
+          "voltage_mV": [
+            -76,
+            -76,
+            -76,
+            -76,
+            -76
+          ],
+          "calcium_mM": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_ms": 10,
+          "voltage_mV": [
+            -74,
+            -72,
+            -70,
+            -68,
+            -66
+          ],
+          "calcium_mM": [
+            0.001,
+            0.002,
+            0.003,
+            0.004,
+            0.005
+          ]
+        },
+        {
+          "time_ms": 20,
+          "voltage_mV": [
+            -76,
+            -76,
+            -76,
+            -76,
+            -76
+          ],
+          "calcium_mM": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time_ms": 30,
+          "voltage_mV": [
+            -76,
+            -76,
+            -76,
+            -76,
+            -76
+          ],
+          "calcium_mM": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "parent_mean_mV": -75.0,
+      "positive_calcium_mM_ms": [
+        0.01,
+        0.02,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "signed_HVA_fC": [
+        0,
+        -1,
+        -2,
+        -3,
+        -4
+      ],
+      "signed_LVA_fC": [
+        0,
+        -2,
+        -3,
+        -4,
+        -5
+      ],
+      "spike_count": 0,
+      "action_probability": 0.6,
+      "eligibility": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4
+      ],
+      "weight": [
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  ],
+  "action": 1,
+  "reward": 1
+}

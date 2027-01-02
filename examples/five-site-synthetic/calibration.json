@@ -1,0 +1,16 @@
+{
+  "role": "synthetic",
+  "revision": "demo-cal-v1",
+  "protocol_sha256": "a552af86fdd758efc3c02837624a3e69db2a94bfa9fd4a73d54b775fd4d89178",
+  "site_order": [
+    "parent",
+    "branch_a",
+    "branch_b",
+    "tip_a",
+    "tip_b"
+  ],
+  "coefficients": {
+    "gain": 1.25,
+    "offset": 0
+  }
+}

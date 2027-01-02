@@ -375,6 +375,12 @@ def main():
     studio = sub.add_parser("studio", help="open the Qt desktop and attach to local projects")
     studio.add_argument("directory", nargs="?", type=Path)
     studio.add_argument("--library", type=Path, help="private Studio metadata directory")
+    bridge = sub.add_parser("five-site", help="validate and display a pinned recording")
+    bridge.add_argument("directory", type=Path)
+    bridge.add_argument("--manifest-sha256", required=True)
+    bridge.add_argument("--calibration-sha256", required=True)
+    bridge.add_argument("--synthetic", action="store_true", help="accept only synthetic fixtures")
+    bridge.add_argument("--sample", type=int, help="one zero-based sample per copy")
     args = parser.parse_args()
     try:
         action = args.action
@@ -387,7 +393,14 @@ def main():
                 ) from exc
             return launch(args.bin, args.directory, args.library)
         code = 0
-        if action == "laws":
+        if action == "five-site":
+            from engines.neural.five_site import playback
+
+            result = playback(
+                args.directory, args.manifest_sha256, args.calibration_sha256,
+                args.synthetic, args.sample
+            )
+        elif action == "laws":
             result = laws.execute(args)
         elif action == "template":
             result = portable.execute(args)

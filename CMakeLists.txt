@@ -78,6 +78,9 @@ endforeach()
 add_dependencies(biosphere biosphere-trace)
 install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphere-hypergraph biosphere-rules biosphere-neural biosphere-projection
         RUNTIME DESTINATION bin)
+install(FILES examples/five-site-synthetic/manifest.json examples/five-site-synthetic/protocol.json
+              examples/five-site-synthetic/calibration.json examples/five-site-synthetic/trace.json
+        DESTINATION share/biosphere/examples/five-site-synthetic)
 install(FILES examples/regional-life.yaml examples/regional-increments.yaml examples/increment-world.yaml
               examples/swap-middle.yaml examples/split-edge.yaml examples/ordered-world.yaml
               examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json examples/neuro-lif.json examples/neuro-reward.json
@@ -576,6 +579,10 @@ if(BUILD_TESTING)
     add_test(NAME queue_actions COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/queue_actions.py $<TARGET_FILE:biosphere>)
     set_tests_properties(queue_actions PROPERTIES TIMEOUT 100)
+    if(UNIX)
+      add_test(NAME neuro_five_site COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/neuro_five_site.py $<TARGET_FILE:biosphere>)
+    endif()
     add_test(NAME neuro_studio COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/neuro_studio.py $<TARGET_FILE:biosphere>)
     add_test(NAME studio_reconnect COMMAND ${Python3_EXECUTABLE} -I -B

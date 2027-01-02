@@ -1,0 +1,13 @@
+{
+  "schema": "biosphere.five-site.v1",
+  "study": "fixture",
+  "role": "synthetic",
+  "access": "read_only",
+  "allow_full_cell_holdout": false,
+  "permit_new_integration": false,
+  "files": {
+    "protocol.json": "a552af86fdd758efc3c02837624a3e69db2a94bfa9fd4a73d54b775fd4d89178",
+    "calibration.json": "0e30e48fef2c2e195fa2bdcd6084ec85d74c9823544b6e927f21e14828f7694b",
+    "trace.json": "8cbf54e017163f0b8cdba62aa48f64a36882c8fe7ee23fe0711e3907dea6a1ca"
+  }
+}
