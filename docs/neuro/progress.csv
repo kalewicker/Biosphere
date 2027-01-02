@@ -1,0 +1,110 @@
+id,gate,profile,requires,status,coverage,finding,evidence,remaining_check
+CORE01,R00,host,,Implemented,Demonstrated,Inherited inventory and old-world baseline,docs/neuro/audit.csv benchmarks/receipts/neuro-r00-3fc39ff.json benchmarks/receipts/neuro-progress-0ec77c1.json,Review all 127 mappings and the retained Life baseline independently.
+CORE02,R00,host,CORE01,Implemented,Demonstrated,Mac-only installation and explicit device refusals,tests/contract/neuro_baseline.py tests/contract/placement.py benchmarks/apple_e02.py benchmarks/receipts/neuro-progress-0ec77c1.json,Review the 12 required Apple routes and the 36 deferred routes against their original receipts.
+CORE03,R00,host,CORE01,Implemented,Demonstrated,"Versioned point identity, dimensions and timing",engines/neural/circuit.cpp tests/contract/neuro_circuit.py,Review stale-generation refusals and the legacy checkpoint pin across versions.
+CORE04,R11,native,"CORE02,CORE03",Implemented,Demonstrated,"Point ring wrap, simultaneous inputs and ordered restart",tests/contract/point_batch.py benchmarks/receipts/neuro-batch-m1-pro.json,Review event equality under contention and bind both providers to the same reviewed revision.
+CORE05,R11,native,CORE04,Active,Partial,Point and plastic state cross device boundaries,tests/contract/point_batch.py tests/contract/neuro_learning.py,Publish two durable generations and demonstrate recovery of the older one after chunk corruption.
+CORE06,R11,host,CORE03,Active,Partial,Adapter capabilities and rejection of unsupported restores,tests/contract/external_state.py tests/contract/learner.py,Open a historical neural report with hidden state and verify that Studio exposes playback only.
+CORE07,R12,native,"CORE05,CELL07",Planned,Related,Separate point and cable clocks,engines/neural/cable.cpp engines/neural/circuit.cpp,Connect a rate source through a spiking relay to a branched receiver and compare charge under storage permutation.
+CORE08,R15,native,CORE07,Planned,Related,SDK environment clock recovery,tests/contract/environment_recovery.py,Resume just before a slow neural exchange and reconcile both charge and resources.
+CORE09,R20,host,CORE08,Planned,Related,Offline attempt histories,tests/contract/offline_history.py,Migrate copies and reopen reports across the entire affected Apple acceptance suite.
+MTL01,R00,metal,CORE02,Implemented,Demonstrated,Packaged shader probe and guarded tail sizes,tests/contract/point_metal.py benchmarks/receipts/neuro-point-metal-m1-pro.json benchmarks/receipts/neuro-progress-0ec77c1.json,Review the fresh relocated probe against the earlier shader receipt and verify packaging independently.
+MTL02,R11,metal,MTL01,Active,Partial,Shared and private buffers with synchronous sample validation,compute/metal/point_batch.inc tests/contract/point_batch.py,"Delay a consumer, inject a stale generation and demonstrate bounded allocation under backpressure."
+MTL03,R11,native,"MTL02,CORE04",Active,Partial,"Resident gather and scatter, deterministic ring and sparse currents",compute/metal/point.metal tests/contract/point_batch.py,Compare alternative event expansion and required sparse variants on tails and heavy contention.
+MTL04,R11,metal,MTL03,Active,Partial,"LIF crossover, post-run drawing, missing-kernel refusal",benchmarks/neuro_crossover.py benchmarks/check_crossover.py docs/neuro/crossover.md,"Cover AdEx and skewed fan-in, compare push and pull, record admission and profile capture gaps."
+MTL05,R12,native,MTL03,Planned,Related,CPU branch oracle only,tests/contract/neuro_cable.py,"Build and compare Metal channel updates and branch solves across P04, including singular rates."
+MTL06,R13,native,MTL05,Planned,Gap,Five-site device kernel,-,Run P03 physical episodes separately from replay and account for padded bytes and masked events.
+MTL07,R15,native,MTL05,Planned,Related,Explicit contact retirement on device,tests/contract/neuro_learning.py,Exercise growth and conservative topology exchanges on Metal with a long fixed-size memory check.
+MTL08,R17,native,MTL03,Planned,Related,Legacy sparse device execution,tests/contract/neural.py,Compare dense controllers and sparse plasticity on the same named workloads and precision profiles.
+MTL09,R18,native,MTL04,Planned,Related,Post-run plot and older preview controls,docs/neuro/crossover.md tests/contract/slow_preview.py,Run P05 and P06 while dropping a live preview and proving recording continuity.
+MTL10,R20,metal,"MTL06,MTL07,MTL08,MTL09",Planned,Related,Older device qualification harness,tests/contract/e13.py,Complete sustained P07 and P08 with protected workloads and thermal evidence.
+CELL01,R11,native,CORE04,Active,Partial,Legacy recurrent rates and delayed learner,engines/neural/sparse.cpp tests/contract/neural.py tests/contract/neural_kernel.cpp,"Add Boolean XOR and write conflicts, activation-specific affine oracles and continuous leak refinement."
+CELL02,R11,native,CELL01,Implemented,Demonstrated,"LIF crossing, silent asymptote and refractory restart",tests/contract/neuro_circuit.py tests/contract/point_metal.py benchmarks/receipts/neuro-circuit-cpu-v1.json benchmarks/receipts/neuro-progress-0ec77c1.json,Review the CPU and Metal trajectories after CELL01 closes.
+CELL03,R11,native,CELL02,Planned,Gap,Adaptive exponential dynamics,-,"Demonstrate adaptation increments, threshold refinement and controlled overflow handling."
+CELL04,R11,native,CELL02,Planned,Gap,Quadratic spiking dynamics,-,Separate two firing regimes against an independent fine-step reference.
+CELL05,R12,native,"CELL02,MTL05",Planned,Gap,Classical membrane channels,-,"Verify singular rate limits, resting current, clamp transients and convergent spikes on both devices."
+CELL06,R12,native,CELL05,Planned,Gap,Extended channel library,-,"Exercise each channel separately with removal, temperature and stochastic controls."
+CELL07,R12,native,CELL05,Active,Partial,"CPU passive pair, dense Y comparison and straight-cable refinement",tests/contract/neuro_cable.py benchmarks/receipts/neuro-cable-cpu.json,Add matching Metal results and branched refinement preserving area and stimulus location.
+CELL08,R12,native,"CELL07,CELL06",Planned,Gap,Active dendritic propagation,-,"Locate local plateaus, inhibition and backpropagation with independent branch and parent traces."
+CELL09,R12,native,CELL08,Planned,Gap,Calcium dynamics,-,"Balance signed currents against free, buffered, cleared and transferred calcium under refinement."
+CELL10,R15,native,CELL09,Planned,Gap,Slow cell programs,-,"Restart transport, signaling, turnover, regulation and structural state on independent clocks."
+CELL11,R12,native,CELL06,Planned,Gap,Phenotype classification,-,Separate invalid recordings from positive and negative responses for each expected firing pattern.
+SYN01,R11,native,CELL02,Active,Partial,Delayed exponential current delivery,tests/contract/point_batch.py engines/neural/circuit.cpp,Add conductance and reversal-potential cases with coincident arrivals and wraparound.
+SYN02,R11,native,SYN01,Planned,Gap,Probabilistic release and short-term plasticity,-,"Test paired release fractions, independent opportunities and both deterministic endpoints."
+SYN03,R11,native,SYN01,Planned,Related,Legacy modulation rule,engines/neural/sparse.cpp,"Test signed Hebbian changes, the Oja equilibrium and BCM history including frozen state."
+SYN04,R11,native,SYN02,Active,Partial,"Pair and triplet timing, eligibility, signed reward and masks",tests/contract/neuro_learning.py docs/neuro/learning.md,Complete per-rule restart and release interactions after SYN02 and retain paired provider evidence.
+SYN05,R12,native,"SYN01,CELL09",Planned,Gap,Receptor mechanisms,-,"Isolate all four receptor presets, reconcile calcium and test simultaneous inputs."
+SYN06,R12,native,"SYN01,CELL07",Planned,Related,Intracellular axial conservation,tests/contract/neuro_cable.py,Implement intercellular electrical coupling and verify a cycle with a joint solve.
+SYN07,R12,native,"SYN04,SYN05",Planned,Related,Separate induction and expression controls,tests/contract/neuro_learning.py,Demonstrate calcium locality and reversible modulation with opposite-site controls.
+SYN08,R14,native,"SYN03,SYN04",Planned,Gap,Long-term regulation,-,"Test tags, shared resource contention, consolidation, scaling and metaplasticity independently."
+SYN09,R14,native,SYN08,Active,Partial,Retirement journal and cancellation of scheduled delivery,tests/contract/neuro_learning.py,"Test movement, identity reuse, stale delivery and bounded custom rules."
+RED01,R11,host,CORE06,Blocked,Partial,Synthetic physical playback and separate V4-062 score audit,tests/contract/neuro_five_site.py engines/neural/learning_archive.py docs/neuro/five-site.md,Obtain approved V4-041 physical recording and calibration pins or formally revise scope. Keep the holdout sealed.
+RED02,R13,native,"RED01,CELL09,SYN07,MTL06",Planned,Related,Stored score contrasts,engines/neural/learning_archive.py,Integrate matched physical five-site episodes and learner trajectories with the source observers.
+RED03,R13,host,RED02,Planned,Gap,Reduction generator,-,Build all candidate families with explicit mappings and active state counts.
+RED04,R13,analysis,RED03,Planned,Related,Historical arm comparisons,engines/neural/learning_archive.py,Detect a planted causal mismatch despite observational agreement on fresh paired data.
+RED05,R13,analysis,RED04,Planned,Related,Point solver timing only,docs/neuro/crossover.md,"Publish a scoped certificate with failures, timing without caches, bytes and applicability limits."
+RED06,R13,native,RED03,Planned,Gap,Reduced model execution,-,Deploy a reduced study with matched stimuli and explicit rejection of unavailable interventions.
+RED07,R20,native,"RED05,RED06",Planned,Gap,Adaptive fidelity transitions,-,"Test identity and passive switches with shadow comparisons, hysteresis and rollback."
+RED08,R20,analysis,RED07,Planned,Gap,Switching boundary evidence,-,Challenge off-domain stimuli and pending events under matched fixed and adaptive schedules.
+DEV01,R14,native,"CORE05,SYN09",Planned,Related,Legacy matched developmental exposure,tests/contract/development.py,Replay founder differentiation and guidance from an interrupted neural growth transaction.
+DEV02,R14,native,DEV01,Planned,Related,Deletion of a point contact,tests/contract/neuro_learning.py,"Demonstrate branch and axon growth, wiring and pruning with conserved state and event identity."
+DEV03,R14,native,DEV02,Planned,Related,Earlier exposure timing controls,tests/contract/development.py,"Measure maturation and map formation under spontaneous, frozen and shuffled input."
+DEV04,R14,native,DEV02,Planned,Gap,Tissue repair and transplantation,-,Compare lesion and sham regrowth and refuse incompatible interfaces.
+DEV05,R14,analysis,"DEV03,DEV04",Planned,Related,Agent inheritance and carryover,tests/contract/inheritance.py,Complete all eight neural inheritance arms with explicit reset and transfer accounting.
+ECO01,R15,native,"MTL07,CORE08",Planned,Related,Agent allocation and resource accounting,tests/contract/agent.py,"Reconcile neural maintenance, activity, plasticity, growth and recovery against supply."
+ECO02,R15,native,"ECO01,DEV04",Planned,Gap,Glial regulation,-,Isolate each glial mechanism and preserve in-flight delivery times through delay changes.
+ECO03,R15,native,ECO01,Planned,Related,Field solver and generic coupled restart,tests/contract/field.py tests/contract/environment_recovery.py,"Prove amount conservation across neural exchange, grid refinement and interrupted transfer."
+ECO04,R15,native,ECO03,Planned,Related,Differential intracellular voltage,tests/contract/neuro_cable.py,"Validate finite extracellular sources, inverse conductivity, cancellation and reference invariance."
+ECO05,R15,native,ECO04,Planned,Gap,Ephaptic effects,-,"Compare live, replayed, shuffled, passive and removed fields at fixed wiring."
+ECO06,R15,adapter,ECO04,Planned,Gap,Field solver adapter,-,Exchange signed timed sources and verify reference potentials and unsupported materials.
+BODY01,R16,native,ECO01,Planned,Related,Coupled clocks and delayed agent messages,tests/contract/environment_recovery.py tests/contract/agents.py,Restore pending body actions and sensor samples and reject truth-channel binding.
+BODY02,R16,native,BODY01,Planned,Related,Particle motion,tests/contract/particle.py,"Test wheeled, articulated and deformable bodies with constraints, damage and fatigue."
+BODY03,R16,native,BODY02,Planned,Gap,Multimodal body sensors,-,"Check every modality with explicit delay, occlusion and missing-channel controls."
+BODY04,R16,native,"BODY03,DEV04",Planned,Related,Inherited variation,tests/contract/genomes.py,Remap sensors under body mutation and compare the four body and controller combinations.
+WORLD01,R16,native,BODY01,Planned,Related,Bounded environmental exchange,tests/contract/open_environment.py,"Regenerate terrain, obstacles, weather and seasonal supply with independent random streams."
+WORLD02,R16,native,"WORLD01,BODY02",Planned,Related,Construction event accounting,tests/contract/complexity.py,Complete a controller-built bridge and test exclusive ownership across restoration.
+WORLD03,R16,native,WORLD02,Planned,Related,Stock and message accounting,tests/contract/agents.py,"Compare nests, costly communication and exchange under mute and shuffle controls."
+WORLD04,R16,native,WORLD03,Planned,Related,Nested SDK environment lifecycle,tests/contract/subworlds.py,Test pending stock during child pause or retirement under the new embodied-world contract.
+WORLD05,R16,analysis,WORLD01,Planned,Related,Bounded discovery search,tests/contract/curiosity.py,Classify impossible and unresolved embodied tasks and replay earlier opponents.
+WORLD06,R16,analysis,"WORLD03,WORLD05",Planned,Related,Agent turnover and carryover assays,tests/contract/ecology.py tests/contract/inheritance.py,Run both new ecologies with sister and feedback replay controls.
+AI01,R17,native,MTL08,Planned,Related,Sparse recurrent activity,tests/contract/neural.py,"Exercise dense, convolutional, residual and gated recurrent models with independent masked suffixes."
+AI02,R17,native,AI01,Planned,Related,External learner reset and memory controls,tests/contract/learner.py,"Exercise each state-space, associative, predictive, reservoir and persistent-memory mechanism separately."
+AI03,R17,native,"AI01,DEV02",Planned,Related,Hypergraph substrate,tests/contract/hypergraph.py,"Demonstrate structural controller variants including indirect encoding, growth and symbolic induction."
+AI04,R17,adapter,IO05,Planned,Gap,Attention and continuous learned models,-,"Compare masked and recurrent attention, selective state space and continuous models with locked framework traces."
+AI05,R17,adapter,IO05,Planned,Gap,Generative and hybrid controllers,-,"Test each generative, retrieval and hybrid path including disallowed inputs."
+AI06,R17,adapter,"AI04,AI05",Planned,Gap,Gradient and meta-learning,-,"Check derivatives, optimizer restoration and inner versus outer task isolation."
+AI07,R17,native,"AI02,SYN08",Planned,Related,Cue adaptation and local update controls,tests/contract/learning.py tests/contract/neuro_learning.py,"Compare all learning routes at measured exposure, including self-supervised and continual tasks."
+AI08,R17,host,"AI03,AI05,AI06,AI07",Planned,Related,General substrate catalog,tests/contract/families.py,"Expose a runnable card, adaptation route, placement and cost per controller family."
+COG01,R18,host,AI08,Planned,Related,Delayed-cue state and evaluation separation,tests/contract/learning.py,Attempt a metadata-only policy and resume with pending evaluator feedback.
+COG02,R18,analysis,COG01,Planned,Related,Earlier transfer and retention checks,tests/contract/learning.py,Add distinct success and failure oracles for all four initial task groups.
+COG03,R18,analysis,COG01,Planned,Gap,Predictive and causal tasks,-,"Run prediction, planning, intervention and changed-law baselines under the new task engine."
+COG04,R18,analysis,"COG01,WORLD03",Planned,Gap,"Social, construction and adaptive tasks",-,Evaluate all four higher task groups with held-out conditions.
+COG05,R18,analysis,"COG02,COG03,COG04",Planned,Related,Founder-level inference utilities,tests/contract/replication.py,"Recompute paired scaling, transfer and forgetting with censoring, work and uncertainty."
+COG06,R18,ui,COG05,Planned,Gap,Cognitive Laboratory,-,Navigate from a failed task plot to its exact episode in the installed UI.
+DYN01,R19,analysis,CORE05,Active,Partial,"Life exact and translated returns, ambiguity and censoring",runtime/dynamics.py tests/contract/dynamics.py,Add the bistable basin oracle and explicit unresolved basin mass.
+DYN02,R19,analysis,DYN01,Active,Partial,Finite-window perturbation growth,tests/contract/dynamics.py,Add multiplier and bidirectional bifurcation checks under time refinement.
+DYN03,R19,analysis,DYN01,Planned,Related,Information and segment controls,tests/contract/information.py,Verify phase portraits and reject common-driver synchrony and unqualified scaling fits.
+DYN04,R19,analysis,DYN02,Planned,Related,Paired counterfactual checks,tests/contract/causal_evidence.py,Trace arrival order and shortcut deletion with clock mismatch and hidden-driver cases.
+DYN05,R19,analysis,DYN04,Planned,Related,Per-frame observation projections,tests/contract/projection.py,Recover known dynamical rank and detect causal failure of a lossy representation.
+OEE01,R19,analysis,DYN01,Active,Partial,Structural class persistence and detector controls,runtime/innovation.py tests/contract/innovation.py,"Audit all seven histogram cases together with vocabulary changes, duplicates and unresolved novelty."
+OEE02,R19,analysis,"OEE01,WORLD06",Planned,Related,Pedigree and ecological origin records,tests/contract/population.py tests/contract/ecology.py,"Repeat sister assays, counterfactual lineage tests and measured niche exchange."
+OEE03,R19,analysis,OEE02,Planned,Related,Search and mutation machinery,tests/contract/search.py tests/contract/genomes.py,Match effort across neighborhoods and resolutions with a reserved random cohort.
+OEE04,R19,analysis,"OEE03,DYN05",Planned,Related,Fusion and transmission controls,tests/contract/collective.py,Compare competing level detectors on planted and disconnected cases with held-out interventions.
+OEE05,R19,native,"MTL09,OEE01",Planned,Related,Complete and interrupted event windows,tests/contract/event_recording.py,Check online Metal versus offline CPU observers and refuse automated actions on missing evidence.
+UX01,R11,ui,"CELL02,SYN01",Active,Partial,"Keyboard step, spike inspection and JSON export with mocked destination",tests/contract/neuro_studio.py runtime/neuro_window.py,Exercise the real save dialog by keyboard and retain interaction and resulting state together.
+UX02,R11,ui,UX01,Active,Partial,"Linked contact, spike and sham comparison",tests/contract/neuro_studio.py runtime/neuro.py,Inspect plastic weights and reject a queued click targeting a previous branch.
+UX03,R12,ui,"CELL08,UX01",Planned,Related,Headless Y solver,tests/contract/neuro_cable.py,Edit a Y branch interactively and compare original and remeshed twins through restart.
+UX04,R12,ui,"UX03,SYN07",Planned,Related,Separate passive electrode and point rig,tests/contract/neuro_cable.py tests/contract/neuro_studio.py,Unify the non-field instrument set and verify delivered waveforms and current balance.
+UX05,R13,ui,"RED04,UX04",Planned,Gap,Reduction inspection,-,Locate a failed causal signal behind a matching score and open its source trace.
+UX06,R15,ui,"ECO04,UX04",Planned,Gap,Field probe interface,-,Change reference interactively and verify gauge invariance.
+UX07,R17,ui,"IO03,UX02",Planned,Related,Trace inspection,runtime/relations_window.py,"Browse incomplete parallel contacts, extract all boundary modes and preserve confidence."
+UX08,R19,ui,"DYN02,DYN03,UX04",Planned,Related,Headless Life analysis,runtime/dynamics.py,"Link phase, response and continuation panels to exact numerical samples."
+UX09,R20,ui,"UX05,UX06,UX07,UX08,COG06",Planned,Related,Existing keyboard journeys,tests/contract/accessibility.py tests/contract/neuro_studio.py,"Verify every installed neural route, accessibility, monitor changes and stale interactions on Mac."
+IO01,R12,adapter,CELL07,Planned,Gap,Morphology formats,-,Round-trip SWC and NeuroML labels and reject invalid geometry and unsupported kinetics.
+IO02,R12,adapter,"CELL05,CELL07",Planned,Related,Independent dense algebra check,tests/contract/neuro_cable.py,"Compare compatible NEURON, Arbor and Brian2 trajectories with conventions and convergence documented."
+IO03,R17,adapter,IO01,Planned,Gap,Connectome formats,-,"Import SONATA and an allowed extract retaining parallel contacts, unknown edges and projection metadata."
+IO04,R17,adapter,CORE03,Active,Partial,Read-only restricted NumPy payloads and digest checks,engines/neural/learning_archive.py tests/contract/learning_archive.py,"Complete independent import, export and corruption tests for NumPy, NWB, HDF5 and NetworkX."
+IO05,R17,adapter,CORE06,Planned,Related,External learner interface,tests/contract/learner.py,Verify PyTorch optimizer restart and ONNX prediction parity with device and rejection details.
+CAP01,R18,analysis,COG05,Planned,Gap,Matched feasibility studies,-,Run the two pilot groups with matched exposure and costs for every attempted trial.
+CAP02,R20,analysis,"CAP01,RED07,OEE04",Planned,Gap,Ten-arm comparison,-,Expand budgets and lineage before feasibility runs and flag unqualified arms.
+CAP03,R20,host,"CAP02,UX09,CORE09,MTL10,OEE05,IO04",Planned,Related,Earlier installed and offline checks,docs/release.md tests/contract/offline_history.py,"Reproduce the integrated Mac workflow, negative case, legacy regression and offline report."

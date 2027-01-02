@@ -1,5 +1,7 @@
 # NeuroLab · Apple baseline
 
+See the [109-item specification audit](progress.md) and [evidence ledger](progress.csv) for the post-Step 10 review.
+
 R00 is open. The baseline uses an isolated Git archive of `3fc39ff4ed196d0ebe7c9605e835143de958b2af` with no local edits. The shared checkout had concurrent field and build changes. This measurement does not cover subsequent revisions. The plan revision of 31 December 2026 has 109 items across 12 supplements. Its scope file has SHA-256 `2da04f80d6454341749fc11e393630d7e63e89c1aab054e472fc4eb36e943c17`. The supplied archive stays local.
 
 | Item | Status | Evidence or next check |

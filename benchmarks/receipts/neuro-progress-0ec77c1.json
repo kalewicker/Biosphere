@@ -1,0 +1,514 @@
+{
+  "source": "0ec77c10573d0ac0222d5a702f63a5f59cca8bbf",
+  "scope_sha256": "2da04f80d6454341749fc11e393630d7e63e89c1aab054e472fc4eb36e943c17",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "installed_sha256": {
+    "biosphere": "e29184719e6f4c4789fd6605f05b1d7a0d4a1abd7c7204cb3274c69ee1b32dc1",
+    "biosphere-point-metal": "672f49f3ac51192238cda70b3d92dc8dd33cb89cd0b1672bcecf3e764a982927",
+    "point.metallib": "66ae0ee715947a0b649a4beea49f0a5ffd8c5cd0784785a43a587d3c72757831"
+  },
+  "ctest": {
+    "registered": 217,
+    "selected": 118,
+    "hardware": [
+      "agent_metal",
+      "biosphere-probe-metal",
+      "exchange_e02_metal",
+      "field_metal",
+      "neural_metal",
+      "point_batch",
+      "point_learning_metal",
+      "point_metal"
+    ],
+    "failed": 0,
+    "skipped": 0,
+    "passed": [
+      "agent_metal",
+      "agent_phases",
+      "agent_selection",
+      "atlas_campaign",
+      "atomic_recovery",
+      "biosphere-probe-metal",
+      "bs008_recorded",
+      "builder_drafts",
+      "campaign_budget",
+      "campaign_design",
+      "causal_evidence",
+      "clock_queue",
+      "collective_transfer",
+      "competing_identities",
+      "consolidated_reporting",
+      "contracts",
+      "curiosity_search",
+      "delayed_learning",
+      "device_placement",
+      "discovery_e07",
+      "distributed_e11_cpu",
+      "distributed_policy",
+      "dynamic_laws_cpu",
+      "dynamic_subworlds",
+      "dynamics",
+      "ecology_audit",
+      "environment",
+      "environment_recovery",
+      "exchange_e02_metal",
+      "external_ports",
+      "external_progress",
+      "external_state",
+      "family_catalog",
+      "field_cpu",
+      "field_metal",
+      "generated_laws",
+      "genome_variation",
+      "graph_view",
+      "guided_tutorial",
+      "hardware_receipts",
+      "hypergraph_cpu",
+      "indexed_segments",
+      "information",
+      "inheritance",
+      "innovation",
+      "installed_walkthroughs",
+      "instruments_cpu",
+      "interactive_cpu",
+      "learner_plugin",
+      "learning_archive",
+      "life_restore",
+      "linked_analysis",
+      "lint",
+      "mesh_cpu",
+      "mind_development",
+      "mixed_dynamics",
+      "model_projection",
+      "museum_life",
+      "neural_e09",
+      "neural_kernel",
+      "neural_metal",
+      "neuro_cable",
+      "neuro_circuit",
+      "neuro_five_site",
+      "neuro_learning",
+      "neuro_studio",
+      "observe_e06_cpu",
+      "offline_history",
+      "open_environment",
+      "ordered_rewrites",
+      "organism_editor",
+      "paired_interventions",
+      "particle_cpu",
+      "point_batch",
+      "point_learning_metal",
+      "point_metal",
+      "population_history",
+      "portable_expressions_cpu",
+      "portable_expressions_matrix_cpu",
+      "portable_templates",
+      "preview_receipt",
+      "preview_ring",
+      "process_graph",
+      "project_controller",
+      "project_lifecycle",
+      "project_runtime",
+      "python_client",
+      "queue_actions",
+      "random_domains",
+      "recipe_overrides",
+      "recursive_arena",
+      "regime_evaluator",
+      "regional_laws_cpu",
+      "regions_cpu",
+      "research_client",
+      "research_notebook",
+      "research_templates",
+      "resource_envelope_cpu",
+      "resource_panel",
+      "rule_workspace",
+      "sdk_e12_cpu",
+      "search_algorithms",
+      "slow_preview",
+      "sparse_neural_vm",
+      "spatial_inspector",
+      "standalone_analysis",
+      "starter_gallery",
+      "state_snapshots",
+      "static_tables",
+      "studio_reconnect",
+      "substrate_cli",
+      "symbolic_reducer",
+      "sys27_cost",
+      "token_batches",
+      "trace_inspector",
+      "version",
+      "viewer_e04",
+      "visual_life"
+    ]
+  },
+  "additional_passes": [
+    "offscreen Qt 200% UI18 keyboard and monitor removal simulation",
+    "offscreen Qt 200% installed NeuroLab CPU",
+    "offscreen Qt 200% installed NeuroLab Metal",
+    "offline crossover and bracket receipt audit with rejection controls"
+  ],
+  "baseline": {
+    "probe": {
+      "architecture": "Apple7",
+      "backend": "metal",
+      "compiler": "17.0.0 (clang-1700.6.4.2)",
+      "device": "Apple M1 Pro",
+      "group_width": 64,
+      "groups": 5,
+      "length": 257,
+      "operation": "affine_u32",
+      "os": "Version 15.8.3 (Build 24H241)",
+      "protocol": 1,
+      "registry_id": 4294969831,
+      "sdk": 260200,
+      "status": "passed"
+    },
+    "cpu": {
+      "activity": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          -0.5,
+          0.0
+        ]
+      ],
+      "weights": {
+        "trained": [
+          0.55,
+          -1.025
+        ],
+        "frozen": [
+          0.5,
+          -1.0
+        ]
+      },
+      "delayed": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "tick3": "5144855cd32b935e41a0dfb934da59ca3bffd27bec8521e5f93800b39fa426fb",
+      "dispatches": 0
+    },
+    "metal": {
+      "activity": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          -0.5,
+          0.0
+        ]
+      ],
+      "weights": {
+        "trained": [
+          0.5500000007450581,
+          -1.025000000372529
+        ],
+        "frozen": [
+          0.5,
+          -1.0
+        ]
+      },
+      "delayed": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "tick3": "c72f7b4ce1238c7dd6657a23c35bddb2719d3c7943ecfe756f0bb6a01045fbd8",
+      "dispatches": 14
+    },
+    "life": {
+      "refusals": {
+        "cuda": "biosphere: no qualified placement: cuda: required cuda worker unavailable: biosphere-life-cuda",
+        "rocm": "biosphere: no qualified placement: rocm: required rocm worker unavailable: biosphere-life-rocm"
+      },
+      "endpoints": {
+        "torus": [
+          5,
+          "3bced63ec3a6be295b981e22c0e1545980546947726fb1fa23323470eb27fa4b"
+        ],
+        "wall": [
+          4,
+          "63887b43089d632aa587cc01371bd6c8512ca9f9ae3e9e5afa97ab8c32e8dadc"
+        ]
+      },
+      "traces_sha256": "dcfbcfbd231e7243e47238d9b1bfaf65e68e86381fecf2def8f3ebf9cdfa0e1d",
+      "campaign_wall_ns": {
+        "cpu_stride_4": 229298625,
+        "cpu_stride_2": 52736709,
+        "metal_stride_4": 363225250,
+        "metal_stride_2": 174163667
+      }
+    }
+  },
+  "apple_e02": {
+    "profile": "apple-e02-v1",
+    "exchange_profile": "854e7fd569d3972ec9379aff656f904c604b412aad68fba7e471fddee77b287f",
+    "required": {
+      "cpu/cpu/F1": "passed",
+      "cpu/cpu/H1": "passed",
+      "cpu/cpu/L1": "passed",
+      "cpu/metal/F1": "passed",
+      "cpu/metal/H1": "passed",
+      "cpu/metal/L1": "passed",
+      "metal/cpu/F1": "passed",
+      "metal/cpu/H1": "passed",
+      "metal/cpu/L1": "passed",
+      "metal/metal/F1": "passed",
+      "metal/metal/H1": "passed",
+      "metal/metal/L1": "passed"
+    },
+    "deferred": [
+      "cpu/cuda/F1",
+      "cpu/cuda/H1",
+      "cpu/cuda/L1",
+      "cpu/rocm/F1",
+      "cpu/rocm/H1",
+      "cpu/rocm/L1",
+      "cuda/cpu/F1",
+      "cuda/cpu/H1",
+      "cuda/cpu/L1",
+      "cuda/cuda/F1",
+      "cuda/cuda/H1",
+      "cuda/cuda/L1",
+      "cuda/metal/F1",
+      "cuda/metal/H1",
+      "cuda/metal/L1",
+      "cuda/rocm/F1",
+      "cuda/rocm/H1",
+      "cuda/rocm/L1",
+      "metal/cuda/F1",
+      "metal/cuda/H1",
+      "metal/cuda/L1",
+      "metal/rocm/F1",
+      "metal/rocm/H1",
+      "metal/rocm/L1",
+      "rocm/cpu/F1",
+      "rocm/cpu/H1",
+      "rocm/cpu/L1",
+      "rocm/cuda/F1",
+      "rocm/cuda/H1",
+      "rocm/cuda/L1",
+      "rocm/metal/F1",
+      "rocm/metal/H1",
+      "rocm/metal/L1",
+      "rocm/rocm/F1",
+      "rocm/rocm/H1",
+      "rocm/rocm/L1"
+    ],
+    "historical_totals": {
+      "passed": 12,
+      "failed": 0,
+      "unstarted": 36
+    },
+    "passed": true
+  },
+  "point": {
+    "probe": {
+      "counters": [
+        "GPUTimestamp"
+      ],
+      "device": "Apple M1 Pro",
+      "dispatches": 7,
+      "fallback": false,
+      "families": [
+        "Apple1",
+        "Apple2",
+        "Apple3",
+        "Apple4",
+        "Apple5",
+        "Apple6",
+        "Apple7"
+      ],
+      "host_compiler": "17.0.0 (clang-1700.6.4.2)",
+      "lengths": [
+        0,
+        1,
+        31,
+        32,
+        33,
+        127,
+        257,
+        4099
+      ],
+      "library_sha256": "66ae0ee715947a0b649a4beea49f0a5ffd8c5cd0784785a43a587d3c72757831",
+      "low_power_mode": false,
+      "math": "-fno-fast-math -ffp-contract=off",
+      "max_buffer_length": 8589934592,
+      "memory": 17179869184,
+      "offset_bytes": 256,
+      "os": "Version 15.8.3 (Build 24H241)",
+      "point_echo_v1": {
+        "max_threads": 1024,
+        "width": 32
+      },
+      "point_v1": {
+        "max_threads": 1024,
+        "width": 32
+      },
+      "recommended_working_set": 11453251584,
+      "rejected_length": 4100,
+      "sdk": 260200,
+      "shader_compiler": "metal version 32023.864",
+      "thermal_state": 0
+    },
+    "fixture_sha256": "9b49bd64833029fdc16512ee2f12211bba9ba4dbe2700a7d7635b367c897d942",
+    "placement": {
+      "backend": "metal",
+      "command_buffers": 1601,
+      "device": "Apple M1 Pro",
+      "dispatches": 1600,
+      "elapsed_ns": 389671683,
+      "fallback": false,
+      "gpu_seconds": 0.054499836172908545,
+      "groups_per_dispatch": 9,
+      "host_operations": [
+        "schedule",
+        "current",
+        "queue",
+        "trace"
+      ],
+      "host_read_bytes": 3289600,
+      "host_write_bytes": 8274240,
+      "kernel": "point_v1",
+      "layout_dispatches": 1,
+      "library_sha256": "66ae0ee715947a0b649a4beea49f0a5ffd8c5cd0784785a43a587d3c72757831",
+      "math": "-fno-fast-math -ffp-contract=off",
+      "max_threads": 1024,
+      "peak_buffer_bytes": 7200,
+      "precision": "fp32",
+      "role": "membrane",
+      "width": 32
+    },
+    "bounds": {
+      "voltage_mV": 0.005,
+      "crossing_us": 5.0
+    },
+    "full": {
+      "max_absolute_mV": 7.554866051862064e-05,
+      "max_relative_floor_1mV": 1.177789688356299e-06,
+      "max_crossing_us": 0.028284024814638542,
+      "observed_bins": [
+        27750
+      ]
+    },
+    "restores": {
+      "cpu/cpu": {
+        "max_absolute_mV": 0.0,
+        "max_relative_floor_1mV": 0.0,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "cpu/metal": {
+        "max_absolute_mV": 7.554866051862064e-05,
+        "max_relative_floor_1mV": 1.177789688356299e-06,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "metal/cpu": {
+        "max_absolute_mV": 0.0,
+        "max_relative_floor_1mV": 0.0,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "metal/metal": {
+        "max_absolute_mV": 7.554866051862064e-05,
+        "max_relative_floor_1mV": 1.177789688356299e-06,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      }
+    },
+    "tails": {
+      "1": {
+        "max_absolute_mV": 3.4788058940193878e-06,
+        "max_relative_floor_1mV": 5.357193254880033e-08,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "31": {
+        "max_absolute_mV": 3.4788058940193878e-06,
+        "max_relative_floor_1mV": 5.357193254880033e-08,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "32": {
+        "max_absolute_mV": 3.4788058940193878e-06,
+        "max_relative_floor_1mV": 5.357193254880033e-08,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "33": {
+        "max_absolute_mV": 3.4788058940193878e-06,
+        "max_relative_floor_1mV": 5.357193254880033e-08,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "127": {
+        "max_absolute_mV": 3.4788058940193878e-06,
+        "max_relative_floor_1mV": 5.357193254880033e-08,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "257": {
+        "max_absolute_mV": 3.4788058940193878e-06,
+        "max_relative_floor_1mV": 5.357193254880033e-08,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      },
+      "4099": {
+        "max_absolute_mV": 3.4788058940193878e-06,
+        "max_relative_floor_1mV": 5.357193254880033e-08,
+        "max_crossing_us": 0,
+        "observed_bins": []
+      }
+    },
+    "asymptote": {
+      "max_absolute_mV": 2.2295843123742998e-05,
+      "max_relative_floor_1mV": 3.6414417212896836e-07,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    },
+    "ramp": {
+      "max_absolute_mV": 7.324218728399501e-06,
+      "max_relative_floor_1mV": 1.1280176695517485e-07,
+      "max_crossing_us": 0,
+      "observed_bins": []
+    }
+  }
+}
