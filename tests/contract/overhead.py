@@ -140,6 +140,7 @@ for name in (
     "long-field-overlap-m1-pro",
     "long-field-words-m1-pro",
     "long-field-checked-m1-pro",
+    "long-field-prepared-m1-pro",
 ):
     data = json.loads((bench / "receipts" / (name + ".json")).read_bytes())
     overhead.verify(data)
@@ -282,3 +283,23 @@ for case in launch["points"]:
         except ValueError:
             continue
         raise AssertionError(key)
+
+prepared = json.loads((bench / "receipts/prepared-startup-m1-pro.json").read_bytes())
+rebuilt = json.loads((bench / "receipts/reindex-prepared-m1-pro.json").read_bytes())
+assert prepared["schema"] == startup.SCHEMA and prepared["status"] == "complete"
+assert rebuilt["schema"] == "biosphere.reindex-compare.v2" and rebuilt["status"] == "complete"
+assert rebuilt["recipe"] == rebuild["recipe"]
+assert rebuilt["summary"] == reindex_compare.summarize(rebuilt)
+assert prepared["cli_sha256"] == rebuilt["binaries"]
+assert prepared["cli_sha256"]["baseline"] == launch["cli_sha256"]["candidate"]
+for point, old in zip(prepared["points"], launch["points"], strict=True):
+    assert point["prepared"] is True and point["recipe"] == old["recipe"]
+    assert point["backend"] == old["backend"]
+    assert startup.summarize(point) == point["summary"]
+    bad = deepcopy(point)
+    del bad["pairs"][3]["candidate"]["handoff"]
+    try:
+        startup.summarize(bad)
+    except ValueError:
+        continue
+    raise AssertionError("missing handoff evidence")

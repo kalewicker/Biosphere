@@ -1,3 +1,4 @@
+#include "core/prepared.hpp"
 #include "core/evidence.hpp"
 #ifdef _WIN32
 #include "core/windows_process.hpp"
@@ -56,7 +57,7 @@ Json collect(const fs::path &dir, bool field) {
 }
 } // namespace
 Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool field,
-            const Json *live) {
+            const Json *live, [[maybe_unused]] PreparedWorker *prepared) {
     auto input = dir / "input.json", output = dir / "output";
     auto out = dir / "logs/stdout.log", err = dir / "logs/stderr.log";
     fs::create_directories(output);
@@ -104,30 +105,41 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
     const char *args[] = {binary.c_str(), input.c_str(), output.c_str(),
                           live ? descriptor.c_str() : nullptr, nullptr};
     pid_t pid;
-    posix_spawnattr_t attr;
-    posix_spawn_file_actions_t actions;
-    int error = posix_spawnattr_init(&attr);
-    if (error)
-        return finish(failure("launch_failed", error));
-    error = posix_spawn_file_actions_init(&actions);
-    if (!error) {
-        error = posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETPGROUP);
-        if (!error)
-            error = posix_spawnattr_setpgroup(&attr, 0);
-        constexpr int flags = O_CREAT | O_EXCL | O_WRONLY;
-        if (!error)
-            error = posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO, out.c_str(), flags, 0600);
-        if (!error)
-            error = posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, err.c_str(), flags, 0600);
-        if (!error)
-            error = posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
-        if (!error)
-            error = posix_spawn(&pid, binary.c_str(), &actions, &attr, const_cast<char **>(args), environ);
-        posix_spawn_file_actions_destroy(&actions);
+#ifdef __APPLE__
+    if (prepared && prepared->pid > 0) {
+        pid = prepared->activate(dir);
+        if (pid < 0) {
+            prepared->cancel();
+            return failure("launch_failed", EIO);
+        }
+    } else
+#endif
+    {
+        posix_spawnattr_t attr;
+        posix_spawn_file_actions_t actions;
+        int error = posix_spawnattr_init(&attr);
+        if (error)
+            return finish(failure("launch_failed", error));
+        error = posix_spawn_file_actions_init(&actions);
+        if (!error) {
+            error = posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETPGROUP);
+            if (!error)
+                error = posix_spawnattr_setpgroup(&attr, 0);
+            constexpr int flags = O_CREAT | O_EXCL | O_WRONLY;
+            if (!error)
+                error = posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO, out.c_str(), flags, 0600);
+            if (!error)
+                error = posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, err.c_str(), flags, 0600);
+            if (!error)
+                error = posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+            if (!error)
+                error = posix_spawn(&pid, binary.c_str(), &actions, &attr, const_cast<char **>(args), environ);
+            posix_spawn_file_actions_destroy(&actions);
+        }
+        posix_spawnattr_destroy(&attr);
+        if (error)
+            return finish(failure("launch_failed", error));
     }
-    posix_spawnattr_destroy(&attr);
-    if (error)
-        return finish(failure("launch_failed", error));
     if (channel)
         channel->in_parent();
     int status = 0;

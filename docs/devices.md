@@ -47,6 +47,30 @@ The Life test writes `build/<preset>/life-<backend>.json` on success. It runs pe
 
 The Metal development worker uses runtime-compiled MSL, shared buffers and the pipeline's execution width. CMake generates separate CUDA and HIP translation units from the [common kernel source](../compute/common/life_gpu.cpp.in). These select device zero, use a non-default stream and synchronize each count. HIP requires the AMD toolchain. The [Linux workflow](../.github/workflows/accelerators.yml) checks compilation only. Use an architecture matching the actual GPU for execution.
 
+## Metal preflight reuse
+
+Install the CLI and Metal workers from the same build. For native Life,
+Gray–Scott and ordered hypergraph campaigns, the CLI can hand the first
+fresh attempt to the process that qualified the selected Metal provider.
+That process retains the device, library, pipeline and command queue.
+It releases probe buffers and creates fresh simulation state and counters.
+The worker meter starts with the attempt backend. Whole campaign timings
+include the earlier preflight and pipeline compilation.
+
+A standalone plan still exits after preflight. During execution, the
+coordinator checks placement, reserves terminal storage and publishes
+the attempt input and start record before transferring the directory
+and open campaign lock over a private socket. The start record marks
+the intended handoff with `prepared_worker` set to `metal.v1`. The
+worker requires pipeline reuse for successful completion. It exits
+after that attempt. Additional treatments and retries have independent
+processes. No worker stays resident between commands.
+
+An unused probe is reaped on rejection or cancellation. If the coordinator
+dies during execution, the worker retains the lock until it finishes.
+Recovery must wait for the lock. The [handoff tests](../tests/contract/prepared_metal.py)
+cover abandoned probes, timeout, coordinator loss, restore and a two-treatment run.
+
 ## Gray–Scott F1/F2
 
 The same presets build the field worker. The hardware test writes `build/<preset>/field-<backend>.json`. See the [field guide](../protocols/gray-scott-v1.md) for the per-value bounds, replay scope and CPU comparison. The Linux compile jobs cannot qualify either GPU.

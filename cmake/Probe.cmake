@@ -149,6 +149,11 @@ endif()
 
 if(BIOSPHERE_PROBE STREQUAL "metal")
   if(BUILD_TESTING)
+    if(Python3_Interpreter_FOUND)
+      add_test(NAME prepared_metal COMMAND ${Python3_EXECUTABLE} -I -B
+               ${PROJECT_SOURCE_DIR}/tests/contract/prepared_metal.py $<TARGET_FILE:biosphere>)
+      set_tests_properties(prepared_metal PROPERTIES TIMEOUT 90 LABELS hardware)
+    endif()
     add_executable(metal-field-validation tests/contract/metal_field_validation.cpp)
     configure_accelerator(metal-field-validation field)
     add_test(NAME metal_field_validation COMMAND metal-field-validation)

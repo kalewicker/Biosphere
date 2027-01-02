@@ -1,3 +1,4 @@
+#include "core/prepared.hpp"
 #ifdef _WIN32
 #include "core/windows_process.hpp"
 #else
@@ -24,7 +25,8 @@ const Json &operation_catalog() {
 
 namespace {
 Json probe(const fs::path &path, const std::string &backend, const std::string &width,
-           const std::string &height, const std::string &threads) {
+           const std::string &height, const std::string &threads,
+           [[maybe_unused]] PreparedWorker *prepared) {
     std::string message = "required " + backend + " ";
 #ifdef _WIN32
     if (!fs::is_regular_file(path))
@@ -35,11 +37,17 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
         throw std::runtime_error(message + "worker unavailable: " + path.filename().string());
     // A file-size limit on campaign publications must not truncate the probe.
     int channel[2];
+    bool retain = false;
+#ifdef __APPLE__
+    retain = prepared && backend == "metal";
+    if (retain ? socketpair(AF_UNIX, SOCK_STREAM, 0, channel) != 0 : pipe(channel) != 0)
+#else
     if (pipe(channel) != 0)
+#endif
         throw std::runtime_error("cannot capture preflight");
     struct Reader {
         int fd;
-        ~Reader() { close(fd); }
+        ~Reader() { if (fd >= 0) close(fd); }
     } reader{channel[0]};
     pid_t pid;
     posix_spawn_file_actions_t actions;
@@ -50,7 +58,7 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
             error = posix_spawn_file_actions_adddup2(&actions, channel[1], STDOUT_FILENO);
         if (!error && channel[1] != STDOUT_FILENO)
             error = posix_spawn_file_actions_addclose(&actions, channel[1]);
-        const char *args[] = {path.c_str(), "--preflight", backend.c_str(), width.c_str(),
+        const char *args[] = {path.c_str(), retain ? "--prepare" : "--preflight", backend.c_str(), width.c_str(),
                               height.c_str(), threads.empty() ? nullptr : threads.c_str(), nullptr};
         if (!error)
             error = posix_spawn(&pid, path.c_str(), &actions, nullptr, const_cast<char **>(args), environ);
@@ -70,6 +78,24 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
     } catch (...) {
         hash_error = std::current_exception();
     }
+#ifdef __APPLE__
+    if (retain) {
+        prepared->pid = pid;
+        prepared->socket = std::exchange(reader.fd, -1);
+        try {
+            if (hash_error)
+                std::rethrow_exception(hash_error);
+            auto ready = prepared->receive();
+            if (ready.at("backend") != backend)
+                throw std::runtime_error(message + "preflight failed");
+            ready["binary_sha256"] = binary_hash;
+            return ready;
+        } catch (...) {
+            prepared->cancel();
+            throw;
+        }
+    }
+#endif
     ChildWait wake(pid);
     for (;;) {
         int status = 0;
@@ -230,7 +256,7 @@ void verify_placement(const Json &lock) {
     check_budget(lock, receipt.at("backend").get<std::string>(), receipt.contains("validation"));
 }
 
-fs::path select_worker(Json &lock, const fs::path &directory) {
+fs::path select_worker(Json &lock, const fs::path &directory, PreparedWorker *prepared) {
     bool graph = lock.at("profile") == "hypergraph";
     bool is_field = lock.at("profile") == "field";
     if (is_field)
@@ -257,7 +283,7 @@ fs::path select_worker(Json &lock, const fs::path &directory) {
         check_budget(lock, backend);
         auto binary = path(backend);
         auto threads = exec.contains("cpu_threads") ? exec.at("cpu_threads").dump() : "";
-        auto result = probe(binary, backend, std::to_string(w), std::to_string(h), threads);
+        auto result = probe(binary, backend, std::to_string(w), std::to_string(h), threads, prepared);
         if (result.value("cpu_threads", Json(nullptr)) != exec.value("cpu_threads", Json(nullptr)))
             throw std::runtime_error("CPU thread preflight mismatch");
         check_operations(result, required);
@@ -289,6 +315,10 @@ fs::path select_worker(Json &lock, const fs::path &directory) {
         }
     }
     lock["placement"] = decide(lock, results);
+#ifdef __APPLE__
+    if (prepared && lock.at("placement").at("backend") != "metal")
+        prepared->cancel();
+#endif
     return path(lock.at("placement").at("backend").get<std::string>());
 }
 } // namespace biosphere

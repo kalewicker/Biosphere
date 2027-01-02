@@ -711,6 +711,43 @@ python3 -B benchmarks/overhead.py build/macos-metal build/long-checked.json --lo
 ctest --preset macos-metal -R '^(metal_field_validation|long_field_metal|placement_metal|campaign_overhead)$' --output-on-failure
 ```
 
+### Reusing Metal preflight and verified observations
+
+The [M1 Pro startup comparison](../benchmarks/receipts/prepared-startup-m1-pro.json)
+ran the CLI from `19917f0` and the updated CLI with identical updated workers.
+Each arm timed a standalone plan and a separate eight-step 16² Gray–Scott
+campaign. Only the updated CLI used the [Metal handoff](devices.md#metal-preflight-reuse).
+All placement and final snapshot hashes agreed across arms on each backend.
+The first two pairs were excluded, followed by 12 alternating measured pairs.
+
+| Backend | Plan median, old → new | Full short campaign median, old → new | Paired campaign time change (range) |
+|---|---:|---:|---:|
+| Metal | 67.34 → 67.61 ms | 147.64 → 87.66 ms | −41.73% (−45.45 to −30.18%) |
+| CPU | 8.71 → 8.79 ms | 24.51 → 24.92 ms | +1.55% (−6.77 to +9.51%) |
+
+The Metal campaign improved in every measured pair. CPU showed no consistent
+gain. This comparison measures the complete short command, including reporting.
+
+For completed traces, reconstruction now reuses the full sample sequence after
+checking every committed prefix, exact terminal coverage and the manifest file
+digest. Interrupted attempts still decode the last valid manifest. The
+[reconstruction comparison](../benchmarks/receipts/reindex-prepared-m1-pro.json)
+gave 84.88 ms and 81.33 ms medians. The paired change was −4.03% (−17.70 to
++2.26%). All 28 reconstructions matched reports, segments and logical SQLite
+contents.
+
+The [separate 4,096-step campaign run](../benchmarks/receipts/long-field-prepared-m1-pro.json)
+measured median overhead of 10.49% on CPU (7.43–17.24%) and 13.68% on Metal
+(4.28–18.72%). Both remain above 5%. These figures compare campaigns with
+their adjacent minimal loops. They do not isolate the handoff effect.
+
+```sh
+python3 -B benchmarks/startup.py build/19917f0 build/macos-metal build/prepared.json --accelerator metal --prepared
+python3 -B benchmarks/reindex_compare.py build/19917f0 build/macos-metal build/prepared-index.json
+python3 -B benchmarks/overhead.py build/macos-metal build/prepared-long.json --long-field --accelerator metal
+ctest --preset macos-metal -R '^(prepared_metal|placement_metal|long_field_metal|campaign_overhead)$' --output-on-failure
+```
+
 ## SYS27 grid benchmarks
 
 The [B01 and B02 receipt](../benchmarks/receipts/grids-m1-pro.json)

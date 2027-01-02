@@ -1,0 +1,905 @@
+{
+  "schema": "biosphere.campaign-startup.v1",
+  "cpu": "Apple M1 Pro",
+  "machine": "arm64",
+  "os": "macOS-15.8.3-arm64-arm-64bit",
+  "build": {
+    "biosphere": "0.1.0-dev",
+    "compiler": "AppleClang 17.0.0.17000604",
+    "cmake": "4.3.1",
+    "platform": "Darwin",
+    "processor": "arm64",
+    "build_type": "Release",
+    "probe": "metal",
+    "sqlite": "3.51.0",
+    "json_archive_sha256": "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+    "yaml_archive_sha256": "fbe74bbdcee21d656715688706da3c8becfd946d92cd44705cc6098bb23b3a16",
+    "openssl": "3.6.2"
+  },
+  "flags": {
+    "biosphere_core.dir/engines/vm/machine.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/neural/sparse.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/coupled/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/particle/system.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/recursive/arena.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/hypergraph/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/hypergraph.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/publication.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/lattice/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/compute/cpu/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+    "biosphere_core.dir/engines/field/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/field.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/checkpoint/life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/engines/external/process.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere_core.dir/io/catalog/campaign.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-field.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-hypergraph.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere.dir/apps/cli/main.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "batch-life.dir/benchmarks/batch_life.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-uneven.dir/benchmarks/uneven.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-life-metal.dir/apps/cli/life_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-life-metal.dir/compute/metal/life.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-field-metal.dir/apps/cli/field_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-field-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-hypergraph-metal.dir/apps/cli/hypergraph_worker.cpp.o": "-O3 -DNDEBUG -std=c++20",
+    "biosphere-hypergraph-metal.dir/compute/metal/hypergraph.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc",
+    "biosphere-transport.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/benchmarks/transport.cpp.o": "-O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror",
+    "biosphere-transport-metal.dir/compute/metal/field.mm.o": "-O3 -DNDEBUG -std=c++2a -fobjc-arc"
+  },
+  "accelerator": "metal",
+  "started": "2027-01-02T02:32:31Z",
+  "before": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  },
+  "clock": "steady_clock ns, process perf_counter_ns",
+  "frequency_hz": null,
+  "points": [
+    {
+      "backend": "cpu",
+      "recipe": {
+        "execution": {
+          "backend": "cpu",
+          "budget_per_run": {
+            "device_mib": 64,
+            "host_mib": 64,
+            "wall_seconds": 30
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 8,
+            "clock": "step"
+          }
+        },
+        "model": {
+          "engine": "biosphere.field.gray_scott",
+          "initial": {
+            "cells": [
+              {
+                "u": 0.5,
+                "v": 0.25,
+                "x": 8,
+                "y": 8
+              }
+            ]
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "diffusion_u": 0.16,
+            "diffusion_v": 0.08,
+            "dt": 1,
+            "dx": 1,
+            "feed": 0.035,
+            "height": 16,
+            "kill": 0.065,
+            "width": 16
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 8,
+          "snapshot_every": 8
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "gray_scott_f1",
+          "mode": "diagnostic",
+          "primary_endpoint": "final_center_v",
+          "question": "How does a central perturbation diffuse over 16 steps?"
+        },
+        "treatments": [
+          {
+            "id": "periodic",
+            "set": {}
+          }
+        ]
+      },
+      "worker_sha256": "e2efffca0531b29ed880b01317b348d9bd842051ea1b41d561c8b96f03910083",
+      "pairs": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 275978750,
+            "run_ns": 35445791,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 271853583,
+            "run_ns": 39379958,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 11447833,
+            "run_ns": 24465375,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "baseline": {
+            "plan_ns": 8996042,
+            "run_ns": 24238209,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 8552625,
+            "run_ns": 24560042,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 8866416,
+            "run_ns": 24918125,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 8744458,
+            "run_ns": 24341250,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "baseline": {
+            "plan_ns": 8740000,
+            "run_ns": 26108000,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 8712916,
+            "run_ns": 25962084,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 8554292,
+            "run_ns": 28430500,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 8565958,
+            "run_ns": 25914125,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "baseline": {
+            "plan_ns": 8558750,
+            "run_ns": 24343042,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 8693791,
+            "run_ns": 24502459,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 8734417,
+            "run_ns": 23922500,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 8571959,
+            "run_ns": 23796417,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "baseline": {
+            "plan_ns": 8752125,
+            "run_ns": 24169750,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 8657458,
+            "run_ns": 24313042,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 9016708,
+            "run_ns": 25262083,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 8919750,
+            "run_ns": 24001833,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "baseline": {
+            "plan_ns": 9135250,
+            "run_ns": 25056042,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 8869709,
+            "run_ns": 24052125,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 8858417,
+            "run_ns": 25907000,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 8828584,
+            "run_ns": 25952833,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "baseline": {
+            "plan_ns": 8654833,
+            "run_ns": 24019875,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 8715500,
+            "run_ns": 24522333,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 8709292,
+            "run_ns": 24925833,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 9426958,
+            "run_ns": 24402292,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          },
+          "baseline": {
+            "plan_ns": 9223292,
+            "run_ns": 25506708,
+            "device": "host CPU",
+            "final": "5e3c59f0a44a2f6b99725597aa3ecfca58df422110587117aa23a1e9c0c9fe16",
+            "placement": "7ceb9d457696b88c26d333c114fb6a74313a88fcd62db7f4aeb7d2206548a3be",
+            "handoff": null
+          }
+        }
+      ],
+      "prepared": true,
+      "summary": {
+        "plan_ms": {
+          "baseline": {
+            "median": 8.714208,
+            "minimum": 8.552625,
+            "maximum": 9.223292
+          },
+          "candidate": {
+            "median": 8.786521,
+            "minimum": 8.554292,
+            "maximum": 9.426958
+          }
+        },
+        "plan_change_pct": {
+          "median": 0.06761238532033698,
+          "minimum": -2.3589940067321624,
+          "maximum": 4.149601418799831
+        },
+        "run_ms": {
+          "baseline": {
+            "median": 24.512396000000003,
+            "minimum": 24.019875,
+            "maximum": 26.108
+          },
+          "candidate": {
+            "median": 24.921979,
+            "minimum": 23.796417,
+            "maximum": 28.4305
+          }
+        },
+        "run_change_pct": {
+          "median": 1.5517145258648335,
+          "minimum": -6.7670828864715755,
+          "maximum": 9.507772950738481
+        }
+      }
+    },
+    {
+      "backend": "metal",
+      "recipe": {
+        "execution": {
+          "backend": "metal",
+          "budget_per_run": {
+            "device_mib": 64,
+            "host_mib": 64,
+            "wall_seconds": 30
+          },
+          "max_workers": 1,
+          "numeric_mode": "reference",
+          "placement": "require",
+          "stop": {
+            "at": 8,
+            "clock": "step"
+          }
+        },
+        "model": {
+          "engine": "biosphere.field.gray_scott",
+          "initial": {
+            "cells": [
+              {
+                "u": 0.5,
+                "v": 0.25,
+                "x": 8,
+                "y": 8
+              }
+            ]
+          },
+          "parameters": {
+            "boundary": "periodic",
+            "diffusion_u": 0.16,
+            "diffusion_v": 0.08,
+            "dt": 1,
+            "dx": 1,
+            "feed": 0.035,
+            "height": 16,
+            "kill": 0.065,
+            "width": 16
+          },
+          "version": "0.1.0"
+        },
+        "record": {
+          "checkpoint_every": 8,
+          "snapshot_every": 8
+        },
+        "replication": {
+          "pairing": "by_seed",
+          "seeds": [
+            17
+          ]
+        },
+        "schema_version": 1,
+        "study": {
+          "id": "gray_scott_f1",
+          "mode": "diagnostic",
+          "primary_endpoint": "final_center_v",
+          "question": "How does a central perturbation diffuse over 16 steps?"
+        },
+        "treatments": [
+          {
+            "id": "periodic",
+            "set": {}
+          }
+        ]
+      },
+      "worker_sha256": "2b4905b24daceb79a0de447e60773fddd00b122cf90f6531141ba4a9b64e90a9",
+      "pairs": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 442986042,
+            "run_ns": 139869417,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 350942875,
+            "run_ns": 95433667,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 68411000,
+            "run_ns": 85488833,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          },
+          "baseline": {
+            "plan_ns": 67429584,
+            "run_ns": 138577375,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 60076542,
+            "run_ns": 133343500,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 63447583,
+            "run_ns": 81553875,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 50537459,
+            "run_ns": 80870375,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          },
+          "baseline": {
+            "plan_ns": 61299084,
+            "run_ns": 142907833,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 73495500,
+            "run_ns": 137806666,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 71193459,
+            "run_ns": 96221708,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 70892166,
+            "run_ns": 87451250,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          },
+          "baseline": {
+            "plan_ns": 63927167,
+            "run_ns": 157868083,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 82368791,
+            "run_ns": 150946625,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 67385375,
+            "run_ns": 84328958,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 67834792,
+            "run_ns": 87873083,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          },
+          "baseline": {
+            "plan_ns": 71971792,
+            "run_ns": 151863500,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 65974458,
+            "run_ns": 149545875,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 72001875,
+            "run_ns": 90903416,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 70634917,
+            "run_ns": 83541333,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          },
+          "baseline": {
+            "plan_ns": 67114083,
+            "run_ns": 145709708,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 67575292,
+            "run_ns": 146455625,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 66468375,
+            "run_ns": 90998000,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 70454708,
+            "run_ns": 88359000,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          },
+          "baseline": {
+            "plan_ns": 69883292,
+            "run_ns": 147670125,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "baseline": {
+            "plan_ns": 66480459,
+            "run_ns": 147604416,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          },
+          "candidate": {
+            "plan_ns": 64455625,
+            "run_ns": 86605667,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "candidate": {
+            "plan_ns": 66346667,
+            "run_ns": 87922875,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": "metal.v1"
+          },
+          "baseline": {
+            "plan_ns": 77568500,
+            "run_ns": 161184166,
+            "device": "Apple M1 Pro",
+            "final": "9b006b3c4859b86012eff19db600a2d3779b7899392877c9874760219c23aba3",
+            "placement": "eeeebcad70b9ef6d1de47c2d256b9b19ebaf3ca3315725c96991ba4cad32183f",
+            "handoff": null
+          }
+        }
+      ],
+      "prepared": true,
+      "summary": {
+        "plan_ms": {
+          "baseline": {
+            "median": 67.34468749999999,
+            "minimum": 60.076542,
+            "maximum": 82.368791
+          },
+          "candidate": {
+            "median": 67.6100835,
+            "minimum": 50.537459,
+            "maximum": 72.001875
+          }
+        },
+        "plan_change_pct": {
+          "median": -2.3419040241489886,
+          "minimum": -18.19064698910052,
+          "maximum": 10.89520985655441
+        },
+        "run_ms": {
+          "baseline": {
+            "median": 147.6372705,
+            "minimum": 133.3435,
+            "maximum": 161.184166
+          },
+          "candidate": {
+            "median": 87.6621665,
+            "minimum": 80.870375,
+            "maximum": 96.221708
+          }
+        },
+        "run_change_pct": {
+          "median": -41.7313139048276,
+          "minimum": -45.451915543614874,
+          "maximum": -30.176303662988257
+        }
+      }
+    }
+  ],
+  "status": "complete",
+  "cli_sha256": {
+    "baseline": "60ade1eb04e47749c9e2f9ce4f906e9889f3762a143b22a538ac4072c27d63cf",
+    "candidate": "4afbf7983adc684ce389e1cb1861358897723454ee24ac52154ea423dcb21c8f"
+  },
+  "wall_ns": 7519945083,
+  "after": {
+    "power": "Now drawing from 'AC Power'",
+    "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+  }
+}

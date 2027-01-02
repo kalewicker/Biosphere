@@ -1,3 +1,4 @@
+#include "pipeline.hpp"
 #include "compute/common/hypergraph_dispatch.hpp"
 #include "hypergraph_msl.hpp"
 #import <Foundation/Foundation.h>
@@ -15,25 +16,10 @@ class Metal final : public Backend {
   public:
     Metal() {
         @autoreleasepool {
-            gpu = MTLCreateSystemDefaultDevice();
-            if (!gpu)
-                throw std::runtime_error("no Metal device");
-            NSError *error = nil;
-            auto lib = [gpu newLibraryWithSource:[NSString stringWithUTF8String:hypergraph_source]
-                                         options:nil
-                                           error:&error];
-            if (!lib)
-                throw std::runtime_error(error.localizedDescription.UTF8String);
-            auto kernel = [lib newFunctionWithName:@"rewrite"];
-            if (!kernel)
-                throw std::runtime_error("missing Metal rewrite");
-            pipeline = [gpu newComputePipelineStateWithFunction:kernel error:&error];
-            if (!pipeline)
-                throw std::runtime_error(error.localizedDescription.UTF8String);
-            queue = [gpu newCommandQueue];
-
-            if (!queue)
-                throw std::runtime_error("Metal queue allocation failed");
+            auto context = metal::acquire<metal::Kind::rewrite>(hypergraph_source, @"rewrite", nil);
+            gpu = context.gpu;
+            pipeline = context.kernel;
+            queue = context.queue;
             group_width = pipeline.threadExecutionWidth;
             if (!group_width || group_width > pipeline.maxTotalThreadsPerThreadgroup)
                 throw std::runtime_error("invalid Metal group width");

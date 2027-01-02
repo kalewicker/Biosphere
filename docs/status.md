@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Metal preflight reuse](release.md#reusing-metal-preflight-and-verified-observations) reduced short Gray–Scott campaign time by 41.73% at the paired median on the M1 Pro. Reusing verified sample histories reduced paired reconstruction time by 4.03%. The 4,096-step overhead medians of 10.49% on CPU and 13.68% on Metal leave SYS27 open.
+
 [Metal field validation and campaign startup](release.md#metal-field-validation-and-campaign-startup) reduced combined Metal advance and validation time by 8.97% in paired M1 Pro measurements. Short campaigns improved by 4.92% on CPU and 1.87% on Metal. Long campaign overhead remains above 5% at 9.68% on CPU and 14.55% on Metal.
 
 [Contiguous field validation](release.md#contiguous-field-validation) reduced median paired CPU validation time by 19.74% on the M1 Pro. Metal showed no consistent gain. Separate 4,096-step campaign overhead medians were 10.49% on CPU and 21.09% on Metal. The 5% target remains open.

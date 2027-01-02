@@ -1,3 +1,4 @@
+#include "pipeline.hpp"
 #include <cstring>
 #include "compute/api/field.hpp"
 #include "field_msl.hpp"
@@ -16,11 +17,6 @@ class Metal final : public Backend {
   public:
     Metal(Grid g, std::span<const Cell> initial, bool checked = false) : grid(g) {
         @autoreleasepool {
-            auto gpu = MTLCreateSystemDefaultDevice();
-            if (!gpu)
-                throw std::runtime_error("no Metal device");
-            if (initial.size_bytes() > gpu.maxBufferLength)
-                throw std::runtime_error("field exceeds maxBufferLength");
             MTLCompileOptions *options = [MTLCompileOptions new];
             if (@available(macOS 15.0, *))
                 options.mathMode = MTLMathModeSafe;
@@ -29,22 +25,17 @@ class Metal final : public Backend {
             else
                 options.fastMathEnabled = NO; // SDK compatibility for macOS before 15.
 #pragma clang diagnostic pop
-            NSError *error = nil;
             device_validation = checked;
             if (checked)
                 options.preprocessorMacros = @{@"CHECK_FIELD": @1};
-            auto lib = [gpu newLibraryWithSource:[NSString stringWithUTF8String:field_source]
-                                         options:options
-                                           error:&error];
-            if (!lib)
-                throw std::runtime_error(error.localizedDescription.UTF8String);
-            auto kernel = [lib newFunctionWithName:@"gray_scott"];
-            if (!kernel)
-                throw std::runtime_error("missing Metal gray_scott");
-            pipeline = [gpu newComputePipelineStateWithFunction:kernel error:&error];
-            if (!pipeline)
-                throw std::runtime_error(error.localizedDescription.UTF8String);
-            queue = [gpu newCommandQueue];
+            const auto context = checked
+                ? metal::acquire<metal::Kind::checked_field>(field_source, @"gray_scott", options)
+                : metal::acquire<metal::Kind::field>(field_source, @"gray_scott", options);
+            auto gpu = context.gpu;
+            if (initial.size_bytes() > gpu.maxBufferLength)
+                throw std::runtime_error("field exceeds maxBufferLength");
+            pipeline = context.kernel;
+            queue = context.queue;
             meter.device_peak_bytes = 2 * initial.size_bytes();
             meter.uploaded_bytes = initial.size_bytes();
             current = [gpu newBufferWithBytes:initial.data()

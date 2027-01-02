@@ -21,8 +21,9 @@ enum class RecipeUse { study, fork, historical };
 Json draft_source(const std::string &recipe);
 Json compile(const std::string &recipe, RecipeUse use = RecipeUse::study,
              const Json &overrides = Json::object());
+struct PreparedWorker;
 Json launch(const fs::path &binary, const fs::path &dir, int seconds, bool field = false,
-            const Json *live = nullptr);
+            const Json *live = nullptr, PreparedWorker *prepared = nullptr);
 Json observations(const fs::path &root, bool replay = false);
 Json journal(const fs::path &root, bool logical);
 Json progress(const fs::path &root, bool samples = false);
@@ -33,7 +34,7 @@ bool restore_external(const fs::path &parent, int tick, const fs::path &root,
 bool run(const fs::path &recipe, const fs::path &root, const fs::path &binary,
          const Json &overrides = Json::object());
 void verify_placement(const Json &lock);
-fs::path select_worker(Json &lock, const fs::path &directory);
+fs::path select_worker(Json &lock, const fs::path &directory, PreparedWorker *prepared = nullptr);
 bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &worker,
                 const fs::path &parent = {}, int tick = 0, int edge_cap = 0,
                 const Json &overrides = Json::object(), const Json &placement = nullptr);

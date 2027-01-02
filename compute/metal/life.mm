@@ -1,3 +1,4 @@
+#include "pipeline.hpp"
 #include "compute/api/life.hpp"
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -57,24 +58,13 @@ class Metal final : public Backend {
   public:
     Metal(Grid g, std::span<const uint8_t> initial) : grid(g) {
         @autoreleasepool {
-            auto device = MTLCreateSystemDefaultDevice();
-            if (!device)
-                throw std::runtime_error("no Metal device");
+            auto context = metal::acquire<metal::Kind::life>(source, @"life_step", nil);
+            auto device = context.gpu;
             if (grid.size() > device.maxBufferLength)
                 throw std::runtime_error("Metal grid exceeds maxBufferLength");
-            NSError *error = nil;
-            library = [device newLibraryWithSource:[NSString stringWithUTF8String:source]
-                                           options:nil
-                                             error:&error];
-            if (!library)
-                throw std::runtime_error(error.localizedDescription.UTF8String);
-            auto function = [library newFunctionWithName:@"life_step"];
-            if (!function)
-                throw std::runtime_error("missing Metal life_step");
-            pipeline = [device newComputePipelineStateWithFunction:function error:&error];
-            if (!pipeline)
-                throw std::runtime_error(error.localizedDescription.UTF8String);
-            queue = [device newCommandQueue];
+            library = context.library;
+            pipeline = context.kernel;
+            queue = context.queue;
             current = [device newBufferWithBytes:initial.data()
                                           length:grid.size()
                                          options:MTLResourceStorageModeShared];

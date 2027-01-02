@@ -26,6 +26,12 @@ def summarize(point):
             raise ValueError("incorrect CLI order")
         for arm in ARMS:
             sample = row[arm]
+            if point.get("prepared"):
+                expected = (
+                    "metal.v1" if arm == "candidate" and point["backend"] == "metal" else None
+                )
+                if "handoff" not in sample or sample["handoff"] != expected:
+                    raise ValueError("unexpected prepared worker")
             if any(type(sample[k]) is not int or sample[k] <= 0 for k in ("plan_ns", "run_ns")):
                 raise ValueError("invalid duration")
             if any(sample[k] != reference[k] for k in ("device", "final", "placement")):
@@ -40,13 +46,15 @@ def summarize(point):
     return result
 
 
-def measure(paths, backend):
+def measure(paths, backend, prepared=False):
     doc = recipe(paths["candidate"], "field", backend, True)
     worker = "biosphere-field" + ("" if backend == "cpu" else "-" + backend)
-    binary = paths["baseline"] / worker
+    binary = paths["candidate" if prepared else "baseline"] / worker
     point = {"backend": backend, "recipe": doc, "worker_sha256": digest(binary), "pairs": []}
     env = os.environ.copy()
     env.pop("BIOSPHERE_FIELD_TIMING", None)
+    if prepared:
+        point["prepared"] = True
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         source = root / "study.yaml"
@@ -86,6 +94,11 @@ def measure(paths, backend):
                     "final": final,
                     "placement": pin["sha256"],
                 }
+                if prepared:
+                    execution = json.loads(
+                        (campaign / run["source"] / "execution.json").read_bytes()
+                    )
+                    row[arm]["handoff"] = execution.get("prepared_worker")
             point["pairs"].append(row)
     point["summary"] = summarize(point)
     return point
@@ -96,7 +109,14 @@ def main():
     for arg in (*ARMS, "output"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--accelerator", choices=["metal", "cuda", "rocm"])
+    parser.add_argument(
+        "--prepared",
+        action="store_true",
+        help="use the new worker under both CLIs and verify Metal handoff",
+    )
     args = parser.parse_args()
+    if args.prepared and args.accelerator != "metal":
+        parser.error("--prepared requires --accelerator metal")
     paths = {key: getattr(args, key).resolve() for key in ARMS}
     report = metadata(paths["candidate"], args.accelerator, SCHEMA)
     old = metadata(paths["baseline"], args.accelerator, SCHEMA)
@@ -109,7 +129,7 @@ def main():
     with args.output.open("x") as out:
         try:
             for backend in filter(None, ["cpu", args.accelerator]):
-                point = measure(paths, backend)
+                point = measure(paths, backend, args.prepared)
                 report["points"].append(point)
                 print(backend, point["summary"], flush=True)
             report["status"] = "complete"

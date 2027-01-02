@@ -1,3 +1,4 @@
+#include "core/prepared.hpp"
 #include "core/evidence.hpp"
 #include "engines/external/live.hpp"
 #include "engines/field/field.hpp"
@@ -184,7 +185,8 @@ std::pair<Json, Json> attempt_inputs(const fs::path &dir, const Json &identity, 
     return {std::move(input), std::move(channel)};
 }
 Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, const Json &model,
-             int timeout, const Json &lock, QueueClock *queue = nullptr) {
+             int timeout, const Json &lock, QueueClock *queue = nullptr,
+             PreparedWorker *prepared = nullptr) {
     auto start = dir / "execution.json", end = dir / "outcome.json";
     int level = model.value("adapter_level", 1);
     const bool live = level >= 2;
@@ -207,6 +209,10 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
         if (binary.empty())
             return nullptr;
         auto execution = identity;
+#ifdef __APPLE__
+        if (prepared && prepared->pid > 0)
+            execution["prepared_worker"] = "metal.v1";
+#endif
         execution["started_ms"] = now_ms();
         execution["wall_seconds"] = timeout;
 #ifdef _WIN32
@@ -230,7 +236,7 @@ Json attempt(const fs::path &dir, const fs::path &binary, const Json &identity, 
             save(start, execution);
             before = steady_clock::now();
             outcome = launch(binary, dir, timeout, lock.at("profile") == "field",
-                             live ? &channel : nullptr);
+                             live ? &channel : nullptr, prepared);
             if (queue) {
                 auto after = steady_clock::now();
                 if (queue->first_attempt.empty())
@@ -360,7 +366,7 @@ Json inherited(const Json &lock, const std::string &run) {
     return Json::array();
 }
 
-Json local_samples(const fs::path &dir, const Json &entry) {
+std::string checked_manifest(const fs::path &dir, const Json &entry) {
     auto marker = dir / "output" / (std::to_string(position(entry)) + ".manifest.json");
     auto limit = entry.at("schema") == "BSGRAY01"
                      ? storage::field_manifest_bytes(checkpoint::max_grid_steps)
@@ -368,7 +374,11 @@ Json local_samples(const fs::path &dir, const Json &entry) {
     auto bytes = read(marker, limit);
     if (digest(bytes) != entry.at("manifest_sha256").get<std::string>())
         throw std::runtime_error("measurement manifest changed");
-    return parse_json(bytes).at("samples");
+    return bytes;
+}
+
+Json local_samples(const fs::path &dir, const Json &entry) {
+    return parse_json(checked_manifest(dir, entry)).at("samples");
 }
 
 const char *sample_series(const Json &lock) {
@@ -417,9 +427,19 @@ void measure(const fs::path &root, const Json &lock, Json &summary) {
         }
         if (!latest)
             continue;
-        auto local = local_samples(dir, *latest);
-        if (trace && trace->at(series) != local)
-            throw std::runtime_error("incomplete committed observations");
+        // catalog() already decoded the manifest and agrees() checked
+        // every prefix commitment. Recheck the bytes for replacement, then
+        // reuse the sealed trace only when the final prefix covers it all.
+        Json local;
+        if (trace) {
+            int count = position(*latest) - trace->at("start").get<int>() + 1;
+            if (static_cast<size_t>(count) != trace->at(series).size())
+                throw std::runtime_error("incomplete committed observations");
+            checked_manifest(dir, *latest);
+            local = trace->at(series);
+        } else {
+            local = local_samples(dir, *latest);
+        }
         auto values = inherited(lock, attempt.at("run_id").get<std::string>());
         const auto split = values.size();
         if (!split)
@@ -535,7 +555,7 @@ void check_roster(const fs::path &root, const Json &lock, int limit) {
 }
 
 bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
-               Json *inspection = nullptr) {
+               Json *inspection = nullptr, PreparedWorker *prepared = nullptr) {
     const auto &execution = lock.at("recipe").at("execution");
     int limit = execution.value("max_attempts", 1),
         timeout = execution.at("budget_per_run").at("wall_seconds");
@@ -558,7 +578,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
                 !binary.empty() && !exhausted && !fs::exists(root / relative / "execution.json");
             auto a = attempt(root / relative, exhausted ? fs::path{} : binary, identity,
                              lock.at("models").at(job.at("model_sha256").get<std::string>()),
-                             timeout, lock, execution.contains("queue_order") ? &clock : nullptr);
+                             timeout, lock, execution.contains("queue_order") ? &clock : nullptr, prepared);
             if (a.is_null())
                 break;
             if (fresh && a.at("reason") == "storage_exhausted")
@@ -709,7 +729,7 @@ bool reconcile(const fs::path &root, const Json &lock, const fs::path &binary,
 
 static bool create(const std::string &source, Json lock, const fs::path &root,
                    const fs::path &binary, const fs::path &parent = {},
-                   const std::string *pinned = nullptr) {
+                   const std::string *pinned = nullptr, PreparedWorker *prepared = nullptr) {
 
     if (lock.at("profile") == "life" || lock.at("profile") == "field")
         lock["checkpoint_protocol"] = 1;
@@ -755,7 +775,11 @@ static bool create(const std::string &source, Json lock, const fs::path &root,
         }
     }
     save(root / "study.lock.json", lock);
-    return reconcile(fs::absolute(root), lock, fs::canonical(binary));
+#ifdef __APPLE__
+    if (prepared)
+        prepared->lease = lease.fd;
+#endif
+    return reconcile(fs::absolute(root), lock, fs::canonical(binary), nullptr, prepared);
 }
 bool fork_life(const fs::path &parent, const fs::path &plan_file, const fs::path &root,
                const fs::path &worker) {
@@ -888,8 +912,9 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
             throw std::runtime_error("external study requires --engine");
         if (!placement.is_null())
             lock["placement"] = placement;
-        auto selected = select_worker(lock, worker);
-        return create(source, lock, root, selected);
+        PreparedWorker prepared;
+        auto selected = select_worker(lock, worker, &prepared);
+        return create(source, lock, root, selected, {}, nullptr, &prepared);
     }
     Lease lease(parent);
     auto origin = open_lock(parent);
@@ -917,7 +942,8 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
     // Record its predecessor so a replacement build is visible in the lineage.
     if (origin.contains("placement") && origin.at("placement").at("policy") != "require")
         lock["placement"] = origin.at("placement");
-    auto selected = select_worker(lock, worker);
+    PreparedWorker prepared;
+    auto selected = select_worker(lock, worker, &prepared);
     if (origin.contains("placement") &&
         origin.at("placement").at("device") != lock.at("placement").at("device"))
         throw std::runtime_error("pinned device mismatch");
@@ -987,7 +1013,7 @@ bool run_native(const fs::path &recipe, const fs::path &root, const fs::path &wo
     }
     lock["restore"] = {{"parent", origin.at("campaign_id")}, {"tick", tick}, {"hashes", hashes}};
     lock["restore"].update(extra);
-    return create(source, lock, root, selected, parent);
+    return create(source, lock, root, selected, parent, nullptr, &prepared);
 }
 bool resume_native(const fs::path &root, const fs::path &directory) {
     Lease lease(root);
@@ -996,14 +1022,18 @@ bool resume_native(const fs::path &root, const fs::path &directory) {
         throw std::runtime_error("external resume requires --engine");
     // Preflight legacy campaigns without extending their historical input schema.
     const bool legacy = !lock.contains("placement");
-    auto worker = select_worker(lock, directory);
+    PreparedWorker prepared;
+#ifdef __APPLE__
+    prepared.lease = lease.fd;
+#endif
+    auto worker = select_worker(lock, directory, &prepared);
     if (legacy)
         lock.erase("placement");
     if (binary_id(worker) != lock.at("binary_sha256").get<std::string>())
         throw std::runtime_error("native worker changed");
     // Reconcile committed attempts and run only untouched jobs. An interrupted
     // native attempt consumes its ordinal. Checkpoint continuation is a child.
-    return reconcile(fs::absolute(root), lock, fs::canonical(worker));
+    return reconcile(fs::absolute(root), lock, fs::canonical(worker), nullptr, &prepared);
 }
 bool resume(const fs::path &root, const fs::path &binary) {
     Lease lease(root);
