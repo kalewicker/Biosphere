@@ -11,7 +11,7 @@ foreach(asset IN LISTS project_modules)
   configure_file("${asset}" "project-runtime/${asset}" COPYONLY)
   install(FILES "${asset}" DESTINATION "share/biosphere/project-runtime/${folder}")
 endforeach()
-foreach(asset IN ITEMS examples/volume.json examples/mesh-sheet.json examples/discovery-e07.json examples/coupled-e08.json
+foreach(asset IN ITEMS examples/neuro-clamp.json examples/volume.json examples/mesh-sheet.json examples/discovery-e07.json examples/coupled-e08.json
         examples/neural-e09.json examples/specimens-e10.json examples/distributed-e11.json
         protocols/discovery-e07.md protocols/study-v1.schema.json tests/fixtures/expected.json)
   get_filename_component(folder "${asset}" DIRECTORY)

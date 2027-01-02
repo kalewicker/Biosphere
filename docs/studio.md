@@ -24,6 +24,7 @@ The library contains paths, private notes, journal digests, observation
 positions, research notebooks, visual bookmarks and Museum specimens. Deleting it loses all
 of that local data.
 
+- **[NeuroLab](neuro/studio.md)** opens a two-cell current clamp. Follow a spike, suppress one delivery and export the matched traces.
 - **Open a world** opens an existing project folder. For a legacy
   project, assign its identity once with `biosphere project open PROJECT`.
 - **Bring a simulator** takes a trusted external study YAML and executable.

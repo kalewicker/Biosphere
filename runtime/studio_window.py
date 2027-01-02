@@ -287,6 +287,7 @@ class Home(W.QMainWindow):
         self.brand = label("Biosphere   /   Studio", "brand")
         self.home_title = label("Home", "title")
         top.setContentsMargins(28, 14, 28, 14)
+        self.neuro = button("NeuroLab", lambda: self.guard(self.neuro_lab))
         self.visual = button("Visual Life", lambda: self.guard(self.visual_life))
         self.laws = button("Rule lab", lambda: self.guard(self.rule_lab))
         self.museum = button("Museum", lambda: self.guard(self.show_museum))
@@ -325,7 +326,7 @@ class Home(W.QMainWindow):
             (
                 top,
                 self.brand,
-                [self.visual, self.laws, self.museum, self.atlas, self.trace, self.notebook],
+                [self.neuro, self.visual, self.laws, self.museum, self.atlas, self.trace, self.notebook],
             ),
             (header, self.home_title, actions),
         ]
@@ -446,7 +447,7 @@ class Home(W.QMainWindow):
                 grid.takeAt(0)
             grid.addWidget(heading, 0, 0, 1, 1 if columns == 6 else columns)
             for i, control in enumerate(buttons):
-                row, col = divmod(i, columns)
+                row, col = divmod(i, len(buttons) if columns == 6 else columns)
                 grid.addWidget(control, row + int(columns != 6), col + int(columns == 6))
         self.tiles.setDirection(
             W.QBoxLayout.TopToBottom if width < 680 else W.QBoxLayout.LeftToRight
@@ -637,6 +638,13 @@ class Home(W.QMainWindow):
         self.stream.setCurrentIndex(index)
         self.stream.blockSignals(False)
         self.present()
+
+    def neuro_lab(self):
+        from .neuro_window import NeuroLab
+
+        dialog = NeuroLab(self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def rule_lab(self):
         from .law_window import RuleLab
