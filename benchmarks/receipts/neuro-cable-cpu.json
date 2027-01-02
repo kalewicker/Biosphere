@@ -1,0 +1,31 @@
+{
+  "fixture_sha256": "a4de0dd842d40e2d82177fa6c9762db6c47cacc2b74c90fd400c1ed88cb2f385",
+  "decay": [
+    {
+      "interval_us": 1000,
+      "difference_mV": 3.855432894295305,
+      "continuous_error_mV": 0.17663848258088155,
+      "peak_residual_pA": 1.2789769243681803e-12
+    },
+    {
+      "interval_us": 100,
+      "difference_mV": 3.6971121232910207,
+      "continuous_error_mV": 0.01831771157659734,
+      "peak_residual_pA": 1.7053025658242404e-11
+    },
+    {
+      "interval_us": 10,
+      "difference_mV": 3.680633042890314,
+      "continuous_error_mV": 0.0018386311758904483,
+      "peak_residual_pA": 1.8481216557120206e-10
+    }
+  ],
+  "pulse_fC": -100.0,
+  "dense_max_error_mV": 1.2363443602225743e-12,
+  "mesh_errors_mV": [
+    1.0553296120671773,
+    0.10569928213840418,
+    0.011564603824774533,
+    0.0012829640236033946
+  ]
+}

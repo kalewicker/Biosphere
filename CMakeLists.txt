@@ -31,7 +31,7 @@ configure_file(cmake/operations.hpp.in operations.hpp @ONLY)
 install(FILES compute/operations/catalog.json DESTINATION share/biosphere/operations)
 find_package(Threads REQUIRED)
 
-add_library(biosphere_core sdk/host/regional.cpp sdk/host/expression.cpp engines/hypergraph/rewrite.cpp engines/vm/machine.cpp engines/neural/sparse.cpp engines/neural/circuit.cpp
+add_library(biosphere_core sdk/host/regional.cpp sdk/host/expression.cpp engines/hypergraph/rewrite.cpp engines/vm/machine.cpp engines/neural/sparse.cpp engines/neural/circuit.cpp engines/neural/cable.cpp
             engines/coupled/transport.cpp engines/particle/system.cpp engines/recursive/arena.cpp compute/cpu/hypergraph.cpp engines/hypergraph/hypergraph.cpp io/checkpoint/hypergraph.cpp
             io/checkpoint/publication.cpp io/storage/writer.cpp
             compute/cpu/life.cpp engines/lattice/life.cpp engines/lattice/fork.cpp core/placement.cpp
@@ -50,7 +50,7 @@ target_compile_definitions(biosphere-trace PRIVATE BIOSPHERE_TRACE)
 target_link_libraries(biosphere-trace PRIVATE biosphere_core)
 add_executable(biosphere-life apps/cli/life_worker.cpp)
 target_link_libraries(biosphere-life PRIVATE biosphere_core)
-set_source_files_properties(engines/neural/sparse.cpp engines/neural/circuit.cpp compute/cpu/field.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+set_source_files_properties(engines/neural/sparse.cpp engines/neural/circuit.cpp engines/neural/cable.cpp compute/cpu/field.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 add_executable(biosphere-field apps/cli/field_worker.cpp)
 target_link_libraries(biosphere-field PRIVATE biosphere_core)
 add_executable(biosphere-hypergraph apps/cli/hypergraph_worker.cpp)
@@ -83,7 +83,7 @@ install(FILES examples/five-site-synthetic/manifest.json examples/five-site-synt
         DESTINATION share/biosphere/examples/five-site-synthetic)
 install(FILES examples/regional-life.yaml examples/regional-increments.yaml examples/increment-world.yaml
               examples/swap-middle.yaml examples/split-edge.yaml examples/ordered-world.yaml
-              examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json examples/neuro-lif.json examples/neuro-reward.json
+              examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json examples/neuro-lif.json examples/neuro-reward.json examples/neuro-cable.json
               examples/recursive.json examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
 install(PROGRAMS examples/live/walk.py examples/live/stateful.py DESTINATION share/biosphere/examples/live)
@@ -168,6 +168,8 @@ if(BUILD_TESTING)
              $<TARGET_FILE:mesh-kernel-test> host-test ${PROJECT_BINARY_DIR}/mesh-host.json)
     add_test(NAME neuro_learning COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/neuro_learning.py $<TARGET_FILE:biosphere> cpu)
+    add_test(NAME neuro_cable COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/neuro_cable.py $<TARGET_FILE:biosphere>)
     add_test(NAME neuro_circuit COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/neuro_circuit.py $<TARGET_FILE:biosphere>)
     add_executable(neural-kernel-test apps/cli/neural_worker.cpp tests/contract/neural_kernel.cpp)

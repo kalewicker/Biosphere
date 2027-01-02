@@ -19,6 +19,7 @@ Codex owns these baseline observations. No item has independent sign-off. In the
 |---|---|---|
 | CORE04 | Implemented for point v1 | [Wraparound evidence](../../benchmarks/receipts/neuro-batch-m1-pro.json) includes 64 simultaneous sources, four delay classes, six interrupted boundaries and ordered restoration. Independent review outstanding. |
 | CORE05 | Active | State, receptor traces, masks and pending arrivals transfer across devices. Corruption is rejected before execution. Durable multi-generation publication remains open. |
+| CELL07 | Partial | [Passive cable and differential electrode](cable.md) cover pair decay, pulse charge, dense Y comparison, spatial refinement and restart on CPU. CELL05, general morphology and independent review remain open. |
 | RED01 | Partial | [Installed playback contract](../../tests/contract/neuro_five_site.py) passed on synthetic data. The V4-041 source, calibration and independent review remain outstanding. |
 | UX01–02 | Partial | Installed scratch rig, linked samples and single-event suppression on CPU and Metal. Full instrument coverage, managed histories, accessibility review and prerequisites remain open. |
 | SYN04 | Partial | [Timing and reward tests](../../tests/contract/neuro_learning.py) cover two-cell current contacts. SYN02 and independent review remain open. |

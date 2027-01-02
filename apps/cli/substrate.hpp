@@ -277,6 +277,8 @@ inline Json particles(const Json &request, const Json &previous,
 
 inline Json run(const Json &request, const Json &previous) {
     auto kind = request.at("kind");
+    if (kind == "neuro.cable.v1")
+        return neural::cable(request, previous);
     if (kind == "neuro.circuit.v1")
         return neural::circuit(request, previous);
     if (kind == "graph") {

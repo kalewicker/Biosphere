@@ -1,0 +1,18 @@
+{
+  "kind": "neuro.cable.v1", "generation": 1, "precision": "fp64",
+  "voltage_frame": "absolute_inside_minus_outside",
+  "clock": {"interval_us": 100, "horizon_us": 10000},
+  "subdivisions": 1,
+  "segments": [
+    {"id": 10, "parent": null, "length": [628.3185307179587, "um"],
+     "radius": [1, "um"], "resistivity": [100, "ohm_cm"],
+     "capacitance": [100, "pF"], "leak": [0, "nS"],
+     "reversal": [-65, "mV"], "initial": [-60, "mV"]},
+    {"id": 20, "parent": 10, "length": [628.3185307179587, "um"],
+     "radius": [1, "um"], "resistivity": [100, "ohm_cm"],
+     "capacitance": [100, "pF"], "leak": [0, "nS"],
+     "reversal": [-65, "mV"], "initial": [-70, "mV"]}
+  ],
+  "electrode": {"site": 10, "reference": 20, "start_us": 0, "end_us": 10000, "current": [0, "pA"]},
+  "until_us": 10000
+}
