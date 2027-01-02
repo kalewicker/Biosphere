@@ -381,6 +381,11 @@ def main():
     bridge.add_argument("--calibration-sha256", required=True)
     bridge.add_argument("--synthetic", action="store_true", help="accept only synthetic fixtures")
     bridge.add_argument("--sample", type=int, help="one zero-based sample per copy")
+    learning = sub.add_parser("learning-062", help="audit V4-062 recorded learning scores")
+    learning.add_argument("archive", type=Path)
+    learning.add_argument("report", type=Path)
+    learning.add_argument("--archive-sha256", required=True)
+    learning.add_argument("--freeze-sha256", required=True)
     args = parser.parse_args()
     try:
         action = args.action
@@ -393,7 +398,11 @@ def main():
                 ) from exc
             return launch(args.bin, args.directory, args.library)
         code = 0
-        if action == "five-site":
+        if action == "learning-062":
+            from engines.neural.learning_archive import inspect
+
+            result = inspect(args.archive, args.report, args.archive_sha256, args.freeze_sha256)
+        elif action == "five-site":
             from engines.neural.five_site import playback
 
             result = playback(
