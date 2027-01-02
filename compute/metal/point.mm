@@ -1,6 +1,8 @@
 #include "compute/api/point.hpp"
 #include "engines/neural/circuit.hpp"
 #include "point_ops.hpp"
+#include "point_layout.h"
+#include <algorithm>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #include <chrono>
@@ -10,14 +12,8 @@
 
 namespace biosphere::neural {
 namespace {
-struct Parameters {
-    uint32_t count, spiking;
-    float leak, reversal, capacitance, threshold, reset;
-};
-struct Drive {
-    float current;
-    uint32_t start, duration;
-};
+using Parameters = Params;
+using Drive = SegmentGPU;
 struct Output {
     float voltage, spike;
 };
@@ -32,12 +28,23 @@ float narrow(double x) {
 
 class PointMetal final : public PointProvider {
     id<MTLDevice> device;
+    id<MTLLibrary> library;
     id<MTLCommandQueue> queue;
     id<MTLComputePipelineState> pipeline, echo_pipeline;
     unsigned probes = 0;
     id<MTLBuffer> old, indices, drives, output;
     size_t width, groups = 0, submits = 0, uploads = 0, downloads = 0, peak = 0;
     uint64_t elapsed = 0;
+    double gpu_seconds = 0;
+    bool timestamps = true;
+
+    void record_time(id<MTLCommandBuffer> command) {
+        double start = command.GPUStartTime, end = command.GPUEndTime;
+        if (!(start > 0 && end >= start))
+            timestamps = false;
+        else
+            gpu_seconds += end - start;
+    }
     std::string library_hash;
 
     id<MTLBuffer> reserve(id<MTLBuffer> buffer, size_t bytes) {
@@ -57,7 +64,7 @@ class PointMetal final : public PointProvider {
             throw std::runtime_error("no Metal device");
         NSError *error = nil;
         NSURL *url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:file.c_str()]];
-        auto library = [device newLibraryWithURL:url error:&error];
+        library = [device newLibraryWithURL:url error:&error];
         if (!library)
             throw std::runtime_error(error.localizedDescription.UTF8String);
         auto function = [library newFunctionWithName:[NSString stringWithUTF8String:point_kernel]];
@@ -201,6 +208,7 @@ class PointMetal final : public PointProvider {
             [command waitUntilCompleted];
             if (command.status != MTLCommandBufferStatusCompleted)
                 throw std::runtime_error("point dispatch failed");
+            record_time(command);
             ++submits;
             auto result = static_cast<const Output *>(output.contents);
             for (size_t i = 0; i < n; ++i) {
@@ -214,16 +222,19 @@ class PointMetal final : public PointProvider {
                 std::chrono::steady_clock::now() - start).count();
         }
     }
+    BatchResult batch(PointBatch &state) override;
     Json placement() const override {
         return {{"backend", "metal"}, {"device", device.name.UTF8String}, {"kernel", point_kernel},
                 {"role", "membrane"}, {"host_operations", {"schedule", "current", "queue", "trace"}},
                 {"fallback", false}, {"precision", "fp32"}, {"dispatches", submits},
                 {"layout_dispatches", probes}, {"command_buffers", submits + probes}, {"groups_per_dispatch", groups}, {"width", width},
                 {"max_threads", pipeline.maxTotalThreadsPerThreadgroup}, {"peak_buffer_bytes", peak},
+                {"gpu_seconds", timestamps ? Json(gpu_seconds) : Json(nullptr)},
                 {"host_write_bytes", uploads}, {"host_read_bytes", downloads}, {"elapsed_ns", elapsed},
                 {"library_sha256", library_hash}, {"math", "-fno-fast-math -ffp-contract=off"}};
     }
 };
+#include "point_batch.inc"
 } // namespace
 } // namespace biosphere::neural
 

@@ -1,6 +1,8 @@
 #pragma once
 namespace biosphere::neural {
 inline constexpr auto point_kernel = "@point_kernel@";
+inline constexpr auto gather_kernel = "@gather_kernel@";
+inline constexpr auto scatter_kernel = "@scatter_kernel@";
 inline constexpr auto layout_kernel = "@layout_kernel@";
 inline constexpr auto shader_compiler = "@point_version@";
 } // namespace biosphere::neural

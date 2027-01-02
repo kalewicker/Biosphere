@@ -52,18 +52,6 @@ void identity(const Json &obj, const std::string &path) {
         integer(obj.at(key), path + "/" + key, 1, UINT32_MAX);
 }
 
-struct Pulse {
-    size_t cell;
-    Tick start, end;
-    double current;
-};
-
-struct Contact {
-    size_t source, target;
-    Tick delay, tau;
-    double amplitude;
-};
-
 struct Circuit {
     Json plan;
     Tick quantum, step, horizon, until, refractory = 0;
@@ -319,6 +307,9 @@ double integrate(const Circuit &c, double &v, double input, double ms) {
 Json circuit(const Json &request, const Json &previous, PointProvider *provider) {
     Json source = request;
     source.erase("branch");
+    const bool batched = source.erase("metal_batch") != 0;
+    if (batched)
+        check(provider != nullptr, "/metal_batch", "explicit Metal placement");
     Circuit c(source, provider != nullptr);
     State s(c, previous);
     if (request.contains("branch")) {
@@ -328,6 +319,68 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
     Json dropped = Json::array();
     Json frames = Json::array(), emissions = Json::array(), arrivals = Json::array();
     auto start = s.now;
+    PointParameters params{c.leak, c.reversal, c.capacitance, c.threshold, c.reset, c.spiking};
+    check(!provider || s.now < c.until, "/until_us", "nonempty device interval");
+    Json placement;
+    auto finish = [&]() -> Json {
+        return {{"kind", request.at("kind")}, {"placement", std::move(placement)},
+                {"plan", c.plan}, {"start_us", start}, {"phase", "post_commit"},
+                {"frames", std::move(frames)}, {"emissions", std::move(emissions)},
+                {"arrivals", std::move(arrivals)}, {"dropped", std::move(dropped)},
+                {"checkpoint", s.snapshot(c)}};
+    };
+    if (batched) {
+        const auto &options = request.at("metal_batch");
+        fields(options, {"ticks", "storage"}, "/metal_batch");
+        auto chunk = integer(options.at("ticks"), "/metal_batch/ticks", 1, 256);
+        auto &mode = options.at("storage");
+        check(mode == "shared" || mode == "private", "/metal_batch/storage", "shared or private");
+        size_t mask = c.contacts.size();
+        Tick arrival = 0;
+        if (!s.journal.empty() && s.journal.front().at("action") == "suppress_delivery") {
+            mask = s.contact_index(c, s.journal.front());
+            arrival = s.journal.front().at("arrival_us").get<Tick>();
+        }
+        PointBatch state{params, uint32_t(c.step), uint32_t(start), uint32_t(c.until),
+                         uint32_t(c.refractory), uint32_t(chunk), mode == "private",
+                         c.pulses, c.contacts, c.observed, s.voltage, s.currents,
+                         s.held_until, s.pending, mask, arrival};
+        auto result = provider->batch(state);
+        placement = std::move(result.placement);
+        for (const auto &event : result.events) {
+            auto i = event.index;
+            auto t = event.time_us;
+            if (event.crossing_offset_us >= 0) {
+                check(i < c.count && t > start && t <= c.until && event.crossing_offset_us <= c.step,
+                      "/emissions", "valid batched emission");
+                emissions.push_back({{"cell", i}, {"crossing_us", t - c.step + event.crossing_offset_us},
+                                     {"emission_us", t}});
+            } else {
+                check(i < c.contacts.size() && t >= start && t < c.until,
+                      "/arrivals", "valid batched arrival");
+                auto record = s.event(c, t, i);
+                if (i == mask && t == arrival) {
+                    record["reason"] = "suppress_delivery";
+                    dropped.push_back(record);
+                } else {
+                    arrivals.push_back(record);
+                }
+            }
+        }
+        size_t cursor = 0;
+        for (Tick t = start + c.step; t <= c.until && !c.observed.empty(); t += c.step) {
+            Json v = Json::array(), q = Json::array();
+            for (size_t j = 0; j < c.observed.size(); ++j) {
+                const auto &sample = result.samples.at(cursor++);
+                v.push_back(finite(sample.voltage, "voltage"));
+                q.push_back(finite(sample.charge, "charge"));
+            }
+            frames.push_back({{"time_us", t}, {"voltage_mV", std::move(v)}, {"injected_fC", std::move(q)}});
+        }
+        check(cursor == result.samples.size(), "/frames", "complete batched trace");
+        s.now = c.until;
+        return finish();
+    }
     std::vector<std::vector<size_t>> stimuli(c.count), incoming(c.count);
     for (size_t i = 0; i < c.pulses.size(); ++i)
         stimuli[c.pulses[i].cell].push_back(i);
@@ -338,8 +391,6 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
     std::vector<Segment> segments;
     std::vector<uint32_t> offsets(c.count + 1);
     std::vector<double> crossing(c.count);
-    PointParameters params{c.leak, c.reversal, c.capacitance, c.threshold, c.reset, c.spiking};
-    check(!provider || s.now < c.until, "/until_us", "nonempty device interval");
     for (; s.now < c.until; s.now += c.step) {
         const Tick end = s.now + c.step;
         while (!s.pending.empty() && s.pending.begin()->first == s.now) {
@@ -442,10 +493,7 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
             frames.push_back({{"time_us", end}, {"voltage_mV", std::move(v)},
                               {"injected_fC", std::move(q)}});
     }
-    Json placement = provider ? provider->placement() : Json{{"backend", "cpu"}, {"role", "reference"}};
-    return {{"kind", request.at("kind")}, {"placement", std::move(placement)},
-            {"plan", c.plan}, {"start_us", start}, {"phase", "post_commit"},
-            {"frames", std::move(frames)}, {"emissions", std::move(emissions)},
-            {"arrivals", std::move(arrivals)}, {"dropped", std::move(dropped)}, {"checkpoint", s.snapshot(c)}};
+    placement = provider ? provider->placement() : Json{{"backend", "cpu"}, {"role", "reference"}};
+    return finish();
 }
 } // namespace biosphere::neural

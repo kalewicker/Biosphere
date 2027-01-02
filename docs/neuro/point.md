@@ -69,3 +69,42 @@ The [worker](../../compute/metal/point.mm) resolves the library beside the execu
 To change devices across a checkpoint, keep the physical request and change both the precision and CLI placement. The checkpoint fingerprints the canonical FP64 model. A Metal step rounds membrane inputs to FP32. The [installed contract](../../tests/contract/point_metal.py) compares every recorded frame, all final cell voltages, spike bins, arrival records and pending state. Only guarded short traces are qualified by these comparisons.
 
 The [M1 Pro observation](../../benchmarks/receipts/neuro-point-metal-m1-pro.json) reports 1,600 solver dispatches with a partial ninth group. Maximum voltage error was 0.00007555 mV and crossing error was 0.0283 µs within the preselected 0.005 mV and 5 µs bounds. Control, sham and suppression were exercised after all four ordered CPU and Metal restores at 28 ms. Seven population sizes from 1 through 4,099 also exercised a pulse on the final lane. The independent layout probe checks raw parameter and segment words with 256-byte offsets and guard regions. It skips empty dispatches and rejects a capacity overrun. These measurements do not establish an acceleration or GPU-resident synapse processing.
+
+## Resident Metal batches
+
+Use `metal_batch` on an FP32 Metal request to keep the cell state, refractory clock, contact currents and delayed events on the device. Omitting this field retains the single-step membrane reference. The option controls execution only. A saved state can move between storage modes or back to the CPU reference.
+
+```sh
+bin=build/macos-metal
+python3 - <<'PY' > "$bin/point-batch.json"
+import json
+from pathlib import Path
+
+request = json.loads(Path("examples/neuro-lif.json").read_bytes())
+request.update(precision="fp32", metal_batch={"ticks": 64, "storage": "private"})
+print(json.dumps(request))
+PY
+"$bin/biosphere" substrate "$bin/point-batch.json" --backend metal > "$bin/batch-result.json"
+ctest --test-dir "$bin" -R '^point_batch$' --no-tests=error --output-on-failure
+```
+
+A command buffer advances 1–256 intervals, ending early at the requested stop. Storage can be `shared` or `private`. Private mode stages the initial and final mutable state with blits. The host waits for completion and checks the device error word and sample timestamps before reusing the trace tile. Selected samples remain in host memory until the CLI returns the complete result. With two recorded cells and a 64-interval chunk the tile occupies 1,536 bytes. Reported buffer bytes cover explicit batch allocations and staging copies. They exclude host output arrays, runtime allocations and driver overhead.
+
+Each receiver processes contacts in ascending ID order. Each contact has a ring of delay in steps plus one slots. Slots carry absolute arrival times. After each gather, a separate pass reads the committed spike flags and schedules deliveries. The single-spike-per-cell-per-interval rule guarantees one writer per reserved contact slot. Before export the host orders diagnostic event records by time and stable index. Device append order never determines input summation or scheduling.
+
+The batch rejects rings above 4,194,304 total slots and intervals longer than 2²⁴ µs. It counts at most 32,768 emissions and 32,768 scheduled contacts per invocation, including pending contacts from the initial checkpoint and subsequently suppressed deliveries. Invalid timestamps, numerical faults or excess work abort the invocation without publishing any output. The input checkpoint remains available. Automatic recovery to an intermediate chunk is outstanding.
+
+### Results on the M1 Pro
+
+The [correctness record](../../benchmarks/receipts/neuro-batch-m1-pro.json) covers the installed fixture, a three-cell cascade, and 64 synchronous sources with four delays. All 896 contacts in the simultaneous-source case were accounted for, with 768 delivered and 128 pending. Reversing contact storage, changing chunk size and switching storage modes preserved the trace and checkpoint. Tests require exact event bins, arrival IDs, drops and holds. The permitted absolute errors are 0.005 mV, 5 µs, 0.002 pA and 0.0001 fC for voltage, continuous spike crossing, receptor current and per-interval charge respectively.
+
+The [timing run](../../benchmarks/receipts/neuro-batch-timing-m1-pro.json) measured one 40 ms simulated trajectory with 257 cells, one contact and two recorded cells. Each trial launched a fresh installed process. After one excluded warm-up per mode, eight rounds rotated the starting mode. Wall time includes launch, library loading, simulation, serialization, stdout capture and exit. GPU time sums completed solver command buffer intervals and excludes the layout probe. The two measurements overlap.
+
+| Mode | Median wall ms | Wall range ms | Median GPU ms |
+|---|---:|---:|---:|
+| CPU FP64 | 18.32 | 16.52–20.80 | — |
+| Single-step Metal | 466.41 | 449.60–505.36 | 48.18 |
+| Shared Metal, 64 ticks | 126.31 | 102.78–153.11 | 34.97 |
+| Private Metal, 64 ticks | 112.37 | 99.63–129.59 | 36.66 |
+
+CPU was fastest on this fixture. These timings do not establish a general placement threshold. Reproduce with `python3 -I -B benchmarks/point_batch.py INSTALL_PREFIX NEW_OUTPUT.json` after installing the Metal build. The [benchmark](../../benchmarks/point_batch.py) checks every trajectory before reporting a summary.

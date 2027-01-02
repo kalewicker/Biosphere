@@ -1,0 +1,139 @@
+{
+  "bounds": {
+    "voltage_mV": 0.005,
+    "crossing_us": 5,
+    "current_pA": 0.002,
+    "charge_fC": 0.0001
+  },
+  "fixture_sha256": "9b49bd64833029fdc16512ee2f12211bba9ba4dbe2700a7d7635b367c897d942",
+  "full": {
+    "voltage_mV": 7.554866051862064e-05,
+    "crossing_us": 0.028284024814638542,
+    "current_pA": 1.0480597635975641e-05,
+    "charge_fC": 1.3402173049126276e-06
+  },
+  "single_vs_batch": {
+    "voltage_mV": 0.0,
+    "crossing_us": 0.0,
+    "current_pA": 1.0480597635975641e-05,
+    "charge_fC": 1.3402173049126276e-06
+  },
+  "shared": {
+    "backend": "metal",
+    "blit_bytes": 0,
+    "blits": 0,
+    "command_buffers": 26,
+    "consumed": 1,
+    "device": "Apple M1 Pro",
+    "dispatches": 3200,
+    "elapsed_ns": 46456541,
+    "fallback": false,
+    "gpu_seconds": 0.03813770832493901,
+    "host_operations": [
+      "compile",
+      "checkpoint",
+      "order_trace"
+    ],
+    "layout_dispatches": 1,
+    "library_sha256": "55bf083bd590454e094ab8753c9e2eb4d3b594429679df4e561caf07371351b7",
+    "peak_buffer_bytes": 796412,
+    "pipelines": {
+      "point_gather_v1": {
+        "dispatches": 1600,
+        "width": 32
+      },
+      "point_scatter_v1": {
+        "dispatches": 1600,
+        "width": 32
+      }
+    },
+    "precision": "fp32",
+    "reserved": 1,
+    "ring_slots": 41,
+    "role": "resident",
+    "sample_tile_bytes": 1536,
+    "storage": "shared",
+    "ticks_per_buffer": 64
+  },
+  "private": {
+    "backend": "metal",
+    "blit_bytes": 6504,
+    "blits": 6,
+    "command_buffers": 14,
+    "consumed": 1,
+    "device": "Apple M1 Pro",
+    "dispatches": 3200,
+    "elapsed_ns": 35640333,
+    "fallback": false,
+    "gpu_seconds": 0.030114375986158848,
+    "host_operations": [
+      "compile",
+      "checkpoint",
+      "order_trace"
+    ],
+    "layout_dispatches": 1,
+    "library_sha256": "55bf083bd590454e094ab8753c9e2eb4d3b594429679df4e561caf07371351b7",
+    "peak_buffer_bytes": 801176,
+    "pipelines": {
+      "point_gather_v1": {
+        "dispatches": 1600,
+        "width": 32
+      },
+      "point_scatter_v1": {
+        "dispatches": 1600,
+        "width": 32
+      }
+    },
+    "precision": "fp32",
+    "reserved": 1,
+    "ring_slots": 41,
+    "role": "resident",
+    "sample_tile_bytes": 3048,
+    "storage": "private",
+    "ticks_per_buffer": 127
+  },
+  "routes": {
+    "cpu/cpu": {
+      "voltage_mV": 0.0,
+      "crossing_us": 0.0,
+      "current_pA": 0.0,
+      "charge_fC": 0.0
+    },
+    "cpu/shared": {
+      "voltage_mV": 7.554866051862064e-05,
+      "crossing_us": 0.0,
+      "current_pA": 1.0480597635975641e-05,
+      "charge_fC": 1.3402173049126276e-06
+    },
+    "private/cpu": {
+      "voltage_mV": 0.0,
+      "crossing_us": 0.0,
+      "current_pA": 0.0,
+      "charge_fC": 0.0
+    },
+    "private/shared": {
+      "voltage_mV": 7.554866051862064e-05,
+      "crossing_us": 0.0,
+      "current_pA": 1.0480597635975641e-05,
+      "charge_fC": 1.3402173049126276e-06
+    }
+  },
+  "cascade": {
+    "voltage_mV": 0.0,
+    "crossing_us": 9.5367431640625e-07,
+    "current_pA": 0.00025796182762860553,
+    "charge_fC": 1.5121279034246982e-05
+  },
+  "coincident": {
+    "errors": {
+      "voltage_mV": 2.6209244751385086e-05,
+      "crossing_us": 9.5367431640625e-07,
+      "current_pA": 2.363592008336468e-06,
+      "charge_fC": 1.0951917981394388e-06
+    },
+    "emissions": 896,
+    "arrivals": 768,
+    "pending": 128,
+    "ring_slots": 352
+  }
+}

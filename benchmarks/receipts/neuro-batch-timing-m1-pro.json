@@ -1,0 +1,487 @@
+{
+  "fixture_sha256": "9b49bd64833029fdc16512ee2f12211bba9ba4dbe2700a7d7635b367c897d942",
+  "executable_sha256": {
+    "biosphere": "c716b8e6ae20960336308bb52e4b9b4e09c3d886e6913d71c49953eeadf9a64c",
+    "biosphere-point-metal": "2681e8373d9821ce38edce8728a6177d921a9afb4e5b2c75c707eb578603cc7d"
+  },
+  "probe": {
+    "counters": [
+      "GPUTimestamp"
+    ],
+    "device": "Apple M1 Pro",
+    "dispatches": 7,
+    "fallback": false,
+    "families": [
+      "Apple1",
+      "Apple2",
+      "Apple3",
+      "Apple4",
+      "Apple5",
+      "Apple6",
+      "Apple7"
+    ],
+    "host_compiler": "17.0.0 (clang-1700.6.4.2)",
+    "lengths": [
+      0,
+      1,
+      31,
+      32,
+      33,
+      127,
+      257,
+      4099
+    ],
+    "library_sha256": "55bf083bd590454e094ab8753c9e2eb4d3b594429679df4e561caf07371351b7",
+    "low_power_mode": false,
+    "math": "-fno-fast-math -ffp-contract=off",
+    "max_buffer_length": 8589934592,
+    "memory": 17179869184,
+    "offset_bytes": 256,
+    "os": "Version 15.8.3 (Build 24H241)",
+    "point_echo_v1": {
+      "max_threads": 1024,
+      "width": 32
+    },
+    "point_v1": {
+      "max_threads": 1024,
+      "width": 32
+    },
+    "recommended_working_set": 11453251584,
+    "rejected_length": 4100,
+    "sdk": 260200,
+    "shader_compiler": "metal version 32023.864",
+    "thermal_state": 0
+  },
+  "ticks_per_batch": 64,
+  "measure": "fresh CLI launch through stdout capture and process exit, warm-up excluded",
+  "samples": [
+    {
+      "trial": 0,
+      "mode": "cpu",
+      "warmup": true,
+      "wall_ns": 156973209,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 0,
+      "mode": "single",
+      "warmup": true,
+      "wall_ns": 490041333,
+      "gpu_seconds": 0.0683319577947259,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 0,
+      "mode": "shared",
+      "warmup": true,
+      "wall_ns": 124427959,
+      "gpu_seconds": 0.037878875620663166,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 0,
+      "mode": "private",
+      "warmup": true,
+      "wall_ns": 114108625,
+      "gpu_seconds": 0.03588299825787544,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 1,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 17258125,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 1,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 449603750,
+      "gpu_seconds": 0.03131851553916931,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 1,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 105327833,
+      "gpu_seconds": 0.031007500365376472,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 1,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 112212583,
+      "gpu_seconds": 0.038883750792592764,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 2,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 505359375,
+      "gpu_seconds": 0.057313659228384495,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 2,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 128542917,
+      "gpu_seconds": 0.03575191646814346,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 2,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 112534208,
+      "gpu_seconds": 0.036420749966055155,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 2,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 16523708,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 3,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 153109542,
+      "gpu_seconds": 0.03417924931272864,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 3,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 110735291,
+      "gpu_seconds": 0.036906291265040636,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 3,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 17564167,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 3,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 468411625,
+      "gpu_seconds": 0.05691138608381152,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 4,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 121384500,
+      "gpu_seconds": 0.031090916134417057,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 4,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 18659000,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 4,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 490697209,
+      "gpu_seconds": 0.05304450495168567,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 4,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 129873291,
+      "gpu_seconds": 0.03675458487123251,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 5,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 18440125,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 5,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 468847417,
+      "gpu_seconds": 0.05677027953788638,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 5,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 131509875,
+      "gpu_seconds": 0.03598754107952118,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 5,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 99628417,
+      "gpu_seconds": 0.026612499728798866,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 6,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 462155208,
+      "gpu_seconds": 0.042816825211048126,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 6,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 124070667,
+      "gpu_seconds": 0.029339623637497425,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 6,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 129593292,
+      "gpu_seconds": 0.03770829364657402,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 6,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 18824542,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 7,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 119427083,
+      "gpu_seconds": 0.03692328976467252,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 7,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 128445375,
+      "gpu_seconds": 0.036896750796586275,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 7,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 20796667,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 7,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 449767125,
+      "gpu_seconds": 0.04211253812536597,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 8,
+      "mode": "private",
+      "warmup": false,
+      "wall_ns": 101343250,
+      "gpu_seconds": 0.032374958507716656,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 799664,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 8,
+      "mode": "cpu",
+      "warmup": false,
+      "wall_ns": 18202792,
+      "gpu_seconds": null,
+      "commands": 0,
+      "dispatches": 0,
+      "peak_buffer_bytes": null,
+      "max_absolute_mV": 0
+    },
+    {
+      "trial": 8,
+      "mode": "single",
+      "warmup": false,
+      "wall_ns": 464406250,
+      "gpu_seconds": 0.04332141159102321,
+      "commands": 1601,
+      "dispatches": 1600,
+      "peak_buffer_bytes": 7200,
+      "max_absolute_mV": 7.554866051862064e-05
+    },
+    {
+      "trial": 8,
+      "mode": "shared",
+      "warmup": false,
+      "wall_ns": 102777917,
+      "gpu_seconds": 0.029018749948590994,
+      "commands": 26,
+      "dispatches": 3200,
+      "peak_buffer_bytes": 796412,
+      "max_absolute_mV": 7.554866051862064e-05
+    }
+  ],
+  "trajectory_sha256": {
+    "cpu": "b9d8681044d601c86b633b3f6ded06f004d03d053994f58edb6d75b2d5a90b58",
+    "single": "80d1c675b2603491b28c902b3a27e9ef6cff04469cbe18e9b4e7793b15a2b665",
+    "shared": "d38f59c9cac9af48d6e92e3b431a168a6b8dec7d053226f41e7646c71f11dcf6",
+    "private": "d38f59c9cac9af48d6e92e3b431a168a6b8dec7d053226f41e7646c71f11dcf6"
+  },
+  "summary": {
+    "cpu": {
+      "median_ms": 18.3214585,
+      "min_ms": 16.523708,
+      "max_ms": 20.796667,
+      "median_gpu_ms": null
+    },
+    "single": {
+      "median_ms": 466.4089375,
+      "min_ms": 449.60375,
+      "max_ms": 505.359375,
+      "median_gpu_ms": 48.18295827135444
+    },
+    "shared": {
+      "median_ms": 126.306792,
+      "min_ms": 102.777917,
+      "max_ms": 153.109542,
+      "median_gpu_ms": 34.96558289043605
+    },
+    "private": {
+      "median_ms": 112.3733955,
+      "min_ms": 99.628417,
+      "max_ms": 129.593292,
+      "median_gpu_ms": 36.658750381320715
+    }
+  }
+}

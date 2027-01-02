@@ -1,4 +1,6 @@
 {
   "membrane": "point_v1",
+  "gather": "point_gather_v1",
+  "scatter": "point_scatter_v1",
   "layout": "point_echo_v1"
 }
