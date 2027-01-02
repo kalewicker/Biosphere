@@ -137,6 +137,7 @@ for name in (
     "long-field-segments-m1-pro",
     "long-field-rebuild-m1-pro",
     "long-field-overlap-m1-pro",
+    "long-field-words-m1-pro",
 ):
     data = json.loads((bench / "receipts" / (name + ".json")).read_bytes())
     overhead.verify(data)
@@ -216,3 +217,31 @@ for mode in ("split", "overlap"):
     else:
         assert split["baseline"] == row["binaries"]["baseline"]
         assert split["candidate"] != row["binaries"]["candidate"]
+
+validation = json.loads((bench / "receipts/field-validation-m1-pro.json").read_bytes())
+assert validation["schema"] == field_compare.VALIDATION and validation["status"] == "complete"
+assert [p["backend"] for p in validation["points"]] == ["cpu", "metal"]
+for point, old in zip(validation["points"], original["points"], strict=True):
+    assert point["recipe"] == old["recipe"]
+    assert point["pairs"][0]["baseline"]["outputs"] == old["cold"]["outputs"]
+    assert point["summary"] == field_compare.summarize(point, timing=True)
+    for case in ("identical", "zero", "unbalanced", "missing", "short"):
+        bad = deepcopy(point)
+        run = bad["pairs"][4]["candidate"]
+        phases = run["phases"]
+        if case == "identical":
+            bad["workers"]["candidate"] = bad["workers"]["baseline"]
+        elif case == "zero":
+            phases["advance_ns"] += phases["validate_ns"]
+            phases["validate_ns"] = 0
+        elif case == "unbalanced":
+            phases["validate_ns"] += 1
+        elif case == "missing":
+            del run["phases"]
+        else:
+            run["loops"][0]["steps"] = 256
+        try:
+            field_compare.summarize(bad, timing=True)
+        except ValueError:
+            continue
+        raise AssertionError(case)

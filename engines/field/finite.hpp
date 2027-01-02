@@ -1,7 +1,7 @@
 #pragma once
 #include "compute/api/field.hpp"
 #include <algorithm>
-#include <bit>
+#include <cstring>
 #include <limits>
 
 namespace biosphere::field {
@@ -10,11 +10,15 @@ namespace biosphere::field {
 // both channels without fast-math or assumptions about NaN propagation.
 inline bool all_finite(std::span<const Cell> cells) {
     static_assert(std::numeric_limits<float>::is_iec559 && sizeof(float) == 4);
+    static_assert(sizeof(Cell) == 2 * sizeof(uint32_t));
+    // Both channels use the same predicate. Scan consecutive words so
+    // vector loads need no deinterleaving. memcpy avoids type punning.
+    auto bytes = std::as_bytes(cells);
     uint32_t largest = 0;
-    for (const auto &c : cells) {
-        auto u = std::bit_cast<uint32_t>(c.u) & 0x7fffffffu;
-        auto v = std::bit_cast<uint32_t>(c.v) & 0x7fffffffu;
-        largest = std::max(largest, std::max(u, v));
+    for (size_t i = 0; i < bytes.size(); i += sizeof(uint32_t)) {
+        uint32_t word;
+        std::memcpy(&word, bytes.data() + i, sizeof(word));
+        largest = std::max(largest, word & 0x7fffffffu);
     }
     return largest < 0x7f800000u;
 }

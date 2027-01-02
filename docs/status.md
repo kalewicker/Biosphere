@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Contiguous field validation](release.md#contiguous-field-validation) reduced median paired CPU validation time by 19.74% on the M1 Pro. Metal showed no consistent gain. Separate 4,096-step campaign overhead medians were 10.49% on CPU and 21.09% on Metal. The 5% target remains open.
+
 [Concurrent field indexing](release.md#overlapping-field-segment-publication-and-indexing) reduced median paired reconstruction time by 6.75% on the M1 Pro. A failed page check rolls back the SQLite transaction. Full 4,096-step campaign overhead remains above the 5% target at 11.07% on CPU and 18.90% on Metal.
 
 [Ordered hypergraph rewrites](devices.md#ordered-hypergraph-rewrites) now support pinned CPU thread counts. Scalar and threaded tests compare match decisions, checkpoints, birth IDs, resource stops and restored continuations. Four threads delivered 2.44× to 3.21× the single-thread median throughput across six M1 Pro sparse B03 workloads. Dense campaign speedups remain unmeasured.

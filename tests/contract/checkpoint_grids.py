@@ -258,6 +258,22 @@ def long_field(tmp, backend):
         in (out.parent / "logs/stderr.log").read_text()
     )
 
+    # This 9x7 grid ends in a partial vector. Multiple overflows must
+    # report the earliest row-major site regardless of recipe order.
+    cells = doc["model"]["initial"]["cells"]
+    for name, locations, x, y in (
+        ("tail", [(8, 6)], 8, 6),
+        ("multiple", [(8, 6), (0, 3), (7, 1)], 7, 1),
+    ):
+        doc["model"]["initial"]["cells"] = [dict(cells[0], x=i, y=j) for i, j in locations]
+        recipe.write_text(json.dumps(doc))
+        invoke("run", recipe, tmp / name, code=1)
+        (out,) = outputs(tmp / name).values()
+        error = (out.parent / "logs/stderr.log").read_text()
+        assert f"nonfinite field at step 1 x={x} y={y} channel=u" in error
+        assert not (out / "1.field").exists() and not (out / "result.json").exists()
+    doc["model"]["initial"]["cells"] = cells
+
     # Slowly varying numbers keep both center channels long enough to exercise
     # the old 144 KiB catalog limit even on a small grid.
     doc["model"]["parameters"].update(diffusion_u=0, diffusion_v=0, feed=0.00001, kill=0.0001)

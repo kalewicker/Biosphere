@@ -630,6 +630,43 @@ python3 -B benchmarks/field_compare.py build/field-3fc39ff build/macos-metal bui
 ctest --preset macos-metal -R '^(field_finite|field_cpu|field_metal|campaign_overhead)$' --output-on-failure
 ```
 
+### Contiguous field validation
+
+The host now scans adjacent FP32 words directly. Both channels use the
+same unsigned magnitude test. Reading through a byte span with fixed-size
+copies avoids aliasing and lets the compiler load vectors without first
+separating U and V. The scalar failure path still reports the first bad
+cell in row order, with U checked before V. A failed step publishes no
+new snapshot.
+
+The [M1 Pro validation comparison](../benchmarks/receipts/field-validation-m1-pro.json)
+used workers from `32a4d79` and the updated build under the same CLI and
+minimal loop. Each backend ran a cold pair, a warm-up pair and 12 measured
+pairs with alternating worker order. Each campaign checked initialization
+and 4,096 steps on a 352² grid. Every final snapshot matched the minimal
+loop on its device.
+
+| Host validation time | Baseline median | Updated median | Paired change, median (range) |
+|---|---:|---:|---:|
+| CPU worker | 60.68 ms | 48.75 ms | −19.74% (−24.38 to −18.71%) |
+| Metal worker | 79.57 ms | 80.81 ms | +1.12% (−14.88 to +23.56%) |
+
+The CPU reduction held across all measured pairs. The Metal timings
+show no consistent gain. Worker timers were enabled for this comparison,
+so it does not score the product overhead target.
+
+In the [separate uninstrumented run](../benchmarks/receipts/long-field-words-m1-pro.json),
+median paired campaign overhead was 10.49% on CPU (9.70–11.12%) and
+21.09% on Metal (16.97–27.08%). Both remain above 5%. These measurements
+compare each campaign to its adjacent minimal loop and cannot isolate
+the effect of the scan on overall runtime.
+
+```sh
+python3 -B benchmarks/field_compare.py build/field-32a4d79 build/macos-metal build/validation.json --accelerator metal --validation-timing
+python3 -B benchmarks/overhead.py build/macos-metal build/field-words.json --accelerator metal --long-field
+ctest --preset macos-metal -R '^(field_finite|checkpoint_grids|long_field_metal|campaign_overhead)$' --output-on-failure
+```
+
 ## SYS27 grid benchmarks
 
 The [B01 and B02 receipt](../benchmarks/receipts/grids-m1-pro.json)

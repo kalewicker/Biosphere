@@ -9,17 +9,23 @@ import time
 from pathlib import Path
 
 from grids import conditions, metadata, spread
-from overhead import pair, recipe, validate
+from overhead import pair, recipe, validate, validate_phases
 
 ARMS = ["baseline", "candidate"]
 SCHEMA = "biosphere.field-compare.v1"
+VALIDATION = "biosphere.field-validation.v1"
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def summarize(point):
+def summarize(point, timing=False):
+    steps = 4096 if timing else 256
+    if point["recipe"]["execution"]["stop"]["at"] != steps:
+        raise ValueError("field comparison horizon mismatch")
+    if point["workers"]["baseline"] == point["workers"]["candidate"]:
+        raise ValueError("worker builds must differ")
     rows = point["pairs"]
     if len(rows) != 14:
         raise ValueError("expected cold, warmup and twelve measured pairs")
@@ -31,29 +37,50 @@ def summarize(point):
             raise ValueError("worker order mismatch")
         for arm in ARMS:
             run = row[arm]
-            validate(run, "field", point["backend"], 256)
+            validate(run, "field", point["backend"], steps)
+            validate_phases(run, timing)
             if run["outputs"] != reference or run["order"] != (
                 ["campaign", "minimal"] if i // 2 % 2 else ["minimal", "campaign"]
             ):
                 raise ValueError("field endpoint, device or loop order mismatch")
-            if i >= 2:
+            if i >= 2 and not timing:
                 overhead[arm].append(100 * (run["campaign_ns"] / run["minimal_ns"] - 1))
         if i >= 2:
             change.append(
                 100 * (row["candidate"]["campaign_ns"] / row["baseline"]["campaign_ns"] - 1)
             )
+    if timing:
+        # Instrumented runs describe the validation phase only.
+        measured = rows[2:]
+        return {
+            "validation_ms": {
+                arm: spread([r[arm]["phases"]["validate_ns"] / 1e6 for r in measured])
+                for arm in ARMS
+            },
+            "validation_change_pct": spread(
+                [
+                    100
+                    * (
+                        r["candidate"]["phases"]["validate_ns"]
+                        / r["baseline"]["phases"]["validate_ns"]
+                        - 1
+                    )
+                    for r in measured
+                ]
+            ),
+        }
     return {
         "campaign_change_pct": spread(change),
         "overhead_pct": {k: spread(v) for k, v in overhead.items()},
     }
 
 
-def measure(paths, backend):
+def measure(paths, backend, timing=False):
     suffix = "" if backend == "cpu" else "-" + backend
     worker = "biosphere-field" + suffix
     minimal = "minimal-field" + suffix
     current = paths["candidate"]
-    doc = recipe(current, "field", backend, False)
+    doc = recipe(current, "field", backend, False, timing)
     point = {
         "backend": backend,
         "recipe": doc,
@@ -73,9 +100,9 @@ def measure(paths, backend):
         for i in range(14):
             row = {"order": ARMS[::-1] if i % 2 else ARMS}
             for arm in row["order"]:
-                row[arm] = pair(root / arm, "field", backend, doc, i // 2 % 2)
+                row[arm] = pair(root / arm, "field", backend, doc, i // 2 % 2, timing=timing)
             point["pairs"].append(row)
-    point["summary"] = summarize(point)
+    point["summary"] = summarize(point, timing)
     return point
 
 
@@ -84,10 +111,19 @@ def main():
     for arg in (*ARMS, "output"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--accelerator", choices=["metal", "rocm", "cuda"])
+    parser.add_argument(
+        "--validation-timing",
+        action="store_true",
+        help="compare finite checks over 4096 steps with worker timers",
+    )
     args = parser.parse_args()
     paths = {key: getattr(args, key).resolve() for key in ARMS}
-    report = metadata(paths["candidate"], args.accelerator, SCHEMA)
-    old = metadata(paths["baseline"], args.accelerator, SCHEMA)
+    report = metadata(
+        paths["candidate"], args.accelerator, VALIDATION if args.validation_timing else SCHEMA
+    )
+    old = metadata(
+        paths["baseline"], args.accelerator, VALIDATION if args.validation_timing else SCHEMA
+    )
     if any(old[k] != report[k] for k in ("build", "flags")):
         raise ValueError("build configuration mismatch")
     report["cli_sha256"] = digest(paths["candidate"] / "biosphere")
@@ -95,7 +131,7 @@ def main():
     with args.output.open("x") as out:
         try:
             for backend in filter(None, ["cpu", args.accelerator]):
-                point = measure(paths, backend)
+                point = measure(paths, backend, args.validation_timing)
                 report["points"].append(point)
                 print(backend, point["summary"], flush=True)
             report["status"] = "complete"

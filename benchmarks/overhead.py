@@ -140,6 +140,22 @@ def validate(row, engine, backend, steps):
     return sum(times[2:])
 
 
+def validate_phases(row, timing):
+    if not timing:
+        if "phases" in row:
+            raise ValueError("unexpected timing instrumentation")
+        return
+    phases = row.get("phases", {})
+    if (
+        set(phases) != PHASES
+        or any(type(x) != int or x < 0 for x in phases.values())
+        or sum(phases.values()) != row["campaign_ns"]
+        or not phases["advance_ns"]
+        or not phases["validate_ns"]
+    ):
+        raise ValueError("invalid field timing breakdown")
+
+
 def summarize(point, steps=256, timing=False):
     engine = point["engine"]
     if len(point["trials"]) != 6 or point["width"] != WIDTH[engine] or point["steps"] != steps:
@@ -150,17 +166,7 @@ def summarize(point, steps=256, timing=False):
         kernel = validate(row, engine, point["backend"], steps)
         if row["outputs"] != point["cold"]["outputs"] or row["order"] != orders[i % 2]:
             raise ValueError("device, result or pair order changed")
-        phases = row.get("phases", {})
-        if timing:
-            if (
-                set(phases) != PHASES
-                or any(type(x) != int or x < 0 for x in phases.values())
-                or sum(phases.values()) != row["campaign_ns"]
-                or not phases["advance_ns"]
-            ):
-                raise ValueError("invalid field timing breakdown")
-        elif "phases" in row:
-            raise ValueError("unexpected timing instrumentation")
+        validate_phases(row, timing)
         if i >= 2:
             walls.append(100 * (row["campaign_ns"] / row["minimal_ns"] - 1))
             loops.append(100 * (row["campaign_ns"] / kernel - 1))
