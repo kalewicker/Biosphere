@@ -1,0 +1,113 @@
+{
+  "fixture_sha256": "18785c406d9e654e32627f941c8b4add5c825227ea5183ab71c99e53fa86b0cb",
+  "placement": {
+    "backend": "cpu",
+    "role": "reference"
+  },
+  "learning_tolerance": 1e-11,
+  "pair": {
+    "-25": 0.40246900879716674,
+    "0": 0.5,
+    "25": 0.5975309912028333
+  },
+  "reward": {
+    "none": 0.5,
+    "before": 0.5,
+    "immediate": 0.5975309912028333,
+    "delayed": 0.5358796465405967,
+    "negative": 0.4641203534594033,
+    "both": 0.5616513446622365
+  },
+  "controls": {
+    "open": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.342580022803076,
+      "generation": 1,
+      "post": 8.173121708370871e-10,
+      "pre": 0.4274149327458583,
+      "slow": 0.0,
+      "weight": 0.5358796465405967
+    },
+    "freeze": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.0,
+      "generation": 1,
+      "post": 0.0,
+      "pre": 0.0,
+      "slow": 0.0,
+      "weight": 0.5
+    },
+    "block_expression": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.342580022803076,
+      "generation": 1,
+      "post": 8.173121708370871e-10,
+      "pre": 0.4274149327458583,
+      "slow": 0.0,
+      "weight": 0.5
+    },
+    "block_induction": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.0,
+      "generation": 1,
+      "post": 0.0,
+      "pre": 0.0,
+      "slow": 0.0,
+      "weight": 0.5
+    },
+    "silence": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.342580022803076,
+      "generation": 1,
+      "post": 8.173121708370871e-10,
+      "pre": 0.4274149327458583,
+      "slow": 0.0,
+      "weight": 0.5358796465405967
+    }
+  },
+  "interruptions": [
+    25,
+    50,
+    75,
+    100,
+    20075,
+    20100,
+    20150
+  ],
+  "second_release_final_pA": 2.290429630574228,
+  "delayed_increment": 0.03678794411714581,
+  "triplet_minus_pair": 0.09277434863285527,
+  "triplet": {
+    "-25": 0.31198526699357076,
+    "0": 0.409516258196404,
+    "25": 0.5986691365643251
+  },
+  "retirement": [
+    {
+      "action": "retire_contact",
+      "boundary_us": 25,
+      "cancelled_us": [
+        50
+      ],
+      "contact": 10,
+      "generation": 1
+    }
+  ],
+  "surviving_arrivals": [
+    {
+      "arrival_us": 50,
+      "contact": 5,
+      "generation": 1
+    },
+    {
+      "arrival_us": 20150,
+      "contact": 5,
+      "generation": 1
+    }
+  ]
+}

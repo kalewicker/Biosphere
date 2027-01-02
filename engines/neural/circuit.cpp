@@ -52,6 +52,20 @@ void identity(const Json &obj, const std::string &path) {
         integer(obj.at(key), path + "/" + key, 1, UINT32_MAX);
 }
 
+double scalar(const Json &value, const std::string &path, double bound = 1e6) {
+    check(value.is_number() && std::abs(value.get<double>()) <= bound, path, "bounded scalar");
+    return value.get<double>();
+}
+
+PlasticMask mask_for(const Json &name) {
+    if (name == "open") return PlasticMask::open;
+    if (name == "freeze") return PlasticMask::freeze;
+    if (name == "block_induction") return PlasticMask::induction;
+    if (name == "block_expression") return PlasticMask::expression;
+    if (name == "silence") return PlasticMask::transmission;
+    throw std::invalid_argument("invalid learning mask");
+}
+
 struct Circuit {
     Json plan;
     Tick quantum, step, horizon, until, refractory = 0;
@@ -60,6 +74,8 @@ struct Circuit {
     bool spiking;
     std::vector<Pulse> pulses;
     std::vector<Contact> contacts;
+    std::vector<Plasticity> rules;
+    bool plastic = false;
     std::vector<size_t> observed;
 
     size_t resolve(const Json &ref, const std::string &path) const {
@@ -78,6 +94,50 @@ struct Circuit {
         Tick t = integer(obj.at(key), path + "/" + key, low, high);
         check(t % grid == 0, path + "/" + key, "multiple of " + std::to_string(grid) + " us");
         return t;
+    }
+
+    Plasticity compile_rule(const Json &item) const {
+        Plasticity rule;
+        if (!item.contains("plasticity"))
+            return rule;
+        const auto &spec = item.at("plasticity");
+        const std::string path = "/contacts/plasticity";
+        auto type = spec.at("rule");
+        if (type == "pair.v1") {
+            fields(spec, {"rule", "mask", "weight", "low", "high", "eta", "tau_us"}, path);
+            rule.rule = PlasticRule::pair;
+        } else if (type == "triplet.v1") {
+            fields(spec, {"rule", "mask", "weight", "low", "high", "eta", "tau_us", "slow_us"}, path);
+            rule.rule = PlasticRule::triplet;
+            rule.slow_tau = time(spec, "slow_us", path, quantum, max_time, quantum);
+        } else {
+            check(type == "reward.v1", path + "/rule", "pair.v1, triplet.v1 or reward.v1");
+            fields(spec, {"rule", "mask", "weight", "low", "high", "eta", "tau_us",
+                          "eligibility_us", "initial_eligibility", "rewards"}, path);
+            rule.rule = PlasticRule::reward;
+            rule.credit_tau = time(spec, "eligibility_us", path, quantum, max_time, quantum);
+            rule.initial_credit = scalar(spec.at("initial_eligibility"), path);
+            const auto &rewards = spec.at("rewards");
+            check(rewards.is_array() && rewards.size() <= 4096, path, "ordered reward list");
+            Tick first = 0;
+            for (const auto &r : rewards) {
+                fields(r, {"time_us", "value"}, path + "/rewards");
+                auto t = time(r, "time_us", path, first, horizon - step, step);
+                rule.rewards.push_back({uint32_t(t), scalar(r.at("value"), path)});
+                first = t + step;
+            }
+        }
+        rule.mask = mask_for(spec.at("mask"));
+        rule.tau = time(spec, "tau_us", path, quantum, max_time, quantum);
+        rule.weight = scalar(spec.at("weight"), path);
+        rule.low = scalar(spec.at("low"), path);
+        rule.high = scalar(spec.at("high"), path);
+        rule.eta = scalar(spec.at("eta"), path);
+        check(rule.low < rule.high && rule.low <= rule.weight && rule.weight <= rule.high &&
+              rule.eta >= 0, path, "ordered weight bounds and nonnegative eta");
+        if (rule.rule == PlasticRule::triplet)
+            check(rule.slow_tau > rule.tau, path, "slow_us greater than tau_us");
+        return rule;
     }
 
     Circuit(const Json &input, bool device) : plan(input) {
@@ -139,7 +199,10 @@ struct Circuit {
                     resolve(item.at("target"), path + "/target");
                     quantity(item, "current", path, "pA", "nA");
                 } else {
-                    fields(item, {"id", "generation", "from", "to", "model", "delay_us",
+                    auto contact = item;
+                    if (contact.erase("plasticity"))
+                        plastic = true;
+                    fields(contact, {"id", "generation", "from", "to", "model", "delay_us",
                                   "tau_us", "amplitude"}, path);
                     check(spiking && item.at("model") == "exp.current.v1", path, "LIF exponential current");
                     resolve(item.at("from"), path + "/from");
@@ -160,6 +223,14 @@ struct Circuit {
             contacts.push_back({resolve(c.at("from"), "/from"), resolve(c.at("to"), "/to"),
                                 c.at("delay_us").get<Tick>(), c.at("tau_us").get<Tick>(),
                                 c.at("amplitude")[0].get<double>()});
+        if (plastic) {
+            size_t count_rewards = 0;
+            for (auto &item : plan.at("contacts")) {
+                rules.push_back(compile_rule(item));
+                count_rewards += rules.back().rewards.size();
+                check(count_rewards <= 65536, "/contacts", "at most 65536 rewards");
+            }
+        }
         auto &obs = plan.at("observer");
         fields(obs, {"id", "generation", "cells"}, "/observer");
         identity(obs, "/observer");
@@ -186,14 +257,61 @@ struct State {
     std::set<std::pair<Tick, size_t>> pending;
     std::string fingerprint;
     Json journal = Json::array();
+    std::vector<PlasticState> learning;
+    std::vector<Plasticity> rules;
+    size_t retired;
+
 
     void branch(const Circuit &c, const Json &command, bool restore) {
-        fields(command, {"boundary_us", "action", "contact", "generation", "arrival_us"}, "/branch");
+        const auto &action = command.at("action");
         auto t = c.time(command, "boundary_us", "/branch", 0, now, c.step);
+        check((restore || t == now) && journal.empty(), "/branch", "one command at resume boundary");
+        if (action == "retire_contact") {
+            if (restore)
+                fields(command, {"boundary_us", "action", "contact", "generation", "cancelled_us"}, "/branch");
+            else
+                fields(command, {"boundary_us", "action", "contact", "generation"}, "/branch");
+            retired = contact_index(c, command);
+            Json entry = command;
+            if (restore) {
+                const auto &times = command.at("cancelled_us");
+                check(times.is_array() && times.size() <= max_events && currents[retired] == 0,
+                      "/branch", "retired contact with no residual current");
+                auto delay = c.contacts[retired].delay;
+                Tick first = std::max(t, delay + c.step);
+                for (const auto &value : times) {
+                    auto due = integer(value, "/cancelled_us", first, t + delay);
+                    check(due % c.step == 0, "/cancelled_us", "aligned arrival");
+                    first = due + c.step;
+                }
+            } else {
+                entry["cancelled_us"] = Json::array();
+                currents[retired] = 0;
+            }
+            for (auto it = pending.begin(); it != pending.end();) {
+                if (it->second != retired) {
+                    ++it;
+                    continue;
+                }
+                check(!restore, "/pending", "no stale delivery to retired contact");
+                entry["cancelled_us"].push_back(it->first);
+                it = pending.erase(it);
+            }
+            journal.push_back(entry);
+            return;
+        }
+        if (action == "set_mask") {
+            fields(command, {"boundary_us", "action", "contact", "generation", "mask"}, "/branch");
+            auto index = contact_index(c, command);
+            check(c.plastic && rules[index].rule != PlasticRule::fixed, "/branch", "plastic contact");
+            rules[index].mask = mask_for(command.at("mask"));
+            journal.push_back(command);
+            return;
+        }
+        fields(command, {"boundary_us", "action", "contact", "generation", "arrival_us"}, "/branch");
         auto arrival = c.time(command, "arrival_us", "/branch", t, c.horizon - c.step, c.step);
         auto i = contact_index(c, command);
         auto delay = c.contacts[i].delay;
-        check((restore || t == now) && journal.empty(), "/branch", "one command at resume boundary");
         check(arrival >= delay + c.step && arrival <= t + delay &&
               (arrival < now || pending.contains({arrival, i})), "/branch", "pending event at boundary");
         check(command.at("action") == "sham" || command.at("action") == "suppress_delivery",
@@ -202,7 +320,10 @@ struct State {
     }
 
     State(const Circuit &c, const Json &previous)
-        : voltage(c.count, c.initial), currents(c.contacts.size()), held_until(c.count) {
+        : voltage(c.count, c.initial), currents(c.contacts.size()), held_until(c.count),
+          rules(c.rules), retired(c.contacts.size()) {
+        for (const auto &rule : rules)
+            learning.push_back({rule.weight, 0, 0, 0, rule.initial_credit, 0});
         auto dynamics = c.plan;
         dynamics.erase("observer");
         // Both providers exchange canonical FP64 state. Preserve v1 CPU fingerprints.
@@ -213,11 +334,42 @@ struct State {
         auto &checkpoint = previous.at("checkpoint");
         auto &body = checkpoint.at("body");
         check(checkpoint.at("sha256") == digest(body.dump()), "/checkpoint", "intact digest");
-        fields(body, {"schema", "circuit_sha256", "time_us", "voltage_mV", "held_until_us",
-                      "current_pA", "pending", "journal"}, "/checkpoint");
-        check(body.at("schema") == "point.state.v1" && body.at("circuit_sha256") == fingerprint,
-              "/checkpoint", "matching circuit and generation");
+        if (c.plastic) {
+            fields(body, {"schema", "circuit_sha256", "time_us", "voltage_mV", "held_until_us",
+                          "current_pA", "pending", "journal", "learning"}, "/checkpoint");
+        } else {
+            fields(body, {"schema", "circuit_sha256", "time_us", "voltage_mV", "held_until_us",
+                          "current_pA", "pending", "journal"}, "/checkpoint");
+        }
+        check(body.at("schema") == (c.plastic ? "point.plastic.v1" : "point.state.v1") &&
+              body.at("circuit_sha256") == fingerprint, "/checkpoint", "matching circuit and generation");
         now = c.time(body, "time_us", "/checkpoint", 0, c.until, c.step);
+        if (c.plastic) {
+            const auto &rows = body.at("learning");
+            check(rows.is_array() && rows.size() == rules.size(), "/learning", "one state per contact");
+            for (size_t i = 0; i < rules.size(); ++i) {
+                const auto &row = rows.at(i);
+                if (rules[i].rule == PlasticRule::fixed) {
+                    check(row.is_null(), "/learning", "null for fixed contact");
+                    continue;
+                }
+                fields(row, {"contact", "generation", "weight", "pre", "post", "slow",
+                             "eligibility", "clips"}, "/learning");
+                check(contact_index(c, row) == i, "/learning", "ordered contact identity");
+                auto &x = learning[i];
+                x.weight = scalar(row.at("weight"), "/weight");
+                x.pre = scalar(row.at("pre"), "/pre");
+                x.post = scalar(row.at("post"), "/post");
+                x.slow = scalar(row.at("slow"), "/slow");
+                x.credit = scalar(row.at("eligibility"), "/eligibility", 1e12);
+                x.clips = integer(row.at("clips"), "/clips", 0, now / c.step);
+                check(x.weight >= rules[i].low && x.weight <= rules[i].high &&
+                      x.pre >= 0 && x.post >= 0 && x.slow >= 0 &&
+                      (rules[i].rule == PlasticRule::triplet || x.slow == 0) &&
+                      (rules[i].rule == PlasticRule::reward || x.credit == 0),
+                      "/learning", "valid bounded rule state");
+            }
+        }
         auto restore = [&](const char *key, auto &values) {
             const auto &array = body.at(key);
             check(array.is_array() && array.size() == values.size(), key, "matching array size");
@@ -275,9 +427,52 @@ struct State {
         Json body = {{"schema", "point.state.v1"}, {"circuit_sha256", fingerprint},
                      {"time_us", now}, {"voltage_mV", voltage}, {"held_until_us", held_until},
                      {"current_pA", currents}, {"pending", std::move(events)}, {"journal", journal}};
+        if (c.plastic) {
+            body["schema"] = "point.plastic.v1";
+            body["learning"] = Json::array();
+            for (size_t i = 0; i < rules.size(); ++i) {
+                if (rules[i].rule == PlasticRule::fixed) {
+                    body["learning"].push_back(nullptr);
+                    continue;
+                }
+                const auto &x = learning[i];
+                const auto &e = c.plan.at("contacts")[i];
+                body["learning"].push_back({{"contact", e.at("id")}, {"generation", e.at("generation")},
+                    {"weight", x.weight}, {"pre", x.pre}, {"post", x.post}, {"slow", x.slow},
+                    {"eligibility", x.credit}, {"clips", x.clips}});
+            }
+        }
         return {{"sha256", digest(body.dump())}, {"body", std::move(body)}};
     }
 };
+
+// Entry traces are already decayed to t. Delivery uses the old weight.
+// A post stamped t belongs to the previous committed interval.
+void learn(const Plasticity &rule, PlasticState &x, bool pre, bool post, Tick t, Tick step) {
+    if (rule.rule == PlasticRule::fixed || rule.mask == PlasticMask::freeze)
+        return;
+    if (rule.mask == PlasticMask::induction)
+        pre = post = false;
+    double pair = (post ? x.pre * (1 + x.slow) : 0) - (pre ? x.post : 0);
+    double update = pair;
+    if (rule.rule == PlasticRule::reward) {
+        x.credit += pair;
+        auto at = std::lower_bound(rule.rewards.begin(), rule.rewards.end(), t,
+                                   [](const Reward &r, Tick time) { return r.time < time; });
+        update = at != rule.rewards.end() && at->time == t ? at->value * x.credit : 0;
+        x.credit *= std::exp(-double(step) / rule.credit_tau);
+    }
+    if (rule.mask != PlasticMask::expression) {
+        double proposed = finite(x.weight + rule.eta * update, "plastic weight");
+        x.weight = std::clamp(proposed, rule.low, rule.high);
+        x.clips += proposed != x.weight;
+    }
+    const double decay = std::exp(-double(step) / rule.tau);
+    x.pre = (x.pre + pre) * decay;
+    x.post = (x.post + post) * decay;
+    if (rule.rule == PlasticRule::triplet)
+        x.slow = (x.slow + post) * std::exp(-double(step) / rule.slow_tau);
+}
 
 // Constant drive over this segment. expm1 avoids cancellation near zero leak.
 // Crossing is computed before rounding to the enclosing committed boundary.
@@ -323,6 +518,8 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
     check(!provider || s.now < c.until, "/until_us", "nonempty device interval");
     Json placement;
     auto finish = [&]() -> Json {
+        if (provider && c.plastic && !batched)
+            placement["host_operations"].push_back("plasticity");
         return {{"kind", request.at("kind")}, {"placement", std::move(placement)},
                 {"plan", c.plan}, {"start_us", start}, {"phase", "post_commit"},
                 {"frames", std::move(frames)}, {"emissions", std::move(emissions)},
@@ -344,7 +541,7 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
         PointBatch state{params, uint32_t(c.step), uint32_t(start), uint32_t(c.until),
                          uint32_t(c.refractory), uint32_t(chunk), mode == "private",
                          c.pulses, c.contacts, c.observed, s.voltage, s.currents,
-                         s.held_until, s.pending, mask, arrival};
+                         s.held_until, s.pending, mask, arrival, s.retired, s.rules, s.learning};
         auto result = provider->batch(state);
         placement = std::move(result.placement);
         for (const auto &event : result.events) {
@@ -387,12 +584,13 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
     for (size_t i = 0; i < c.contacts.size(); ++i)
         incoming[c.contacts[i].target].push_back(i);
     std::vector<double> charge(c.count);
-    std::vector<bool> fired(c.count);
+    std::vector<bool> fired(c.count), delivered(s.rules.size());
     std::vector<Segment> segments;
     std::vector<uint32_t> offsets(c.count + 1);
     std::vector<double> crossing(c.count);
     for (; s.now < c.until; s.now += c.step) {
         const Tick end = s.now + c.step;
+        std::fill(delivered.begin(), delivered.end(), false);
         while (!s.pending.empty() && s.pending.begin()->first == s.now) {
             size_t i = s.pending.begin()->second;
             s.pending.erase(s.pending.begin());
@@ -406,8 +604,19 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
                     continue;
                 }
             }
-            s.currents[i] = finite(s.currents[i] + c.contacts[i].amplitude, "release");
+            double gain = 1;
+            if (c.plastic) {
+                delivered[i] = true;
+                gain = s.rules[i].mask == PlasticMask::transmission ? 0 : s.learning[i].weight;
+            }
+            s.currents[i] = finite(s.currents[i] + c.contacts[i].amplitude * gain, "release");
             arrivals.push_back(s.event(c, s.now, i));
+        }
+        for (size_t i = 0; i < s.rules.size(); ++i) {
+            if (i == s.retired)
+                continue;
+            bool post = s.now > 0 && s.held_until[c.contacts[i].target] == s.now + c.refractory;
+            learn(s.rules[i], s.learning[i], delivered[i], post, s.now, c.step);
         }
         std::fill(fired.begin(), fired.end(), false);
         std::fill(charge.begin(), charge.end(), 0);
@@ -476,7 +685,7 @@ Json circuit(const Json &request, const Json &previous, PointProvider *provider)
         }
         for (size_t i = 0; i < c.contacts.size(); ++i) {
             auto &link = c.contacts[i];
-            if (fired[link.source]) {
+            if (i != s.retired && fired[link.source]) {
                 check(s.pending.size() + arrivals.size() < max_events, "pending", "event capacity");
                 s.pending.emplace(end + link.delay, i);
             }

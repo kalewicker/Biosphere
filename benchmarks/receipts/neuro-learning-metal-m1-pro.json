@@ -1,0 +1,147 @@
+{
+  "fixture_sha256": "18785c406d9e654e32627f941c8b4add5c825227ea5183ab71c99e53fa86b0cb",
+  "placement": {
+    "backend": "metal",
+    "blit_bytes": 120,
+    "blits": 8,
+    "command_buffers": 24,
+    "consumed": 2,
+    "device": "Apple M1 Pro",
+    "dispatches": 1680,
+    "elapsed_ns": 39919833,
+    "fallback": false,
+    "gpu_seconds": 0.03149375086650252,
+    "host_operations": [
+      "compile",
+      "checkpoint",
+      "order_trace"
+    ],
+    "layout_dispatches": 1,
+    "library_sha256": "66ae0ee715947a0b649a4beea49f0a5ffd8c5cd0784785a43a587d3c72757831",
+    "peak_buffer_bytes": 787604,
+    "pipelines": {
+      "point_gather_v1": {
+        "dispatches": 840,
+        "width": 32
+      },
+      "point_scatter_v1": {
+        "dispatches": 840,
+        "width": 32
+      }
+    },
+    "plasticity_bytes": 72,
+    "precision": "fp32",
+    "reserved": 2,
+    "ring_slots": 2,
+    "role": "resident",
+    "sample_tile_bytes": 888,
+    "storage": "private",
+    "ticks_per_buffer": 37
+  },
+  "learning_tolerance": 5e-05,
+  "pair": {
+    "-25": 0.4024690091609955,
+    "0": 0.5,
+    "25": 0.5975309610366821
+  },
+  "reward": {
+    "none": 0.5,
+    "before": 0.5,
+    "immediate": 0.5975309610366821,
+    "delayed": 0.5358803272247314,
+    "negative": 0.46411964297294617,
+    "both": 0.5616506338119507
+  },
+  "controls": {
+    "open": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.34258705377578735,
+      "generation": 1,
+      "post": 8.173093868357739e-10,
+      "pre": 0.42741480469703674,
+      "slow": 0.0,
+      "weight": 0.5358803272247314
+    },
+    "freeze": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.0,
+      "generation": 1,
+      "post": 0.0,
+      "pre": 0.0,
+      "slow": 0.0,
+      "weight": 0.5
+    },
+    "block_expression": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.34258705377578735,
+      "generation": 1,
+      "post": 8.173093868357739e-10,
+      "pre": 0.42741480469703674,
+      "slow": 0.0,
+      "weight": 0.5
+    },
+    "block_induction": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.0,
+      "generation": 1,
+      "post": 0.0,
+      "pre": 0.0,
+      "slow": 0.0,
+      "weight": 0.5
+    },
+    "silence": {
+      "clips": 0,
+      "contact": 10,
+      "eligibility": 0.34258705377578735,
+      "generation": 1,
+      "post": 8.173093868357739e-10,
+      "pre": 0.42741480469703674,
+      "slow": 0.0,
+      "weight": 0.5358803272247314
+    }
+  },
+  "interruptions": [
+    25,
+    50,
+    75,
+    100,
+    20075,
+    20100,
+    20150
+  ],
+  "second_release_final_pA": 2.2904317378997803,
+  "delayed_increment": 0.03678864240646362,
+  "triplet_minus_pair": 0.09277433156967163,
+  "triplet": {
+    "-25": 0.3119852542877197,
+    "0": 0.40951627492904663,
+    "25": 0.598669171333313
+  },
+  "retirement": [
+    {
+      "action": "retire_contact",
+      "boundary_us": 25,
+      "cancelled_us": [
+        50
+      ],
+      "contact": 10,
+      "generation": 1
+    }
+  ],
+  "surviving_arrivals": [
+    {
+      "arrival_us": 50,
+      "contact": 5,
+      "generation": 1
+    },
+    {
+      "arrival_us": 20150,
+      "contact": 5,
+      "generation": 1
+    }
+  ]
+}

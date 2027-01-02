@@ -80,7 +80,7 @@ install(TARGETS biosphere biosphere-trace biosphere-life biosphere-field biosphe
         RUNTIME DESTINATION bin)
 install(FILES examples/regional-life.yaml examples/regional-increments.yaml examples/increment-world.yaml
               examples/swap-middle.yaml examples/split-edge.yaml examples/ordered-world.yaml
-              examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json examples/neuro-lif.json
+              examples/vm-copy.json examples/vm-commit.json examples/sparse-neural.json examples/neuro-lif.json examples/neuro-reward.json
               examples/recursive.json examples/construction.yaml examples/regulation.json examples/organization.yaml examples/life.yaml examples/gray-scott.yaml examples/hypergraph.yaml
               examples/acceptance/E01/study.yaml DESTINATION share/biosphere/examples)
 install(PROGRAMS examples/live/walk.py examples/live/stateful.py DESTINATION share/biosphere/examples/live)
@@ -163,6 +163,8 @@ if(BUILD_TESTING)
     add_test(NAME mesh_kernel COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/mesh_device.py $<TARGET_FILE:biosphere>
              $<TARGET_FILE:mesh-kernel-test> host-test ${PROJECT_BINARY_DIR}/mesh-host.json)
+    add_test(NAME neuro_learning COMMAND ${Python3_EXECUTABLE} -I -B
+             ${PROJECT_SOURCE_DIR}/tests/contract/neuro_learning.py $<TARGET_FILE:biosphere> cpu)
     add_test(NAME neuro_circuit COMMAND ${Python3_EXECUTABLE} -I -B
              ${PROJECT_SOURCE_DIR}/tests/contract/neuro_circuit.py $<TARGET_FILE:biosphere>)
     add_executable(neural-kernel-test apps/cli/neural_worker.cpp tests/contract/neural_kernel.cpp)

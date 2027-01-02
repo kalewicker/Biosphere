@@ -13,12 +13,14 @@ Codex owns these baseline observations. No item has independent sign-off. In the
 
 ## Circuit progress
 
-[Run the example](point.md) to pause with a delayed signal in flight, resume and compare the original, sham and suppressed traces. [CPU evidence](../../benchmarks/receipts/neuro-circuit-cpu-v1.json) covers the first point model and a single pending event intervention. CELL02 and SYN01 remain open. The [Metal comparison](point.md#metal-membrane-reference) covers the membrane and all four restart routes at 28 ms. The [resident batch](point.md#resident-metal-batches) now runs delayed delivery and exponential contact currents on the GPU. The [installed scheduler check](../../tests/contract/point_batch.py) exercises full ring reuse and all four cross-device paths. The first interactive Studio workflow, local learning on this circuit and five-site import remain outstanding.
+[Run the example](point.md) to pause with a delayed signal in flight, resume and compare the original, sham and suppressed traces. [CPU evidence](../../benchmarks/receipts/neuro-circuit-cpu-v1.json) covers the first point model and a single pending event intervention. CELL02 and SYN01 remain open. The [Metal comparison](point.md#metal-membrane-reference) covers the membrane and all four restart routes at 28 ms. The [resident batch](point.md#resident-metal-batches) now runs delayed delivery and exponential contact currents on the GPU. The [installed scheduler check](../../tests/contract/point_batch.py) exercises full ring reuse and all four cross-device paths. [Local learning](learning.md) now covers pair, triplet and reward rules on CPU and resident Metal, four mask controls and a retirement journal. The first interactive Studio workflow and five-site import remain outstanding.
 
 | Item | Status | Evidence and limit |
 |---|---|---|
 | CORE04 | Implemented for point v1 | [Wraparound evidence](../../benchmarks/receipts/neuro-batch-m1-pro.json) includes 64 simultaneous sources, four delay classes, six interrupted boundaries and ordered restoration. Independent review outstanding. |
 | CORE05 | Active | State, receptor traces, masks and pending arrivals transfer across devices. Corruption is rejected before execution. Durable multi-generation publication remains open. |
+| SYN04 | Partial | [Timing and reward tests](../../tests/contract/neuro_learning.py) cover two-cell current contacts. SYN02 and independent review remain open. |
+| SYN09 | Partial | Retirement cancels in-flight delivery and survives restart. Relocation, custom rules and prerequisites remain open. |
 | MTL02 | Active | Shared and private state with a synchronous timestamped trace tile. Asynchronous slow-reader and stale-generation injection tests remain open. |
 | MTL03 | Active | Two device passes use fixed contact slots and incoming adjacency. The scan-based alternative and other synapse mechanisms remain open. |
 | MTL04 | Active | [One connected 257-cell timing](../../benchmarks/receipts/neuro-batch-timing-m1-pro.json). Full P01 and P02 sweeps remain open. |

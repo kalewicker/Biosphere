@@ -76,6 +76,43 @@ inline void fail_batch(device StatusGPU &status, uint bit) {
     atomic_fetch_or_explicit(&status.error, bit, memory_order_relaxed);
 }
 
+// Traces refer to the current boundary before either simultaneous event.
+// The contact's target thread is the only writer of its learning state.
+inline void update_contact(device const RuleGPU &r, device LearningGPU &x,
+                           device const RewardGPU *rewards, bool pre, bool post,
+                           uint now, uint step, device StatusGPU &status) {
+    if (!r.rule || r.mask == FreezeState) return;
+    if (r.mask == NoInduction) pre = post = false;
+    float signal = 0;
+    if (post) signal += x.pre * (1.0f + x.slow);
+    if (pre) signal -= x.post;
+    if (r.rule == RewardRule) {
+        uint left = r.first, right = r.last;
+        while (left < right) {
+            uint mid = left + (right - left) / 2;
+            if (rewards[mid].time < now) left = mid + 1;
+            else right = mid;
+        }
+        x.credit += signal;
+        signal = left < r.last && rewards[left].time == now ? x.credit * rewards[left].value : 0;
+        x.credit *= exp(-float(step) / float(r.credit_tau));
+    }
+    if (r.mask != NoExpression) {
+        float proposed = x.weight + signal * r.eta;
+        if (!isfinite(proposed)) {
+            fail_batch(status, 32);
+            return;
+        }
+        x.weight = clamp(proposed, r.low, r.high);
+        if (proposed != x.weight) ++x.clips;
+    }
+    float decay = exp(-float(step) / float(r.tau));
+    x.pre = (x.pre + float(pre)) * decay;
+    x.post = (x.post + float(post)) * decay;
+    if (r.rule == TripletRule)
+        x.slow = (x.slow + float(post)) * exp(-float(step) / float(r.slow_tau));
+}
+
 kernel void point_gather_v1(constant BatchArgs &a [[buffer(0)]],
                             device CellGPU *cells [[buffer(1)]],
                             device const CellRow *rows [[buffer(2)]],
@@ -87,6 +124,9 @@ kernel void point_gather_v1(constant BatchArgs &a [[buffer(0)]],
                             device StatusGPU &status [[buffer(8)]],
                             device LogGPU *events [[buffer(9)]],
                             device SampleGPU *samples [[buffer(10)]],
+                            device const RuleGPU *rules [[buffer(11)]],
+                            device LearningGPU *learning [[buffer(12)]],
+                            device const RewardGPU *rewards [[buffer(13)]],
                             uint i [[thread_position_in_grid]]) {
     if (i >= a.model.count || atomic_load_explicit(&status.error, memory_order_relaxed)) return;
     CellGPU c = cells[i];
@@ -97,20 +137,31 @@ kernel void point_gather_v1(constant BatchArgs &a [[buffer(0)]],
         LinkGPU link = links[j];
         uint bucket = link.base + (a.now / a.step) % (link.delay / a.step + 1);
         uint due = ring[bucket];
-        if (!due) continue;
-        if (due != a.now) {
-            fail_batch(status, 1);
-            return;
+        bool pre = false;
+        if (due) {
+            if (due != a.now || j == a.retired) {
+                fail_batch(status, 1);
+                return;
+            }
+            ring[bucket] = 0;
+            uint slot = atomic_fetch_add_explicit(&status.arrived, 1u, memory_order_relaxed);
+            if (slot >= 32768) {
+                fail_batch(status, 2);
+                return;
+            }
+            events[32768 + slot] = LogGPU{a.now, j, -1.0f};
+            pre = j != a.masked || due != a.mask_time;
+            if (pre) {
+                float gain = 1.0f;
+                if (a.plastic)
+                    gain = rules[j].mask == NoTransmission ? 0.0f : learning[j].weight;
+                currents[j] += link.amplitude * gain;
+            }
         }
-        ring[bucket] = 0;
-        uint slot = atomic_fetch_add_explicit(&status.arrived, 1u, memory_order_relaxed);
-        if (slot >= 32768) {
-            fail_batch(status, 2);
-            return;
+        if (a.plastic && j != a.retired) {
+            bool post = a.now > 0 && c.hold == a.now + a.refractory;
+            update_contact(rules[j], learning[j], rewards, pre, post, a.now, a.step, status);
         }
-        events[32768 + slot] = LogGPU{a.now, j, -1.0f};
-        if (j != a.masked || due != a.mask_time)
-            currents[j] += link.amplitude;
     }
     uint end = a.now + a.step;
     float charge = 0;
@@ -171,7 +222,7 @@ kernel void point_scatter_v1(constant BatchArgs &a [[buffer(0)]],
                              device uint *ring [[buffer(7)]],
                              device StatusGPU &status [[buffer(8)]],
                              uint j [[thread_position_in_grid]]) {
-    if (j >= a.edges || atomic_load_explicit(&status.error, memory_order_relaxed)) return;
+    if (j >= a.edges || j == a.retired || atomic_load_explicit(&status.error, memory_order_relaxed)) return;
     LinkGPU link = links[j];
     if (!cells[link.source].fired) return;
     uint due = a.now + a.step + link.delay;

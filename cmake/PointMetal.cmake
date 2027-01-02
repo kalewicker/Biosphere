@@ -47,5 +47,7 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
            ${PROJECT_SOURCE_DIR}/tests/contract/point_metal.py $<TARGET_FILE:biosphere>)
   add_test(NAME point_batch COMMAND ${Python3_EXECUTABLE} -I -B
            ${PROJECT_SOURCE_DIR}/tests/contract/point_batch.py $<TARGET_FILE:biosphere>)
-  set_tests_properties(point_metal point_batch PROPERTIES TIMEOUT 180 LABELS hardware)
+  add_test(NAME point_learning_metal COMMAND ${Python3_EXECUTABLE} -I -B
+           ${PROJECT_SOURCE_DIR}/tests/contract/neuro_learning.py $<TARGET_FILE:biosphere> metal)
+  set_tests_properties(point_metal point_batch point_learning_metal PROPERTIES TIMEOUT 180 LABELS hardware)
 endif()

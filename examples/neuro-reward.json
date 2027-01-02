@@ -1,0 +1,33 @@
+{
+  "kind": "neuro.circuit.v1",
+  "precision": "fp64",
+  "voltage_frame": "absolute_inside_minus_outside",
+  "clock": {"quantum_us": 1, "interval_us": 25, "horizon_us": 21000},
+  "population": {
+    "id": 7, "generation": 1, "count": 2,
+    "model": "lif.linear.v1", "initial": [-65, "mV"],
+    "capacitance": [200, "pF"], "leak": [0, "nS"], "reversal": [-65, "mV"],
+    "threshold": [-64, "mV"], "reset": [-65, "mV"],
+    "refractory_us": 50, "spike_bin": "ceiling"
+  },
+  "pulses": [
+    {"id": 1, "generation": 1, "target": [7, 1, 0], "start_us": 0,
+     "end_us": 25, "current": [16000, "pA"]},
+    {"id": 2, "generation": 1, "target": [7, 1, 1], "start_us": 50,
+     "end_us": 75, "current": [16000, "pA"]},
+    {"id": 3, "generation": 1, "target": [7, 1, 0], "start_us": 20100,
+     "end_us": 20125, "current": [16000, "pA"]}
+  ],
+  "contacts": [
+    {"id": 10, "generation": 1, "from": [7, 1, 0], "to": [7, 1, 1],
+     "model": "exp.current.v1", "delay_us": 25, "tau_us": 1000,
+     "amplitude": [10, "pA"],
+     "plasticity": {
+       "rule": "reward.v1", "mask": "open", "weight": 0.5, "low": 0, "high": 2,
+       "eta": 0.1, "tau_us": 1000, "eligibility_us": 20000, "initial_eligibility": 0,
+       "rewards": [{"time_us": 20075, "value": 1}]
+     }}
+  ],
+  "observer": {"id": 1, "generation": 1, "cells": [[7, 1, 0], [7, 1, 1]]},
+  "until_us": 21000
+}
