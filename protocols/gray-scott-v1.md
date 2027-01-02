@@ -24,7 +24,9 @@ build/macos-metal/biosphere run build/gray-metal.yaml campaigns/gray-scott-metal
 build/macos-metal/biosphere restore campaigns/gray-scott-metal 4 campaigns/gray-scott-metal-from-4
 ```
 
-The selected worker must pass a device allocation and update check before launch. CPU fallback is disabled. All four targets use the same [stencil](../compute/common/gray_scott.h). GPU workers retain two device buffers and expose every completed grid to the host for finite checks and sampling. This prioritizes correctness over throughput.
+The selected worker must pass a device allocation and update check before launch. CPU fallback is disabled. All four targets use the same [stencil](../compute/common/gray_scott.h). GPU workers retain two grid buffers. CPU, CUDA and HIP campaigns check every channel on the host. Metal campaigns check the initial or restored grid on the host and every update in the stencil kernel. The host still samples the center and publishes snapshots.
+
+The Metal worker records `metal.first_invalid_word.v1` in placement and evidence. Each step starts with a shared unsigned word set to UINT32_MAX. A nonfinite result takes the atomic minimum of its row-major channel index (2 × cell index for U, plus one for V). After command completion the worker reads the word. On failure it checks the first site independently against the shared grid before reporting the step, coordinates and channel. A disagreement is a backend error. A failed step cannot advance the committed meter or publish a sample or checkpoint. The standalone throughput and minimal-loop kernels omit the validation word.
 
 ## Update and inputs
 
@@ -39,7 +41,7 @@ v' = v + diffusion_v * lap(v) + r - (feed + kill) * v
 - Set each diffusion coefficient within [0, 0.25], and feed and kill within [0, 1]. These input limits do not guarantee numerical stability.
 - Unlisted cells start at (1, 0). Give unique zero-based coordinates, with x increasing rightward and y downward. Initial concentrations may range from 0 to 1e20 to allow deliberate stress cases. The center is (floor(width/2), floor(height/2)).
 - There is one treatment and one seed label. The dynamics use no random draws. Native campaigns support up to 4,096 steps and 1,048,576 sites. Runs of 1–256 steps retain the 33,554,432 site-state budget including initialization. Runs of 257–4,096 steps allow 536,870,912 site states, up to 257 scheduled frames and 33,554,432 sites across those frames. The write limit counts the union of snapshots and checkpoints, including initialization and the final checkpoint. Every step still validates both channels and records both center values.
-- Field evidence has a 256 KiB limit for center pairs, snapshot hashes and placement metadata. Result envelopes and external simulator evidence retain their 64 KiB limits. A checkpoint reserves 1,024 bytes plus 56 per center pair with a minimum reservation of 4,096 bytes. Each axis ranges from 3 to 4096. Preflight budgets eight grid equivalents in host memory and two for GPU buffers. Runtime overhead is excluded.
+- Field evidence has a 256 KiB limit for center pairs, snapshot hashes and placement metadata. Result envelopes and external simulator evidence retain their 64 KiB limits. A checkpoint reserves 1,024 bytes plus 56 per center pair with a minimum reservation of 4,096 bytes. Each axis ranges from 3 to 4096. Preflight budgets eight grid equivalents in host memory and two for GPU buffers, plus four bytes for the Metal campaign validation word. Runtime overhead is excluded.
 - Finite negative values are preserved without clipping. NaN or infinity ends the attempt with `numerical_failure`. The log records the first offending step, site and channel. The failed grid is never published and the endpoint stays missing.
 
 ## State format

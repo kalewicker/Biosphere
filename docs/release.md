@@ -667,6 +667,50 @@ python3 -B benchmarks/overhead.py build/macos-metal build/field-words.json --acc
 ctest --preset macos-metal -R '^(field_finite|checkpoint_grids|long_field_metal|campaign_overhead)$' --output-on-failure
 ```
 
+### Metal field validation and campaign startup
+
+The [Metal worker comparison](../benchmarks/receipts/metal-checked-m1-pro.json)
+used the same CLI with the field worker from `fe765ec` and the updated
+worker. Both ran 352² for 4,096 steps on the M1 Pro. The [checked kernel](../protocols/gray-scott-v1.md)
+records the earliest invalid FP32 word in the update dispatch. The timing
+therefore includes both advance and validation. Comparing only the host
+check would omit the GPU work.
+
+After a cold pair and a warm-up pair, the 12 alternating pairs had
+median combined times of 1,147.31 ms and 1,046.13 ms. The median paired
+reduction was **8.97%** (3.05–13.53%). Each final grid matched its
+minimal loop. The [uninstrumented campaign comparison](../benchmarks/receipts/long-field-checked-m1-pro.json)
+measured 9.68% CPU overhead (8.56–10.63%) and 14.55% Metal overhead
+(10.22–18.49%). Both exceed 5%.
+
+POSIX preflight hashes the binary while its worker initializes.
+Campaign creation independently rechecks the selected binary. Probes
+and workers use `posix_spawn`. Workers inherit the campaign lease, have
+their own process group and keep separate output logs. Live adapters
+inherit only the worker end of their control socket.
+
+The [startup comparison](../benchmarks/receipts/startup-m1-pro.json)
+changed only the CLI and used identical workers from `fe765ec` in both
+arms. Each pair timed a fresh plan and then a separate eight-step 16²
+campaign, including its own preflight and reports. Every pair matched
+placement and endpoint hashes. These are elapsed process times, so
+the short campaign includes work beyond startup.
+
+| Backend | Plan median, old → new | Paired change | Short campaign median, old → new | Paired change |
+|---|---:|---:|---:|---:|
+| CPU | 9.10 → 8.22 ms | −8.90% | 24.72 → 23.37 ms | −4.92% |
+| Metal | 57.28 → 56.31 ms | −1.81% | 125.64 → 123.69 ms | −1.87% |
+
+The order alternated across 12 measured pairs after two excluded pairs.
+Some individual launches were slower. These results apply to this host.
+
+```sh
+python3 -B benchmarks/startup.py build/fe765ec build/macos-metal build/startup.json --accelerator metal
+python3 -B benchmarks/field_compare.py build/fe765ec build/macos-metal build/checked.json --accelerator metal --device-validation
+python3 -B benchmarks/overhead.py build/macos-metal build/long-checked.json --long-field --accelerator metal
+ctest --preset macos-metal -R '^(metal_field_validation|long_field_metal|placement_metal|campaign_overhead)$' --output-on-failure
+```
+
 ## SYS27 grid benchmarks
 
 The [B01 and B02 receipt](../benchmarks/receipts/grids-m1-pro.json)

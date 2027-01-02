@@ -9,9 +9,12 @@
 #include <chrono>
 #ifndef _WIN32
 #include <csignal>
+#include <spawn.h>
+#include <exception>
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
+extern char **environ;
 #endif
 namespace biosphere {
 const Json &operation_catalog() {
@@ -38,22 +41,35 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
         int fd;
         ~Reader() { close(fd); }
     } reader{channel[0]};
-    auto pid = fork();
-    if (pid == 0) {
-        close(reader.fd);
-        if (dup2(channel[1], STDOUT_FILENO) < 0)
-            _exit(126);
-        if (channel[1] != STDOUT_FILENO)
-            close(channel[1]);
-        execl(path.c_str(), path.c_str(), "--preflight", backend.c_str(), width.c_str(),
-              height.c_str(), threads.empty() ? nullptr : threads.c_str(), static_cast<char *>(nullptr));
-        _exit(127);
+    pid_t pid;
+    posix_spawn_file_actions_t actions;
+    int error = posix_spawn_file_actions_init(&actions);
+    if (!error) {
+        error = posix_spawn_file_actions_addclose(&actions, reader.fd);
+        if (!error)
+            error = posix_spawn_file_actions_adddup2(&actions, channel[1], STDOUT_FILENO);
+        if (!error && channel[1] != STDOUT_FILENO)
+            error = posix_spawn_file_actions_addclose(&actions, channel[1]);
+        const char *args[] = {path.c_str(), "--preflight", backend.c_str(), width.c_str(),
+                              height.c_str(), threads.empty() ? nullptr : threads.c_str(), nullptr};
+        if (!error)
+            error = posix_spawn(&pid, path.c_str(), &actions, nullptr, const_cast<char **>(args), environ);
+        posix_spawn_file_actions_destroy(&actions);
     }
     close(channel[1]);
-    if (pid < 0)
-        throw std::runtime_error(message + "preflight fork failed");
+    if (error)
+        throw std::system_error(error, std::generic_category(), message + "worker preflight failed");
     using namespace std::chrono;
     auto deadline = steady_clock::now() + seconds(30);
+    // Hash while the worker initializes its device. Always reap the child
+    // before propagating an I/O error. Campaign creation rechecks the hash.
+    std::string binary_hash;
+    std::exception_ptr hash_error;
+    try {
+        binary_hash = file_digest(path);
+    } catch (...) {
+        hash_error = std::current_exception();
+    }
     ChildWait wake(pid);
     for (;;) {
         int status = 0;
@@ -91,10 +107,17 @@ Json probe(const fs::path &path, const std::string &backend, const std::string &
     }
     if (!size || size == sizeof buffer)
         throw std::runtime_error(message + "invalid preflight output");
+    if (hash_error)
+        std::rethrow_exception(hash_error);
     auto result = parse_json(std::string(buffer, size));
 #endif
     if (result.at("backend") != backend)
         throw std::runtime_error(message + "preflight failed");
+#ifdef _WIN32
+    result["binary_sha256"] = file_digest(path);
+#else
+    result["binary_sha256"] = binary_hash;
+#endif
     return result;
 }
 
@@ -165,13 +188,19 @@ Json decide(const Json &lock, const Json &results) {
                     {"reason", policy == "auto" ? "lowest measured probe time including readback"
                              : policy == "prefer" ? "first qualified declared provider"
                                                   : "required provider qualified"}};
+    if (best->contains("validation")) {
+        if (best->at("backend") != "metal" || lock.at("profile") != "field" ||
+            best->at("validation") != "metal.first_invalid_word.v1")
+            throw std::runtime_error("unexpected validation capability");
+        receipt["validation"] = best->at("validation");
+    }
     if (exec.contains("cpu_threads"))
         receipt["cpu_threads"] = exec.at("cpu_threads");
     receipt["sha256"] = digest(receipt.dump());
     return receipt;
 }
 
-void check_budget(const Json &lock, const std::string &backend) {
+void check_budget(const Json &lock, const std::string &backend, bool checked = true) {
     const auto &exec = lock.at("recipe").at("execution");
     bool graph = lock.at("profile") == "hypergraph";
     bool is_field = lock.at("profile") == "field";
@@ -179,6 +208,8 @@ void check_budget(const Json &lock, const std::string &backend) {
     auto w = params.value("width", uint64_t{0}), h = params.value("height", uint64_t{0});
     auto budget = exec.at("budget_per_run").at("device_mib").get<uint64_t>() << 20;
     uint64_t bytes = is_field ? 16 * w * h : 2 * w * h + sizeof(uint32_t);
+    if (is_field && backend == "metal" && checked)
+        bytes += sizeof(uint32_t);
     if (graph) {
         auto n = lock.at("recipe").at("model").at("initial").at("edges").size();
         bool grow = params.at("rule") == "double_live";
@@ -195,7 +226,8 @@ void verify_placement(const Json &lock) {
     if (receipt != decide(lock, receipt.at("candidates")) ||
         (lock.contains("binary_sha256") && lock.at("binary_sha256") != receipt.at("binary_sha256")))
         throw std::runtime_error("invalid placement receipt");
-    check_budget(lock, receipt.at("backend").get<std::string>());
+    // Archived campaigns predating checked kernels allocated only the grids.
+    check_budget(lock, receipt.at("backend").get<std::string>(), receipt.contains("validation"));
 }
 
 fs::path select_worker(Json &lock, const fs::path &directory) {
@@ -229,7 +261,6 @@ fs::path select_worker(Json &lock, const fs::path &directory) {
         if (result.value("cpu_threads", Json(nullptr)) != exec.value("cpu_threads", Json(nullptr)))
             throw std::runtime_error("CPU thread preflight mismatch");
         check_operations(result, required);
-        result["binary_sha256"] = file_digest(binary);
         result["transfers"] = backend == "cpu" ? Json::array()
                                : Json::array({"initial_upload", "state_readback"});
         if (exec.at("placement") != "auto")
@@ -242,7 +273,8 @@ fs::path select_worker(Json &lock, const fs::path &directory) {
         auto backend = pin.at("backend").get<std::string>();
         auto current = qualify(backend);
         if (current.at("binary_sha256") != pin.at("binary_sha256") ||
-            current.at("device") != pin.at("device"))
+            current.at("device") != pin.at("device") ||
+            current.value("validation", Json(nullptr)) != pin.value("validation", Json(nullptr)))
             throw std::runtime_error("native worker changed or pinned device unavailable");
         return path(backend);
     }

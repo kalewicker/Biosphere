@@ -10,9 +10,11 @@
 #include <optional>
 #ifndef _WIN32
 #include <csignal>
+#include <spawn.h>
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
+extern char **environ;
 #endif
 
 namespace biosphere {
@@ -95,35 +97,37 @@ Json launch(const fs::path &binary, const fs::path &dir, int seconds_limit, bool
 
 #else
     auto deadline = steady_clock::now() + seconds(seconds_limit);
-    std::string descriptor;
-    if (live) {
-        descriptor = std::to_string(channel->child_fd());
+    // Preserve the campaign lease and child channel across exec. The
+    // parent socket is close-on-exec. A fresh group keeps timeout cleanup
+    // scoped to the worker and its descendants.
+    const std::string descriptor = live ? std::to_string(channel->child_fd()) : "";
+    const char *args[] = {binary.c_str(), input.c_str(), output.c_str(),
+                          live ? descriptor.c_str() : nullptr, nullptr};
+    pid_t pid;
+    posix_spawnattr_t attr;
+    posix_spawn_file_actions_t actions;
+    int error = posix_spawnattr_init(&attr);
+    if (error)
+        return finish(failure("launch_failed", error));
+    error = posix_spawn_file_actions_init(&actions);
+    if (!error) {
+        error = posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETPGROUP);
+        if (!error)
+            error = posix_spawnattr_setpgroup(&attr, 0);
+        constexpr int flags = O_CREAT | O_EXCL | O_WRONLY;
+        if (!error)
+            error = posix_spawn_file_actions_addopen(&actions, STDOUT_FILENO, out.c_str(), flags, 0600);
+        if (!error)
+            error = posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, err.c_str(), flags, 0600);
+        if (!error)
+            error = posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+        if (!error)
+            error = posix_spawn(&pid, binary.c_str(), &actions, &attr, const_cast<char **>(args), environ);
+        posix_spawn_file_actions_destroy(&actions);
     }
-    auto pid = fork();
-    if (pid < 0) {
-        auto failed = failure("fork_failed", errno);
-        if (live)
-            failed["progress"] = nullptr;
-        return failed;
-    }
-    if (pid == 0) {
-        if (setpgid(0, 0) != 0)
-            _exit(126);
-        int a = open(out.c_str(), O_CREAT | O_EXCL | O_WRONLY, 0600);
-        int b = open(err.c_str(), O_CREAT | O_EXCL | O_WRONLY, 0600);
-        int in = open("/dev/null", O_RDONLY);
-        if (a < 0 || b < 0 || in < 0 || dup2(a, STDOUT_FILENO) < 0 || dup2(b, STDERR_FILENO) < 0 ||
-            dup2(in, STDIN_FILENO) < 0)
-            _exit(126);
-        close(a);
-        close(b);
-        close(in);
-        if (channel)
-            channel->in_child();
-        execl(binary.c_str(), binary.c_str(), input.c_str(), output.c_str(),
-              live ? descriptor.c_str() : nullptr, static_cast<char *>(nullptr));
-        _exit(127);
-    }
+    posix_spawnattr_destroy(&attr);
+    if (error)
+        return finish(failure("launch_failed", error));
     if (channel)
         channel->in_parent();
     int status = 0;

@@ -14,6 +14,7 @@ from overhead import pair, recipe, validate, validate_phases
 ARMS = ["baseline", "candidate"]
 SCHEMA = "biosphere.field-compare.v1"
 VALIDATION = "biosphere.field-validation.v1"
+DEVICE = "biosphere.field-device-validation.v1"
 
 
 def digest(path):
@@ -75,6 +76,27 @@ def summarize(point, timing=False):
     }
 
 
+def device_summary(point):
+    # Device validation runs during advance. A host-only timer would
+    # incorrectly credit all work moved into the kernel as a saving.
+    if point["backend"] != "metal":
+        raise ValueError("expected Metal worker comparison")
+    host = summarize(point, timing=True)
+    rows = point["pairs"][2:]
+
+    def elapsed(row, arm):
+        phases = row[arm]["phases"]
+        return phases["advance_ns"] + phases["validate_ns"]
+
+    return {
+        "host_validation_ms": host["validation_ms"],
+        "checked_step_ms": {arm: spread([elapsed(row, arm) / 1e6 for row in rows]) for arm in ARMS},
+        "checked_step_change_pct": spread(
+            [100 * (elapsed(row, "candidate") / elapsed(row, "baseline") - 1) for row in rows]
+        ),
+    }
+
+
 def measure(paths, backend, timing=False):
     suffix = "" if backend == "cpu" else "-" + backend
     worker = "biosphere-field" + suffix
@@ -111,27 +133,37 @@ def main():
     for arg in (*ARMS, "output"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--accelerator", choices=["metal", "rocm", "cuda"])
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--device-validation",
+        action="store_true",
+        help="compare combined Metal advance and validation over 4096 steps",
+    )
+    modes.add_argument(
         "--validation-timing",
         action="store_true",
         help="compare finite checks over 4096 steps with worker timers",
     )
     args = parser.parse_args()
     paths = {key: getattr(args, key).resolve() for key in ARMS}
-    report = metadata(
-        paths["candidate"], args.accelerator, VALIDATION if args.validation_timing else SCHEMA
-    )
-    old = metadata(
-        paths["baseline"], args.accelerator, VALIDATION if args.validation_timing else SCHEMA
-    )
+    if args.device_validation and args.accelerator != "metal":
+        parser.error("--device-validation requires --accelerator metal")
+    schema = DEVICE if args.device_validation else VALIDATION if args.validation_timing else SCHEMA
+    report = metadata(paths["candidate"], args.accelerator, schema)
+    old = metadata(paths["baseline"], args.accelerator, schema)
     if any(old[k] != report[k] for k in ("build", "flags")):
         raise ValueError("build configuration mismatch")
     report["cli_sha256"] = digest(paths["candidate"] / "biosphere")
     start = time.perf_counter_ns()
     with args.output.open("x") as out:
         try:
-            for backend in filter(None, ["cpu", args.accelerator]):
-                point = measure(paths, backend, args.validation_timing)
+            backends = (
+                ["metal"] if args.device_validation else filter(None, ["cpu", args.accelerator])
+            )
+            for backend in backends:
+                point = measure(paths, backend, args.validation_timing or args.device_validation)
+                if args.device_validation:
+                    point["summary"] = device_summary(point)
                 report["points"].append(point)
                 print(backend, point["summary"], flush=True)
             report["status"] = "complete"

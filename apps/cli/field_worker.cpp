@@ -16,6 +16,11 @@ int main(int argc, char **argv) {
             std::cout << biosphere::grids::benchmark(factory, argv[2], argv[3]).dump() << '\n';
             return 0;
         }
+#if defined(__APPLE__) && defined(BIOSPHERE_ACCELERATOR)
+        auto &campaign = checked_metal;
+#else
+        auto &campaign = factory;
+#endif
         if ((argc == 5 || argc == 6) && std::string_view(argv[1]) == "--preflight") {
             biosphere::Probe probe;
             Grid grid{static_cast<uint32_t>(std::stoul(argv[3])),
@@ -24,21 +29,22 @@ int main(int argc, char **argv) {
                 return 2;
             std::vector<Cell> initial(grid.size());
             initial[0] = {0.5f, 0.25f};
-            auto backend = factory(grid, initial);
+            auto backend = campaign(grid, initial);
             if (argc == 6)
                 probe.cpu_threads = biosphere::configure_cpu_threads(
                     *backend, biosphere::parse_json(argv[5]), grid.height);
             if (backend->name != argv[2])
                 return 1;
             auto cells = backend->step();
-            if (!(std::abs(cells[0].u - 0.80625f) < 2e-6f &&
+            if (backend->first_invalid != UINT32_MAX || !(std::abs(cells[0].u - 0.80625f) < 2e-6f &&
                   std::abs(cells[grid.width - 1].v - 0.02f) < 2e-6f && backend->completed == 1))
                 return 1;
-            return probe.report(argv[2], backend->device, {"field.gray_scott.step.v1", "readback"});
+            return probe.report(argv[2], backend->device, {"field.gray_scott.step.v1", "readback"},
+                                backend->device_validation);
         }
         if (argc != 3)
             return 2;
-        return worker(argv[1], argv[2], factory);
+        return worker(argv[1], argv[2], campaign);
     } catch (const std::exception &e) {
         return biosphere::storage::failure(e);
     }

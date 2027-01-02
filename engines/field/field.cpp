@@ -96,7 +96,8 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
         }
         if (cells.size() != grid.size())
             throw std::runtime_error("incomplete field readback");
-        if (!all_finite(cells)) {
+        const bool checked = step != start && backend->device_validation;
+        if (checked ? backend->first_invalid != UINT32_MAX : !all_finite(cells)) {
             // Recover the first failing site in canonical row and channel order.
             auto bad = std::find_if(cells.begin(), cells.end(), [](const Cell &c) {
                 return !std::isfinite(c.u) || !std::isfinite(c.v);
@@ -104,6 +105,8 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
             if (bad == cells.end())
                 throw std::runtime_error("inconsistent nonfinite field classification");
             auto i = static_cast<size_t>(bad - cells.begin());
+            if (checked && backend->first_invalid != 2 * i + std::isfinite(bad->u))
+                throw std::runtime_error("device and host disagree on first nonfinite field value");
             std::cerr << "nonfinite field at step " << step << " x=" << i % grid.width
                       << " y=" << i / grid.width
                       << " channel=" << (!std::isfinite(bad->u) ? "u" : "v") << '\n';
@@ -178,6 +181,13 @@ int worker(const fs::path &input, const fs::path &output, Factory &create, check
                     {"buffer_bytes", grid.size() * 16},
                     {"completed_steps", backend->completed},
                     {"host", "initialization, finite checks, sampling and snapshots"}}}};
+    if (backend->device_validation) {
+        auto &placement = trace["placement"];
+        placement["buffer_bytes"] = grid.size() * 16 + sizeof(uint32_t);
+        placement["host"] = "initial validation, sampling, snapshots and failure diagnostics";
+        placement["validation"] = "metal.first_invalid_word.v1";
+        placement["validated_steps"] = backend->completed;
+    }
     if (threads)
         trace["placement"]["cpu_threads"] = threads;
     Json result = {{"protocol", 1},
@@ -201,6 +211,16 @@ void summarize(const fs::path &root, Json &summary) {
             trace.at("placement").value("cpu_threads", Json(nullptr)) !=
                 summary.at("placement").value("cpu_threads", Json(nullptr)))
             throw std::runtime_error("CPU thread receipt mismatch");
+        const auto &place = trace.at("placement");
+        if (summary.contains("placement") &&
+            place.value("validation", Json(nullptr)) !=
+                summary.at("placement").value("validation", Json(nullptr)))
+            throw std::runtime_error("field validation receipt mismatch");
+        if (place.contains("validation") &&
+            (trace.at("backend") != "metal" || place.at("validation") != "metal.first_invalid_word.v1" ||
+             place.at("validated_steps") != trace.at("dispatches") ||
+             place.at("buffer_bytes") != grid.size() * 16 + sizeof(uint32_t)))
+            throw std::runtime_error("inconsistent device validation");
         if (trace.at("backend") != summary.at("backend") ||
             trace.at("placement").at("completed_steps") != trace.at("dispatches") ||
             trace.at("centers").back().at(1) != a.at("value"))

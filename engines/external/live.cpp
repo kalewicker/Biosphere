@@ -176,6 +176,11 @@ Channel::Channel(const fs::path &dir, const Json &identity)
         throw std::system_error(errno, std::generic_category(), "progress socket");
     host = ends[0];
     worker = ends[1];
+    if (fcntl(host, F_SETFD, FD_CLOEXEC) < 0) {
+        close_socket(host);
+        close_socket(worker);
+        throw std::runtime_error("cannot isolate control socket");
+    }
 #ifdef SO_NOSIGPIPE
     int enabled = 1;
     if (setsockopt(host, SOL_SOCKET, SO_NOSIGPIPE, &enabled, sizeof(enabled)) != 0) {
@@ -197,7 +202,6 @@ Channel::~Channel() {
     if (worker != invalid)
         close_socket(worker);
 }
-void Channel::in_child() const { close_socket(host); }
 void Channel::in_parent() {
     close_socket(worker);
     worker = invalid;

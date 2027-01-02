@@ -8,6 +8,8 @@ See the [plan-to-code audit](v1-audit.md) for the milestone dependencies, releas
 
 ## Current product work
 
+[Metal field validation and campaign startup](release.md#metal-field-validation-and-campaign-startup) reduced combined Metal advance and validation time by 8.97% in paired M1 Pro measurements. Short campaigns improved by 4.92% on CPU and 1.87% on Metal. Long campaign overhead remains above 5% at 9.68% on CPU and 14.55% on Metal.
+
 [Contiguous field validation](release.md#contiguous-field-validation) reduced median paired CPU validation time by 19.74% on the M1 Pro. Metal showed no consistent gain. Separate 4,096-step campaign overhead medians were 10.49% on CPU and 21.09% on Metal. The 5% target remains open.
 
 [Concurrent field indexing](release.md#overlapping-field-segment-publication-and-indexing) reduced median paired reconstruction time by 6.75% on the M1 Pro. A failed page check rolls back the SQLite transaction. Full 4,096-step campaign overhead remains above the 5% target at 11.07% on CPU and 18.90% on Metal.

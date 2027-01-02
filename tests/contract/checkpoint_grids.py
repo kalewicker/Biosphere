@@ -248,6 +248,13 @@ def long_field(tmp, backend):
     recipe = tmp / "long-field.yaml"
     doc = json.loads(invoke("plan", EXAMPLES / "gray-scott.yaml"))["recipe"]
     doc["execution"]["backend"] = backend
+    if backend == "metal":
+        # Two 256-square buffers fill exactly 1 MiB before the validation word.
+        bounded = json.loads(json.dumps(doc))
+        bounded["model"]["parameters"].update(width=256, height=256)
+        bounded["execution"]["budget_per_run"]["device_mib"] = 1
+        recipe.write_text(json.dumps(bounded))
+        assert "device buffer budget exceeded" in invoke("plan", recipe, code=2)
     doc["model"]["initial"]["cells"][0]["v"] = 1e20
     recipe.write_text(json.dumps(doc))
     overflow = tmp / "overflow"
@@ -290,6 +297,22 @@ def long_field(tmp, backend):
     assert (out / "4000.manifest.json").stat().st_size > 4096 + 35 * 4096
     assert (out / "evidence.json").stat().st_size > 65536
     assert summary(clean)["field"][0]["backend"] == backend
+    if backend == "metal":
+        placement = summary(clean)["field"][0]["placement"]
+        assert placement["validation"] == "metal.first_invalid_word.v1"
+        assert placement["validated_steps"] == 4096
+        assert placement["buffer_bytes"] == 9 * 7 * 16 + 4
+        evidence = out / "evidence.json"
+        outcome = out.parent / "outcome.json"
+        raw, saved = evidence.read_bytes(), outcome.read_bytes()
+        changed = json.loads(raw)
+        changed["placement"]["validated_steps"] -= 1
+        evidence.write_text(json.dumps(changed))
+        outcome.write_text(json.dumps(dict(json.loads(saved), evidence_sha256=sha(evidence))))
+        assert "inconsistent device validation" in invoke("reindex", clean, code=2)
+        evidence.write_bytes(raw)
+        outcome.write_bytes(saved)
+        invoke("reindex", clean)
 
     def values(root):
         rows = json.loads(invoke("query", root, 0, 4096))["rows"]

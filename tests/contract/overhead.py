@@ -10,6 +10,7 @@ sys.path.insert(0, str(bench))
 import field_compare
 import overhead
 import reindex_compare
+import startup
 import threaded_grids
 
 directory = Path(sys.argv[1]).resolve()
@@ -138,6 +139,7 @@ for name in (
     "long-field-rebuild-m1-pro",
     "long-field-overlap-m1-pro",
     "long-field-words-m1-pro",
+    "long-field-checked-m1-pro",
 ):
     data = json.loads((bench / "receipts" / (name + ".json")).read_bytes())
     overhead.verify(data)
@@ -245,3 +247,38 @@ for point, old in zip(validation["points"], original["points"], strict=True):
         except ValueError:
             continue
         raise AssertionError(case)
+
+device = json.loads((bench / "receipts/metal-checked-m1-pro.json").read_bytes())
+assert device["schema"] == field_compare.DEVICE and device["status"] == "complete"
+(point,) = device["points"]
+assert point["recipe"] == original["points"][1]["recipe"]
+assert point["pairs"][0]["baseline"]["outputs"] == original["points"][1]["cold"]["outputs"]
+assert point["summary"] == field_compare.device_summary(point)
+# Moving time from the host check into the kernel cannot improve combined time.
+shifted = deepcopy(point)
+for row in shifted["pairs"]:
+    phases = row["candidate"]["phases"]
+    phases["advance_ns"] += phases["validate_ns"] - 1
+    phases["validate_ns"] = 1
+assert (
+    field_compare.device_summary(shifted)["checked_step_change_pct"]
+    == point["summary"]["checked_step_change_pct"]
+)
+
+launch = json.loads((bench / "receipts/startup-m1-pro.json").read_bytes())
+assert launch["schema"] == startup.SCHEMA and launch["status"] == "complete"
+assert len(set(launch["cli_sha256"].values())) == 2
+assert launch["cli_sha256"]["candidate"] == device["cli_sha256"]
+assert [p["backend"] for p in launch["points"]] == ["cpu", "metal"]
+assert launch["points"][1]["worker_sha256"] == point["workers"]["baseline"]
+for case in launch["points"]:
+    assert case["recipe"] == overhead.recipe(directory, "field", case["backend"], True)
+    assert case["summary"] == startup.summarize(case)
+    for key in ("plan_ns", "run_ns", "placement", "final", "device"):
+        bad = deepcopy(case)
+        bad["pairs"][-1]["candidate"][key] = 0
+        try:
+            startup.summarize(bad)
+        except ValueError:
+            continue
+        raise AssertionError(key)

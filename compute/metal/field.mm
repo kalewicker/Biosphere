@@ -11,10 +11,10 @@ class Metal final : public Backend {
     Grid grid;
     id<MTLCommandQueue> queue;
     id<MTLComputePipelineState> pipeline;
-    id<MTLBuffer> current, next;
+    id<MTLBuffer> current, next, invalid;
 
   public:
-    Metal(Grid g, std::span<const Cell> initial) : grid(g) {
+    Metal(Grid g, std::span<const Cell> initial, bool checked = false) : grid(g) {
         @autoreleasepool {
             auto gpu = MTLCreateSystemDefaultDevice();
             if (!gpu)
@@ -30,6 +30,9 @@ class Metal final : public Backend {
                 options.fastMathEnabled = NO; // SDK compatibility for macOS before 15.
 #pragma clang diagnostic pop
             NSError *error = nil;
+            device_validation = checked;
+            if (checked)
+                options.preprocessorMacros = @{@"CHECK_FIELD": @1};
             auto lib = [gpu newLibraryWithSource:[NSString stringWithUTF8String:field_source]
                                          options:options
                                            error:&error];
@@ -49,7 +52,11 @@ class Metal final : public Backend {
                                       options:MTLResourceStorageModeShared];
             next = [gpu newBufferWithLength:initial.size_bytes()
                                     options:MTLResourceStorageModeShared];
-            if (!queue || !current || !next)
+            if (checked) {
+                invalid = [gpu newBufferWithLength:sizeof(uint32_t) options:MTLResourceStorageModeShared];
+                meter.device_peak_bytes += sizeof(uint32_t);
+            }
+            if (!queue || !current || !next || (checked && !invalid))
                 throw std::runtime_error("Metal field allocation failed");
             group_width = pipeline.threadExecutionWidth;
             if (!group_width || group_width > pipeline.maxTotalThreadsPerThreadgroup)
@@ -77,6 +84,10 @@ class Metal final : public Backend {
             [encoder setBuffer:next offset:0 atIndex:1];
             [encoder setBytes:shape length:sizeof(shape) atIndex:2];
             [encoder setBytes:&grid.rates length:sizeof(Rates) atIndex:3];
+            if (device_validation) {
+                *static_cast<uint32_t *>(invalid.contents) = UINT32_MAX;
+                [encoder setBuffer:invalid offset:0 atIndex:4];
+            }
             [encoder dispatchThreadgroups:MTLSizeMake((grid.size() + group_width - 1) / group_width,
                                                       1, 1)
                     threadsPerThreadgroup:MTLSizeMake(group_width, 1, 1)];
@@ -86,6 +97,8 @@ class Metal final : public Backend {
             if (command.status != MTLCommandBufferStatusCompleted)
                 throw std::runtime_error("Metal gray_scott failed");
             meter.command(command.GPUStartTime, command.GPUEndTime);
+            if (device_validation)
+                first_invalid = *static_cast<const uint32_t *>(invalid.contents);
             auto old = current;
             current = next;
             next = old;
@@ -97,5 +110,8 @@ class Metal final : public Backend {
 } // namespace
 std::unique_ptr<Backend> accelerator(Grid g, std::span<const Cell> cells) {
     return std::make_unique<Metal>(g, cells);
+}
+std::unique_ptr<Backend> checked_metal(Grid g, std::span<const Cell> cells) {
+    return std::make_unique<Metal>(g, cells, true);
 }
 } // namespace biosphere::field

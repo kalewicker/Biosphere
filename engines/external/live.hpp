@@ -34,7 +34,6 @@ class Channel {
     Channel(const Channel &) = delete;
     ~Channel();
     Socket child_fd() const { return worker; }
-    void in_child() const;
     void in_parent();
     void pump(bool finished);
     bool complete() const;

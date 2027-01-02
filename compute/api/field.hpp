@@ -22,6 +22,10 @@ struct Backend {
     Meter meter;
     std::string name, device, runtime;
     uint32_t group_width = 1, completed = 0;
+    // Checked kernels publish the first invalid interleaved FP32 word
+    // after each synchronous step. Initial and restored cells are host checked.
+    bool device_validation = false;
+    uint32_t first_invalid = UINT32_MAX;
     virtual ~Backend() = default;
     // Configure before the first step. Accelerators cannot claim CPU lanes.
     virtual unsigned configure_cpu(unsigned) { return 0; }
@@ -30,5 +34,5 @@ struct Backend {
     virtual std::span<const Cell> step() = 0;
 };
 using Factory = std::unique_ptr<Backend>(Grid, std::span<const Cell>);
-Factory cpu, accelerator;
+Factory cpu, accelerator, checked_metal;
 } // namespace biosphere::field
